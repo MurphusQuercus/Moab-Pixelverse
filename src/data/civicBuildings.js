@@ -1,0 +1,352 @@
+window.MoabMap = window.MoabMap || {};
+
+(function (ns) {
+  // 10 Google-Maps-verified Moab Government & Civic Buildings
+  ns.CIVIC_BUILDINGS = [
+    {
+      id: 'grand-county-courthouse',
+      name: 'Grand County Courthouse',
+      type: 'civic',
+      category: 'Government & Civic',
+      district: 'Center St & Civic Core',
+      address: '125 E Center St, Moab, UT 84532',
+      hours: 'Mon – Fri 8:00 AM – 5:00 PM',
+      priceTier: 'Civic',
+      tagline: 'Historic Grand County seat housing Seventh District, Justice & Juvenile Courts',
+      summary:
+        'Anchored on the north side of East Center Street just east of N 100 East with its classic shaded lawn and civic architecture, the Grand County Courthouse serves as the heart of county government, courts, recorder, and clerk/auditor offices.',
+      highlights: ['North Side of E Center St', 'Grand County Administration', 'Seventh District & Justice Courts', 'Shaded Civic Lawn'],
+      x: 1352,
+      y: 1495,
+      sprite: { kind: 'courthouse', wall: '#e8dcc4', roof: '#4e5d6c', accent: '#c9973e', trim: '#38424d', icon: 'courthouse' },
+      menuTitle: 'DEPARTMENTS & SERVICES',
+      menuNote: 'Public government building; closed weekends and state/federal holidays.',
+      menu: [
+        {
+          title: 'County Offices & Courts',
+          items: [
+            { name: 'Seventh District & Justice Courts', description: 'District, Justice, and Juvenile courtrooms and clerk services.', price: 'Public' },
+            { name: 'Grand County Clerk / Auditor & Commission', description: 'Elections, business licensing, county commission meetings & records.', price: 'Public' },
+            { name: 'County Recorder, Assessor & Treasurer', description: 'Property records, parcel maps & tax services.', price: 'Public' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'moab-city-hall',
+      name: 'Moab City Hall & Police Dept',
+      type: 'civic',
+      category: 'Government & Civic',
+      district: 'Center St & Civic Core',
+      address: '217 E Center St, Moab, UT 84532',
+      hours: 'Mon – Thu 8:00 AM – 5:00 PM · Fri 8:00 AM – 12:00 PM',
+      priceTier: 'Civic',
+      tagline: 'Moab City Center housing municipal offices, City Council chambers & Moab Police',
+      summary:
+        'Located on the north side of East Center Street between N 100 East and 200 East right next to the Courthouse, Moab City Hall is home to the Mayor, City Council chambers, Planning & Zoning, Utilities, and the Moab Police Department.',
+      highlights: ['North Side of E Center St', 'City Council Chambers', 'Moab Police Department (#130)', 'Permits & Municipal Services'],
+      x: 1432,
+      y: 1495,
+      sprite: { kind: 'cityhall', wall: '#d9c5a7', roof: '#3d5a73', accent: '#d96b43', trim: '#293b4d', icon: 'civic' },
+      menuTitle: 'CITY SERVICES & OFFICES',
+      menuNote: 'Moab Police emergency: dial 911. Non-emergency dispatch available 24/7.',
+      menu: [
+        {
+          title: 'Municipal Departments',
+          items: [
+            { name: 'City Administration & Council Chambers', description: 'Mayor’s office, City Manager & public City Council meetings.', price: 'Public' },
+            { name: 'Moab Police Department (Suite #130)', description: 'City law enforcement, public safety records & community policing.', price: '24/7 Patrol' },
+            { name: 'Planning, Zoning & Utilities', description: 'Building permits, water/sewer billing & Moab parks administration.', price: 'Public' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'grand-county-library',
+      name: 'Grand County Public Library',
+      type: 'civic',
+      category: 'Government & Civic',
+      district: 'Center St & Civic Core',
+      address: '257 E Center St, Moab, UT 84532',
+      hours: 'Mon – Fri 9:00 AM – 8:00 PM · Sat 9:00 AM – 5:00 PM',
+      priceTier: 'Free',
+      tagline: 'Sunlit community library with free Wi-Fi, desert history collections & quiet study',
+      summary:
+        'Just east of Moab City Hall on the north side of East Center Street, the Grand County Public Library is a welcoming oasis of cool A/C, free high-speed Wi-Fi, local Colorado Plateau books, children’s reading rooms, and public computers.',
+      highlights: ['North Side of E Center St', 'Free Wi-Fi & Workspaces', 'Colorado Plateau Collection', 'Community Events & Kids Room'],
+      x: 1532,
+      y: 1495,
+      sprite: { kind: 'library', wall: '#e6d5b8', roof: '#6b4232', accent: '#3d8b8c', trim: '#3d241a', icon: 'book' },
+      menuTitle: 'LIBRARY SERVICES',
+      menuNote: 'Free visitor computer passes and Wi-Fi available for travelers!',
+      menu: [
+        {
+          title: 'Public Amenities',
+          items: [
+            { name: 'Free Wi-Fi, Computers & Printing', description: 'Air-conditioned quiet study tables, charging outlets & public workstations.', price: 'Free' },
+            { name: 'Books, Maps & Moab History Room', description: 'Southwest geology, hiking guides, local history & kids’ reading corner.', price: 'Free' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'moab-post-office',
+      name: 'Moab Post Office (USPS)',
+      type: 'civic',
+      category: 'Government & Civic',
+      district: 'Downtown Main St',
+      address: '50 E 100 N, Moab, UT 84532',
+      hours: 'Mon – Fri 9:00 AM – 5:00 PM · Sat 10:00 AM – 1:00 PM',
+      priceTier: 'Civic',
+      tagline: 'Downtown Moab United States Post Office for mail, postcards & trail resupplies',
+      summary:
+        'Conveniently situated on the south side of East 100 North just half a block east of Main Street, the Moab Post Office handles General Delivery packages for thru-hikers and bikepackers alongside stamps, shipping, and PO boxes.',
+      highlights: ['South Side of E 100 N', 'General Delivery for Hikers', 'Postcards & Priority Shipping', '24-Hour PO Box Lobby'],
+      x: 1178,
+      y: 1262,
+      sprite: { kind: 'postoffice', wall: '#e8e2d5', roof: '#2b4f81', accent: '#c83e2b', trim: '#1d3557', icon: 'mail' },
+      menuTitle: 'POSTAL SERVICES',
+      menuNote: 'PO Box lobby open 24 hours; retail counter open weekday business hours & Saturday mornings.',
+      menu: [
+        {
+          title: 'Counter & Lobby Services',
+          items: [
+            { name: 'Mail, Postcards & Priority Boxes', description: 'Send Moab postcards home or ship desert souvenirs and gear.', price: 'USPS Rates' },
+            { name: 'General Delivery & Trail Resupply', description: 'Hold-for-pickup service popular with Hayduke Trail hikers & bikepackers.', price: 'Free Hold' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'moab-information-center',
+      name: 'Moab Information Center',
+      type: 'civic',
+      category: 'Government & Civic',
+      district: 'Center St & Civic Core',
+      address: '25 E Center St, Moab, UT 84532',
+      hours: 'Daily 8:00 AM – 5:00 PM (Extended Summer Hours)',
+      priceTier: 'Free',
+      tagline: 'Multi-agency NPS, BLM & Moab Visitor Center right at Main & Center Street',
+      summary:
+        'Anchored on the southeast corner of Main Street and East Center Street, the Moab Information Center (MIC) is staffed by National Park Service, BLM, Forest Service, and local experts. Stop in for free maps, trail & road conditions, backcountry permits, and the desert nature bookstore.',
+      highlights: ['SE Corner of Main & E Center', 'NPS, BLM & USFS Rangers', 'Free Trail & Road Conditions', 'Backcountry Info & Bookstore'],
+      x: 1022,
+      y: 1632,
+      sprite: { kind: 'visitor', wall: '#dfb68a', roof: '#3d6e4c', accent: '#c85232', trim: '#3b2416', icon: 'info' },
+      menuTitle: 'VISITOR SERVICES',
+      menuNote: 'Great first stop before heading to Arches, Canyonlands, or Sand Flats!',
+      menu: [
+        {
+          title: 'Public Lands & Trip Planning',
+          items: [
+            { name: 'Arches & Canyonlands Park Info', description: 'Timed-entry details, daily weather, flash-flood advisories & ranger talks.', price: 'Free' },
+            { name: 'BLM Trail Maps & Dispersed Camping Info', description: 'Topo maps, off-road OHV rules, river permit info & Leave No Trace guidance.', price: 'Free / Shop' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'moab-museum',
+      name: 'Moab Museum',
+      type: 'civic',
+      category: 'Government & Civic',
+      district: 'Center St & Civic Core',
+      address: '118 E Center St, Moab, UT 84532',
+      hours: 'Tue – Sat 10:00 AM – 6:00 PM',
+      priceTier: '$',
+      tagline: 'Local cultural & natural history museum across from the Grand County Courthouse',
+      summary:
+        'Located on the south side of East Center Street just east of S 100 East (directly across from the Courthouse), the Moab Museum showcases 12,000 years of Moab Valley stories—from dinosaur fossils and Indigenous pottery to uranium boom history and Colorado River pioneers.',
+      highlights: ['South Side of E Center St', 'Dinosaur Fossils & Geology', 'Uranium Boom & River History', 'Curated Museum Shop'],
+      x: 1418,
+      y: 1632,
+      sprite: { kind: 'museum', wall: '#d9b58c', roof: '#7a3f28', accent: '#2f8f9d', trim: '#4b2718', icon: 'museum' },
+      menuTitle: 'EXHIBITS & GALLERIES',
+      menuNote: 'Local nonprofit museum; rotating seasonal exhibits throughout the year.',
+      menu: [
+        {
+          title: 'Permanent Galleries',
+          items: [
+            { name: 'Dinosaurs & Red-Rock Geology', description: 'Local Jurassic fossils, giant gastroliths & Colorado Plateau rock formations.', price: 'Admission' },
+            { name: 'People of the Canyonlands', description: 'Ancestral Puebloan & Ute heritage, pioneer settlement, uranium mining & river running.', price: 'Admission' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'grand-county-sheriff',
+      name: 'Grand County Sheriff’s Office',
+      type: 'civic',
+      category: 'Government & Civic',
+      district: 'Center St & Civic Core',
+      address: '25 S 100 E, Moab, UT 84532',
+      hours: '24/7 Emergency · Admin Mon – Fri 8:00 AM – 5:00 PM',
+      priceTier: 'Civic',
+      tagline: 'County law enforcement & Grand County Search and Rescue headquarters',
+      summary:
+        'Positioned on the east side of S 100 East just south of East Center Street (immediately north of Moab Fire Station 1), the Grand County Sheriff’s Office oversees county public safety, backcountry dispatch, and the celebrated Grand County Search and Rescue team.',
+      highlights: ['East Side of S 100 E', 'County Law Enforcement', 'Search & Rescue Dispatch', 'Next to Moab Fire Station 1'],
+      x: 1345,
+      y: 1732,
+      sprite: { kind: 'sheriff', wall: '#d6ccb8', roof: '#2d3a4b', accent: '#e5b23a', trim: '#1d2633', icon: 'badge' },
+      menuTitle: 'PUBLIC SAFETY SERVICES',
+      menuNote: 'For emergencies dial 911.',
+      menu: [
+        {
+          title: 'County Safety & Backcountry',
+          items: [
+            { name: 'Sheriff Dispatch & Patrol', description: '24/7 county-wide law enforcement and emergency coordination.', price: '911 / Public' },
+            { name: 'Grand County Search & Rescue', description: 'Volunteer backcountry rescue team serving Moab’s canyons, trails & rivers.', price: 'Emergency' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'moab-fire-dept',
+      name: 'Moab Valley Fire Department',
+      type: 'civic',
+      category: 'Government & Civic',
+      district: 'Center St & Civic Core',
+      address: '45 S 100 E, Moab, UT 84532',
+      hours: '24/7 Emergency Response (Station 1)',
+      priceTier: 'Civic',
+      tagline: 'Moab Valley Fire Protection District Station 1 with classic red apparatus bays',
+      summary:
+        'Right beside the Sheriff’s Office on the east side of S 100 East between E Center Street and E 100 South, Station 1 houses Moab’s fire engines, technical rope-rescue rigs, and dedicated valley firefighters.',
+      highlights: ['East Side of S 100 E', 'Station 1 Red Apparatus Bays', 'Wildland & Canyon Rescue', '24/7 Fire Protection'],
+      x: 1345,
+      y: 1828,
+      sprite: { kind: 'firestation', wall: '#b84232', roof: '#4a251d', accent: '#f2c14e', trim: '#2e1610', icon: 'fire' },
+      menuTitle: 'FIRE & RESCUE SERVICES',
+      menuNote: 'Emergency: dial 911. Burn permits & fire restriction info available online.',
+      menu: [
+        {
+          title: 'Station 1 Operations',
+          items: [
+            { name: 'Fire Suppression & Wildland Response', description: 'Protecting Moab Valley homes, downtown businesses & desert wildlands.', price: 'Emergency' },
+            { name: 'Fire Restriction & Burn Permits', description: 'Seasonal Grand County campfire & red-flag fire danger guidance.', price: 'Public Info' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'moab-aquatic-center',
+      name: 'Moab Rec & Aquatic Center',
+      type: 'civic',
+      category: 'Government & Civic',
+      district: 'North Main',
+      address: '374 N Park Ave (Swanny Park), Moab, UT 84532',
+      hours: 'Mon – Sat 6:00 AM – 8:00 PM · Sun 12:00 PM – 6:00 PM',
+      priceTier: '$',
+      tagline: 'City aquatic center at Swanny Park with indoor lap pool, water slide & outdoor splash pool',
+      summary:
+        'Located on the north edge of Swanny City Park right off W 400 North, the Moab Recreation & Aquatic Center (MRAC) is a favorite desert cool-down spot with an indoor lap pool, twisting water slide, hot showers for campers, and a sunny summer outdoor pool.',
+      highlights: ['North Side of Swanny City Park', 'Indoor & Outdoor Pools + Slide', 'Day Passes & Hot Showers', 'Fitness & City Recreation'],
+      x: 268,
+      y: 616,
+      sprite: { kind: 'aquatic', wall: '#dfeaf0', roof: '#2d7d9a', accent: '#f0b429', trim: '#1d4f63', icon: 'swim' },
+      menuTitle: 'POOL & REC FACILITIES',
+      menuNote: 'Affordable single-day passes & shower-only passes available for Moab travelers!',
+      menu: [
+        {
+          title: 'Aquatic & Fitness Passes',
+          items: [
+            { name: 'Indoor Lap Pool, Leisure Pool & Slide', description: 'Year-round swimming, lazy river current & two-story water slide.', price: 'Day Pass' },
+            { name: 'Traveler Hot Showers & Lockers', description: 'Clean public showers popular with campers & mountain bikers.', price: 'Shower Pass' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'grand-county-ems',
+      name: 'Grand County EMS',
+      type: 'civic',
+      category: 'Government & Civic',
+      district: 'Center St & Civic Core',
+      address: '520 E 100 N, Moab, UT 84532',
+      hours: '24/7 Emergency Medical Services',
+      priceTier: 'Civic',
+      tagline: 'Grand County Emergency Medical Services ambulance headquarters on East 100 North',
+      summary:
+        'Situated on the south side of East 100 North just east of N 400 East near the Sand Flats side of town, Grand County EMS provides rapid paramedic and ambulance response across Moab and surrounding desert trailheads.',
+      highlights: ['South Side of E 100 N (East of 400 E)', '24/7 Paramedic Response', 'Backcountry Medical Support', 'CPR & Safety Training'],
+      x: 1742,
+      y: 1262,
+      sprite: { kind: 'ems', wall: '#f0f2f5', roof: '#2c5d8f', accent: '#d93848', trim: '#1c3b5c', icon: 'ems' },
+      menuTitle: 'EMERGENCY MEDICAL SERVICES',
+      menuNote: 'For any medical emergency dial 911.',
+      menu: [
+        {
+          title: 'EMS Operations',
+          items: [
+            { name: '24/7 Paramedic & Ambulance Response', description: 'Rapid emergency care serving Moab Valley, highways & trailheads.', price: '911' },
+            { name: 'Community CPR & First Aid Classes', description: 'Public wilderness and community medical education programs.', price: 'Public' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'moab-regional-hospital',
+      name: 'Moab Regional Hospital',
+      type: 'civic',
+      category: 'Government & Civic',
+      district: 'West Moab (Williams Way)',
+      address: '450 W Williams Way, Moab, UT 84532',
+      hours: 'ER Open 24/7 · Clinics Mon – Fri 8:00 AM – 5:00 PM',
+      priceTier: '24/7 ER',
+      tagline: 'Level IV Trauma Center, 24/7 Emergency Room, Urgent Care & Air-Ambulance Helipad',
+      summary:
+        'Anchored on the northwest side of Williams Way near N 500 West (off Care Campus Drive), Moab Regional Hospital is a modern 17-bed non-profit Critical Access Hospital serving Moab and southeastern Utah with a 24/7 Emergency Department, walk-in Urgent Care, full CT/MRI imaging, surgery, family clinics, and an on-site northeast helipad.',
+      highlights: ['24/7 Emergency Room (Level IV Trauma)', 'Walk-In Urgent Care', 'Northeast Air-Ambulance Helipad', 'CT / MRI Imaging & Family Clinics'],
+      x: 238,
+      y: 1300,
+      sprite: { kind: 'hospital', wall: '#f2f5f8', roof: '#2d689c', accent: '#d93848', trim: '#1d466b', icon: 'hospital' },
+      menuTitle: 'MEDICAL & EMERGENCY SERVICES',
+      menuNote: 'For life-threatening emergencies dial 911. Main phone: (435) 719-3500.',
+      menu: [
+        {
+          title: 'Emergency & Urgent Care',
+          items: [
+            { name: '24/7 Emergency Department (Level IV Trauma)', description: 'Round-the-clock emergency physicians, trauma stabilization & on-site life-flight helipad.', price: '24/7 Open' },
+            { name: 'Walk-In Urgent Care Clinic', description: 'Same-day care for desert injuries, heat exhaustion, sprains & sudden illness.', price: 'Walk-In' },
+          ],
+        },
+        {
+          title: 'Hospital & Specialty Clinics',
+          items: [
+            { name: 'Diagnostics, Lab, CT & MRI Imaging', description: 'Full on-site laboratory, digital X-ray, ultrasound, CT and MRI scanning.', price: 'Medical' },
+            { name: 'Primary Care, Surgery & Physical Therapy', description: 'Family medicine, orthopedic & general surgery, rehab & visiting specialists.', price: 'By Appt' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'old-spanish-trail-arena',
+      name: 'Old Spanish Trail Arena',
+      type: 'civic',
+      category: 'Government & Civic',
+      district: 'Spanish Valley',
+      address: '3641 S Hwy 191, Moab, UT 84532',
+      hours: 'Office Mon – Fri 7:00 AM – 4:00 PM · Events & Rodeos Year-Round',
+      priceTier: 'Civic',
+      tagline: 'Grand County’s premier rodeo, equestrian, expo & Spanish Valley community arena',
+      summary:
+        'Located along US-191 South at Spanish Trail Road in the heart of Spanish Valley, the Old Spanish Trail Arena hosts Moab’s iconic Canyonlands PRCA Rodeo, Jeep Safari expos, horse shows, concerts, ballfields, and year-round community gatherings against red-rock canyon views.',
+      highlights: ['East Side of US-191 (Spanish Valley)', 'Canyonlands PRCA Rodeo Venue', 'Indoor Arena & Outdoor Horse Corral', 'Grand County Community Events'],
+      x: 1528,
+      y: 3488,
+      sprite: { kind: 'arena', wall: '#d9b589', roof: '#7d3924', accent: '#f0b429', trim: '#4a2315', icon: 'arena' },
+      menuTitle: 'ARENA FACILITIES & EVENTS',
+      menuNote: 'Operated by Grand County; check event schedules for rodeos, expos & open-ride hours.',
+      menu: [
+        {
+          title: 'Grounds & Community Events',
+          items: [
+            { name: 'Indoor Rodeo & Equestrian Arena', description: 'Covered multi-use arena hosting rodeos, barrel racing, concerts & Jeep Safari expos.', price: 'Events' },
+            { name: 'Outdoor Warm-Up Ring, Stalls & Pavilion', description: 'Horse stalls, outdoor riding corral, picnic pavilions & festival grounds.', price: 'County Facility' },
+          ],
+        },
+      ],
+    },
+  ];
+})(window.MoabMap);

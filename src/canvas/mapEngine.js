@@ -1,0 +1,1003 @@
+window.MoabMap = window.MoabMap || {};
+
+(function (ns) {
+  const P = ns.PALETTE;
+  const S = ns.Sprites;
+
+  class MoabMapEngine {
+    constructor(canvas, callbacks) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.callbacks = callbacks || {};
+
+      this.terrainCanvas = ns.Terrain.buildMoabTerrain();
+      this.spots = ns.ALL_SPOTS;
+      this.matchingIds = new Set(this.spots.map((s) => s.id));
+      this.hasActiveFilter = false;
+      this.favoriteIds = new Set();
+      this.timeOfDay = 'noon';
+
+      // Camera state (world coords at viewport center + zoom)
+      this.cam = { x: 780, y: 1120, zoom: 0.78 };
+      this.targetCam = { x: 780, y: 1120, zoom: 0.78 };
+      this.minZoom = 0.32;
+      this.maxZoom = 2.4;
+
+      // Pointer / drag state
+      this.isDragging = false;
+      this.dragMoved = false;
+      this.dragStart = { x: 0, y: 0 };
+      this.camStart = { x: 0, y: 0 };
+      this.hoveredSpot = null;
+      this.selectedSpotId = null;
+
+      // Ambient animated particles (fluffy 16-bit clouds, chimney smoke, stars, desert birds, cruising Moab Jeeps!)
+      this.clouds = [
+        { x: 180, y: 310, w: 140, speed: 6.5 },
+        { x: 950, y: 690, w: 165, speed: 4.8 },
+        { x: 420, y: 1580, w: 150, speed: 5.4 },
+        { x: 1320, y: 2250, w: 130, speed: 4.2 },
+      ];
+      // Multi-species Moab birds (soaring canyon hawks, wetlands waterfowl, fluttering desert songbirds!)
+      this.birds = [
+        // Circling Red-Tailed Canyon Hawks near cliffs & Sunset Grill bluff
+        { kind: 'hawk', mode: 'circle', cx: 880, cy: 270, rx: 115, ry: 68, speed: 0.34, phase: 0.4 },
+        { kind: 'hawk', mode: 'circle', cx: 1730, cy: 520, rx: 90, ry: 75, speed: -0.28, phase: 2.1 },
+        { kind: 'hawk', mode: 'circle', cx: 1750, cy: 1460, rx: 85, ry: 95, speed: 0.30, phase: 4.0 },
+        { kind: 'hawk', mode: 'circle', cx: 340, cy: 2560, rx: 120, ry: 75, speed: 0.26, phase: 1.5 },
+        { kind: 'hawk', mode: 'circle', cx: 1580, cy: 2680, rx: 110, ry: 70, speed: -0.31, phase: 3.3 },
+        { kind: 'hawk', mode: 'circle', cx: 1150, cy: 3340, rx: 120, ry: 78, speed: 0.29, phase: 0.9 },
+        { kind: 'hawk', mode: 'circle', cx: 1710, cy: 3260, rx: 95, ry: 80, speed: -0.27, phase: 2.8 },
+        // Great Blue Herons & Ducks gliding along Matheson Wetlands & Colorado River
+        { kind: 'waterfowl', mode: 'drift', x: 180, y: 410, speed: 16, phase: 0.8 },
+        { kind: 'waterfowl', mode: 'drift', x: 760, y: 125, speed: 18, phase: 2.4 },
+        { kind: 'waterfowl', mode: 'drift', x: 1320, y: 108, speed: 15, phase: 4.5 },
+        { kind: 'waterfowl', mode: 'circle', cx: 185, cy: 445, rx: 68, ry: 48, speed: 0.42, phase: 1.1 },
+        { kind: 'waterfowl', mode: 'circle', cx: 110, cy: 1080, rx: 42, ry: 95, speed: -0.38, phase: 3.7 },
+        // Cheerful little Moab desert songbirds & mountain bluebirds across town & parks!
+        { kind: 'songbird', mode: 'drift', x: 310, y: 650, speed: 24, phase: 0.2, color: '#3d85b8' },
+        { kind: 'songbird', mode: 'drift', x: 328, y: 662, speed: 24, phase: 0.9, color: '#5fa3d4' },
+        { kind: 'songbird', mode: 'drift', x: 650, y: 1320, speed: 22, phase: 1.8, color: '#d97b38' },
+        { kind: 'songbird', mode: 'drift', x: 670, y: 1332, speed: 22, phase: 2.5, color: '#e8a24a' },
+        { kind: 'songbird', mode: 'drift', x: 1240, y: 980, speed: 20, phase: 3.2, color: '#3d85b8' },
+        { kind: 'songbird', mode: 'drift', x: 1560, y: 1710, speed: 25, phase: 4.1, color: '#d97b38' },
+        { kind: 'songbird', mode: 'drift', x: 1580, y: 1724, speed: 25, phase: 4.8, color: '#5fa3d4' },
+        { kind: 'songbird', mode: 'drift', x: 1180, y: 2140, speed: 21, phase: 5.5, color: '#3d85b8' },
+        { kind: 'songbird', mode: 'drift', x: 520, y: 2010, speed: 23, phase: 1.3, color: '#e8a24a' },
+        { kind: 'songbird', mode: 'drift', x: 1410, y: 2460, speed: 19, phase: 2.9, color: '#5fa3d4' },
+      ];
+
+      // Living Stardew-style Moab townsfolk, diners, hikers, park visitors & ballpark players!
+      this.people = [
+        // Downtown Main St & Center St sidewalk strollers
+        { x1: 932, y1: 1020, x2: 932, y2: 1480, speed: 16, phase: 0.2, shirt: '#e06a41', hat: '#d9b478', backpack: '#4d8a4b' },
+        { x1: 988, y1: 1140, x2: 988, y2: 1540, speed: 14, phase: 1.7, shirt: '#2f8f9d', hair: '#3b2416' },
+        { x1: 932, y1: 1620, x2: 932, y2: 2060, speed: 15, phase: 3.1, shirt: '#f0b429', hat: '#b84222' },
+        { x1: 988, y1: 1680, x2: 988, y2: 2140, speed: 17, phase: 4.4, shirt: '#6a4c93', hair: '#6b3e26', dog: '#d49a62' },
+        { x1: 1050, y1: 1546, x2: 1480, y2: 1546, speed: 15, phase: 0.8, shirt: '#4d8a4b', hat: '#f2e0c4' },
+        { x1: 1120, y1: 1584, x2: 1520, y2: 1584, speed: 13, phase: 2.5, shirt: '#d9483b', hair: '#2e1c14' },
+        { x1: 420, y1: 1178, x2: 890, y2: 1178, speed: 16, phase: 3.9, shirt: '#3b6ea5', backpack: '#e06a41' },
+        { x1: 358, y1: 1260, x2: 358, y2: 1780, speed: 14, phase: 1.2, shirt: '#e76f51', hat: '#5c311b' },
+
+        // Moab Food Truck Park courtyard visitors
+        { x1: 585, y1: 1335, x2: 725, y2: 1335, speed: 11, phase: 0.5, shirt: '#f0b429', hair: '#3b2416' },
+        { x1: 595, y1: 1412, x2: 715, y2: 1412, speed: 10, phase: 2.2, shirt: '#2a9d8f', hat: '#e9c46a' },
+        { x1: 575, y1: 1345, x2: 575, y2: 1415, speed: 9, phase: 4.1, shirt: '#e63946', hair: '#6e472b' },
+        { x1: 735, y1: 1340, x2: 735, y2: 1410, speed: 10, phase: 1.4, shirt: '#457b9d', backpack: '#d9b478' },
+
+        // Swanny City Park & Lions Park visitors
+        { x1: 205, y1: 645, x2: 330, y2: 645, speed: 11, phase: 0.6, shirt: '#e06a41', dog: '#a86b3e' },
+        { x1: 268, y1: 602, x2: 268, y2: 692, speed: 10, phase: 2.8, shirt: '#58a346', hat: '#fff0c2' },
+        { x1: 590, y1: 190, x2: 705, y2: 190, speed: 12, phase: 1.9, shirt: '#2f8f9d', backpack: '#c85232' },
+
+        // Matheson Wetlands wooden boardwalk hikers
+        { x1: 138, y1: 528, x2: 178, y2: 528, speed: 8, phase: 0.4, shirt: '#4d8a4b', hat: '#c99b5b', backpack: '#3b6ea5' },
+        { x1: 178, y1: 472, x2: 178, y2: 524, speed: 8, phase: 2.7, shirt: '#d96b43', hat: '#e6d5b8', backpack: '#5c311b' },
+
+        // Center St Ballparks — little baseball players on the 4 square fields!
+        { x1: 1544, y1: 1705, x2: 1554, y2: 1705, speed: 5, phase: 0.3, shirt: '#d93848', hat: '#d93848', pants: '#fffaf0', strideRate: 6 },
+        { x1: 1518, y1: 1682, x2: 1532, y2: 1692, speed: 7, phase: 1.8, shirt: '#2f6db5', hat: '#2f6db5', pants: '#fffaf0', strideRate: 7 },
+        { x1: 1606, y1: 1705, x2: 1618, y2: 1705, speed: 5, phase: 2.4, shirt: '#2f6db5', hat: '#2f6db5', pants: '#fffaf0', strideRate: 6 },
+        { x1: 1628, y1: 1685, x2: 1640, y2: 1695, speed: 7, phase: 3.6, shirt: '#d93848', hat: '#d93848', pants: '#fffaf0', strideRate: 7 },
+        { x1: 1542, y1: 1776, x2: 1556, y2: 1776, speed: 6, phase: 0.9, shirt: '#4d8a4b', hat: '#4d8a4b', pants: '#fffaf0', strideRate: 6 },
+        { x1: 1612, y1: 1776, x2: 1626, y2: 1776, speed: 6, phase: 4.1, shirt: '#f0b429', hat: '#3b1f12', pants: '#fffaf0', strideRate: 6 },
+
+        // Residential neighborhood locals & dog walkers filling the quiet blocks!
+        { x1: 1180, y1: 838, x2: 1560, y2: 838, speed: 13, phase: 0.9, shirt: '#e06a41', dog: '#e8c48e' },
+        { x1: 1320, y1: 1178, x2: 1640, y2: 1178, speed: 12, phase: 2.3, shirt: '#3b9ab0', hat: '#d9b478' },
+        { x1: 420, y1: 544, x2: 840, y2: 544, speed: 14, phase: 3.4, shirt: '#58a346', backpack: '#f0b429' },
+        { x1: 165, y1: 820, x2: 165, y2: 1240, speed: 13, phase: 1.5, shirt: '#d9483b', dog: '#754d2b' },
+        { x1: 460, y1: 1898, x2: 840, y2: 1898, speed: 12, phase: 4.7, shirt: '#6a4c93', hat: '#f2e0c4' },
+        { x1: 1320, y1: 2318, x2: 1620, y2: 2318, speed: 13, phase: 2.0, shirt: '#2a9d8f', hair: '#4a2c18' },
+        { x1: 1658, y1: 1260, x2: 1658, y2: 1960, speed: 14, phase: 0.5, shirt: '#e76f51', backpack: '#354f6b' },
+        { x1: 1140, y1: 2572, x2: 1280, y2: 2572, speed: 11, phase: 3.0, shirt: '#f0b429', hair: '#3b2416' },
+        // Hospital Care Campus & Spanish Valley ranchers / arena visitors!
+        { x1: 165, y1: 1264, x2: 278, y2: 1264, speed: 10, phase: 1.1, shirt: '#2d689c', hair: '#3b2416' },
+        { x1: 1465, y1: 3382, x2: 1665, y2: 3382, speed: 12, phase: 0.4, shirt: '#b84222', hat: '#d9b478' },
+        { x1: 1625, y1: 3120, x2: 1625, y2: 3340, speed: 13, phase: 2.2, shirt: '#4d8a4b', dog: '#a86b3e' },
+      ];
+
+      // Animated 16-Bit Moab Mountain Bikers (pedaling Sand Flats Rd -> Slickrock Trail, Kane Creek, UT-128 & Spanish Valley Dr!)
+      this.cyclists = [
+        // Climbing Sand Flats Rd straight to Slickrock Trailhead!
+        { path: [{ x: 1755, y: 2418 }, { x: 1812, y: 2436 }, { x: 1888, y: 2406 }, { x: 1912, y: 2324 }, { x: 1912, y: 2232 }, { x: 1938, y: 2195 }], speed: 0.085, phase: 0.1, shirt: '#e63946', helmet: '#ffd166', bike: '#f0b429' },
+        { path: [{ x: 1755, y: 2418 }, { x: 1812, y: 2436 }, { x: 1888, y: 2406 }, { x: 1912, y: 2324 }, { x: 1912, y: 2232 }, { x: 1938, y: 2195 }], speed: 0.075, phase: 0.55, shirt: '#2a9d8f', helmet: '#fffaf0', bike: '#e76f51' },
+        // Pedaling Kane Creek Blvd toward Kane Creek Canyon
+        { path: [{ x: 1085, y: 2635 }, { x: 860, y: 2525 }, { x: 540, y: 2350 }, { x: 240, y: 2240 }], speed: 0.065, phase: 0.25, shirt: '#f4a261', helmet: '#264653', bike: '#4cc9f0' },
+        // Cycling along UT-128 River Road past Lions Park
+        { path: [{ x: 580, y: 236 }, { x: 860, y: 185 }, { x: 1260, y: 152 }, { x: 1620, y: 126 }], speed: 0.06, phase: 0.72, shirt: '#3b6ea5', helmet: '#f0b429', bike: '#e63946' },
+        // Cycling down Spanish Valley Drive past Moab Golf Club!
+        { path: [{ x: 1620, y: 2980 }, { x: 1640, y: 3175 }, { x: 1682, y: 3395 }, { x: 1732, y: 3615 }], speed: 0.065, phase: 0.4, shirt: '#e06a41', helmet: '#fffaf0', bike: '#2a9d8f' },
+      ];
+      // Tiny 16-bit Moab Jeeps & camper vans cruising Main Street (US-191)!
+      this.cruisers = [
+        { y: 740, dir: 1, speed: 34, laneX: 948, color: '#d9483b' },
+        { y: 1640, dir: -1, speed: 30, laneX: 972, color: '#f0b429' },
+        { y: 2140, dir: 1, speed: 28, laneX: 948, color: '#3b9ab0' },
+        { y: 1180, dir: -1, speed: 32, laneX: 972, color: '#58a346' },
+      ];
+      this.smokeSources = [
+        { x: 307, y: 1592 },  // Spitfire Smokehouse (2 S 100 W)
+        { x: 1290, y: 2708 }, // The Blu Pig (811 S Main)
+        { x: 535, y: 1408 },  // Desert Smoke BBQ truck
+        { x: 896, y: 749 },   // Antica Forma wood-fired oven
+        { x: 682, y: 588 },   // The Broken Oar smokehouse
+      ];
+      this.stars = Array.from({ length: 65 }, (_, i) => ({
+        x: Math.floor(S.hash2(i, 11) * ns.WORLD.width),
+        y: Math.floor(S.hash2(i, 29) * 260),
+        phase: S.hash2(i, 47) * Math.PI * 2,
+      }));
+
+      this._resize();
+      this._bindEvents();
+      this.lastFrame = performance.now();
+      this._loop = this._loop.bind(this);
+      requestAnimationFrame(this._loop);
+    }
+
+    _resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = this.canvas.getBoundingClientRect();
+      this.viewW = Math.max(300, rect.width);
+      this.viewH = Math.max(300, rect.height);
+      this.canvas.width = Math.round(this.viewW * dpr);
+      this.canvas.height = Math.round(this.viewH * dpr);
+      this.dpr = dpr;
+    }
+
+    worldToScreen(wx, wy) {
+      return {
+        x: (wx - this.cam.x) * this.cam.zoom + this.viewW / 2,
+        y: (wy - this.cam.y) * this.cam.zoom + this.viewH / 2,
+      };
+    }
+
+    screenToWorld(sx, sy) {
+      return {
+        x: (sx - this.viewW / 2) / this.cam.zoom + this.cam.x,
+        y: (sy - this.viewH / 2) / this.cam.zoom + this.cam.y,
+      };
+    }
+
+    clampCamera(c) {
+      const padX = 240;
+      const padY = 240;
+      c.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, c.zoom));
+      c.x = Math.max(-padX, Math.min(ns.WORLD.width + padX, c.x));
+      c.y = Math.max(-padY, Math.min(ns.WORLD.height + padY, c.y));
+    }
+
+    flyTo(x, y, zoom) {
+      this.targetCam.x = x;
+      this.targetCam.y = y;
+      if (typeof zoom === 'number') this.targetCam.zoom = zoom;
+      this.clampCamera(this.targetCam);
+      this.hoveredSpot = null;
+      if (this.callbacks.onHover) this.callbacks.onHover(null, 0, 0);
+    }
+
+    zoomBy(factor, anchorSx, anchorSy) {
+      const sx = typeof anchorSx === 'number' ? anchorSx : this.viewW / 2;
+      const sy = typeof anchorSy === 'number' ? anchorSy : this.viewH / 2;
+      const before = this.screenToWorld(sx, sy);
+      const nextZoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.targetCam.zoom * factor));
+      this.targetCam.zoom = nextZoom;
+      this.targetCam.x = before.x - (sx - this.viewW / 2) / nextZoom;
+      this.targetCam.y = before.y - (sy - this.viewH / 2) / nextZoom;
+      this.clampCamera(this.targetCam);
+      this.hoveredSpot = null;
+      if (this.callbacks.onHover) this.callbacks.onHover(null, 0, 0);
+    }
+
+    setFilterState(matchingIds, hasActiveFilter) {
+      this.matchingIds = matchingIds;
+      this.hasActiveFilter = hasActiveFilter;
+    }
+
+    setFavorites(favoriteIds) {
+      this.favoriteIds = favoriteIds;
+    }
+
+    setTimeOfDay(time) {
+      this.timeOfDay = time;
+    }
+
+    setSelectedSpot(id) {
+      this.selectedSpotId = id;
+    }
+
+    _hitTest(sx, sy) {
+      const w = this.screenToWorld(sx, sy);
+      // Iterate in reverse render order (bottom-most y first) so frontmost building wins
+      const sorted = [...this.spots].sort((a, b) => b.y - a.y);
+      for (const spot of sorted) {
+        const hw = spot.type === 'food-truck' ? 35 : 40;
+        const top = spot.type === 'food-truck' ? 38 : 48;
+        const bottom = 26;
+        if (
+          w.x >= spot.x - hw &&
+          w.x <= spot.x + hw &&
+          w.y >= spot.y - top &&
+          w.y <= spot.y + bottom
+        ) {
+          return spot;
+        }
+      }
+      return null;
+    }
+
+    _bindEvents() {
+      window.addEventListener('resize', () => this._resize());
+
+      this.canvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        this.isDragging = true;
+        this.dragMoved = false;
+        this.dragStart = { x: e.clientX, y: e.clientY };
+        this.camStart = { x: this.cam.x, y: this.cam.y };
+        this.canvas.setPointerCapture(e.pointerId);
+      });
+
+      this.canvas.addEventListener('pointermove', (e) => {
+        const rect = this.canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+
+        if (this.isDragging) {
+          const dx = e.clientX - this.dragStart.x;
+          const dy = e.clientY - this.dragStart.y;
+          if (Math.hypot(dx, dy) > 4) this.dragMoved = true;
+          const nx = this.camStart.x - dx / this.cam.zoom;
+          const ny = this.camStart.y - dy / this.cam.zoom;
+          this.cam.x = nx;
+          this.cam.y = ny;
+          this.targetCam.x = nx;
+          this.targetCam.y = ny;
+          this.clampCamera(this.cam);
+          this.clampCamera(this.targetCam);
+          if (this.callbacks.onHover) this.callbacks.onHover(null, 0, 0);
+          return;
+        }
+
+        const hit = this._hitTest(sx, sy);
+        const prevId = this.hoveredSpot ? this.hoveredSpot.id : null;
+        const nextId = hit ? hit.id : null;
+        if (nextId && nextId !== prevId && ns.sfx) {
+          ns.sfx.playHover();
+        }
+        this.hoveredSpot = hit;
+        this.canvas.classList.toggle('pointer', Boolean(hit));
+        if (this.callbacks.onHover) {
+          if (hit) {
+            const pt = this.worldToScreen(hit.x, hit.y - (hit.type === 'food-truck' ? 36 : 44));
+            this.callbacks.onHover(hit, pt.x, pt.y);
+          } else {
+            this.callbacks.onHover(null, 0, 0);
+          }
+        }
+      });
+
+      this.canvas.addEventListener('pointerup', (e) => {
+        if (!this.isDragging) return;
+        this.isDragging = false;
+        this.canvas.releasePointerCapture(e.pointerId);
+
+        if (!this.dragMoved) {
+          const rect = this.canvas.getBoundingClientRect();
+          const hit = this._hitTest(e.clientX - rect.left, e.clientY - rect.top);
+          if (hit && this.callbacks.onSelectSpot) {
+            this.hoveredSpot = null;
+            if (this.callbacks.onHover) this.callbacks.onHover(null, 0, 0);
+            this.callbacks.onSelectSpot(hit);
+          }
+        }
+      });
+
+      this.canvas.addEventListener('pointerleave', () => {
+        this.hoveredSpot = null;
+        this.canvas.classList.remove('pointer');
+        if (this.callbacks.onHover) this.callbacks.onHover(null, 0, 0);
+      });
+
+      this.canvas.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          const rect = this.canvas.getBoundingClientRect();
+          const sx = e.clientX - rect.left;
+          const sy = e.clientY - rect.top;
+          const factor = e.deltaY < 0 ? 1.15 : 0.87;
+          this.zoomBy(factor, sx, sy);
+        },
+        { passive: false }
+      );
+    }
+
+    _loop(now) {
+      const dt = Math.min(0.05, (now - this.lastFrame) / 1000);
+      this.lastFrame = now;
+
+      // Smooth camera interpolation
+      const ease = 1 - Math.exp(-10 * dt);
+      const prevZoom = this.cam.zoom;
+      this.cam.x += (this.targetCam.x - this.cam.x) * ease;
+      this.cam.y += (this.targetCam.y - this.cam.y) * ease;
+      this.cam.zoom += (this.targetCam.zoom - this.cam.zoom) * ease;
+      if (Math.abs(this.cam.zoom - prevZoom) > 0.002 && this.callbacks.onZoomChange) {
+        this.callbacks.onZoomChange(this.cam.zoom);
+      }
+
+      // Advance clouds, desert hawks & Main St Moab Jeeps
+      for (const cl of this.clouds) {
+        cl.x += cl.speed * dt;
+        if (cl.x > ns.WORLD.width + 200) cl.x = -200;
+      }
+      for (const b of this.birds) {
+        if (b.mode === 'circle') {
+          b.phase += b.speed * dt;
+          b.x = b.cx + Math.cos(b.phase) * b.rx;
+          b.y = b.cy + Math.sin(b.phase) * b.ry;
+        } else {
+          b.x += b.speed * dt;
+          b.y += Math.sin(now * 0.0014 + b.phase) * 9 * dt;
+          if (b.x > ns.WORLD.width + 80) b.x = -80;
+        }
+      }
+      for (const car of this.cruisers) {
+        car.y += car.dir * car.speed * dt;
+        if (car.y > 2300) car.y = 580;
+        if (car.y < 580) car.y = 2300;
+      }
+
+      this._render(now / 1000);
+      requestAnimationFrame(this._loop);
+    }
+
+    _render(t) {
+      const ctx = this.ctx;
+      const preset = ns.TIME_PRESETS[this.timeOfDay] || ns.TIME_PRESETS.noon;
+      const lightsOn = preset.lightsOn;
+
+      ctx.save();
+      ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+
+      // Outer canyon void background
+      ctx.fillStyle = this.timeOfDay === 'night' ? '#1c1426' : '#592316';
+      ctx.fillRect(0, 0, this.viewW, this.viewH);
+
+      // Apply camera transform
+      ctx.translate(this.viewW / 2, this.viewH / 2);
+      ctx.scale(this.cam.zoom, this.cam.zoom);
+      ctx.translate(-this.cam.x, -this.cam.y);
+
+      // 1. Pre-rendered Moab Valley Pixel Terrain
+      ctx.drawImage(this.terrainCanvas, 0, 0);
+
+      // 2. Animated Water Sparkles (Colorado River & Mill Creek — strictly clipped inside world bounds!)
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, ns.WORLD.width, ns.WORLD.height);
+      ctx.clip();
+      this._drawWaterSparkles(ctx, t);
+      ctx.restore();
+
+      // 2b. Tiny 16-Bit Moab Jeeps & Camper Vans cruising Main St!
+      for (const car of this.cruisers) {
+        S.drawPixelVehicle(ctx, car.laneX, car.y, car.color, true, car.dir);
+      }
+
+      // 2b2. Living 16-Bit Moab Townsfolk, Park Visitors, Ballplayers & Mountain Bikers!
+      for (const p of this.people) {
+        const dist = Math.hypot(p.x2 - p.x1, p.y2 - p.y1) || 1;
+        const cycle = (t * p.speed) / dist + p.phase;
+        const tri = 1 - Math.abs(((cycle % 2) + 2) % 2 - 1); // smooth 0 -> 1 -> 0 ping-pong walk
+        const px = p.x1 + (p.x2 - p.x1) * tri;
+        const py = p.y1 + (p.y2 - p.y1) * tri;
+        S.drawPixelPerson(ctx, px, py, p, t);
+      }
+      for (const cyc of this.cyclists) {
+        const raw = ((t * cyc.speed + cyc.phase) % 2 + 2) % 2;
+        const goingForward = raw < 1;
+        const u = goingForward ? raw : 2 - raw;
+        const pos = ns.Terrain.sampleSpline(cyc.path, Math.max(0.01, Math.min(0.99, u)));
+        const dx = goingForward ? pos.tx : -pos.tx;
+        S.drawPixelCyclist(ctx, pos.x, pos.y, { ...cyc, dir: dx >= 0 ? 1 : -1 }, t);
+      }
+
+      // 2c. Vintage Downtown Streetlamps (poles)
+      const lamps = ns.STREETLAMP_POINTS || [];
+      for (const [lx, ly] of lamps) {
+        S.drawStreetlamp(ctx, lx, ly, lightsOn);
+      }
+
+      // 3. Sorted Buildings & Food Trucks (back-to-front by Y)
+      const sorted = [...this.spots].sort((a, b) => a.y - b.y);
+      for (const spot of sorted) {
+        const isMatch = this.matchingIds.has(spot.id);
+        const isHovered = this.hoveredSpot && this.hoveredSpot.id === spot.id;
+        const isSelected = this.selectedSpotId === spot.id;
+        const isFav = this.favoriteIds.has(spot.id);
+
+        ctx.save();
+        if (this.hasActiveFilter && !isMatch) {
+          ctx.globalAlpha = 0.28;
+        }
+
+        // Hover / selected golden glow ring on ground
+        if (isHovered || isSelected) {
+          const pulse = 1 + Math.sin(t * 6) * 0.06;
+          ctx.save();
+          ctx.translate(spot.x, spot.y + 8);
+          ctx.scale(pulse, pulse);
+          ctx.fillStyle = 'rgba(255, 224, 102, 0.36)';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 44, 22, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#ffd966';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const sprite = S.getSpotSprite(spot, lightsOn);
+        const bounceY = isHovered ? Math.sin(t * 8) * 2.5 - 2 : 0;
+        ctx.drawImage(sprite, Math.round(spot.x - 52), Math.round(spot.y - 58 + bounceY));
+
+        // Bouncing golden Stardew indicator arrow if filtered match or hovered
+        if ((this.hasActiveFilter && isMatch) || isHovered) {
+          const ay = spot.y - (spot.type === 'food-truck' ? 52 : 62) + Math.sin(t * 7 + spot.x) * 3;
+          this._drawGoldenArrow(ctx, spot.x, ay);
+        }
+
+        // Saved heart badge on top-right of building
+        if (isFav) {
+          this._drawPixelHeart(ctx, spot.x + 28, spot.y - 36);
+        }
+
+        ctx.restore();
+      }
+
+      // 4. Twinkling Food Truck Park String Lights
+      this._drawFoodTruckStringLights(ctx, t, lightsOn);
+
+      // 5. Chimney & Smoker Woodsmoke Wisps
+      this._drawChimneySmoke(ctx, t);
+
+      // 6. Layered 16-Bit Pixel Clouds (soft ground shadow + fluffy drifting desert clouds) & Soaring Canyon Hawks
+      for (const cl of this.clouds) {
+        const cx = Math.round(cl.x);
+        const cy = Math.round(cl.y);
+        // Ground shadow
+        ctx.fillStyle = this.timeOfDay === 'night' ? 'rgba(10, 12, 26, 0.16)' : 'rgba(92, 40, 22, 0.08)';
+        ctx.fillRect(cx + 12, cy + 24, cl.w, 26);
+        ctx.fillRect(cx + 28, cy + 14, cl.w - 32, 12);
+        // Fluffy sunlit pixel cloud above (subtle translucent so it never obscures labels!)
+        ctx.fillStyle = this.timeOfDay === 'sunset'
+          ? 'rgba(255, 208, 168, 0.22)'
+          : this.timeOfDay === 'night'
+            ? 'rgba(120, 130, 180, 0.10)'
+            : 'rgba(255, 250, 238, 0.24)';
+        ctx.fillRect(cx, cy, cl.w, 22);
+        ctx.fillRect(cx + 16, cy - 12, cl.w - 34, 14);
+        ctx.fillRect(cx + 34, cy - 18, cl.w - 72, 8);
+      }
+
+      // Multi-species animated Moab birds (soaring canyon hawks, wetlands waterfowl & town songbirds!)
+      const isNight = this.timeOfDay === 'night';
+      for (const b of this.birds) {
+        S.drawPixelBird(ctx, b.x, b.y, b, t, isNight);
+      }
+
+      // 7. Time-of-Day Atmospheric Grading + Warm Streetlamp Light Pools!
+      if (preset.tint !== 'rgba(255, 255, 255, 0)') {
+        ctx.save();
+        ctx.fillStyle = preset.tint;
+        ctx.fillRect(0, 0, ns.WORLD.width, ns.WORLD.height);
+        if (preset.warmGlow) {
+          ctx.fillStyle = preset.warmGlow;
+          ctx.fillRect(0, 0, ns.WORLD.width, ns.WORLD.height);
+        }
+        ctx.restore();
+      }
+
+      if (lightsOn) {
+        ctx.save();
+        for (const [lx, ly] of lamps) {
+          const glow = 0.85 + 0.15 * Math.sin(t * 4 + lx);
+          const grad = ctx.createRadialGradient(lx, ly - 14, 2, lx, ly - 14, 34);
+          grad.addColorStop(0, `rgba(255, 232, 130, ${(0.42 * glow).toFixed(2)})`);
+          grad.addColorStop(1, 'rgba(255, 190, 75, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(lx, ly - 14, 34, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Twinkling Desert Stars on Northern Sky at Night
+      if (preset.stars) {
+        for (const st of this.stars) {
+          const alpha = 0.4 + 0.6 * Math.abs(Math.sin(t * 2 + st.phase));
+          ctx.fillStyle = `rgba(255, 248, 200, ${alpha.toFixed(2)})`;
+          ctx.fillRect(st.x, st.y, 3, 3);
+        }
+      }
+
+      // 8. Crisp Spot Nameplates (drawn ABOVE time tint so text always stays ultra-readable!)
+      this._drawSpotLabels(ctx, sorted);
+
+      ctx.restore();
+
+      // 9. Screen-Space 16-Bit RPG Compass Rose (top-left below brand panel)
+      this._drawCompassRose(ctx);
+    }
+
+    _drawCompassRose(ctx) {
+      const cx = 42;
+      const cy = this.viewH - 96;
+      ctx.save();
+      ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      // Wooden compass medallion
+      ctx.fillStyle = 'rgba(43, 22, 12, 0.45)';
+      ctx.beginPath();
+      ctx.arc(cx + 2, cy + 3, 24, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#5c311b';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#2b160c';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = '#f5e2ba';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cardinal pixel arrows
+      // North (crimson)
+      ctx.fillStyle = '#c83e2b';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 15);
+      ctx.lineTo(cx + 5, cy);
+      ctx.lineTo(cx - 5, cy);
+      ctx.closePath();
+      ctx.fill();
+      // South (dark wood)
+      ctx.fillStyle = '#6e4326';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + 15);
+      ctx.lineTo(cx + 5, cy);
+      ctx.lineTo(cx - 5, cy);
+      ctx.closePath();
+      ctx.fill();
+      // East / West
+      ctx.fillStyle = '#9c6234';
+      ctx.beginPath();
+      ctx.moveTo(cx + 13, cy);
+      ctx.lineTo(cx, cy - 4);
+      ctx.lineTo(cx, cy + 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx - 13, cy);
+      ctx.lineTo(cx, cy - 4);
+      ctx.lineTo(cx, cy + 4);
+      ctx.closePath();
+      ctx.fill();
+      // Center brass pin
+      ctx.fillStyle = '#f0b429';
+      ctx.fillRect(cx - 2, cy - 2, 4, 4);
+
+      ctx.font = 'bold 9px "Silkscreen", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fff4d6';
+      ctx.fillText('N', cx, cy - 29);
+      ctx.restore();
+    }
+
+    _drawFlowingCurrent(ctx, pts, t, cfg) {
+      if (!pts || pts.length < 2) return;
+      const sampler = ns.Terrain.sampleSpline;
+      const isOverBridge = (x, y) =>
+        (cfg.bridges || []).some(([bx, by, hw, hh]) => Math.abs(x - bx) < hw && Math.abs(y - by) < hh);
+
+      // Select time-of-day shimmer colors (golden sunset reflections / moonlit silver at night!)
+      const ribbonCol =
+        this.timeOfDay === 'sunset'
+          ? 'rgba(255, 206, 140, 0.45)'
+          : this.timeOfDay === 'night'
+            ? 'rgba(130, 195, 235, 0.34)'
+            : 'rgba(135, 224, 240, 0.48)';
+      const crestCol =
+        this.timeOfDay === 'sunset'
+          ? 'rgba(255, 238, 195, 0.80)'
+          : this.timeOfDay === 'night'
+            ? 'rgba(205, 232, 255, 0.58)'
+            : 'rgba(235, 252, 255, 0.84)';
+
+      // 1. Continuous flowing undulating current ribbons following the spline curvature!
+      for (let lane = 0; lane < cfg.lanes; lane++) {
+        const laneFrac = cfg.lanes === 1 ? 0 : (lane / (cfg.lanes - 1) - 0.5) * 2; // -1..+1
+        const laneSpeed = cfg.speed * (1 - Math.abs(laneFrac) * 0.25); // center flows faster than banks!
+        const streakCount = cfg.streaks;
+
+        for (let s = 0; s < streakCount; s++) {
+          const headU = ((s / streakCount) + lane * 0.31 + t * laneSpeed) % 1;
+          const segLen = cfg.streakLen;
+          const subSteps = 5;
+
+          ctx.strokeStyle = lane % 2 === 0 ? ribbonCol : crestCol;
+          ctx.lineWidth = lane % 2 === 0 ? cfg.lineW : Math.max(1.5, cfg.lineW - 0.8);
+          ctx.lineCap = 'square';
+          ctx.beginPath();
+          let started = false;
+
+          for (let k = 0; k <= subSteps; k++) {
+            const u = headU - (k / subSteps) * segLen;
+            if (u < 0.004 || u > 0.996) continue;
+            const p = sampler(pts, u);
+            if (isOverBridge(p.x, p.y)) {
+              started = false;
+              continue;
+            }
+            const wiggle = Math.sin(u * 65 - t * 4.2 + lane * 2.1 + s) * (cfg.spread * 0.24);
+            const off = laneFrac * cfg.spread + wiggle;
+            const px = Math.round((p.x + p.nx * off) / 2) * 2;
+            const py = Math.round((p.y + p.ny * off) / 2) * 2;
+            if (!started) {
+              ctx.moveTo(px, py);
+              started = true;
+            } else {
+              ctx.lineTo(px, py);
+            }
+          }
+          ctx.stroke();
+        }
+      }
+
+      // 2. Twinkling sun/moon water sparkles riding the current
+      ctx.fillStyle = crestCol;
+      for (let i = 0; i < cfg.sparkles; i++) {
+        const u = ((i / cfg.sparkles) + t * cfg.speed * 1.15) % 1;
+        const p = sampler(pts, u);
+        if (isOverBridge(p.x, p.y)) continue;
+        const off = Math.sin(i * 4.7 + t * 2) * cfg.spread * 0.85;
+        const pulse = 0.5 + 0.5 * Math.sin(t * 6 + i * 2.3);
+        if (pulse < 0.35) continue;
+        const sx = Math.round((p.x + p.nx * off) / 2) * 2;
+        const sy = Math.round((p.y + p.ny * off) / 2) * 2;
+        ctx.fillRect(sx - 2, sy - 1, pulse > 0.78 ? 6 : 4, 2);
+      }
+    }
+
+    _drawRiverRaft(ctx, pts, u, color, t) {
+      const p = ns.Terrain.sampleSpline(pts, u);
+      // Tuck cleanly underneath the US-191 Colorado River bridge deck!
+      if (Math.abs(p.x - 485) < 38 && Math.abs(p.y - 175) < 44) return;
+      const bob = Math.sin(t * 4.5 + u * 20) * 1.5;
+      const angle = Math.atan2(p.ty, p.tx);
+      ctx.save();
+      ctx.translate(Math.round(p.x + p.nx * bob), Math.round(p.y + p.ny * bob));
+      ctx.rotate(angle);
+      // Wake foam trail behind raft
+      ctx.fillStyle = 'rgba(230, 250, 255, 0.72)';
+      ctx.fillRect(-16, -3, 5, 2);
+      ctx.fillRect(-16, 1, 5, 2);
+      ctx.fillRect(-20, -1, 4, 2);
+      // 16-bit Moab river raft!
+      S.outlineRect(ctx, -9, -5, 18, 10, color, P.outline);
+      S.rect(ctx, -5, -3, 10, 6, '#3b2416');
+      // Tiny paddlers + oars
+      S.rect(ctx, -3, -2, 3, 4, '#ffe599');
+      S.rect(ctx, 2, -2, 3, 4, '#fff4d6');
+      const stroke = Math.sin(t * 6 + u * 10) * 2;
+      S.rect(ctx, -1 + stroke, -8, 2, 4, '#f2e0c4');
+      S.rect(ctx, -1 - stroke, 4, 2, 4, '#f2e0c4');
+      ctx.restore();
+    }
+
+    _drawWaterSparkles(ctx, t) {
+      // 1. Colorado River flowing current ribbons + eddies around river boulders + tiny Moab river rafts!
+      const rPts = ns.RIVER_POINTS || [];
+      const riverBridges = [[485, 174, 48, 56]];
+      this._drawFlowingCurrent(ctx, rPts, t, {
+        lanes: 3,
+        streaks: 22,
+        streakLen: 0.024,
+        speed: 0.015,
+        spread: 14,
+        lineW: 2.6,
+        sparkles: 34,
+        bridges: riverBridges,
+      });
+
+      // Bubbling white-water eddy foam around river boulders!
+      const boulders = ns.RIVER_BOULDERS || [];
+      ctx.fillStyle = 'rgba(235, 252, 255, 0.78)';
+      boulders.forEach((rb, idx) => {
+        const pulse = Math.round(Math.sin(t * 5 + idx * 1.9) * 2);
+        ctx.fillRect(rb.x - 9 + pulse, rb.y - 5, 4, 2);
+        ctx.fillRect(rb.x - 12 - pulse, rb.y + 3, 6, 2);
+        ctx.fillRect(rb.x + 6, rb.y - 2 + pulse, 4, 2);
+      });
+
+      // Two cute 16-bit Moab river rafts drifting smoothly down the Colorado River!
+      if (rPts.length > 1) {
+        const raft1U = (t * 0.0085 + 0.14) % 0.88 + 0.04;
+        const raft2U = (t * 0.0075 + 0.58) % 0.88 + 0.04;
+        this._drawRiverRaft(ctx, rPts, raft1U, '#e63946', t);
+        this._drawRiverRaft(ctx, rPts, raft2U, '#f4a236', t);
+      }
+
+      // 2. Mill Creek lively mountain-stream current + downstream bridge ripples!
+      const cPts = ns.CREEK_POINTS || [];
+      const creekBridges = [
+        [960, 2010, 44, 30],
+        [1285, 2205, 28, 18],
+        [1488, 2335, 42, 30],
+        [1675, 2425, 28, 30],
+      ];
+      this._drawFlowingCurrent(ctx, cPts, t, {
+        lanes: 2,
+        streaks: 18,
+        streakLen: 0.03,
+        speed: 0.024,
+        spread: 5.5,
+        lineW: 2.2,
+        sparkles: 22,
+        bridges: creekBridges,
+      });
+
+      // 3. Pack Creek gentle flowing stream joining Mill Creek!
+      const pPts = ns.PACK_POINTS || [];
+      this._drawFlowingCurrent(ctx, pPts, t, {
+        lanes: 1,
+        streaks: 12,
+        streakLen: 0.036,
+        speed: 0.02,
+        spread: 2.5,
+        lineW: 2,
+        sparkles: 12,
+        bridges: [
+          [1125, 2655, 62, 48], // US-191 / Kane Creek Blvd crossing
+          [855, 2530, 44, 34],  // Kane Creek Blvd crossing
+          [572, 2205, 36, 26],  // W 200 S crossing
+          [525, 2345, 36, 30],
+          [1495, 3060, 38, 28], // S Mill Creek Dr south crossing
+          [1595, 3395, 36, 26], // Spanish Trail Rd crossing
+        ],
+      });
+    }
+
+    _drawFoodTruckStringLights(ctx, t, lightsOn) {
+      const fp = ns.LANDMARKS.foodTruckPark;
+      const xL = fp.x + 94;
+      const xR = fp.x + 264;
+      const yT = fp.y + 100;
+      const yB = fp.y + 198;
+      const posts = [
+        [xL, yT], [xR, yT], [xL, yB], [xR, yB],
+      ];
+      // Cute wooden light posts at the 4 corners of the picnic lawn
+      for (const [px, py] of posts) {
+        S.rect(ctx, px - 2, py - 10, 4, 14, '#5c311b');
+        S.rect(ctx, px - 3, py - 11, 6, 3, '#dda059');
+      }
+
+      const lines = [
+        [xL, yT - 8, xR, yT - 8],
+        [xL, yB - 8, xR, yB - 8],
+      ];
+      ctx.strokeStyle = lightsOn ? 'rgba(59, 31, 18, 0.7)' : 'rgba(92, 49, 27, 0.45)';
+      ctx.lineWidth = 1.5;
+      for (const [x1, y1, x2, y2] of lines) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.quadraticCurveTo((x1 + x2) / 2, (y1 + y2) / 2 + 10, x2, y2);
+        ctx.stroke();
+
+        const bulbs = 7;
+        for (let b = 1; b < bulbs; b++) {
+          const u = b / bulbs;
+          const bx = x1 + (x2 - x1) * u;
+          const by = y1 + (y2 - y1) * u + Math.sin(u * Math.PI) * 6;
+          if (lightsOn) {
+            const glow = 0.75 + 0.25 * Math.sin(t * 5 + b * 1.4);
+            ctx.fillStyle = `rgba(255, 224, 115, ${(0.30 * glow).toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(bx, by, 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fff5b8';
+            ctx.fillRect(Math.round(bx - 2), Math.round(by - 2), 4, 4);
+          } else {
+            ctx.fillStyle = '#fff0c2';
+            ctx.fillRect(Math.round(bx - 1.5), Math.round(by - 1.5), 3, 3);
+          }
+        }
+      }
+    }
+
+    _drawChimneySmoke(ctx, t) {
+      for (let i = 0; i < this.smokeSources.length; i++) {
+        const src = this.smokeSources[i];
+        for (let p = 0; p < 3; p++) {
+          const cycle = (t * 0.45 + p * 0.33 + i * 0.2) % 1;
+          const px = src.x + Math.sin(cycle * 5 + i) * 5 + cycle * 6;
+          const py = src.y - cycle * 26;
+          const size = 4 + cycle * 6;
+          const alpha = (1 - cycle) * 0.48;
+          ctx.fillStyle = `rgba(246, 236, 222, ${alpha.toFixed(2)})`;
+          ctx.fillRect(Math.round(px - size / 2), Math.round(py - size / 2), Math.round(size), Math.round(size));
+        }
+      }
+    }
+
+    _drawGoldenArrow(ctx, x, y) {
+      const rx = Math.round(x);
+      const ry = Math.round(y);
+      S.rect(ctx, rx - 7, ry - 9, 14, 5, P.outline);
+      S.rect(ctx, rx - 5, ry - 7, 10, 3, '#ffd94a');
+      S.rect(ctx, rx - 5, ry - 4, 10, 4, P.outline);
+      S.rect(ctx, rx - 3, ry - 4, 6, 3, '#f0b429');
+      S.rect(ctx, rx - 2, ry, 4, 3, P.outline);
+    }
+
+    _drawPixelHeart(ctx, x, y) {
+      const rx = Math.round(x);
+      const ry = Math.round(y);
+      S.rect(ctx, rx - 6, ry - 5, 12, 10, P.outline);
+      S.rect(ctx, rx - 4, ry - 4, 3, 3, '#e63946');
+      S.rect(ctx, rx + 1, ry - 4, 3, 3, '#e63946');
+      S.rect(ctx, rx - 4, ry - 1, 8, 3, '#e63946');
+      S.rect(ctx, rx - 2, ry + 2, 4, 2, '#e63946');
+    }
+
+    _drawSpotLabels(ctx, sorted) {
+      const showAllLabels = this.cam.zoom >= 0.72;
+      ctx.font = 'bold 9.5px "Nunito", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      for (const spot of sorted) {
+        const isMatch = this.matchingIds.has(spot.id);
+        const isHovered = this.hoveredSpot && this.hoveredSpot.id === spot.id;
+        const isSelected = this.selectedSpotId === spot.id;
+
+        if (this.hasActiveFilter && !isMatch && !isHovered) continue;
+        if (!showAllLabels && !isHovered && !isSelected && !(this.hasActiveFilter && isMatch)) {
+          // Still show labels for iconic anchors at zoomed-out view? Let's show clean tiny labels for all if zoom >= 0.62
+          if (this.cam.zoom < 0.6) continue;
+        }
+
+        const shortMap = {
+          'Sultan Mediterranean Grill': 'Sultan Grill',
+          'Trailhead Public House & Eatery': 'Trailhead Pub',
+          'Zax Restaurant & Watering Hole': 'Zax Restaurant',
+          'Spitfire Smokehouse + Taps': 'Spitfire BBQ',
+          'Red Rock Bakery & Cafe': 'Red Rock Bakery',
+          'Red Wok Chinese Express': 'Red Wok',
+          'Big Don’s Pizza & Pasta': 'Big Don’s Pizza',
+          'Proper Brewing & Burger Co.': 'Proper Brewing',
+          'The Broken Oar Restaurant': 'The Broken Oar',
+          'Sweet Cravings Bakery + Bistro': 'Sweet Cravings',
+          'MOYO - Moab Frozen Yogurt': 'MOYO FroYo',
+          'Elsie’s Cafe (Old World Delights)': 'Elsie’s Cafe',
+          'Dos Más Café & Desert Tropics': 'Dos Más Café',
+          'Dewey’s Restaurant & Bar': 'Dewey’s Grill',
+          'Bonjour Bakery & Café': 'Bonjour Bakery',
+          'World Famous Woody’s Tavern': 'Woody’s Tavern',
+          'Cactus Jack’s Moab': 'Cactus Jack’s',
+          'Giliberto’s Mexican Taco Shop': 'Giliberto’s',
+          'Moab Canyon Pizza Co.': 'Canyon Pizza Co.',
+          'Indo Grill Indian Cuisine': 'Indo Grill',
+          'Wicked Brew Espresso Drive-Thru': 'Wicked Brew',
+          'La Dueña Mexican Kitchen': 'La Dueña',
+          'La Preferida (Tacos Y Birria)': 'La Preferida',
+          'Tey’s Homemade Mexican Food': 'Tey’s Mexican',
+          'El Charro Loco Food Truck': 'El Charro Loco',
+          'Josie Wyatt’s Grille': 'Josie Wyatt’s',
+          'Moab Coffee Roasters': 'Moab Coffee',
+          'Grand County Courthouse': 'Courthouse',
+          'Moab City Hall & Police Dept': 'City Hall',
+          'Grand County Public Library': 'Public Library',
+          'Moab Post Office (USPS)': 'Post Office',
+          'Moab Information Center': 'Info Center',
+          'Grand County Sheriff’s Office': 'Sheriff',
+          'Moab Valley Fire Department': 'Fire Station 1',
+          'Moab Rec & Aquatic Center': 'Aquatic Center',
+          'Grand County EMS': 'County EMS',
+          'Moab Regional Hospital': 'Moab Hospital',
+          'Old Spanish Trail Arena': 'Spanish Trail Arena',
+          'Susie’s Branding Iron Restaurant': 'Susie’s Branding Iron',
+          'Arches National Park Entrance': 'Arches NP Gate',
+          'Lions Park & Riverway Hub': 'Lions Park',
+          'Grandstaff Canyon (Morning Glory Arch)': 'Grandstaff Trail',
+          'Corona Arch & Potash Rd Petroglyphs': 'Corona Arch Trail',
+          'Scott M. Matheson Wetlands Preserve': 'Matheson Wetlands',
+          'Swanny City Park & Skatepark': 'Swanny Park',
+          'Center Street Ballparks (4-Plex)': 'Center St Ballparks',
+          'Slickrock Bike Trail & Sand Flats': 'Slickrock Trail',
+          'Mill Creek Waterfall & Swimming Hole': 'Mill Creek Falls',
+          'Kane Creek & Amasa Back Trailhead': 'Kane Creek Trail',
+          'Moab Golf Club': 'Moab Golf Club',
+          'Canyonlands Jeep & Car Rentals': 'Canyonlands Jeep',
+          'Poison Spider Bicycles': 'Poison Spider Bikes',
+          'Moonflower Community Co-op': 'Moonflower Co-op',
+          'Moab Arts & Rec Center (MARC)': 'Moab Arts (MARC)',
+          'Downtown Free Parking & EV Hub': 'Free Parking & EV',
+          'Moab Adventure Center': 'Adventure Center',
+          'City Market Grocery & Pharmacy': 'City Market',
+          'Gearheads Outdoor Store': 'Gearheads (Water)',
+          'Sun Outdoors Moab Downtown': 'Sun Outdoors RV',
+          'Chile Pepper Bike Shop': 'Chile Pepper Bikes',
+          'Moab Rim Campark': 'Moab Rim Campark',
+        };
+        const displayName = shortMap[spot.name] || spot.name;
+        const label = displayName.length > 19 ? displayName.slice(0, 17) + '…' : displayName;
+        const ly = spot.y + (spot.type === 'food-truck' || spot.type === 'trail' ? 25 : 31);
+        const tw = ctx.measureText(label).width;
+        const pw = tw + 12;
+        const ph = 16;
+
+        ctx.fillStyle = isHovered || isSelected
+          ? '#8c341d'
+          : spot.type === 'civic'
+            ? 'rgba(30, 56, 86, 0.90)'
+            : spot.type === 'trail'
+              ? 'rgba(34, 74, 40, 0.90)'
+              : spot.type === 'essential'
+                ? 'rgba(24, 76, 88, 0.90)'
+                : spot.type === 'food-truck'
+                  ? 'rgba(59, 31, 18, 0.90)'
+                  : 'rgba(46, 24, 14, 0.86)';
+        ctx.fillRect(Math.round(spot.x - pw / 2), Math.round(ly - ph / 2), Math.round(pw), ph);
+
+        ctx.strokeStyle = isHovered || isSelected
+          ? '#ffd966'
+          : spot.type === 'civic'
+            ? '#7cb5e8'
+            : spot.type === 'trail'
+              ? '#85d68a'
+              : spot.type === 'essential'
+                ? '#6fd1e0'
+                : spot.type === 'food-truck'
+                  ? '#f0b429'
+                  : '#c98e54';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(Math.round(spot.x - pw / 2), Math.round(ly - ph / 2), Math.round(pw), ph);
+
+        ctx.fillStyle = isHovered || isSelected ? '#fff7d6' : '#f7ecd0';
+        ctx.fillText(label, Math.round(spot.x), Math.round(ly + 0.5));
+      }
+    }
+  }
+
+  ns.MoabMapEngine = MoabMapEngine;
+})(window.MoabMap);

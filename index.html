@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moab Valley — Interactive 16-Bit Visitor Atlas (Food, Trails, Parks &amp; Essentials)</title>
+  <meta name="description" content="Explore Moab, Utah &amp; Spanish Valley in 16-bit pixel art: 100 interactive spots including restaurants, food trucks, Arches &amp; Slickrock trails, gear shops, free water, hospital, and trip itineraries." />
+  <meta property="og:title" content="Moab Valley — Interactive 16-Bit Visitor Atlas" />
+  <meta property="og:description" content="100 interactive Moab &amp; Spanish Valley restaurants, food trucks, trails, parks, free water, bike shops, hospital, and local visitor tips." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%233b1f12'/%3E%3Crect x='3' y='3' width='26' height='11' fill='%235da9e9'/%3E%3Crect x='3' y='14' width='26' height='5' fill='%23f4a261'/%3E%3Crect x='3' y='19' width='26' height='10' fill='%23c85232'/%3E%3Cpath d='M8 26 V14 A8 8 0 0 1 24 14 V26 H19 V15 A3 3 0 0 0 13 15 V26 Z' fill='%237d2c1b'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/stardew.css?v=27" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Full-viewport Pixel-Art Canvas -->
+    <div id="map-stage" class="map-stage">
+      <canvas id="moab-canvas" aria-label="Interactive 16-bit pixel-art visitor atlas of Moab, Utah and Spanish Valley"></canvas>
+
+      <!-- Floating Hover Tooltip -->
+      <div id="hover-tooltip" class="hover-tooltip hidden" role="status" aria-live="polite"></div>
+
+      <!-- Top Stardew HUD Bar -->
+      <header class="top-hud">
+        <div class="wood-panel brand-panel">
+          <div class="brand-emblem" aria-hidden="true"></div>
+          <div class="brand-text">
+            <h1 class="pixel-title">MOAB VALLEY</h1>
+            <p class="brand-sub">Utah Visitor Atlas</p>
+          </div>
+          <button id="visitor-guide-btn" class="pixel-btn sm guide-pill-btn" title="Moab Visitor Guide, Parks, Safety &amp; Day Plans">
+            &#129517; Plan
+          </button>
+        </div>
+
+        <div class="wood-panel controls-panel">
+          <div class="search-row">
+            <div class="search-wrap">
+              <span class="search-icon" aria-hidden="true">&#128269;</span>
+              <input
+                id="search-input"
+                type="search"
+                class="pixel-input"
+                placeholder="Search food, trails, water, hospital..."
+                autocomplete="off"
+              />
+              <button id="clear-search-btn" class="clear-btn hidden" title="Clear search" aria-label="Clear search">&times;</button>
+            </div>
+
+            <div class="type-toggle" role="group" aria-label="Filter by spot type">
+              <button class="pixel-btn active" data-type="all">All <span id="count-all" class="count-pill">100</span></button>
+              <button class="pixel-btn" data-type="restaurant">Food <span id="count-rest" class="count-pill">50</span></button>
+              <button class="pixel-btn" data-type="food-truck">Trucks <span id="count-truck" class="count-pill">16</span></button>
+              <button class="pixel-btn" data-type="trail">Trails <span id="count-trail" class="count-pill">11</span></button>
+              <button class="pixel-btn" data-type="essential">Gear <span id="count-essential" class="count-pill">11</span></button>
+              <button class="pixel-btn" data-type="civic">Civic <span id="count-civic" class="count-pill">12</span></button>
+            </div>
+
+            <button id="favorites-filter-btn" class="pixel-btn heart-filter-btn" title="Show only saved favorites">
+              <span class="heart-glyph">&#9829;</span> <span id="fav-count">0</span>
+            </button>
+
+            <button id="directory-toggle-btn" class="pixel-btn" title="Toggle full spot list">
+              &#9776; List
+            </button>
+          </div>
+
+          <div id="category-bar" class="category-bar" role="group" aria-label="Filter by category"></div>
+        </div>
+
+        <div class="wood-panel time-panel" role="group" aria-label="Time of day lighting and sound">
+          <button class="time-btn" data-time="morning" title="Morning Light">&#9788;</button>
+          <button class="time-btn active" data-time="noon" title="High Noon">&#9728;</button>
+          <button class="time-btn" data-time="sunset" title="Moab Sunset">&#127749;</button>
+          <button class="time-btn" data-time="night" title="Starry Night">&#9790;</button>
+          <span class="time-divider" aria-hidden="true"></span>
+          <button id="sound-toggle-btn" class="time-btn sound-btn active" title="Toggle sound effects" aria-label="Toggle sound effects">&#128266;</button>
+        </div>
+      </header>
+
+      <!-- Collapsible Directory Drawer -->
+      <aside id="directory-drawer" class="wood-panel directory-drawer collapsed" aria-label="Moab Directory">
+        <div class="drawer-header">
+          <div>
+            <h2 class="pixel-heading">MOAB DIRECTORY</h2>
+            <p id="directory-summary" class="drawer-sub">Showing 100 spots in Moab</p>
+          </div>
+          <button id="close-directory-btn" class="pixel-icon-btn" aria-label="Close directory">&times;</button>
+        </div>
+        <div id="directory-list" class="directory-list"></div>
+      </aside>
+
+      <!-- Bottom Quick-Jump + Zoom Controls -->
+      <footer class="bottom-hud">
+        <div class="wood-panel quick-jump-panel" role="group" aria-label="Quick jump to Moab areas">
+          <span class="jump-label">JUMP:</span>
+          <button class="pixel-btn sm active" data-jump="overview">Full Valley</button>
+          <button class="pixel-btn sm truck-highlight" data-jump="food-truck-park">&#128666; Food Truck Park</button>
+          <button class="pixel-btn sm" data-jump="downtown">Downtown Main</button>
+          <button class="pixel-btn sm" data-jump="north">North &amp; Cliffs</button>
+          <button class="pixel-btn sm" data-jump="south">Mill Creek &amp; South</button>
+          <button class="pixel-btn sm" data-jump="spanish-valley">Spanish Valley</button>
+        </div>
+
+        <div class="hud-right-stack">
+          <div class="wood-panel legend-chip">
+            <span class="legend-dot rest"></span><span>Food</span>
+            <span class="legend-dot truck"></span><span>Truck</span>
+            <span class="legend-dot trail"></span><span>Trail</span>
+            <span class="legend-dot essential"></span><span>Gear</span>
+            <span class="legend-dot civic"></span><span>Civic</span>
+          </div>
+
+          <div class="wood-panel zoom-panel">
+            <button id="zoom-out-btn" class="pixel-icon-btn" title="Zoom out (-)" aria-label="Zoom out">&minus;</button>
+            <span id="zoom-readout" class="zoom-readout">100%</span>
+            <button id="zoom-in-btn" class="pixel-icon-btn" title="Zoom in (+)" aria-label="Zoom in">+</button>
+            <button id="reset-view-btn" class="pixel-icon-btn" title="Reset view" aria-label="Reset view">&#8634;</button>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Stardew-Style Side Pop-Up Box (keeps the map live & interactive!) -->
+    <aside id="spot-modal-backdrop" class="spot-side-panel hidden" role="dialog" aria-modal="false" aria-labelledby="modal-spot-name">
+      <div class="wood-modal" id="spot-modal">
+        <div class="modal-top-bar">
+          <div class="modal-title-group">
+            <canvas id="modal-sprite-preview" width="84" height="74" class="modal-sprite-canvas"></canvas>
+            <div class="modal-heading-meta">
+              <div class="modal-head-row">
+                <div class="modal-badges">
+                  <span id="modal-type-badge" class="badge"></span>
+                  <span id="modal-category-badge" class="badge cat"></span>
+                  <span id="modal-price-badge" class="badge price"></span>
+                </div>
+                <div class="modal-top-actions">
+                  <button id="modal-share-btn" class="pixel-icon-btn share-action-btn" title="Copy direct link to this spot" aria-label="Copy share link">&#128279;</button>
+                  <button id="modal-favorite-btn" class="pixel-btn fav-action-btn" title="Save to favorites">
+                    <span class="heart-glyph">&#9829;</span> <span id="modal-fav-label">Save</span>
+                  </button>
+                  <button id="modal-close-btn" class="pixel-icon-btn close-modal-btn" aria-label="Close panel">&times;</button>
+                </div>
+              </div>
+              <h2 id="modal-spot-name" class="modal-spot-title"></h2>
+              <p id="modal-spot-tagline" class="modal-tagline"></p>
+            </div>
+          </div>
+        </div>
+
+        <nav class="modal-nav-bar" aria-label="Spot details sections">
+          <div class="modal-nav-tabs">
+            <button id="modal-nav-overview" class="modal-nav-btn active" type="button">Overview</button>
+            <button id="modal-nav-menu" class="modal-nav-btn" type="button">Menu</button>
+          </div>
+          <a id="modal-nav-maps" class="modal-nav-maps" href="#" target="_blank" rel="noopener noreferrer">Maps &#8599;</a>
+        </nav>
+
+        <div class="modal-body-scroll">
+          <!-- Spot Summary Card -->
+          <section id="modal-overview-section" class="parchment-card summary-card">
+            <div class="section-ribbon">ABOUT THIS SPOT</div>
+            <div id="modal-quick-facts" class="quick-facts-row"></div>
+            <p id="modal-summary-text" class="summary-paragraph"></p>
+
+            <div class="info-grid">
+              <div class="info-cell">
+                <span class="info-label">Address</span>
+                <span id="modal-address" class="info-val"></span>
+              </div>
+              <div class="info-cell">
+                <span class="info-label">District</span>
+                <span id="modal-district" class="info-val"></span>
+              </div>
+              <div class="info-cell info-cell-wide">
+                <span class="info-label">Typical Hours</span>
+                <span id="modal-hours" class="info-val"></span>
+              </div>
+              <div class="info-cell info-cell-wide info-cell-link">
+                <span class="info-label">Directions</span>
+                <a id="modal-maps-link" class="maps-link" href="#" target="_blank" rel="noopener noreferrer">Open in Google Maps &#8599;</a>
+              </div>
+            </div>
+
+            <div id="modal-local-tip-box" class="local-tip-box">
+              <div class="local-tip-head">&#128161; MOAB LOCAL TIP</div>
+              <p id="modal-local-tip-text" class="local-tip-text"></p>
+            </div>
+
+            <div id="modal-highlights" class="highlights-row"></div>
+          </section>
+
+          <!-- Full Copy of Menu / Trail / Services Card -->
+          <section id="modal-menu-section" class="parchment-card menu-card">
+            <div class="menu-header-row">
+              <div class="section-ribbon menu-ribbon">HOUSE MENU</div>
+              <div class="menu-legend">
+                <span class="diet-pill popular">&#9733; Popular</span>
+                <span class="diet-pill v">V</span>
+                <span class="diet-pill vg">VG</span>
+                <span class="diet-pill gf">GF</span>
+                <span class="diet-pill spicy">Spicy</span>
+              </div>
+            </div>
+
+            <div id="modal-menu-tabs" class="menu-tabs" role="tablist"></div>
+            <div id="modal-menu-sections" class="menu-sections"></div>
+
+            <p id="modal-menu-note" class="menu-footnote"></p>
+          </section>
+
+          <!-- Also Nearby Card -->
+          <section class="parchment-card nearby-card">
+            <div class="section-ribbon nearby-ribbon">NEARBY ON THE MAP</div>
+            <div id="modal-nearby-list" class="nearby-list"></div>
+          </section>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Moab Visitor Guide & Trip Planner Modal -->
+    <div id="visitor-guide-modal" class="vg-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="vg-title">
+      <div class="wood-modal vg-dialog">
+        <div class="vg-header">
+          <div>
+            <h2 id="vg-title" class="vg-title">&#129517; Moab Visitor Guide &amp; Day Plans</h2>
+            <p class="vg-subtitle">National Parks, Desert Safety, Free Water, Parking &amp; Curated Itineraries</p>
+          </div>
+          <button id="close-visitor-guide-btn" class="pixel-icon-btn close-modal-btn" aria-label="Close visitor guide">&times;</button>
+        </div>
+        <div id="visitor-guide-tabs" class="vg-tabs" role="tablist"></div>
+        <div id="visitor-guide-body" class="vg-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modular App Scripts (works via HTTP server OR direct file:// open!) -->
+  <script defer src="src/audio/sfx.js?v=27"></script>
+  <script defer src="src/data/landmarks.js?v=27"></script>
+  <script defer src="src/data/restaurants.js?v=27"></script>
+  <script defer src="src/data/moreRestaurants.js?v=27"></script>
+  <script defer src="src/data/civicBuildings.js?v=27"></script>
+  <script defer src="src/data/trailsAndParks.js?v=27"></script>
+  <script defer src="src/data/visitorEssentials.js?v=27"></script>
+  <script defer src="src/data/foodTrucks.js?v=27"></script>
+  <script defer src="src/canvas/palette.js?v=27"></script>
+  <script defer src="src/canvas/sprites.js?v=27"></script>
+  <script defer src="src/canvas/terrain.js?v=27"></script>
+  <script defer src="src/canvas/mapEngine.js?v=27"></script>
+  <script defer src="src/ui/spotModal.js?v=27"></script>
+  <script defer src="src/ui/visitorGuide.js?v=27"></script>
+  <script defer src="src/ui/hud.js?v=27"></script>
+  <script defer src="src/app.js?v=27"></script>
+</body>
+</html>
