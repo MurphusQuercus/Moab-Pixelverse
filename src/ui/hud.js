@@ -91,9 +91,13 @@ window.MoabMap = window.MoabMap || {};
           } else if (cat === 'Government & Civic') {
             this.state.type = 'civic';
             this._syncTypeButtons();
-          } else if (cat === 'Trails & Parks') {
+          } else if (cat === 'Trails & Parks' || cat === 'Arches National Park') {
             this.state.type = 'trail';
             this._syncTypeButtons();
+            if (cat === 'Arches National Park' && this.onQuickJump) {
+              this.jumpBtns.forEach((b) => b.classList.toggle('active', b.dataset.jump === 'arches'));
+              this.onQuickJump('arches');
+            }
           } else if (cat === 'Gear & Essentials') {
             this.state.type = 'essential';
             this._syncTypeButtons();
@@ -152,7 +156,7 @@ window.MoabMap = window.MoabMap || {};
           if (
             (this.state.category === 'Food Trucks' && this.state.type !== 'food-truck') ||
             (this.state.category === 'Government & Civic' && this.state.type !== 'civic') ||
-            (this.state.category === 'Trails & Parks' && this.state.type !== 'trail') ||
+            ((this.state.category === 'Trails & Parks' || this.state.category === 'Arches National Park') && this.state.type !== 'trail') ||
             (this.state.category === 'Gear & Essentials' && this.state.type !== 'essential')
           ) {
             this.state.category = 'All';

@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Moab Valley — Interactive 16-Bit Visitor Atlas (Food, Trails, Parks &amp; Essentials)</title>
-  <meta name="description" content="Explore Moab, Utah &amp; Spanish Valley in 16-bit pixel art: 100 interactive spots including restaurants, food trucks, Arches &amp; Slickrock trails, gear shops, free water, hospital, and trip itineraries." />
-  <meta property="og:title" content="Moab Valley — Interactive 16-Bit Visitor Atlas" />
-  <meta property="og:description" content="100 interactive Moab &amp; Spanish Valley restaurants, food trucks, trails, parks, free water, bike shops, hospital, and local visitor tips." />
+  <title>Moab Valley &amp; Arches NP — Interactive 16-Bit Visitor Atlas</title>
+  <meta name="description" content="Explore Arches National Park, Moab, Utah &amp; Spanish Valley in 16-bit Stardew-style pixel art: 116 interactive spots including Delicate Arch, Devils Garden, restaurants, food trucks, gear shops, free water, hospital &amp; trip itineraries." />
+  <meta property="og:title" content="Moab Valley &amp; Arches NP — Interactive 16-Bit Visitor Atlas" />
+  <meta property="og:description" content="116 interactive Arches National Park trails, Moab &amp; Spanish Valley restaurants, food trucks, parks, free water, bike shops, hospital, and local visitor tips." />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%233b1f12'/%3E%3Crect x='3' y='3' width='26' height='11' fill='%235da9e9'/%3E%3Crect x='3' y='14' width='26' height='5' fill='%23f4a261'/%3E%3Crect x='3' y='19' width='26' height='10' fill='%23c85232'/%3E%3Cpath d='M8 26 V14 A8 8 0 0 1 24 14 V26 H19 V15 A3 3 0 0 0 13 15 V26 Z' fill='%237d2c1b'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/stardew.css?v=29" />
+  <link rel="stylesheet" href="styles/stardew.css?v=32" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -51,10 +51,10 @@
             </div>
 
             <div class="type-toggle" role="group" aria-label="Filter by spot type">
-              <button class="pixel-btn active" data-type="all">All <span id="count-all" class="count-pill">100</span></button>
+              <button class="pixel-btn active" data-type="all">All <span id="count-all" class="count-pill">116</span></button>
               <button class="pixel-btn" data-type="restaurant">Food <span id="count-rest" class="count-pill">50</span></button>
               <button class="pixel-btn" data-type="food-truck">Trucks <span id="count-truck" class="count-pill">16</span></button>
-              <button class="pixel-btn" data-type="trail">Trails <span id="count-trail" class="count-pill">11</span></button>
+              <button class="pixel-btn" data-type="trail">Trails <span id="count-trail" class="count-pill">27</span></button>
               <button class="pixel-btn" data-type="essential">Gear <span id="count-essential" class="count-pill">11</span></button>
               <button class="pixel-btn" data-type="civic">Civic <span id="count-civic" class="count-pill">12</span></button>
             </div>
@@ -98,10 +98,11 @@
         <div class="wood-panel quick-jump-panel" role="group" aria-label="Quick jump to Moab areas">
           <span class="jump-label">JUMP:</span>
           <button class="pixel-btn sm active" data-jump="overview">Full Valley</button>
-          <button class="pixel-btn sm truck-highlight" data-jump="food-truck-park">&#128666; Food Truck Park</button>
-          <button class="pixel-btn sm" data-jump="downtown">Downtown Main</button>
-          <button class="pixel-btn sm" data-jump="north">North &amp; Cliffs</button>
-          <button class="pixel-btn sm" data-jump="south">Mill Creek &amp; South</button>
+          <button class="pixel-btn sm" data-jump="arches">&#129704; Arches NP</button>
+          <button class="pixel-btn sm truck-highlight" data-jump="food-truck-park">&#128666; Food Trucks</button>
+          <button class="pixel-btn sm" data-jump="downtown">Downtown</button>
+          <button class="pixel-btn sm" data-jump="north">North</button>
+          <button class="pixel-btn sm" data-jump="south">South Main</button>
           <button class="pixel-btn sm" data-jump="spanish-valley">Spanish Valley</button>
         </div>
 
@@ -238,21 +239,22 @@
   </div>
 
   <!-- Modular App Scripts (works via HTTP server OR direct file:// open!) -->
-  <script defer src="src/audio/sfx.js?v=29"></script>
-  <script defer src="src/data/landmarks.js?v=29"></script>
-  <script defer src="src/data/restaurants.js?v=29"></script>
-  <script defer src="src/data/moreRestaurants.js?v=29"></script>
-  <script defer src="src/data/civicBuildings.js?v=29"></script>
-  <script defer src="src/data/trailsAndParks.js?v=29"></script>
-  <script defer src="src/data/visitorEssentials.js?v=29"></script>
-  <script defer src="src/data/foodTrucks.js?v=29"></script>
-  <script defer src="src/canvas/palette.js?v=29"></script>
-  <script defer src="src/canvas/sprites.js?v=29"></script>
-  <script defer src="src/canvas/terrain.js?v=29"></script>
-  <script defer src="src/canvas/mapEngine.js?v=29"></script>
-  <script defer src="src/ui/spotModal.js?v=29"></script>
-  <script defer src="src/ui/visitorGuide.js?v=29"></script>
-  <script defer src="src/ui/hud.js?v=29"></script>
-  <script defer src="src/app.js?v=29"></script>
+  <script defer src="src/audio/sfx.js?v=32"></script>
+  <script defer src="src/data/landmarks.js?v=32"></script>
+  <script defer src="src/data/restaurants.js?v=32"></script>
+  <script defer src="src/data/moreRestaurants.js?v=32"></script>
+  <script defer src="src/data/civicBuildings.js?v=32"></script>
+  <script defer src="src/data/trailsAndParks.js?v=32"></script>
+  <script defer src="src/data/archesPark.js?v=32"></script>
+  <script defer src="src/data/visitorEssentials.js?v=32"></script>
+  <script defer src="src/data/foodTrucks.js?v=32"></script>
+  <script defer src="src/canvas/palette.js?v=32"></script>
+  <script defer src="src/canvas/sprites.js?v=32"></script>
+  <script defer src="src/canvas/terrain.js?v=32"></script>
+  <script defer src="src/canvas/mapEngine.js?v=32"></script>
+  <script defer src="src/ui/spotModal.js?v=32"></script>
+  <script defer src="src/ui/visitorGuide.js?v=32"></script>
+  <script defer src="src/ui/hud.js?v=32"></script>
+  <script defer src="src/app.js?v=32"></script>
 </body>
 </html>

@@ -175,10 +175,12 @@ window.MoabMap = window.MoabMap || {};
 
       if (q) {
         matched.sort((a, b) => {
-          const aName = a.name.toLowerCase().includes(q) ? 1 : 0;
-          const bName = b.name.toLowerCase().includes(q) ? 1 : 0;
-          if (aName !== bName) return bName - aName;
-          return 0;
+          const aLower = a.name.toLowerCase();
+          const bLower = b.name.toLowerCase();
+          const aExact = aLower.startsWith(q) ? 2 : aLower.includes(q) ? 1 : 0;
+          const bExact = bLower.startsWith(q) ? 2 : bLower.includes(q) ? 1 : 0;
+          if (aExact !== bExact) return bExact - aExact;
+          return aLower.length - bLower.length;
         });
       }
 

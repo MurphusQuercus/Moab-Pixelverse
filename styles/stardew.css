@@ -585,6 +585,8 @@ html, body {
 .quick-jump-panel {
   display: flex;
   align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
   flex-wrap: nowrap;
   overflow-x: auto;
   scrollbar-width: none;
@@ -592,7 +594,6 @@ html, body {
   -webkit-overflow-scrolling: touch;
   gap: 5px;
   padding: 6px 9px;
-  max-width: calc(100vw - 210px);
 }
 
 .quick-jump-panel::-webkit-scrollbar {
@@ -604,12 +605,14 @@ html, body {
   font-size: 9.5px;
   color: var(--ink-mid);
   margin-right: 2px;
+  flex-shrink: 0;
 }
 
 .hud-right-stack {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .legend-chip {

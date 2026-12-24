@@ -537,11 +537,14 @@ window.MoabMap = window.MoabMap || {};
     },
   ];
 
-  ns.ALL_SPOTS = [
+  const moabOffset = ns.MOAB_OFFSET_Y || 0;
+  const moabSpots = [
     ...(ns.RESTAURANTS || []),
     ...(ns.FOOD_TRUCKS || []),
     ...(ns.CIVIC_BUILDINGS || []),
     ...(ns.TRAILS_AND_PARKS || []),
     ...(ns.VISITOR_ESSENTIALS || []),
-  ];
+  ].map((s) => ({ ...s, y: s.y + moabOffset }));
+
+  ns.ALL_SPOTS = [...(ns.ARCHES_SPOTS || []), ...moabSpots];
 })(window.MoabMap);

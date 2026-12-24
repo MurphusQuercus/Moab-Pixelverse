@@ -730,14 +730,97 @@ window.MoabMap = window.MoabMap || {};
     ctx.fillStyle = 'rgba(43, 22, 12, 0.26)';
     ctx.fillRect(-20, 10, 42, 7);
 
-    if (s.kind === 'archgate') {
-      // Iconic Red-Rock Arches National Park Stone Entrance Archway & Ranger Booth!
-      outlineRect(ctx, -28, -14, 14, 28, '#c85a32', P.outline);
-      outlineRect(ctx, 14, -14, 14, 28, '#c85a32', P.outline);
-      outlineRect(ctx, -30, -24, 60, 12, '#db6c3f', P.outline);
-      rect(ctx, -28, -22, 56, 3, '#f09c69');
-      rect(ctx, -12, -21, 24, 6, '#5c311b');
-      rect(ctx, -9, -19, 18, 2, '#ffe599');
+    if (s.kind === 'archgate' || s.kind === 'visitor_center') {
+      // Modern Red-Rock Arches National Park Entrance Archway & NPS Visitor Center!
+      outlineRect(ctx, -30, -14, 60, 26, '#e3c39b', P.outline);
+      rect(ctx, -28, -12, 56, 3, '#f2d9b8');
+      outlineRect(ctx, -33, -22, 66, 9, '#6e3a24', P.outline);
+      rect(ctx, -31, -20, 62, 3, '#9c5233');
+      // Panoramic glass front & iconic brown NPS Arrowhead entrance sign!
+      outlineRect(ctx, -18, -6, 36, 14, '#7ac4db', P.outline);
+      rect(ctx, -16, -4, 10, 4, '#d9f5ff');
+      rect(ctx, -3, -6, 2, 14, P.outline);
+      rect(ctx, 8, -6, 2, 14, P.outline);
+      outlineRect(ctx, -31, 6, 15, 10, '#5c311b', P.outline);
+      rect(ctx, -28, 9, 9, 4, '#ffe599');
+    } else if (s.kind === 'delicate_arch') {
+      // Utah's Iconic Sculpted Freestanding DELICATE ARCH in glowing Navajo sandstone!
+      outlineRect(ctx, -26, 8, 52, 8, '#cc6135', P.outline);
+      rect(ctx, -22, 10, 44, 3, '#eb9260');
+      // Thick left pillar & graceful slender right leg curving into the classic crown!
+      outlineRect(ctx, -22, -16, 12, 26, '#c44f28', P.outline);
+      rect(ctx, -20, -14, 5, 22, '#e37748');
+      outlineRect(ctx, 10, -14, 10, 24, '#c44f28', P.outline);
+      rect(ctx, 12, -12, 4, 20, '#e37748');
+      outlineRect(ctx, -20, -24, 40, 10, '#db683b', P.outline);
+      rect(ctx, -16, -22, 30, 4, '#f5aa76');
+      // Sky peeking right through the iconic arch opening!
+      rect(ctx, -10, -14, 20, 22, '#87cde6');
+      rect(ctx, -10, 0, 20, 8, '#f0be88');
+    } else if (s.kind === 'balanced_rock') {
+      // Iconic 128-ft BALANCED ROCK perched precariously on its eroded pedestal!
+      outlineRect(ctx, -22, 8, 44, 8, '#b54624', P.outline);
+      outlineRect(ctx, -10, -6, 20, 16, '#c4502b', P.outline);
+      rect(ctx, -8, -4, 7, 12, '#e07546');
+      // Colossal overhanging top cap boulder!
+      outlineRect(ctx, -18, -26, 36, 22, '#d96738', P.outline);
+      rect(ctx, -15, -24, 22, 6, '#f5a976');
+      rect(ctx, 4, -20, 12, 14, '#a63a1e');
+    } else if (s.kind === 'windows_arch') {
+      // Twin NORTH & SOUTH WINDOWS pierced through a soaring sandstone wall!
+      outlineRect(ctx, -30, -22, 60, 34, '#c9572e', P.outline);
+      rect(ctx, -28, -20, 56, 5, '#ed9361');
+      rect(ctx, -28, 6, 56, 4, '#8c2f1b');
+      // Left & Right oval sky windows!
+      outlineRect(ctx, -22, -11, 16, 14, '#87cde6', '#7a2818');
+      outlineRect(ctx, 6, -11, 16, 14, '#87cde6', '#7a2818');
+      rect(ctx, -20, -2, 12, 4, '#f0be88');
+      rect(ctx, 8, -2, 12, 4, '#f0be88');
+    } else if (s.kind === 'double_arch') {
+      // Colossal crossing twin spans of DOUBLE ARCH!
+      outlineRect(ctx, -28, -24, 56, 36, '#cc5a30', P.outline);
+      rect(ctx, -26, -22, 52, 5, '#f09c69');
+      outlineRect(ctx, -18, -14, 22, 24, '#87cde6', '#6e2214');
+      outlineRect(ctx, 0, -10, 18, 20, '#6bb8d6', '#6e2214');
+      rect(ctx, -4, -18, 8, 28, '#d96c3f'); // central crossing stone rib!
+    } else if (s.kind === 'landscape_arch') {
+      // Graceful ultra-slender 306-ft LANDSCAPE ARCH ribbon span!
+      outlineRect(ctx, -32, -12, 12, 24, '#b84824', P.outline);
+      outlineRect(ctx, 20, -12, 12, 24, '#b84824', P.outline);
+      outlineRect(ctx, -30, -20, 60, 7, '#de7040', P.outline);
+      rect(ctx, -26, -18, 52, 3, '#f5b07c');
+      rect(ctx, -20, -13, 40, 23, '#87cde6');
+      rect(ctx, -20, 2, 40, 8, '#e8c494');
+    } else if (s.kind === 'double_o_arch') {
+      // Stacked twin-hole DOUBLE O ARCH!
+      outlineRect(ctx, -24, -24, 48, 36, '#c8542c', P.outline);
+      rect(ctx, -22, -22, 44, 4, '#f09c69');
+      outlineRect(ctx, -12, -16, 24, 11, '#87cde6', '#6e2214'); // Upper O
+      outlineRect(ctx, -8, -1, 16, 9, '#87cde6', '#6e2214');   // Lower O
+    } else if (s.kind === 'fin_maze') {
+      // Towering parallel Wingate sandstone fins (Park Ave / Courthouse Towers / Fiery Furnace)!
+      outlineRect(ctx, -28, -22, 14, 34, '#b84624', P.outline);
+      rect(ctx, -26, -20, 5, 30, '#e07a4a');
+      outlineRect(ctx, -10, -28, 18, 40, '#cc562e', P.outline);
+      rect(ctx, -8, -26, 7, 36, '#f09a67');
+      outlineRect(ctx, 12, -20, 15, 32, '#a83c1e', P.outline);
+      rect(ctx, 14, -18, 5, 28, '#d96c3f');
+    } else if (s.kind === 'sand_arch') {
+      // Scenic Sandstone Slot / Span Arch (Sand Dune, Broken, Skyline, Tower Arch)!
+      outlineRect(ctx, -24, -20, 48, 32, '#d46638', P.outline);
+      rect(ctx, -22, -18, 44, 4, '#f2a472');
+      outlineRect(ctx, -11, -10, 22, 18, '#87cde6', '#6e2214');
+      rect(ctx, -11, 2, 22, 6, '#f0d4a4'); // soft desert sand floor!
+    } else if (s.kind === 'campground') {
+      // Devils Garden Red-Rock Campground with twin canvas tents & cozy campfire!
+      outlineRect(ctx, -26, -6, 22, 16, '#e89d3c', P.outline);
+      rect(ctx, -18, 1, 6, 9, '#4b2718');
+      outlineRect(ctx, 4, -8, 22, 18, '#4d8a4b', P.outline);
+      rect(ctx, 12, 0, 6, 10, '#2a4728');
+      // Glowing pixel campfire in the center!
+      rect(ctx, -4, 8, 8, 4, '#5c311b');
+      rect(ctx, -2, 3, 4, 6, '#f28b30');
+      rect(ctx, -1, 5, 2, 3, '#ffe57a');
     } else if (s.kind === 'waterfall') {
       // Shaded Red-Rock Canyon Waterfall & Turquoise Swimming Hole!
       outlineRect(ctx, -22, -20, 44, 24, '#c85a32', P.outline);
@@ -779,9 +862,15 @@ window.MoabMap = window.MoabMap || {};
       ctx.fillRect(-16, -12, 32, 22);
     }
 
-    // Crisp Rooftop Landmark Badge
-    outlineRect(ctx, -9, -38, 18, 17, '#fdf3d7', P.outline);
-    drawPixelIcon(ctx, s.icon, -7, -36);
+    // Crisp Rooftop Landmark Badge (omit on pure sculptural sandstone arch/monument sprites so the rock silhouette shines unobstructed!)
+    const sculpturalKinds = new Set([
+      'delicate_arch', 'balanced_rock', 'windows_arch', 'double_arch',
+      'landscape_arch', 'double_o_arch', 'fin_maze', 'sand_arch', 'campground',
+    ]);
+    if (!sculpturalKinds.has(s.kind)) {
+      outlineRect(ctx, -9, -38, 18, 17, '#fdf3d7', P.outline);
+      drawPixelIcon(ctx, s.icon, -7, -36);
+    }
   }
 
   // Sprite cache keyed by `${spot.id}_${lightsOn ? 1 : 0}`
@@ -833,28 +922,41 @@ window.MoabMap = window.MoabMap || {};
 
   // ===== RICH 16-BIT ENVIRONMENT PROPS =====
 
-  // Lush Stardew Cottonwood Tree with layered dithered pixel canopy & dappled shadow
+  // Lush Stardew Valley–Style Cottonwood Tree (rounded overlapping pixel-leaf clusters, warm bark & dappled sunlight!)
   function drawCottonwoodTree(ctx, x, y, scale) {
     const sc = scale || 1;
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
     ctx.scale(sc, sc);
-    // Dappled ground shadow
-    ctx.fillStyle = 'rgba(43, 22, 12, 0.24)';
-    ctx.fillRect(-16, 7, 32, 9);
-    ctx.fillRect(-12, 14, 24, 3);
-    // Textured bark trunk with flared roots
-    outlineRect(ctx, -5, -4, 10, 17, P.treeTrunk, P.outline);
-    rect(ctx, -3, -2, 3, 13, P.treeTrunkLight);
-    // Lower dark foliage crown
-    outlineRect(ctx, -18, -24, 36, 22, P.treeDark, P.outline);
-    rect(ctx, -16, -22, 32, 15, P.treeMid);
-    // Mid-top sunlit foliage puffs
-    outlineRect(ctx, -14, -32, 28, 14, P.treeLight, P.outline);
-    rect(ctx, -10, -29, 8, 5, P.treeBright);
-    rect(ctx, 2, -26, 7, 4, P.treeBright);
-    rect(ctx, -12, -16, 6, 4, P.treeLight);
-    rect(ctx, 6, -15, 6, 4, P.treeLight);
+    // Soft dappled round Stardew ground shadow
+    ctx.fillStyle = 'rgba(43, 22, 12, 0.22)';
+    ctx.fillRect(-15, 7, 30, 8);
+    ctx.fillRect(-11, 14, 22, 3);
+    // Curved textured bark trunk with root flare
+    outlineRect(ctx, -5, -4, 10, 16, '#6e3f20', P.outline);
+    rect(ctx, -7, 8, 4, 4, '#6e3f20');
+    rect(ctx, 3, 8, 4, 4, '#6e3f20');
+    rect(ctx, -3, -2, 3, 12, '#965c34');
+    rect(ctx, 2, 0, 2, 10, '#4f2a14');
+    // Organic rounded Stardew leaf crown (overlapping puff silhouettes, zero boxy squares!)
+    outlineRect(ctx, -19, -22, 38, 16, '#2d5c26', P.outline);
+    outlineRect(ctx, -15, -29, 30, 24, '#3e7a32', P.outline);
+    outlineRect(ctx, -10, -34, 20, 12, '#4f943e', P.outline);
+    // Soft inner mid-tone leaf puffs
+    rect(ctx, -17, -20, 34, 12, '#428035');
+    rect(ctx, -13, -27, 26, 18, '#5aa343');
+    // Sunlit Stardew upper-left leaf clusters & golden-green dapples!
+    rect(ctx, -11, -31, 14, 7, '#7cc454');
+    rect(ctx, -8, -32, 8, 4, '#a6e06c');
+    rect(ctx, 3, -26, 9, 6, '#7cc454');
+    rect(ctx, 5, -25, 5, 3, '#a6e06c');
+    rect(ctx, -15, -19, 8, 5, '#68b349');
+    rect(ctx, 7, -17, 8, 5, '#4c913b');
+    // Occasional tiny golden Moab autumn-cottonwood leaf fleck!
+    if (hash2(Math.round(x), Math.round(y)) > 0.62) {
+      rect(ctx, -4, -22, 3, 2, '#f2d06b');
+      rect(ctx, 6, -28, 2, 2, '#f2d06b');
+    }
     ctx.restore();
   }
 
@@ -916,14 +1018,14 @@ window.MoabMap = window.MoabMap || {};
     }
   }
 
-  // Rich 16-Bit Decorative Non-Interactive Moab Neighborhood Homes, Lodges, Pools & Gardens
+  // Rich Stardew-Valley-Style Moab Homes, Yards, Hotels, Parking Lots, Gas Stations, Churches & Gardens!
   function drawTownPropHouse(ctx, x, y, style, variant) {
     const rx = Math.round(x);
     const ry = Math.round(y);
     const v = typeof variant === 'number' ? variant : Math.floor(hash2(rx, ry) * 6);
-    const roofPal = ['#8c5a44', '#a84b31', '#4d6b53', '#52687d', '#9e6b3b', '#75463b'];
-    const wallPal = ['#e6d5b8', '#f0e2c6', '#dfc3a0', '#e8cbb0', '#d8d4be', '#edd9b8'];
-    const adobePal = ['#dfb48c', '#d69d72', '#e4c29d', '#cc8d64', '#e0b892', '#d29e78'];
+    const roofPal = ['#94543d', '#b04b31', '#486e50', '#4f6b82', '#a66e38', '#7d463b'];
+    const wallPal = ['#efe0c2', '#f5e9cf', '#e6cca8', '#edd3b8', '#e0dcc4', '#f2e0be'];
+    const adobePal = ['#e3b990', '#d9a277', '#e8c7a2', '#d19268', '#e4bc96', '#d6a37c'];
     const trimPal = ['#2f8f9d', '#b84b31', '#4d8a4b', '#52687d', '#9e6233', '#3b6ea5'];
     const roofCol = roofPal[v % roofPal.length];
     const wallCol = wallPal[(v + 2) % wallPal.length];
@@ -934,91 +1036,137 @@ window.MoabMap = window.MoabMap || {};
     ctx.translate(rx, ry);
 
     if (style === 'pool') {
-      // Sparkling Moab motel pool + sandstone deck + striped umbrella!
+      // Sparkling Moab motel pool + sandstone deck + striped umbrella + lounge chairs!
       ctx.fillStyle = 'rgba(43, 22, 12, 0.18)';
       ctx.fillRect(-21, 10, 44, 6);
       outlineRect(ctx, -22, -12, 44, 24, '#e6d8be', P.outline);
       outlineRect(ctx, -18, -8, 36, 16, '#4cc4db', '#2b7d91');
       rect(ctx, -14, -5, 11, 2, '#d4f7ff');
       rect(ctx, 2, 2, 12, 2, '#d4f7ff');
-      // Tiny lounge chair + umbrella on deck corner
       rect(ctx, 13, -11, 7, 4, '#fff7e6');
       outlineRect(ctx, -21, -15, 11, 8, trimCol, P.outline);
       rect(ctx, -17, -14, 3, 6, '#fff7e6');
+    } else if (style === 'parking') {
+      // Satellite-accurate paved Moab parking lot with white stalls, shade planter & parked Jeeps!
+      outlineRect(ctx, -28, -15, 56, 30, '#73685e', '#473e37');
+      rect(ctx, -26, -13, 52, 26, '#807469');
+      for (let px = -18; px <= 18; px += 12) {
+        rect(ctx, px, -12, 2, 9, '#ebe2ce');
+        rect(ctx, px, 3, 2, 9, '#ebe2ce');
+      }
+      // Two tiny parked cars + green corner planter
+      outlineRect(ctx, -23, -11, 8, 6, trimCol, P.outline);
+      outlineRect(ctx, 9, 4, 8, 6, '#e06a41', P.outline);
+      rect(ctx, -26, 6, 8, 6, '#589444');
+    } else if (style === 'gas') {
+      // Moab Highway Fuel Station Canopy + Pumps + Mini Mart!
+      ctx.fillStyle = 'rgba(43, 22, 12, 0.22)';
+      ctx.fillRect(-27, 10, 56, 7);
+      rect(ctx, -26, -14, 52, 28, '#877b70');
+      outlineRect(ctx, -24, -14, 48, 12, '#f7f5f0', P.outline);
+      rect(ctx, -22, -12, 44, 4, trimCol);
+      rect(ctx, -14, -2, 4, 9, '#d93848'); // red fuel pump 1
+      rect(ctx, 10, -2, 4, 9, '#d93848');  // red fuel pump 2
+      rect(ctx, -20, 8, 40, 3, '#d9ccb2');
+    } else if (style === 'church') {
+      // Charming Moab neighborhood chapel with white steeple & lush lawn!
+      rect(ctx, -26, -14, 52, 32, '#78ab4e');
+      rect(ctx, -24, -12, 48, 28, '#8cc25c');
+      ctx.fillStyle = 'rgba(43, 22, 12, 0.22)';
+      ctx.fillRect(-19, 10, 40, 7);
+      outlineRect(ctx, -19, -7, 38, 19, '#f5efe2', '#4a3525');
+      outlineRect(ctx, -21, -15, 42, 9, '#6e4e3a', '#3b1f12');
+      outlineRect(ctx, -5, -26, 10, 13, '#ffffff', '#4a3525'); // steeple!
+      rect(ctx, -2, -31, 4, 6, '#d9b45b');
+      outlineRect(ctx, -4, 2, 8, 10, '#6e4326', '#3b1f12');
     } else if (style === 'adobe') {
-      // Authentic Southwest Moab flat-roof adobe home with timber vigas & courtyard planter!
+      // Stardew-detailed Southwest Moab Adobe Home with warm courtyard, vigas & desert blooms!
+      rect(ctx, -24, -12, 48, 28, 'rgba(186, 148, 98, 0.45)');
+      rect(ctx, -22, 10, 44, 6, '#78ab4e');
       ctx.fillStyle = 'rgba(43, 22, 12, 0.20)';
       ctx.fillRect(-19, 10, 40, 7);
       outlineRect(ctx, -19, -11, 38, 23, adobeCol, '#593622');
-      rect(ctx, -17, -9, 34, 4, shadeHex(adobeCol, 20));
-      // Protruding cedar viga beams along roofline
+      rect(ctx, -17, -9, 34, 4, shadeHex(adobeCol, 22));
       for (let vx = -14; vx <= 12; vx += 6) {
         rect(ctx, vx, -6, 3, 3, '#5c311b');
       }
-      // Turquoise or wood window + door + potted cactus
-      outlineRect(ctx, -13, -1, 9, 8, '#6fa3b8', trimCol);
-      rect(ctx, -11, 1, 3, 3, '#bce6f2');
+      outlineRect(ctx, -13, -1, 9, 8, '#72abc2', trimCol);
+      rect(ctx, -11, 1, 3, 3, '#d4f5ff');
       outlineRect(ctx, 3, 0, 9, 11, '#6e4326', '#3b1f12');
+      rect(ctx, 5, 11, 5, 5, '#d9c49e'); // cobblestone doorstep
       rect(ctx, 13, 6, 4, 5, '#c85232');
       rect(ctx, 14, 3, 2, 4, '#4f8c42');
+      rect(ctx, -16, 10, 3, 3, '#f2c14e'); // marigold bloom
     } else if (style === 'ranch') {
-      // Wide mid-century Moab valley ranch home with carport & front lawn strip!
+      // Wide Stardew-style Moab Ranch Home with lush yard, wooden fence, stone walkway & shingled roof!
+      rect(ctx, -28, -10, 56, 28, '#74a84b');
+      rect(ctx, -26, -8, 52, 24, '#87bd59');
+      // Crisp cedar yard fence posts
+      for (let fx = -26; fx <= 24; fx += 8) {
+        rect(ctx, fx, 15, 3, 3, '#8f5932');
+      }
       ctx.fillStyle = 'rgba(43, 22, 12, 0.20)';
       ctx.fillRect(-25, 10, 52, 7);
-      // Tiny front lawn patch
-      rect(ctx, -24, 9, 48, 5, '#729e4c');
       outlineRect(ctx, -25, -7, 50, 18, wallCol, '#52311d');
       outlineRect(ctx, -27, -15, 54, 9, roofCol, '#3b1f12');
-      rect(ctx, -24, -13, 48, 3, shadeHex(roofCol, 22));
-      // Dual picture windows + centered wood door + chimney
+      rect(ctx, -24, -13, 48, 3, shadeHex(roofCol, 24));
+      for (let sx = -20; sx <= 16; sx += 9) rect(ctx, sx, -9, 5, 2, shadeHex(roofCol, -18)); // shingles!
       outlineRect(ctx, -20, -2, 11, 7, '#7cb2c7', '#4a2e1d');
       rect(ctx, -18, 0, 4, 2, '#d4f2ff');
       outlineRect(ctx, -4, 0, 8, 10, trimCol, '#3b1f12');
+      rect(ctx, -3, 11, 6, 6, '#dfd0b0'); // front walkway
       outlineRect(ctx, 9, -2, 11, 7, '#7cb2c7', '#4a2e1d');
       outlineRect(ctx, 14, -20, 6, 7, '#a85a3a', '#3b1f12');
     } else if (style === 'motel') {
-      // Classic Moab desert motel wing with shaded walkway & numbered rooms!
+      // Classic Moab Desert Resort / Motel Wing with landscaped courtyard & breezeway!
+      rect(ctx, -30, -14, 60, 32, '#d6c29e');
       ctx.fillStyle = 'rgba(43, 22, 12, 0.22)';
       ctx.fillRect(-27, 11, 56, 7);
-      outlineRect(ctx, -27, -10, 54, 22, '#efe0c4', '#4d2b18');
+      outlineRect(ctx, -27, -10, 54, 22, '#f2e4ca', '#4d2b18');
       outlineRect(ctx, -29, -17, 58, 8, trimCol, '#2b1810');
       rect(ctx, -26, -15, 52, 3, shadeHex(trimCol, 24));
-      // Shaded motel breezeway strip + 3 room bays
       rect(ctx, -25, -2, 50, 3, '#c7a476');
       for (let mx = -21; mx <= 13; mx += 16) {
         outlineRect(ctx, mx, 2, 7, 9, '#7a4726', '#3b1f12');
         rect(ctx, mx + 9, 2, 5, 5, '#7cb2c7');
       }
+      rect(ctx, -28, 13, 10, 4, '#589444');
+      rect(ctx, 18, 13, 10, 4, '#589444');
     } else if (style === 'garden') {
-      // Cozy Moab fenced backyard garden with raised veggie beds & wooden shed!
+      // Cozy Stardew Valley Fenced Backyard Garden with veggie crops, sunflowers & wooden shed!
       ctx.fillStyle = 'rgba(43, 22, 12, 0.14)';
       ctx.fillRect(-20, 10, 42, 5);
-      outlineRect(ctx, -20, -10, 40, 22, '#7da852', '#8f5c34');
-      rect(ctx, -18, -8, 36, 18, '#8ebb5e');
-      // Raised cedar garden beds with tiny green & marigold sprouts
-      outlineRect(ctx, -15, -5, 14, 6, '#754d2b', '#4d2f18');
-      rect(ctx, -13, -4, 3, 3, '#4f8c42');
-      rect(ctx, -7, -4, 3, 3, '#f2c14e');
-      outlineRect(ctx, -15, 3, 14, 6, '#754d2b', '#4d2f18');
-      rect(ctx, -12, 4, 3, 3, '#e85d4a');
-      rect(ctx, -6, 4, 3, 3, '#4f8c42');
-      // Tiny backyard wooden garden shed
-      outlineRect(ctx, 4, -7, 13, 14, '#c48f5a', '#4d2b18');
-      outlineRect(ctx, 2, -12, 17, 6, '#8c432b', '#3b1f12');
+      outlineRect(ctx, -21, -11, 42, 24, '#78ab4e', '#8f5c34');
+      rect(ctx, -19, -9, 38, 20, '#8fc45e');
+      outlineRect(ctx, -16, -6, 15, 7, '#754d2b', '#4d2f18');
+      rect(ctx, -14, -5, 3, 3, '#4f8c42');
+      rect(ctx, -8, -5, 3, 3, '#f2c14e');
+      rect(ctx, -4, -5, 2, 3, '#e85d4a');
+      outlineRect(ctx, -16, 3, 15, 7, '#754d2b', '#4d2f18');
+      rect(ctx, -13, 4, 3, 3, '#e85d4a');
+      rect(ctx, -7, 4, 3, 3, '#72c254');
+      outlineRect(ctx, 4, -8, 14, 15, '#c48f5a', '#4d2b18');
+      outlineRect(ctx, 2, -13, 18, 6, '#8c432b', '#3b1f12');
       rect(ctx, 8, 0, 5, 6, '#5c311b');
     } else {
-      // Cozy Moab pitched-roof neighborhood cottage with chimney, porch & flowerbox!
+      // Cozy Stardew Valley Pitched-Roof Cottage with lush yard, flowerbox, chimney & cobblestone path!
+      rect(ctx, -24, -10, 48, 28, '#78ab4e');
+      rect(ctx, -22, -8, 44, 24, '#8cc25c');
       ctx.fillStyle = 'rgba(43, 22, 12, 0.18)';
       ctx.fillRect(-20, 10, 42, 7);
       outlineRect(ctx, -19, -6, 38, 18, wallCol, '#593622');
       outlineRect(ctx, -21, -15, 42, 10, roofCol, '#3b1f12');
-      rect(ctx, -19, -13, 38, 3, shadeHex(roofCol, 22));
-      outlineRect(ctx, -14, -20, 5, 7, '#a85a3a', '#3b1f12'); // chimney
+      rect(ctx, -19, -13, 38, 3, shadeHex(roofCol, 24));
+      for (let sx = -15; sx <= 13; sx += 8) rect(ctx, sx, -9, 4, 2, shadeHex(roofCol, -18));
+      outlineRect(ctx, -14, -20, 5, 7, '#a85a3a', '#3b1f12');
       outlineRect(ctx, -13, -1, 9, 7, '#6fa3b8', '#4a2e1d');
       rect(ctx, -11, 1, 3, 2, '#d4f2ff');
-      rect(ctx, -13, 6, 9, 2, '#e85d4a'); // tiny window flowerbox
+      rect(ctx, -13, 6, 9, 2, '#e85d4a');
       outlineRect(ctx, 4, 0, 8, 11, trimCol, '#3b1f12');
-      rect(ctx, 9, 5, 2, 2, '#ffd966'); // brass doorknob
+      rect(ctx, 9, 5, 2, 2, '#ffd966');
+      rect(ctx, 5, 12, 6, 5, '#dfd0b0'); // cobblestone garden path!
+      rect(ctx, -17, 13, 3, 3, '#f25c54'); // blooming yard tulip
+      rect(ctx, -12, 14, 3, 2, '#ffd166');
     }
     ctx.restore();
   }
@@ -1192,6 +1340,20 @@ window.MoabMap = window.MoabMap || {};
     ctx.restore();
   }
 
+  // Tiny Animated Stardew-Style Pixel Butterfly fluttering near parks, gardens & wetlands!
+  function drawPixelButterfly(ctx, x, y, color, t, phase) {
+    const bx = Math.round(x);
+    const by = Math.round(y);
+    const open = Math.sin(t * 14 + phase) > 0;
+    if (open) {
+      rect(ctx, bx - 3, by - 2, 2, 3, color);
+      rect(ctx, bx + 1, by - 2, 2, 3, color);
+      rect(ctx, bx - 1, by - 1, 2, 2, '#3b1f12');
+    } else {
+      rect(ctx, bx - 1, by - 2, 2, 4, color);
+    }
+  }
+
   ns.Sprites = {
     hash2,
     shadeHex,
@@ -1209,6 +1371,7 @@ window.MoabMap = window.MoabMap || {};
     drawPixelPerson,
     drawPixelCyclist,
     drawPixelBird,
+    drawPixelButterfly,
     drawStreetlamp,
     drawPixelVehicle,
   };

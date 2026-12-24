@@ -10,7 +10,11 @@ window.MoabMap = window.MoabMap || {};
           ribbon: 'ARCHES NATIONAL PARK (5 MI NORTH)',
           body: 'Home to 2,000+ sandstone arches including Delicate Arch, Landscape Arch, and The Windows. During peak spring–fall months, Timed Entry Reservations are required between 7:00 AM and 4:00 PM on Recreation.gov—or enter before 7:00 AM / after 4:00 PM with no timed ticket needed.',
           chips: ['💵 $30 Vehicle / 7 Days', '🎟 Timed Entry Apr–Oct', '⭐ America the Beautiful Pass OK'],
-          jumps: [{ id: 'arches-national-park-gateway', label: 'Show Arches Gateway →' }],
+          jumps: [
+            { id: 'arches-visitor-center', label: 'Arches Visitor Center →' },
+            { id: 'delicate-arch-monument', label: 'Delicate Arch →' },
+            { id: 'landscape-arch-trail', label: 'Landscape Arch →' },
+          ],
         },
         {
           ribbon: 'CANYONLANDS & DEAD HORSE POINT (32 MI NW)',
@@ -97,7 +101,7 @@ window.MoabMap = window.MoabMap || {};
           chips: ['☕ Morning Coffee', '🪨 Arches NP', '🌮 Food Truck Lunch', '🌇 Cliffside Dinner'],
           jumps: [
             { id: 'love-muffin-cafe', label: '1. Love Muffin Cafe' },
-            { id: 'arches-national-park-gateway', label: '2. Arches NP' },
+            { id: 'arches-visitor-center', label: '2. Arches NP' },
             { id: 'quesadilla-mobilla', label: '3. Food Truck Park' },
             { id: 'sunset-grill', label: '4. Sunset Grill' },
           ],

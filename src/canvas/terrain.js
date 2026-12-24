@@ -4,45 +4,39 @@ window.MoabMap = window.MoabMap || {};
   const P = ns.PALETTE;
   const S = ns.Sprites;
 
-  // Build the entire 1960x2980 richly detailed 16-bit pixel-art Moab Valley terrain canvas once
+  // Build the entire 1960x5240 richly detailed 16-bit pixel-art Arches NP + Moab & Spanish Valley terrain canvas once
   function buildMoabTerrain() {
     const W = ns.WORLD.width;
     const H = ns.WORLD.height;
+    const OY = ns.MOAB_OFFSET_Y || 0;
+    const moabH = H - OY;
     const c = document.createElement('canvas');
     c.width = W;
     c.height = H;
     const ctx = c.getContext('2d');
     ctx.imageSmoothingEnabled = false;
 
-    // 1. Rich Multi-Tone Stippled 16-Bit Desert Valley Floor
-    drawDesertFloor(ctx, W, H);
+    // 1. Rich Multi-Tone Stippled 16-Bit Desert Floor across full Arches Plateau + Moab Valley
+    drawDesertFloor(ctx, W, H, OY);
 
-    // 2. Red-Rock Mesas & Canyon Rim surrounding Moab Valley (drawn BEFORE roads, except Sunset Grill's towering bluff drawn cleanly after roads so the steep switchback climb connects right off US-191!)
-    drawCanyonWallEdge(ctx, W, H);
-
-    // 3. Multi-Layered Colorado River & Scott M. Matheson Wetlands Preserve
-    drawColoradoRiver(ctx, W, H);
-
-    // 4. Mill Creek & Pack Creek Riparian Corridors
-    drawMillCreek(ctx);
-
-    // 5. Swanny City Park & Center Street Ballparks (Stardew detail!)
+    // 2. Moab Valley & Spanish Valley (rendered in native Moab coordinates shifted by +OY!)
+    ctx.save();
+    ctx.translate(0, OY);
+    drawCanyonWallEdge(ctx, W, moabH);
+    drawColoradoRiver(ctx, W, moabH, OY);
+    drawMillCreek(ctx, OY);
     drawParks(ctx);
-
-    // 6. Authentic Google-Maps Road Network with Brick Sidewalks & True Wooden-Plank Bridges
-    drawRoadNetwork(ctx, W, H);
-
-    // 6a. Lions Park nestled cleanly between the Colorado River (north) and UT-128 (south)!
+    drawRoadNetwork(ctx, W, moabH, OY);
     drawLionsPark(ctx);
-
-    // 6b. Heroic 3-Tier Sunset Grill Cliffside Promontory & Steep Winding Switchback Incline!
     drawSunsetGrillBluff(ctx);
-
-    // 7. Moab Food Truck Park Flagstone Courtyard Plaza (39 W 100 N)
     drawFoodTruckParkPlaza(ctx);
+    drawValleyScenery(ctx, W, moabH);
+    ctx.restore();
 
-    // 8. Lived-In Moab Town Props (quiet neighborhood cottages, motel pools, wildflowers, trees, signs)
-    drawValleyScenery(ctx, W, H);
+    // 3. Arches National Park High Desert Plateau (y = 0..OY, real UGRC/NPS GIS roads, trails & formations!)
+    if (OY > 0) {
+      drawArchesNationalPark(ctx, W, OY);
+    }
 
     return c;
   }
@@ -92,8 +86,10 @@ window.MoabMap = window.MoabMap || {};
     return (255 << 24) | (b << 16) | (g << 8) | r;
   }
 
-  function drawDesertFloor(ctx, W, H) {
-    // Render crisp true 16-bit ground at 2px pixel scale (980x1490 pixels -> scaled 2x with nearest-neighbor!)
+  function drawDesertFloor(ctx, W, H, OY) {
+    // Render crisp true 16-bit ground at 2px pixel scale -> scaled 2x with nearest-neighbor!
+    const oy = OY || 0;
+    const oyHalf = Math.round(oy / 2);
     const sw = Math.ceil(W / 2);
     const sh = Math.ceil(H / 2);
     const off = document.createElement('canvas');
@@ -119,6 +115,8 @@ window.MoabMap = window.MoabMap || {};
     for (let y = 0; y < sh; y++) {
       const ny = y * 0.011;
       const bayerRow = (y & 3) * 4;
+      const isArches = y < oyHalf;
+      const localY = y - oyHalf;
       for (let x = 0; x < sw; x++) {
         const nx = x * 0.011;
 
@@ -127,12 +125,13 @@ window.MoabMap = window.MoabMap || {};
         const ripple = Math.sin(x * 0.075 + y * 0.032 + smoothNoise(nx * 2.2, ny * 2.2) * 4.5) * 0.055;
         val += ripple;
 
-        // Gently warm into richer red-rock dirt near canyon cliffs (east, north, and SW rim)
+        // Gently warm into richer red-rock dirt near canyon cliffs & across the high Arches Entrada Sandstone plateau!
         const eastProx = Math.max(0, (x - 740) / 220);
-        const northProx = Math.max(0, (240 - y) / 240);
-        const swProx = Math.max(0, (220 - x) / 220) * Math.max(0, (y - 1100) / 300);
-        const cliffWarmth = Math.min(0.42, (eastProx * 0.34 + northProx * 0.24 + swProx * 0.32));
-        val = Math.max(0, Math.min(0.999, val * 0.72 + cliffWarmth + 0.08));
+        const northProx = isArches ? Math.max(0, (160 - y) / 160) : Math.max(0, (240 - localY) / 240);
+        const swProx = !isArches ? Math.max(0, (220 - x) / 220) * Math.max(0, (localY - 1100) / 300) : 0;
+        const archesWarmth = isArches ? 0.16 + Math.max(0, (x - 420) / 560) * 0.14 : 0;
+        const cliffWarmth = Math.min(0.46, (eastProx * 0.32 + northProx * 0.24 + swProx * 0.32 + archesWarmth));
+        val = Math.max(0, Math.min(0.999, val * 0.70 + cliffWarmth + 0.08));
 
         // 4x4 Bayer ordered pixel dithering across the 7-tone ramp (smooth, zero blocky squares!)
         const scaled = val * (ramp.length - 1);
@@ -158,45 +157,42 @@ window.MoabMap = window.MoabMap || {};
     ctx.drawImage(off, 0, 0, W, H);
 
     // Fine-grained 16-bit ground micro-details: exposed flat slickrock slabs, sandstone cracks, fine grass tufts & wildflowers!
-    // 1. Flat exposed Moab slickrock sandstone outcrops peeking through the sand
     const slickrockSlabs = [
-      [1130, 420, 66, 30], [1410, 490, 78, 34], [1600, 660, 62, 28],
-      [480, 480, 58, 26], [620, 415, 52, 24], [1710, 1080, 64, 30],
-      [1720, 1490, 60, 28], [260, 1810, 56, 26], [380, 2460, 74, 32],
-      [660, 2640, 72, 30], [1480, 2720, 76, 34], [1660, 2120, 62, 28],
+      // Arches National Park slickrock benches
+      [480, 620, 84, 36], [640, 990, 74, 32], [1220, 1080, 92, 38], [1560, 1140, 86, 36],
+      [1580, 730, 82, 34], [1420, 390, 90, 36], [560, 440, 76, 32], [290, 640, 80, 34],
+      // Moab Valley & Spanish Valley outcrops (shifted by +oy)
+      [1130, 420 + oy, 66, 30], [1410, 490 + oy, 78, 34], [1600, 660 + oy, 62, 28],
+      [480, 480 + oy, 58, 26], [620, 415 + oy, 52, 24], [1710, 1080 + oy, 64, 30],
+      [1720, 1490 + oy, 60, 28], [260, 1810 + oy, 56, 26], [380, 2460 + oy, 74, 32],
+      [660, 2640 + oy, 72, 30], [1480, 2720 + oy, 76, 34], [1660, 2120 + oy, 62, 28],
     ];
     slickrockSlabs.forEach(([sx, sy, sw2, sh2]) => {
-      // Soft flat layered bedrock slab
       S.rect(ctx, sx + 4, sy, sw2 - 8, sh2, '#cc7d52');
       S.rect(ctx, sx, sy + 4, sw2, sh2 - 8, '#cc7d52');
       S.rect(ctx, sx + 6, sy + 2, sw2 - 12, sh2 - 6, '#dc9468');
       S.rect(ctx, sx + 8, sy + 3, sw2 - 20, 3, '#ebb086');
-      // Hairline sandstone crack
       S.rect(ctx, sx + Math.floor(sw2 * 0.35), sy + 8, 10, 2, '#9e5432');
       S.rect(ctx, sx + Math.floor(sw2 * 0.35) + 8, sy + 10, 8, 2, '#9e5432');
     });
 
-    // 2. Fine scattered 2px desert grass blades, tiny gravel clusters & Moab wildflowers
-    for (let i = 0; i < 420; i++) {
+    // 2. Fine scattered 2px Stardew desert bunchgrass blades, tiny gravel clusters & Moab wildflowers across full world!
+    for (let i = 0; i < 640; i++) {
       const gx = Math.round(hashInt(i, 91) * (W - 60) + 30);
-      const gy = Math.round(hashInt(i, 173) * (H - 140) + 110);
+      const gy = Math.round(hashInt(i, 173) * (H - 160) + 110);
       const kind = hashInt(i, 257);
       if (kind < 0.42) {
-        // Delicate 3-blade desert bunchgrass tuft (2px crisp strokes)
         S.rect(ctx, gx, gy, 2, 4, '#6d9148');
         S.rect(ctx, gx - 2, gy + 1, 2, 3, '#88ab5c');
         S.rect(ctx, gx + 2, gy + 1, 2, 3, '#587839');
-      } else if (kind < 0.72) {
-        // Fine 2-stone sandstone gravel cluster
+      } else if (kind < 0.70) {
         S.rect(ctx, gx, gy, 4, 2, '#b07b4c');
         S.rect(ctx, gx + 1, gy - 1, 2, 1, '#e8cca0');
         S.rect(ctx, gx + 5, gy + 2, 2, 2, '#9e683d');
       } else if (kind < 0.88) {
-        // Tiny blooming wildflower (Indian paintbrush red / desert marigold gold / globemallow apricot)
         S.rect(ctx, gx, gy + 2, 2, 3, '#5c853f');
-        S.rect(ctx, gx - 1, gy, 4, 2, kind < 0.78 ? '#e85d4a' : kind < 0.83 ? '#f5c74c' : '#f2935c');
+        S.rect(ctx, gx - 1, gy, 4, 2, kind < 0.77 ? '#e85d4a' : kind < 0.83 ? '#f5c74c' : '#f2935c');
       } else {
-        // Subtle wind-etched sand ripple accent
         S.rect(ctx, gx, gy, 10, 2, 'rgba(168, 115, 70, 0.32)');
         S.rect(ctx, gx + 2, gy - 2, 8, 2, 'rgba(247, 230, 196, 0.35)');
       }
@@ -441,62 +437,19 @@ window.MoabMap = window.MoabMap || {};
 
   // Sculpted Organic 360° Moab Canyon Amphitheater Surrounding All 4 Sides of the Valley!
   function drawCanyonWallEdge(ctx, W, H) {
-    // ===== A. NORTHERN CANYON WALL (Towering Arches Rim & Colorado River Gorge) =====
-    // Back upper rim tier
-    drawSculptedMesa(ctx, -20, -22, W + 40, 56, 32, { shadowX: 0, shadowY: 16, noTrees: true });
-    // Sculpted jagged northern sandstone promontories jutting south toward the Colorado River (leaving clean US-191 River Portal!)
+    // ===== A. NORTHERN COLORADO RIVER GORGE & MOAB FAULT PORTAL (Connecting straight north into Arches NP!) =====
+    // Sculpted jagged sandstone promontories flanking the US-191 River Portal (clean canyon pass at x = 385..475!)
     const northButtes = [
-      [-10, 12, 260, 48, 44],
-      [255, 8, 165, 36, 36],
-      [520, 10, 235, 44, 44],
-      [755, 4, 275, 48, 44],
-      [1035, 8, 265, 42, 42],
-      [1300, 6, 225, 44, 40],
+      [-18, -14, 375, 58, 44],
+      [482, -16, 285, 52, 44],
+      [765, -18, 295, 54, 44],
+      [1060, -14, 285, 48, 42],
+      [1345, -16, 305, 50, 42],
+      [1650, -14, 330, 52, 44],
     ];
     northButtes.forEach(([bx, by, bw, bh, ch]) => {
       drawSculptedMesa(ctx, bx, by, bw, bh, ch, { shadowX: 8, shadowY: 14 });
     });
-
-    // Snow-Capped LA SAL MOUNTAIN PEAKS towering majestically on the far NE horizon!
-    const peaks = [
-      { cx: 1555, baseY: 88, w: 205, h: 86 },
-      { cx: 1720, baseY: 88, w: 245, h: 94 },
-      { cx: 1882, baseY: 88, w: 195, h: 78 },
-    ];
-    peaks.forEach((pk) => {
-      for (let row = 0; row < pk.h; row += 3) {
-        const ratio = row / pk.h;
-        const halfW = Math.round((pk.w / 2) * ratio);
-        const py = pk.baseY - pk.h + row;
-        S.rect(ctx, pk.cx - halfW, py, halfW, 3, ratio < 0.40 ? P.mtnSnow : P.mtnBase);
-        S.rect(ctx, pk.cx, py, halfW, 3, ratio < 0.44 ? P.mtnSnowShade : P.mtnShade);
-      }
-      S.rect(ctx, pk.cx - pk.w * 0.48, pk.baseY - 12, pk.w * 0.96, 14, P.mesaFace);
-    });
-
-    // Heroic 16-Bit DELICATE ARCH perched high on the NW Arches Rim
-    const ax = 118;
-    const ay = 10;
-    S.outlineRect(ctx, ax - 18, ay + 60, 118, 22, P.mesaTop, P.outline);
-    S.rect(ctx, ax - 14, ay + 62, 110, 4, P.mesaRim);
-    S.outlineRect(ctx, ax + 4, ay + 12, 22, 52, P.mesaFace, P.outline);
-    S.rect(ctx, ax + 6, ay + 14, 9, 48, P.mesaTop);
-    S.rect(ctx, ax + 6, ay + 14, 3, 46, P.mesaRim);
-    S.outlineRect(ctx, ax + 56, ay + 16, 20, 48, P.mesaFace, P.outline);
-    S.rect(ctx, ax + 58, ay + 18, 7, 44, P.mesaTop);
-    S.outlineRect(ctx, ax + 8, ay + 2, 64, 17, P.mesaTop, P.outline);
-    S.rect(ctx, ax + 12, ay + 4, 54, 5, P.mesaRim);
-    S.rect(ctx, ax + 26, ay + 19, 30, 41, '#7fc2e0');
-    S.rect(ctx, ax + 26, ay + 46, 30, 14, '#f2c185');
-
-    // Cute Pixel BALANCED ROCK monument on upper-north canyon rim
-    const bx = 1358;
-    const by = 14;
-    S.outlineRect(ctx, bx - 16, by + 38, 32, 26, P.mesaFace, P.outline);
-    S.rect(ctx, bx - 14, by + 40, 12, 22, P.mesaTop);
-    S.outlineRect(ctx, bx - 22, by + 12, 44, 28, P.mesaTop, P.outline);
-    S.rect(ctx, bx - 18, by + 14, 28, 6, P.mesaRim);
-    S.rect(ctx, bx + 4, by + 18, 16, 20, P.mesaFace);
 
     // ===== B. WESTERN MOAB RIM CLIFFS (Continuous Towering Canyon Wall + Behind-the-Rocks Mesas!) =====
     // Upper-west portal cliffs (north of Matheson Wetlands, framing UT-279 & the Colorado River!)
@@ -787,7 +740,8 @@ window.MoabMap = window.MoabMap || {};
     }
   }
 
-  function drawColoradoRiver(ctx, W, H) {
+  function drawColoradoRiver(ctx, W, H, OY) {
+    const oy = OY || 0;
     // Graceful sinuous Colorado River curving NE -> SW under US-191 bridge -> South through Matheson Wetlands!
     const riverPts = [
       { x: W + 30, y: 54 },
@@ -807,7 +761,7 @@ window.MoabMap = window.MoabMap || {};
       { x: 44, y: 2660 },
       { x: 28, y: H + 30 },
     ];
-    ns.RIVER_POINTS = riverPts;
+    ns.RIVER_POINTS = riverPts.map((p) => ({ x: p.x, y: p.y + oy }));
 
     // Scott M. Matheson Wetlands Preserve — TRUE Google Maps location:
     // Broad lush desert wetland sloughs in the NW (south of the Colorado River bend, west of N 500 W / US-191)
@@ -850,17 +804,18 @@ window.MoabMap = window.MoabMap || {};
     });
 
     // River boulders creating rapids & white-water eddies!
-    ns.RIVER_BOULDERS = [
+    const localBoulders = [
       { x: 1120, y: 120 },
       { x: 640, y: 162 },
       { x: 255, y: 230 },
       { x: 66, y: 920 },
       { x: 68, y: 1680 },
     ];
-    ns.RIVER_BOULDERS.forEach((rb) => {
+    localBoulders.forEach((rb) => {
       S.outlineRect(ctx, rb.x - 6, rb.y - 4, 12, 8, P.mesaFace, P.outline);
       S.rect(ctx, rb.x - 4, rb.y - 3, 6, 3, P.mesaTop);
     });
+    ns.RIVER_BOULDERS = localBoulders.map((rb) => ({ x: rb.x, y: rb.y + oy }));
 
     // Marsh cattails & reeds along Matheson Wetlands (strictly NORTH of Mill Creek!)
     for (let y = 340; y < 1820; y += 52) {
@@ -881,10 +836,10 @@ window.MoabMap = window.MoabMap || {};
     S.drawPicnicTable(ctx, lp.x + 84, lp.y + 34, '#2a9d8f');
     S.drawCottonwoodTree(ctx, lp.x + 28, lp.y + 30, 0.85);
     S.drawCottonwoodTree(ctx, lp.x + lp.w - 28, lp.y + 30, 0.85);
-    drawWoodenSign(ctx, lp.x + lp.w / 2, lp.y + lp.h - 6, lp.name);
   }
 
-  function drawMillCreek(ctx) {
+  function drawMillCreek(ctx, OY) {
+    const oy = OY || 0;
     // Organic winding Mill Creek passing cleanly under all 5 bridges!
     const creekPts = [
       { x: 1975, y: 2515 },
@@ -905,7 +860,7 @@ window.MoabMap = window.MoabMap || {};
       { x: 145, y: 1890 },
       { x: 72, y: 1875 },
     ];
-    ns.CREEK_POINTS = creekPts;
+    ns.CREEK_POINTS = creekPts.map((p) => ({ x: p.x, y: p.y + oy }));
 
     // Organic winding Pack Creek meandering north from Spanish Valley -> crossing US-191 cleanly at Kane Creek Blvd -> joining Mill Creek!
     const packPts = [
@@ -924,7 +879,7 @@ window.MoabMap = window.MoabMap || {};
       { x: 485, y: 2055 },
       { x: 375, y: 1920 },
     ];
-    ns.PACK_POINTS = packPts;
+    ns.PACK_POINTS = packPts.map((p) => ({ x: p.x, y: p.y + oy }));
 
     drawFlowyWaterway(ctx, packPts, {
       steps: 260,
@@ -1171,6 +1126,118 @@ window.MoabMap = window.MoabMap || {};
     S.rect(ctx, hpx + 2, hpy - 6, 3, 12, '#ffffff');
     S.rect(ctx, hpx - 3, hpy - 1, 6, 3, '#ffffff');
 
+    // 4. SATELLITE-VERIFIED MOAB LANDMARKS FILLING OPEN VALLEY BLOCKS!
+    // 4a. Grand County High School & Red Devils Football Field + Clay Oval Track (608 S 400 E, between 100 E & 400 E!)
+    const hsX = 1358;
+    const hsY = 2450;
+    const hsW = 270;
+    const hsH = 194;
+    drawDetailedLawn(ctx, hsX, hsY, hsW, hsH);
+    // Main High School terracotta-brick campus wing (south-west side)
+    S.outlineRect(ctx, hsX + 12, hsY + 132, 108, 46, '#c46c47', P.outline);
+    S.rect(ctx, hsX + 16, hsY + 136, 100, 12, '#7d3a24');
+    S.rect(ctx, hsX + 16, hsY + 148, 100, 26, '#e3be96');
+    for (let wx = hsX + 24; wx < hsX + 110; wx += 16) {
+      S.rect(ctx, wx, hsY + 154, 10, 8, '#7fb8d4');
+    }
+    // Red clay 400m oval running track + crisp green Red Devils football field!
+    ctx.save();
+    const fx = hsX + 166;
+    const fy = hsY + 72;
+    ctx.fillStyle = '#b84b39';
+    ctx.strokeStyle = '#6e281d';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(fx, fy, 92, 54, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // White oval lane stripe
+    ctx.strokeStyle = 'rgba(255, 248, 232, 0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(fx, fy, 84, 46, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    // Emerald football turf inside the track!
+    S.outlineRect(ctx, fx - 60, fy - 28, 120, 56, '#4c9442', '#2b5927');
+    // Alternating mowed turf stripes + yard lines + Red Devils end zones!
+    for (let sx = fx - 50; sx < fx + 50; sx += 20) {
+      S.rect(ctx, sx, fy - 26, 10, 52, '#5ca84e');
+    }
+    S.rect(ctx, fx - 58, fy - 26, 10, 52, '#c83e2b');
+    S.rect(ctx, fx + 48, fy - 26, 10, 52, '#c83e2b');
+    for (let sx = fx - 48; sx <= fx + 48; sx += 16) {
+      S.rect(ctx, sx, fy - 26, 1, 52, 'rgba(255, 252, 240, 0.85)');
+    }
+    // Midfield emblem + yellow goalposts
+    S.rect(ctx, fx - 4, fy - 4, 8, 8, '#c83e2b');
+    S.rect(ctx, fx - 2, fy - 2, 4, 4, '#ffd166');
+    S.rect(ctx, fx - 57, fy - 7, 2, 14, '#ffd166');
+    S.rect(ctx, fx + 55, fy - 7, 2, 14, '#ffd166');
+    // Home bleachers along south side of track
+    S.outlineRect(ctx, fx - 42, fy + 58, 84, 16, '#8f9ba6', P.outline);
+    S.rect(ctx, fx - 38, fy + 62, 76, 3, '#c8d2db');
+    S.rect(ctx, fx - 38, fy + 68, 76, 3, '#c8d2db');
+    ctx.restore();
+    S.drawCottonwoodTree(ctx, hsX + 32, hsY + 42, 0.82);
+    S.drawCottonwoodTree(ctx, hsX + 34, hsY + 102, 0.78);
+    drawWoodenSign(ctx, hsX + hsW / 2, hsY + hsH - 4, 'GRAND COUNTY HIGH SCHOOL');
+
+    // 4b. Rotary Park (680 S Mill Creek Dr — shaded cottonwood park, music chimes & playground!)
+    const rpX = 1692;
+    const rpY = 2536;
+    const rpW = 86;
+    const rpH = 88;
+    drawDetailedLawn(ctx, rpX, rpY, rpW, rpH);
+    // Shaded picnic pavilion + playground sandbox + xylophone chimes
+    S.outlineRect(ctx, rpX + 10, rpY + 14, 32, 22, '#9e5c32', P.outline);
+    S.rect(ctx, rpX + 13, rpY + 17, 26, 7, '#c47b47');
+    S.outlineRect(ctx, rpX + 48, rpY + 18, 28, 24, '#e6c896', '#9e7a48');
+    S.rect(ctx, rpX + 54, rpY + 22, 6, 12, '#e63946'); // bright red playground slide!
+    S.rect(ctx, rpX + 64, rpY + 26, 8, 5, '#ffd166');
+    S.drawCottonwoodTree(ctx, rpX + 20, rpY + 62, 0.78);
+    S.drawCottonwoodTree(ctx, rpX + 68, rpY + 64, 0.78);
+    drawWoodenSign(ctx, rpX + rpW / 2 + 4, rpY + rpH - 4, 'ROTARY PARK');
+
+    // 4c. Helen M. Knight Elementary School & Playfield (505 N Mivida Dr, north of W 400 N!)
+    const hmX = 424;
+    const hmY = 448;
+    const hmW = 136;
+    const hmH = 74;
+    drawDetailedLawn(ctx, hmX, hmY, hmW, hmH);
+    // School building (west wing) + playground basketball court (east)
+    S.outlineRect(ctx, hmX + 10, hmY + 12, 64, 42, '#d9b88c', P.outline);
+    S.rect(ctx, hmX + 12, hmY + 14, 60, 12, '#4d7c9e');
+    S.rect(ctx, hmX + 14, hmY + 16, 56, 3, '#72a4c7');
+    for (let wx = hmX + 18; wx < hmX + 66; wx += 14) {
+      S.rect(ctx, wx, hmY + 32, 8, 7, '#8ec6e6');
+    }
+    // Outdoor blacktop basketball court
+    S.outlineRect(ctx, hmX + 82, hmY + 16, 44, 30, '#787e85', '#42474d');
+    S.rect(ctx, hmX + 103, hmY + 17, 2, 28, '#f5ecd4');
+    S.rect(ctx, hmX + 84, hmY + 26, 6, 10, '#e06a41');
+    S.rect(ctx, hmX + 118, hmY + 26, 6, 10, '#e06a41');
+    S.drawCottonwoodTree(ctx, hmX + 118, hmY + 58, 0.72);
+    drawWoodenSign(ctx, hmX + hmW / 2, hmY + hmH - 3, 'H.M.K. ELEMENTARY');
+
+    // 4d. Grand Valley Cemetery (2651 Spanish Valley Dr — peaceful green lawn, stone gate & cypress rows!)
+    const cmX = 1656;
+    const cmY = 2925;
+    const cmW = 104;
+    const cmH = 112;
+    drawDetailedLawn(ctx, cmX, cmY, cmW, cmH);
+    // Neat sandstone walking path & tidy rows of little pixel headstones
+    S.rect(ctx, cmX + cmW / 2 - 4, cmY + 4, 8, cmH - 8, P.sidewalk);
+    for (let gy = cmY + 14; gy < cmY + cmH - 18; gy += 16) {
+      for (let gx = cmX + 12; gx < cmX + cmW - 14; gx += 16) {
+        if (Math.abs(gx - (cmX + cmW / 2)) < 10) continue;
+        S.rect(ctx, gx, gy, 5, 6, '#d9d4c7');
+        S.rect(ctx, gx, gy + 5, 5, 2, '#8c8678');
+      }
+    }
+    S.drawCottonwoodTree(ctx, cmX + 18, cmY + 22, 0.72);
+    S.drawCottonwoodTree(ctx, cmX + cmW - 18, cmY + 24, 0.72);
+    drawWoodenSign(ctx, cmX + cmW / 2, cmY + cmH - 4, 'GRAND VALLEY CEMETERY');
+
     drawWoodenSign(ctx, cx, bp.y + bp.h + 4, 'CENTER ST BALLPARKS');
   }
 
@@ -1276,12 +1343,14 @@ window.MoabMap = window.MoabMap || {};
     ctx.restore();
   }
 
-  function drawRoadNetwork(ctx, W, H) {
+  function drawRoadNetwork(ctx, W, H, OY) {
+    const oy = OY || 0;
     const r = ns.LANDMARKS.roads;
 
     // Define the entire Moab road network cleanly by hierarchy (primary US-191, secondary arteries, local streets)
     // Using smooth curves on all diagonal corridors and unified multi-pass rendering so intersections have ZERO seams!
     const us191Smooth = [
+      { x: 422, y: -10 }, // Seamless connection north straight into Arches National Park!
       { x: 422, y: 66 },
       { x: 454, y: 122 },
       { x: 485, y: 175 }, // exact Colorado River Bridge center!
@@ -1559,14 +1628,15 @@ window.MoabMap = window.MoabMap || {};
       { x: 572, y: 2205, w: 36, h: 26, vertical: false },  // W 200 S over Pack Creek
     ].forEach((b) => drawWoodenBridge(ctx, b));
 
-    // Export Vintage Streetlamp positions along Main St & Center St for live Sunset/Night lighting!
-    ns.STREETLAMP_POINTS = [
+    // Export Vintage Streetlamp positions along Main St & Center St for live Sunset/Night lighting (world coords)!
+    const localLamps = [
       [929, 650], [991, 650], [929, 895], [991, 895],
       [929, 1095], [991, 1095], [929, 1295], [991, 1295],
       [929, 1480], [991, 1480], [929, 1665], [991, 1665],
       [929, 1850], [991, 1850], [929, 2115], [991, 2115],
       [1085, 1545], [1220, 1545], [530, 1178], [760, 1178],
     ];
+    ns.STREETLAMP_POINTS = localLamps.map(([lx, ly]) => [lx, ly + oy]);
   }
 
   function drawFoodTruckParkPlaza(ctx) {
@@ -1640,62 +1710,64 @@ window.MoabMap = window.MoabMap || {};
     // 0. Iconic Slickrock Bike Trailhead right at the top of Sand Flats Rd!
     S.drawSlickrockTrailhead(ctx, 1906, 2195);
 
-    // 1. Rich Lived-In Moab Neighborhoods (110+ collision-verified cottages, adobes, ranch homes, lodges, pools & gardens!)
+    // 1. Rich Lived-In Moab Neighborhoods & Satellite-Guided Town Fill (170+ Stardew cottages, adobes, parking lots, gas stations, churches, hotel pools & gardens!)
     const townProps = [
-      // North Moab & US-191 lodge / residential corridor
-      [365, 455, 'motel'], [435, 445, 'pool'], [515, 455, 'adobe'], [595, 475, 'ranch'], [675, 485, 'cottage'],
-      [1125, 455, 'motel'], [1048, 515, 'pool'], [1195, 515, 'adobe'], [1290, 495, 'ranch'],
+      // North Moab & US-191 hotel / gas / residential corridor (H.M.K. Elementary sits at x:424..560, y:448..522!)
+      [355, 455, 'motel'], [602, 475, 'ranch'], [678, 485, 'gas'],
+      [1125, 455, 'motel'], [1048, 515, 'pool'], [1195, 515, 'adobe'], [1290, 495, 'ranch'], [1395, 515, 'cottage'], [1505, 515, 'adobe'], [1615, 515, 'ranch'],
       [1145, 615, 'cottage'], [1235, 615, 'adobe'], [1335, 615, 'ranch'], [1435, 615, 'cottage'], [1545, 615, 'adobe'], [1635, 615, 'garden'],
       [1145, 705, 'ranch'], [1245, 705, 'cottage'], [1355, 705, 'adobe'], [1455, 705, 'garden'], [1555, 705, 'ranch'], [1635, 705, 'pool'],
       [1185, 790, 'cottage'], [1385, 790, 'adobe'], [1535, 790, 'cottage'], [1625, 790, 'ranch'],
+      [1720, 650, 'cottage'], [1720, 745, 'adobe'], [1720, 845, 'garden'],
 
       // North-West residential blocks (500 W -> 100 W, Park Dr -> Care Campus Dr — leaving 1240..1360 open for Moab Regional Hospital!)
       [225, 800, 'cottage'], [305, 800, 'adobe'],
       [225, 925, 'ranch'], [305, 925, 'garden'],
       [225, 1025, 'adobe'], [305, 1025, 'cottage'],
+      [225, 1118, 'church'],
 
-      // West Downtown blocks (100 W -> Main St, north of Food Truck Park)
-      [465, 650, 'motel'], [555, 650, 'pool'], [745, 645, 'cottage'],
+      // West Downtown blocks (100 W -> Main St, north of Food Truck Park — Hoodoo Moab hotel & downtown parking!)
+      [465, 650, 'motel'], [555, 650, 'pool'], [745, 645, 'gas'],
       [575, 765, 'adobe'], [685, 765, 'cottage'], [765, 765, 'garden'],
       [465, 935, 'cottage'], [565, 935, 'ranch'], [675, 935, 'adobe'], [765, 935, 'cottage'],
-      [465, 1055, 'adobe'], [565, 1055, 'pool'], [675, 1055, 'motel'], [765, 1055, 'cottage'],
+      [465, 1055, 'motel'], [565, 1055, 'pool'], [675, 1055, 'parking'], [765, 1055, 'cottage'], // Hoodoo Moab courtyard!
 
       // East Side residential neighborhoods (100 E -> 400 E, 200 N -> 100 N)
       [1165, 945, 'adobe'], [1235, 945, 'cottage'], [1385, 945, 'ranch'], [1535, 945, 'cottage'], [1625, 945, 'adobe'],
-      [1165, 1060, 'ranch'], [1235, 1060, 'garden'], [1385, 1060, 'cottage'], [1535, 1060, 'adobe'], [1625, 1060, 'cottage'],
+      [1165, 1060, 'ranch'], [1235, 1060, 'garden'], [1385, 1060, 'church'], [1535, 1060, 'adobe'], [1625, 1060, 'cottage'],
 
       // East Side blocks north of Civic Core (100 N -> Center St)
-      [1385, 1345, 'pool'], [1535, 1345, 'cottage'], [1625, 1345, 'adobe'],
+      [1145, 1300, 'parking'], [1385, 1345, 'pool'], [1535, 1345, 'cottage'], [1625, 1345, 'adobe'],
       [1225, 1385, 'cottage'], [1385, 1415, 'garden'], [1625, 1420, 'ranch'],
 
-      // South-West Downtown neighborhoods (500 W -> Main St, Center St -> 200 S)
-      [225, 1685, 'cottage'], [225, 1785, 'adobe'], [465, 1665, 'ranch'], [575, 1665, 'cottage'], [695, 1665, 'adobe'], [780, 1665, 'garden'],
+      // South-West Downtown neighborhoods (500 W -> Main St, Center St -> 200 S — Gonzo Inn courtyard & downtown lots!)
+      [225, 1685, 'cottage'], [225, 1785, 'adobe'], [575, 1665, 'cottage'], [695, 1665, 'adobe'], [780, 1665, 'parking'],
       [465, 1790, 'adobe'], [575, 1790, 'ranch'], [695, 1790, 'cottage'], [780, 1790, 'motel'],
-      [225, 2045, 'cottage'], [315, 2045, 'ranch'], [435, 2065, 'adobe'], [545, 2065, 'cottage'], [665, 2065, 'ranch'], [765, 2065, 'pool'],
-      [225, 2125, 'garden'], [315, 2125, 'cottage'], [695, 2135, 'adobe'],
+      [225, 2045, 'cottage'], [315, 2045, 'ranch'], [435, 2065, 'motel'], [545, 2065, 'pool'], [665, 2065, 'ranch'], [765, 2065, 'parking'], // Gonzo Inn pool courtyard!
+      [225, 2125, 'garden'], [315, 2125, 'cottage'], [695, 2135, 'adobe'], [465, 2135, 'cottage'],
 
       // South-East residential blocks (100 E -> 400 E, 100 S -> 300 S)
       [1135, 2005, 'cottage'], [1365, 2025, 'cottage'], [1530, 2025, 'adobe'], [1625, 2025, 'ranch'],
       [1385, 2115, 'ranch'], [1530, 2115, 'cottage'], [1625, 2115, 'pool'],
       [1720, 995, 'adobe'], [1720, 1095, 'cottage'], [1720, 1415, 'cottage'], [1720, 1665, 'adobe'], [1720, 1795, 'cottage'], [1720, 1995, 'cottage'],
+      [1720, 2105, 'garden'], [1720, 2245, 'ranch'],
 
-      // South Moab, Kane Creek & Mill Creek neighborhoods
-      [665, 2275, 'cottage'], [775, 2275, 'adobe'],
-      [1115, 2275, 'ranch'], [1215, 2275, 'cottage'],
-      [1125, 2415, 'cottage'], [1220, 2415, 'adobe'], [1385, 2415, 'ranch'], [1505, 2485, 'cottage'], [1605, 2515, 'adobe'],
-      [1385, 2535, 'cottage'], [1485, 2575, 'ranch'], [1585, 2605, 'garden'],
-      [1385, 2655, 'adobe'], [1475, 2685, 'cottage'],
+      // South Moab, Kane Creek & Mill Creek neighborhoods (Grand County High School occupies x:1358..1628, y:2450..2645; Rotary Park occupies x:1684..1776, y:2536..2624!)
+      [665, 2275, 'cottage'], [775, 2275, 'adobe'], [845, 2365, 'parking'],
+      [1135, 2275, 'ranch'], [1225, 2275, 'cottage'],
+      [1220, 2405, 'pool'], [1385, 2398, 'parking'], // Moab Valley Inn pool + High School lot!
+      [1385, 2692, 'adobe'], [1485, 2692, 'cottage'], [1595, 2692, 'garden'],
       [615, 2485, 'ranch'], [715, 2565, 'cottage'], [805, 2625, 'adobe'], [895, 2685, 'ranch'],
-      [915, 2785, 'cottage'], [995, 2855, 'adobe'], [1355, 2865, 'cottage'],
+      [915, 2785, 'cottage'], [995, 2855, 'adobe'], [1485, 2845, 'ranch'], [1575, 2845, 'cottage'],
 
-      // Spanish Valley ranches, desert homesteads & quiet neighborhoods (cleanly clear of Pack Creek & pastures!)
-      [1135, 2975, 'ranch'], [1205, 3045, 'adobe'], [1045, 3055, 'cottage'],
+      // Spanish Valley ranches, desert homesteads & quiet neighborhoods (Grand Valley Cemetery sits at x:1656..1760, y:2925..3037!)
+      [1135, 2975, 'ranch'], [1205, 3045, 'adobe'], [1045, 3055, 'cottage'], [1285, 3115, 'gas'],
       [1525, 2935, 'ranch'], [1695, 2715, 'cottage'], [1635, 2825, 'adobe'],
-      [1185, 3185, 'ranch'], [1275, 3245, 'cottage'], [1115, 3255, 'garden'],
-      [1725, 2955, 'cottage'], [1725, 3025, 'adobe'], [1745, 3325, 'ranch'],
-      [1355, 3445, 'cottage'], [1395, 3605, 'ranch'],
-      [1765, 3505, 'ranch'], [1765, 3585, 'cottage'],
-      [1235, 3625, 'garden'], [1415, 3665, 'cottage'], [1585, 3655, 'adobe'],
+      [1185, 3185, 'ranch'], [1275, 3245, 'cottage'], [1115, 3255, 'garden'], [1565, 3245, 'church'],
+      [1745, 3325, 'ranch'], [1765, 2865, 'cottage'],
+      [1355, 3445, 'cottage'], [1395, 3605, 'ranch'], [1265, 3425, 'adobe'],
+      [1765, 3505, 'ranch'], [1765, 3585, 'cottage'], [1765, 3665, 'garden'],
+      [1235, 3625, 'garden'], [1415, 3665, 'cottage'], [1585, 3655, 'adobe'], [1665, 3665, 'ranch'],
     ];
     townProps.forEach(([x, y, style], idx) => S.drawTownPropHouse(ctx, x, y, style, idx));
 
@@ -1713,12 +1785,12 @@ window.MoabMap = window.MoabMap || {};
       [1878, 2225, '#2a9d8f', true, -1], // Slickrock Trailhead Jeep!
     ].forEach(([x, y, col, vert, dir]) => S.drawPixelVehicle(ctx, x, y, col, vert, dir));
 
-    // 2. Red-rock boulders & canyon talus
+    // 2. Red-rock boulders & canyon talus (strictly clear of H.M.K. Elementary, Matheson Wetlands & High School!)
     const boulders = [
       [1120, 325, 44, 24], [1380, 385, 48, 28], [1610, 460, 44, 26],
-      [445, 498, 34, 20], [1745, 920, 38, 24], [1740, 1340, 42, 26],
+      [1745, 920, 38, 24], [1740, 1340, 42, 26],
       [255, 2060, 36, 22], [445, 2540, 46, 28], [625, 2690, 42, 26],
-      [1520, 2860, 44, 26], [245, 415, 36, 22], [1220, 240, 38, 22],
+      [1520, 2860, 44, 26], [1220, 240, 38, 22],
       [1695, 550, 40, 24], [285, 2420, 44, 26], [1795, 2265, 38, 22],
     ];
     boulders.forEach(([x, y, w, h]) => S.drawRedBoulder(ctx, x, y, w, h));
@@ -1727,7 +1799,7 @@ window.MoabMap = window.MoabMap || {};
     const cacti = [
       [1185, 380], [1450, 470], [1615, 540], [535, 610],
       [255, 995], [215, 1460], [1745, 1140], [545, 2115],
-      [355, 2520], [735, 2740], [1480, 2640], [1745, 2140],
+      [355, 2520], [735, 2740], [1745, 2140],
       [1310, 285], [1515, 350], [320, 485], [1815, 2140],
     ];
     cacti.forEach(([x, y]) => S.drawCactus(ctx, x, y));
@@ -1735,7 +1807,7 @@ window.MoabMap = window.MoabMap || {};
     const shrubs = [
       [625, 445], [1120, 560], [1340, 560], [1510, 560], [580, 995],
       [1235, 995], [1485, 1020], [1595, 1340], [245, 1690], [565, 1745],
-      [1315, 2425], [1485, 2535], [755, 2610], [1815, 2655],
+      [1315, 2425], [755, 2610], [1815, 2655],
       [1240, 360], [1420, 450], [1660, 745], [450, 2120], [820, 2780],
     ];
     shrubs.forEach(([x, y]) => S.drawDesertShrub(ctx, x, y));
@@ -1780,6 +1852,390 @@ window.MoabMap = window.MoabMap || {};
 
     // 6. Wooden Valley Signposts
     ns.LANDMARKS.signposts.forEach((sp) => drawWoodenSign(ctx, sp.x, sp.y, sp.text));
+  }
+
+  // ===================================================================================================
+  // ARCHES NATIONAL PARK HIGH DESERT PLATEAU (y: 0..1480) — REAL UGRC / NPS GIS ROADS, TRAILS & MONOLITHS!
+  // ===================================================================================================
+  function drawArchesNationalPark(ctx, W, OY) {
+    // 1. Towering Northern Arches Rim Mesas & Snow-Capped LA SAL MOUNTAINS on NE Horizon!
+    drawSculptedMesa(ctx, -20, -22, W + 40, 56, 30, { shadowX: 0, shadowY: 14, noTrees: true });
+    [
+      [-18, 12, 340, 52, 42],
+      [320, 8, 290, 48, 40],
+      [608, 4, 340, 46, 38],
+      [950, 8, 365, 48, 40],
+      [1315, 10, 265, 46, 38],
+    ].forEach(([bx, by, bw, bh, ch]) => {
+      drawSculptedMesa(ctx, bx, by, bw, bh, ch, { shadowX: 8, shadowY: 14 });
+    });
+
+    // Snow-Capped LA SAL MOUNTAIN PEAKS towering majestically across the far NE horizon!
+    const peaks = [
+      { cx: 1555, baseY: 96, w: 220, h: 92 },
+      { cx: 1725, baseY: 96, w: 265, h: 102 },
+      { cx: 1892, baseY: 96, w: 215, h: 86 },
+    ];
+    peaks.forEach((pk) => {
+      for (let row = 0; row < pk.h; row += 3) {
+        const ratio = row / pk.h;
+        const halfW = Math.round((pk.w / 2) * ratio);
+        const py = pk.baseY - pk.h + row;
+        S.rect(ctx, pk.cx - halfW, py, halfW, 3, ratio < 0.42 ? P.mtnSnow : P.mtnBase);
+        S.rect(ctx, pk.cx, py, halfW, 3, ratio < 0.46 ? P.mtnSnowShade : P.mtnShade);
+      }
+    });
+    // Sculpted red-rock foothill mesas organically anchoring the La Sal Mountain base!
+    drawSculptedMesa(ctx, 1435, 76, 265, 36, 28, { shadowX: 6, shadowY: 10 });
+    drawSculptedMesa(ctx, 1695, 74, 280, 38, 30, { shadowX: 6, shadowY: 10 });
+
+    // Western & Eastern Framing Arches Canyon Escarpments (leaving clean openings for US-191 NW & Willow Springs Rd!)
+    drawSideCanyonWall(ctx, 'west', 85, 815, (y) => 42 + Math.sin(y * 0.012) * 18 + Math.cos(y * 0.025) * 10, W, 1);
+    drawSideCanyonWall(ctx, 'west', 1005, OY - 20, (y) => 56 + Math.sin(y * 0.014) * 16, W, 1);
+    drawSideCanyonWall(ctx, 'east', 105, OY - 20, (y) => 1855 - Math.sin(y * 0.011 + 0.4) * 24 - Math.cos(y * 0.027) * 12, W, 1);
+
+    // 2. Iconic Sculpted Arches Geological Formations (GIS-positioned!)
+    // 2a. Moab Fault Cliff Face along the southern rim (the Entrance Switchbacks climb right up this sheer wall!)
+    drawSculptedMesa(ctx, 735, 1340, 290, 48, 36, { shadowX: 8, shadowY: 12, noTrees: true });
+    drawSculptedMesa(ctx, 1020, 1318, 420, 66, 44, { shadowX: 10, shadowY: 14 });
+    drawSculptedMesa(ctx, 1445, 1295, 390, 82, 48, { shadowX: 10, shadowY: 16 });
+    drawSculptedMesa(ctx, 64, 1255, 295, 76, 44, { shadowX: 12, shadowY: 14 });
+
+    // 2b. Park Avenue & Courthouse Towers Monolith Walls (flanking the Park Ave Canyon!)
+    drawSculptedMesa(ctx, 748, 1225, 92, 68, 34, { shadowX: 8, shadowY: 10 });
+    drawSculptedMesa(ctx, 945, 1175, 118, 86, 40, { shadowX: 10, shadowY: 12 });
+    drawSculptedMesa(ctx, 1105, 1140, 145, 74, 38, { shadowX: 10, shadowY: 12 });
+
+    // 2c. Petrified Dunes — Sweeping Undulating Golden-Orange Frozen Jurassic Sand Dune Waves!
+    for (let i = 0; i < 6; i++) {
+      const dx = 975 + (i % 3) * 86 + (i >= 3 ? 34 : 0);
+      const dy = 965 + Math.floor(i / 3) * 58 + (i % 2) * 14;
+      S.rect(ctx, dx - 38, dy - 12, 76, 26, '#cf7646');
+      S.rect(ctx, dx - 30, dy - 18, 60, 20, '#df8a56');
+      S.rect(ctx, dx - 22, dy - 22, 44, 10, '#eda472');
+      S.rect(ctx, dx - 14, dy - 22, 24, 4, '#f7c192');
+      // Subtle cross-bedded sandstone ripple stripes
+      S.rect(ctx, dx - 26, dy - 4, 52, 2, '#b05630');
+      S.rect(ctx, dx - 18, dy + 4, 38, 2, '#9c4724');
+    }
+
+    // 2d. The Windows & Garden of Eden Sandstone Fin Ridges (backing Windows & Double Arch!)
+    drawSculptedMesa(ctx, 1545, 815, 155, 92, 42, { shadowX: 10, shadowY: 12 });
+    drawSculptedMesa(ctx, 1292, 735, 96, 46, 26, { shadowX: 8, shadowY: 10, noTrees: true });
+    drawSculptedMesa(ctx, 1495, 975, 195, 78, 38, { shadowX: 10, shadowY: 12 });
+
+    // 2e. Delicate Arch Slickrock Dome & Amphitheater Bowl (sweeping smooth Navajo sandstone dome!)
+    const daX = 1652;
+    const daY = 472;
+    S.rect(ctx, daX, daY + 14, 178, 92, '#cf6f40');
+    S.rect(ctx, daX + 12, daY + 4, 156, 98, '#de8250');
+    S.rect(ctx, daX + 26, daY - 4, 128, 86, '#eb9765');
+    S.rect(ctx, daX + 46, daY + 2, 92, 54, '#f2ac79');
+    // Subtle sandstone bowl rim contour lines
+    S.rect(ctx, daX + 56, daY + 62, 72, 4, '#b8542c');
+    S.rect(ctx, daX + 40, daY + 76, 98, 3, '#9e4422');
+    // Rugged Cache Valley mesas north of Delicate Arch
+    drawSculptedMesa(ctx, 1540, 295, 255, 82, 42, { shadowX: 10, shadowY: 14 });
+    drawSculptedMesa(ctx, 1345, 365, 155, 62, 34, { shadowX: 8, shadowY: 12 });
+
+    // 2f. Fiery Furnace Red-Rock Labyrinth (tightly packed narrow parallel crimson sandstone fins!)
+    const ffFins = [
+      [1112, 444, 22, 62], [1142, 434, 24, 72], [1174, 448, 22, 64],
+      [1204, 438, 26, 76], [1238, 452, 22, 58], [1124, 524, 26, 46],
+      [1198, 526, 24, 48], [1228, 514, 22, 52],
+    ];
+    ffFins.forEach(([fx, fy, fw, fh]) => {
+      ctx.fillStyle = 'rgba(46, 14, 10, 0.28)';
+      ctx.fillRect(fx + 5, fy + 6, fw, fh);
+      S.outlineRect(ctx, fx, fy, fw, fh, '#c44625', P.outline);
+      S.rect(ctx, fx + 2, fy + 2, 7, fh - 4, '#e06d3f');
+      S.rect(ctx, fx + 2, fy + 2, 3, fh - 6, '#f5a874');
+      S.rect(ctx, fx + fw - 7, fy + 4, 5, fh - 6, '#7a2216');
+    });
+
+    // 2g. Devils Garden Parallel Sandstone Fins (flanking Landscape Arch & Double O Arch!)
+    const dgFins = [
+      [602, 92, 44, 86], [662, 78, 38, 92], [752, 86, 42, 78],
+      [818, 98, 44, 88], [895, 118, 40, 82], [978, 128, 46, 86],
+      [1048, 168, 58, 72], [1135, 225, 128, 66], [625, 205, 92, 58],
+    ];
+    dgFins.forEach(([fx, fy, fw, fh]) => {
+      drawSculptedMesa(ctx, fx, fy, fw, Math.round(fh * 0.56), Math.round(fh * 0.44), { shadowX: 6, shadowY: 8, noTrees: true });
+    });
+
+    // 2h. Klondike Bluffs & Marching Men Monoliths (NW Arches backcountry!)
+    drawSculptedMesa(ctx, 138, 128, 138, 68, 36, { shadowX: 10, shadowY: 12 });
+    drawSculptedMesa(ctx, 355, 138, 142, 64, 34, { shadowX: 8, shadowY: 12 });
+    drawSculptedMesa(ctx, 178, 286, 118, 58, 32, { shadowX: 8, shadowY: 10 });
+    // Tiny Marching Men monolith row!
+    for (let m = 0; m < 5; m++) {
+      const mx = 296 + m * 14;
+      const my = 172 + (m % 2) * 5;
+      S.outlineRect(ctx, mx, my, 9, 24, '#c7512c', P.outline);
+      S.rect(ctx, mx + 2, my + 2, 3, 20, '#eb9765');
+    }
+
+    // 2i. Salt Valley & Courthouse Dry Sandy Washes (soft ochre meandering desert washes!)
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const dryWashes = [
+      // Courthouse Wash winding from Park Ave down toward Colorado River
+      [{ x: 878, y: 1225 }, { x: 815, y: 1295 }, { x: 745, y: 1320 }, { x: 655, y: 1340 }, { x: 565, y: 1395 }],
+      // Salt Wash running east past Wolfe Ranch (stops cleanly inside the valley west of east rim!)
+      [{ x: 1418, y: 552 }, { x: 1525, y: 562 }, { x: 1625, y: 595 }, { x: 1735, y: 632 }, { x: 1795, y: 646 }],
+    ];
+    dryWashes.forEach((wPts) => {
+      traceRoadPath(ctx, wPts, true);
+      ctx.strokeStyle = 'rgba(235, 206, 152, 0.72)';
+      ctx.lineWidth = 14;
+      ctx.stroke();
+      traceRoadPath(ctx, wPts, true);
+      ctx.strokeStyle = 'rgba(189, 142, 86, 0.45)';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    // 3. REAL UGRC GIS ROAD NETWORK INSIDE ARCHES NATIONAL PARK!
+    const archesUs191 = [
+      { x: 422, y: OY + 6 },    // Seamless join with Moab US-191 River Bridge!
+      { x: 492, y: 1445 },
+      { x: 565, y: 1418 },
+      { x: 680, y: 1388 },      // Arches NP Entrance Turnoff!
+      { x: 560, y: 1308 },
+      { x: 410, y: 1210 },
+      { x: 180, y: 1045 },
+      { x: -25, y: 920 },       // NW toward Canyonlands & I-70!
+    ];
+
+    const archesScenicDrive = [
+      { x: 680, y: 1388 },      // US-191 Entrance Junction
+      { x: 705, y: 1365 },      // Arches Visitor Center
+      { x: 765, y: 1395 },      // Moab Fault Switchback 1 (south climb)
+      { x: 825, y: 1365 },      // Switchback Hairpin East
+      { x: 785, y: 1335 },      // Switchback Hairpin West
+      { x: 890, y: 1314 },      // Park Avenue Trailhead
+      { x: 945, y: 1308 },
+      { x: 886, y: 1228 },      // Courthouse Towers / La Sal Viewpoint
+      { x: 955, y: 1105 },
+      { x: 1035, y: 965 },      // Petrified Dunes Viewpoint
+      { x: 1110, y: 851 },
+      { x: 1191, y: 794 },      // Balanced Rock!
+      { x: 1288, y: 679 },      // Panorama Point
+      { x: 1416, y: 614 },      // Delicate Arch Rd Junction
+      { x: 1290, y: 558 },
+      { x: 1168, y: 516 },      // Fiery Furnace Viewpoint
+      { x: 1055, y: 455 },      // Salt Valley Rd Junction
+      { x: 1052, y: 368 },      // Sand Dune / Broken Arch TH
+      { x: 986, y: 342 },
+      { x: 942, y: 318 },       // Skyline Arch TH
+      { x: 946, y: 258 },       // Devils Garden Trailhead Loop!
+    ];
+
+    const pavedParkRoads = [
+      { pts: archesUs191, w: 36, walk: 6, smooth: true, doubleYellow: true },
+      { pts: archesScenicDrive, w: 22, walk: 4, smooth: true, dash: true },
+      // The Windows Spur Rd
+      { pts: [{ x: 1210, y: 778 }, { x: 1352, y: 844 }, { x: 1388, y: 816 }, { x: 1478, y: 904 }], w: 18, walk: 3, smooth: true, dash: true },
+      // Delicate Arch Rd (to Wolfe Ranch & Lower/Upper Viewpoints)
+      { pts: [{ x: 1416, y: 614 }, { x: 1582, y: 564 }, { x: 1748, y: 578 }], w: 18, walk: 3, smooth: true, dash: true },
+      // Devils Garden Campground Spur
+      { pts: [{ x: 965, y: 274 }, { x: 1038, y: 274 }], w: 15, walk: 3, smooth: false },
+    ];
+
+    // Graded Dirt Backcountry Roads (Salt Valley Rd -> Klondike Bluffs & Willow Springs Rd!)
+    const dirtParkRoads = [
+      [{ x: 1055, y: 455 }, { x: 780, y: 385 }, { x: 515, y: 310 }, { x: 315, y: 235 }], // Salt Valley Rd -> Tower Arch
+      [{ x: 1155, y: 818 }, { x: 765, y: 845 }, { x: 310, y: 865 }, { x: -25, y: 880 }],  // Willow Springs Dirt Rd
+    ];
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // Dirt roads rendered first with warm packed-terracotta base & twin pale dusty wheel tracks!
+    for (const dPts of dirtParkRoads) {
+      traceRoadPath(ctx, dPts, true);
+      ctx.strokeStyle = '#9e5d38';
+      ctx.lineWidth = 14;
+      ctx.stroke();
+      traceRoadPath(ctx, dPts, true);
+      ctx.strokeStyle = '#cfa074';
+      ctx.lineWidth = 10;
+      ctx.stroke();
+      traceRoadPath(ctx, dPts, true);
+      ctx.strokeStyle = 'rgba(247, 230, 196, 0.72)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 8]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Unified Multi-Pass Paved National Park Roads (smooth, zero intersection seams!)
+    for (const rd of pavedParkRoads) {
+      traceRoadPath(ctx, rd.pts, rd.smooth);
+      ctx.strokeStyle = 'rgba(176, 120, 74, 0.36)';
+      ctx.lineWidth = rd.w + rd.walk * 2 + 8;
+      ctx.stroke();
+    }
+    for (const rd of pavedParkRoads) {
+      traceRoadPath(ctx, rd.pts, rd.smooth);
+      ctx.strokeStyle = P.sidewalkBorder;
+      ctx.lineWidth = rd.w + rd.walk * 2 + 2;
+      ctx.stroke();
+    }
+    for (const rd of pavedParkRoads) {
+      traceRoadPath(ctx, rd.pts, rd.smooth);
+      ctx.strokeStyle = '#d4b488';
+      ctx.lineWidth = rd.w + rd.walk * 2;
+      ctx.stroke();
+    }
+    for (const rd of pavedParkRoads) {
+      traceRoadPath(ctx, rd.pts, rd.smooth);
+      ctx.strokeStyle = P.roadEdge;
+      ctx.lineWidth = rd.w + 3;
+      ctx.stroke();
+    }
+    for (const rd of pavedParkRoads) {
+      traceRoadPath(ctx, rd.pts, rd.smooth);
+      ctx.strokeStyle = P.roadBase;
+      ctx.lineWidth = rd.w;
+      ctx.stroke();
+    }
+    for (const rd of pavedParkRoads) {
+      if (rd.dash) {
+        traceRoadPath(ctx, rd.pts, rd.smooth);
+        ctx.strokeStyle = 'rgba(240, 212, 118, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([9, 12]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else if (rd.doubleYellow) {
+        traceRoadPath(ctx, rd.pts, rd.smooth);
+        ctx.strokeStyle = P.roadLine;
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([12, 12]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    // 4. REAL UGRC / NPS HIKING TRAILS (Stardew cream dashed dirt footpaths with stacked stone cairns!)
+    const hikingTrails = [
+      // Park Avenue Canyon Trail
+      [{ x: 892, y: 1308 }, { x: 866, y: 1265 }, { x: 882, y: 1218 }],
+      // Balanced Rock 360° Loop
+      [{ x: 1191, y: 806 }, { x: 1216, y: 794 }, { x: 1191, y: 774 }, { x: 1166, y: 794 }, { x: 1191, y: 806 }],
+      // The Windows Loop & Turret Arch + Primitive Backside Loop
+      [{ x: 1478, y: 904 }, { x: 1518, y: 884 }, { x: 1528, y: 916 }, { x: 1492, y: 942 }, { x: 1450, y: 924 }, { x: 1478, y: 904 }],
+      // Double Arch Cove Trail
+      [{ x: 1352, y: 844 }, { x: 1372, y: 828 }, { x: 1388, y: 816 }],
+      // Delicate Arch Slickrock Trail (Wolfe Ranch -> Summit Bowl) + Viewpoints Spur
+      [{ x: 1582, y: 564 }, { x: 1648, y: 552 }, { x: 1704, y: 536 }, { x: 1756, y: 522 }],
+      [{ x: 1748, y: 578 }, { x: 1756, y: 548 }],
+      // Sand Dune Arch, Broken Arch & Tapestry Arch Meadow Loop
+      [{ x: 1052, y: 368 }, { x: 1088, y: 326 }, { x: 1038, y: 274 }, { x: 1004, y: 322 }, { x: 1052, y: 368 }],
+      // Skyline Arch Out-and-Back
+      [{ x: 942, y: 318 }, { x: 912, y: 304 }],
+      // Devils Garden Main Trail (TH -> Pine Tree/Tunnel -> Landscape Arch -> Partition/Navajo -> Double O -> Dark Angel!)
+      [{ x: 946, y: 258 }, { x: 908, y: 224 }, { x: 862, y: 212 }, { x: 794, y: 175 }, { x: 718, y: 146 }, { x: 647, y: 122 }],
+      // Devils Garden Primitive Return Loop!
+      [{ x: 718, y: 146 }, { x: 845, y: 112 }, { x: 955, y: 155 }, { x: 980, y: 235 }, { x: 946, y: 258 }],
+      // Tower Arch Backcountry Trail (Klondike Bluffs)
+      [{ x: 315, y: 235 }, { x: 265, y: 206 }, { x: 235, y: 188 }],
+    ];
+
+    for (const tPts of hikingTrails) {
+      traceRoadPath(ctx, tPts, true);
+      ctx.strokeStyle = '#5c311b';
+      ctx.lineWidth = 6;
+      ctx.setLineDash([6, 6]);
+      ctx.stroke();
+      traceRoadPath(ctx, tPts, true);
+      ctx.strokeStyle = '#fff0c7';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([6, 6]);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // 5. Historic 1898 Wolfe Ranch Pioneer Cabin & Split-Rail Corral beside Delicate Arch Trailhead!
+    S.outlineRect(ctx, 1528, 578, 30, 20, '#8c532b', P.outline);
+    S.outlineRect(ctx, 1525, 570, 36, 10, '#593018', P.outline);
+    S.rect(ctx, 1538, 586, 8, 12, '#3b1f12');
+    ctx.strokeStyle = '#9c6234';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1514, 598, 44, 18);
+
+    // 6. High-Desert Pinyon-Juniper Trees, Red-Rock Boulders, Cacti, Rabbitbrush & Stone Trail Cairns!
+    const archesJunipers = [
+      [755, 1285], [975, 1265], [1075, 1185], [1165, 925], [1265, 865],
+      [1345, 725], [1465, 655], [1515, 515], [1635, 625], [1285, 485],
+      [1125, 385], [965, 395], [845, 285], [765, 255], [585, 285],
+      [425, 265], [245, 275], [345, 585], [545, 725], [785, 695],
+      [885, 525], [645, 965], [465, 1085], [1345, 1045], [1625, 1125],
+      [1725, 765], [1745, 395], [1425, 255], [1245, 285], [1085, 235],
+    ];
+    archesJunipers.forEach(([jx, jy]) => drawRimJuniper(ctx, jx, jy));
+
+    const archesBoulders = [
+      [515, 1155, 42, 24], [745, 1055, 46, 26], [1245, 965, 48, 28],
+      [1585, 715, 44, 24], [1365, 475, 42, 24], [885, 415, 48, 26],
+      [585, 515, 44, 24], [415, 735, 46, 26], [1685, 1045, 48, 28],
+    ];
+    archesBoulders.forEach(([bx, by, bw, bh]) => S.drawRedBoulder(ctx, bx, by, bw, bh));
+
+    const archesCacti = [
+      [625, 1195], [845, 1025], [1185, 1025], [1415, 745], [1545, 635],
+      [1015, 545], [765, 475], [485, 385], [365, 675], [695, 795],
+      [1655, 695], [1465, 425], [835, 345], [555, 235],
+    ];
+    archesCacti.forEach(([cx, cy]) => S.drawCactus(ctx, cx, cy));
+
+    // Tiny stacked stone trail cairns along Delicate Arch & Devils Garden slickrock!
+    [[1652, 546], [1706, 530], [824, 188], [768, 160], [842, 118], [944, 165]].forEach(([cx, cy]) => {
+      S.rect(ctx, cx - 3, cy, 6, 3, '#7a301a');
+      S.rect(ctx, cx - 2, cy - 3, 4, 3, '#c7572e');
+      S.rect(ctx, cx - 1, cy - 5, 2, 2, '#f0a672');
+    });
+
+    // 7. Crisp Arches Park Road & Region Labels + Grand National Park Entrance Sign!
+    ctx.save();
+    ctx.font = 'bold 10px "Silkscreen", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const archesLabels = [
+      { text: 'US-191 N → CANYONLANDS / I-70', x: 265, y: 1110, angle: 0.62 },
+      { text: 'MOAB FAULT SWITCHBACKS', x: 805, y: 1412, angle: 0 },
+      { text: 'ARCHES SCENIC DRIVE (18 MI)', x: 965, y: 1095, angle: -1.04 },
+      { text: 'THE WINDOWS RD', x: 1320, y: 856, angle: 0.42 },
+      { text: 'DELICATE ARCH RD', x: 1502, y: 586, angle: -0.28 },
+      { text: 'SALT VALLEY RD (DIRT)', x: 645, y: 348, angle: 0.27 },
+      { text: 'WILLOW SPRINGS RD (DIRT)', x: 545, y: 856, angle: -0.05 },
+      { text: 'DEVILS GARDEN PRIMITIVE LOOP', x: 858, y: 98, angle: 0 },
+    ];
+    archesLabels.forEach((lbl) => {
+      ctx.save();
+      ctx.translate(lbl.x, lbl.y);
+      if (lbl.angle) ctx.rotate(lbl.angle);
+      const lw = ctx.measureText(lbl.text).width + 12;
+      ctx.fillStyle = 'rgba(43, 22, 12, 0.80)';
+      ctx.fillRect(-lw / 2, -8, lw, 16);
+      ctx.strokeStyle = 'rgba(221, 160, 89, 0.48)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-lw / 2, -8, lw, 16);
+      ctx.fillStyle = '#f7e5bc';
+      ctx.fillText(lbl.text, 0, 1);
+      ctx.restore();
+    });
+    ctx.restore();
+
+    // Grand Wooden National Park Signboards!
+    drawWoodenSign(ctx, 575, 1345, '★ ARCHES NATIONAL PARK ★');
+    drawWoodenSign(ctx, 1725, 114, 'LA SAL MOUNTAINS (12,721 FT)');
+    drawWoodenSign(ctx, 648, 108, 'DARK ANGEL SPIRE');
   }
 
   ns.Terrain = {

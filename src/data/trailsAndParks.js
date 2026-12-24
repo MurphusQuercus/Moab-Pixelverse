@@ -1,46 +1,8 @@
 window.MoabMap = window.MoabMap || {};
 
 (function (ns) {
-  // 11 Visitor-Verified Moab Trails, Parks & Outdoor Recreation Landmarks
+  // 10 Visitor-Verified Moab Valley Trails, Parks & Outdoor Recreation Landmarks
   ns.TRAILS_AND_PARKS = [
-    {
-      id: 'arches-national-park-gateway',
-      name: 'Arches National Park Entrance',
-      type: 'trail',
-      category: 'Trails & Parks',
-      district: 'North Moab (5 Mi N on US-191)',
-      address: 'US-191 North (5 miles north of Moab), UT 84532',
-      hours: 'Open 24/7 · Visitor Center 8:00 AM – 5:00 PM',
-      priceTier: '$30 / Pass',
-      tagline: 'Home to 2,000+ natural sandstone arches including Delicate Arch & Devils Garden',
-      summary:
-        'Just 5 miles north of downtown Moab across the Colorado River Bridge, Arches National Park is one of America’s most iconic red-rock landscapes. Hike to Delicate Arch at sunset, wander the Windows Section, explore Fiery Furnace with a permit, or drive the 18-mile scenic road.',
-      highlights: ['Timed Entry Ticket (Peak Season)', 'America the Beautiful Pass Accepted', '2,000+ Natural Arches', 'World-Class Stargazing'],
-      quickFacts: ['🎟 Timed Entry (Apr–Oct)', '💵 $30 Vehicle / NPS Pass', '🚗 Paved Scenic Drive', '💧 Fill Water at Visitor Ctr'],
-      localTip: 'Enter before 7:00 AM or after 4:00 PM during peak season to skip entrance lines and catch golden-hour lighting—and pack at least 1 gallon of water per person!',
-      x: 375,
-      y: 112,
-      sprite: { kind: 'archgate', wall: '#d97a4a', roof: '#5c311b', accent: '#f0b429', trim: '#3b1f12', icon: 'arch' },
-      menuTitle: 'MUST-SEE TRAILS & STOPS',
-      menuNote: 'Check nps.gov/arch for current seasonal timed-entry dates and Fiery Furnace permit availability.',
-      menu: [
-        {
-          title: 'Iconic Hikes Inside the Park',
-          items: [
-            { name: 'Delicate Arch Trail (3.0 mi RT · Moderate)', description: 'Steady 480-ft climb up open slickrock to Utah’s world-famous freestanding arch. Stunning at sunset!', price: '2–3 hrs', tags: ['Popular'] },
-            { name: 'The Windows Loop & Double Arch (1.5 mi · Easy)', description: 'Family-friendly sandstone paths right up to colossal twin arches and Turret Arch.', price: '45–60 min', tags: ['Popular'] },
-            { name: 'Landscape Arch & Devils Garden (1.9–7.8 mi)', description: 'Easy walk to the longest natural rock span in North America, or continue onto primitive slickrock fins.', price: '1–4 hrs' },
-          ],
-        },
-        {
-          title: 'Visitor Essentials',
-          items: [
-            { name: 'Park Entrance Fee / Pass', description: '$30 per private vehicle (valid 7 days) or free with America the Beautiful Annual Pass.', price: '$30 / Pass' },
-            { name: 'Timed Entry Reservations', description: 'Required 7 AM – 4 PM during busy spring–fall months on Recreation.gov; no ticket needed before 7 AM.', price: '$2 Fee' },
-          ],
-        },
-      ],
-    },
     {
       id: 'lions-park-riverway',
       name: 'Lions Park & Riverway Hub',

@@ -1,22 +1,27 @@
 window.MoabMap = window.MoabMap || {};
 
 (function (ns) {
+  const OY = 1480;
+  ns.MOAB_OFFSET_Y = OY;
+
   ns.WORLD = {
     width: 1960,
-    height: 3760,
+    height: 3760 + OY,
   };
 
   ns.QUICK_JUMPS = {
-    overview: { x: 980, y: 1760, zoom: 0.36, label: 'Full Valley' },
-    'food-truck-park': { x: 660, y: 1365, zoom: 1.02, label: 'Moab Food Truck Park' },
-    downtown: { x: 930, y: 1620, zoom: 0.80, label: 'Downtown Main & Center' },
-    north: { x: 780, y: 410, zoom: 0.82, label: 'North Moab & Cliffs' },
-    south: { x: 1180, y: 2480, zoom: 0.72, label: 'Mill Creek & South Main' },
-    'spanish-valley': { x: 1460, y: 3290, zoom: 0.72, label: 'Spanish Valley' },
+    overview: { x: 980, y: 1580 + OY, zoom: 0.34, label: 'Full Valley' },
+    arches: { x: 1060, y: 710, zoom: 0.33, label: 'Arches Nat\'l Park' },
+    'food-truck-park': { x: 660, y: 1365 + OY, zoom: 1.02, label: 'Moab Food Truck Park' },
+    downtown: { x: 930, y: 1580 + OY, zoom: 0.78, label: 'Downtown Main & Center' },
+    north: { x: 780, y: 340 + OY, zoom: 0.76, label: 'North Moab & Cliffs' },
+    south: { x: 1180, y: 2480 + OY, zoom: 0.72, label: 'Mill Creek & South Main' },
+    'spanish-valley': { x: 1460, y: 3290 + OY, zoom: 0.72, label: 'Spanish Valley' },
   };
 
   ns.CATEGORIES = [
     'All',
+    'Arches National Park',
     'Trails & Parks',
     'Gear & Essentials',
     'Food Trucks',
