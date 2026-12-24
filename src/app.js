@@ -78,12 +78,14 @@ window.MoabMap = window.MoabMap || {};
       } catch {
         // ignore on restricted file:// origins
       }
-      // Gently offset camera right so the selected building sits nicely centered in the visible map area left of the side card!
+      // Frame the selected building cleanly in the visible map area (left of desktop side card OR above mobile bottom sheet!)
+      const isMobile = window.innerWidth <= 680;
       const targetZoom = shouldZoom
-        ? (spot.type === 'food-truck' ? 1.32 : 1.08)
-        : Math.max(engine.cam.zoom, 0.85);
-      const sideOffsetWorld = (window.innerWidth > 900 ? 178 : 0) / targetZoom;
-      engine.flyTo(spot.x + sideOffsetWorld, spot.y, targetZoom);
+        ? (spot.type === 'food-truck' ? (isMobile ? 1.15 : 1.32) : (isMobile ? 0.96 : 1.08))
+        : Math.max(engine.cam.zoom, isMobile ? 0.78 : 0.85);
+      const sideOffsetWorld = (!isMobile && window.innerWidth > 900 ? 178 : 0) / targetZoom;
+      const mobileBottomOffsetWorld = (isMobile ? Math.round(window.innerHeight * 0.24) : 0) / targetZoom;
+      engine.flyTo(spot.x + sideOffsetWorld, spot.y + mobileBottomOffsetWorld, targetZoom);
     }
 
     const visitorGuide = ns.VisitorGuideController

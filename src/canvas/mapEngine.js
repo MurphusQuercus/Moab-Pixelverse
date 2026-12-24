@@ -23,11 +23,22 @@ window.MoabMap = window.MoabMap || {};
       this.minZoom = 0.32;
       this.maxZoom = 2.4;
 
-      // Pointer / drag state
+      // Pointer / multi-touch drag, pinch-to-zoom & kinetic inertia state
+      this.activePointers = new Map();
       this.isDragging = false;
+      this.isPinching = false;
       this.dragMoved = false;
+      this.dragPointerId = null;
       this.dragStart = { x: 0, y: 0 };
       this.camStart = { x: 0, y: 0 };
+      this.lastMovePos = { x: 0, y: 0 };
+      this.lastMoveTime = 0;
+      this.vel = { x: 0, y: 0 };
+      this.pinchStartDist = 0;
+      this.pinchStartZoom = 1;
+      this.pinchWorldAnchor = { x: 0, y: 0 };
+      this.lastTapTime = 0;
+      this.lastTapPos = { x: 0, y: 0 };
       this.hoveredSpot = null;
       this.selectedSpotId = null;
 
@@ -189,6 +200,8 @@ window.MoabMap = window.MoabMap || {};
     }
 
     flyTo(x, y, zoom) {
+      this.vel.x = 0;
+      this.vel.y = 0;
       this.targetCam.x = x;
       this.targetCam.y = y;
       if (typeof zoom === 'number') this.targetCam.zoom = zoom;
@@ -198,6 +211,8 @@ window.MoabMap = window.MoabMap || {};
     }
 
     zoomBy(factor, anchorSx, anchorSy) {
+      this.vel.x = 0;
+      this.vel.y = 0;
       const sx = typeof anchorSx === 'number' ? anchorSx : this.viewW / 2;
       const sy = typeof anchorSy === 'number' ? anchorSy : this.viewH / 2;
       const before = this.screenToWorld(sx, sy);
@@ -227,36 +242,87 @@ window.MoabMap = window.MoabMap || {};
       this.selectedSpotId = id;
     }
 
-    _hitTest(sx, sy) {
+    _hitTest(sx, sy, isTouch) {
       const w = this.screenToWorld(sx, sy);
-      // Iterate in reverse render order (bottom-most y first) so frontmost building wins
+      // Generous finger-friendly padding on touch screens (scales cleanly when zoomed out!)
+      const touchPad = isTouch ? Math.max(14, 18 / Math.max(0.45, this.cam.zoom)) : 0;
       const sorted = [...this.spots].sort((a, b) => b.y - a.y);
+      let bestSpot = null;
+      let bestDist = Infinity;
       for (const spot of sorted) {
-        const hw = spot.type === 'food-truck' ? 35 : 40;
-        const top = spot.type === 'food-truck' ? 38 : 48;
-        const bottom = 26;
+        const hw = (spot.type === 'food-truck' ? 35 : 40) + touchPad;
+        const top = (spot.type === 'food-truck' ? 38 : 48) + touchPad;
+        const bottom = 26 + touchPad;
         if (
           w.x >= spot.x - hw &&
           w.x <= spot.x + hw &&
           w.y >= spot.y - top &&
           w.y <= spot.y + bottom
         ) {
-          return spot;
+          if (!isTouch) return spot;
+          const d = Math.hypot(w.x - spot.x, w.y - (spot.y - 8));
+          if (d < bestDist) {
+            bestDist = d;
+            bestSpot = spot;
+          }
         }
       }
-      return null;
+      return bestSpot;
+    }
+
+    _startPinch() {
+      const pts = Array.from(this.activePointers.values());
+      if (pts.length < 2) return;
+      const [p1, p2] = pts;
+      const rect = this.canvas.getBoundingClientRect();
+      const midSx = (p1.x + p2.x) / 2 - rect.left;
+      const midSy = (p1.y + p2.y) / 2 - rect.top;
+      this.isPinching = true;
+      this.isDragging = false;
+      this.dragMoved = true;
+      this.vel.x = 0;
+      this.vel.y = 0;
+      this.pinchStartDist = Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+      this.pinchStartZoom = this.cam.zoom;
+      this.pinchWorldAnchor = this.screenToWorld(midSx, midSy);
+      if (this.callbacks.onHover) this.callbacks.onHover(null, 0, 0);
     }
 
     _bindEvents() {
       window.addEventListener('resize', () => this._resize());
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => this._resize());
+      }
+
+      // Prevent Safari native gesture zoom from fighting our canvas pinch-to-zoom
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
+        this.canvas.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+      });
 
       this.canvas.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        this.vel.x = 0;
+        this.vel.y = 0;
+        this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+        try {
+          this.canvas.setPointerCapture(e.pointerId);
+        } catch {
+          // ignore if capture unavailable
+        }
+
+        if (this.activePointers.size >= 2) {
+          this._startPinch();
+          return;
+        }
+
+        this.isPinching = false;
         this.isDragging = true;
         this.dragMoved = false;
+        this.dragPointerId = e.pointerId;
         this.dragStart = { x: e.clientX, y: e.clientY };
         this.camStart = { x: this.cam.x, y: this.cam.y };
-        this.canvas.setPointerCapture(e.pointerId);
+        this.lastMovePos = { x: e.clientX, y: e.clientY };
+        this.lastMoveTime = performance.now();
       });
 
       this.canvas.addEventListener('pointermove', (e) => {
@@ -264,23 +330,70 @@ window.MoabMap = window.MoabMap || {};
         const sx = e.clientX - rect.left;
         const sy = e.clientY - rect.top;
 
-        if (this.isDragging) {
-          const dx = e.clientX - this.dragStart.x;
-          const dy = e.clientY - this.dragStart.y;
-          if (Math.hypot(dx, dy) > 4) this.dragMoved = true;
-          const nx = this.camStart.x - dx / this.cam.zoom;
-          const ny = this.camStart.y - dy / this.cam.zoom;
-          this.cam.x = nx;
-          this.cam.y = ny;
-          this.targetCam.x = nx;
-          this.targetCam.y = ny;
+        if (this.activePointers.has(e.pointerId)) {
+          this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+        }
+
+        // Two-finger pinch-to-zoom + simultaneous pan anchored cleanly at midpoint!
+        if (this.isPinching && this.activePointers.size >= 2) {
+          const [p1, p2] = Array.from(this.activePointers.values());
+          const dist = Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+          const midSx = (p1.x + p2.x) / 2 - rect.left;
+          const midSy = (p1.y + p2.y) / 2 - rect.top;
+          const nextZoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.pinchStartZoom * (dist / this.pinchStartDist)));
+          const nextX = this.pinchWorldAnchor.x - (midSx - this.viewW / 2) / nextZoom;
+          const nextY = this.pinchWorldAnchor.y - (midSy - this.viewH / 2) / nextZoom;
+          this.cam.zoom = nextZoom;
+          this.targetCam.zoom = nextZoom;
+          this.cam.x = nextX;
+          this.cam.y = nextY;
+          this.targetCam.x = nextX;
+          this.targetCam.y = nextY;
           this.clampCamera(this.cam);
           this.clampCamera(this.targetCam);
-          if (this.callbacks.onHover) this.callbacks.onHover(null, 0, 0);
+          if (this.callbacks.onZoomChange) this.callbacks.onZoomChange(this.cam.zoom);
           return;
         }
 
-        const hit = this._hitTest(sx, sy);
+        // Single-finger or mouse pan
+        if (this.isDragging && e.pointerId === this.dragPointerId) {
+          const dx = e.clientX - this.dragStart.x;
+          const dy = e.clientY - this.dragStart.y;
+          const threshold = e.pointerType === 'touch' ? 12 : 5;
+          if (Math.hypot(dx, dy) > threshold) this.dragMoved = true;
+
+          if (this.dragMoved) {
+            const now = performance.now();
+            const dtMs = Math.max(8, now - this.lastMoveTime);
+            const stepDx = e.clientX - this.lastMovePos.x;
+            const stepDy = e.clientY - this.lastMovePos.y;
+            if (e.pointerType === 'touch') {
+              // Track smooth touch flick velocity (world px / sec) for silky Apple/Google-Maps inertia!
+              const instVx = (-stepDx / this.cam.zoom) / (dtMs / 1000);
+              const instVy = (-stepDy / this.cam.zoom) / (dtMs / 1000);
+              this.vel.x = this.vel.x * 0.45 + instVx * 0.55;
+              this.vel.y = this.vel.y * 0.45 + instVy * 0.55;
+            }
+            this.lastMovePos = { x: e.clientX, y: e.clientY };
+            this.lastMoveTime = now;
+
+            const nx = this.camStart.x - dx / this.cam.zoom;
+            const ny = this.camStart.y - dy / this.cam.zoom;
+            this.cam.x = nx;
+            this.cam.y = ny;
+            this.targetCam.x = nx;
+            this.targetCam.y = ny;
+            this.clampCamera(this.cam);
+            this.clampCamera(this.targetCam);
+            if (this.callbacks.onHover) this.callbacks.onHover(null, 0, 0);
+          }
+          return;
+        }
+
+        // Skip hover tooltips for touch pointers (prevents stuck tooltips on phones!)
+        if (e.pointerType === 'touch') return;
+
+        const hit = this._hitTest(sx, sy, false);
         const prevId = this.hoveredSpot ? this.hoveredSpot.id : null;
         const nextId = hit ? hit.id : null;
         if (nextId && nextId !== prevId && ns.sfx) {
@@ -298,23 +411,88 @@ window.MoabMap = window.MoabMap || {};
         }
       });
 
-      this.canvas.addEventListener('pointerup', (e) => {
-        if (!this.isDragging) return;
+      const handlePointerEnd = (e, cancelled) => {
+        const wasTouch = e.pointerType === 'touch';
+        this.activePointers.delete(e.pointerId);
+        try {
+          if (this.canvas.hasPointerCapture(e.pointerId)) {
+            this.canvas.releasePointerCapture(e.pointerId);
+          }
+        } catch {
+          // ignore
+        }
+
+        // Smooth transition from 2-finger pinch back to 1-finger pan without jumping!
+        if (this.isPinching) {
+          if (this.activePointers.size === 1) {
+            const [remId, remPt] = this.activePointers.entries().next().value;
+            this.isPinching = false;
+            this.isDragging = true;
+            this.dragMoved = true;
+            this.dragPointerId = remId;
+            this.dragStart = { x: remPt.x, y: remPt.y };
+            this.camStart = { x: this.cam.x, y: this.cam.y };
+            this.lastMovePos = { x: remPt.x, y: remPt.y };
+            this.lastMoveTime = performance.now();
+          } else if (this.activePointers.size === 0) {
+            this.isPinching = false;
+            this.isDragging = false;
+            this.dragPointerId = null;
+          }
+          return;
+        }
+
+        if (!this.isDragging || e.pointerId !== this.dragPointerId) return;
         this.isDragging = false;
-        this.canvas.releasePointerCapture(e.pointerId);
+        this.dragPointerId = null;
+
+        if (cancelled) {
+          this.vel.x = 0;
+          this.vel.y = 0;
+          return;
+        }
+
+        // Clear stale flick velocity if finger paused before lifting
+        if (performance.now() - this.lastMoveTime > 90) {
+          this.vel.x = 0;
+          this.vel.y = 0;
+        }
 
         if (!this.dragMoved) {
+          this.vel.x = 0;
+          this.vel.y = 0;
           const rect = this.canvas.getBoundingClientRect();
-          const hit = this._hitTest(e.clientX - rect.left, e.clientY - rect.top);
+          const sx = e.clientX - rect.left;
+          const sy = e.clientY - rect.top;
+          const hit = this._hitTest(sx, sy, wasTouch);
           if (hit && this.callbacks.onSelectSpot) {
             this.hoveredSpot = null;
             if (this.callbacks.onHover) this.callbacks.onHover(null, 0, 0);
             this.callbacks.onSelectSpot(hit);
+            this.lastTapTime = 0;
+            return;
+          }
+
+          // Double-tap empty map area on touch devices to smoothly zoom in!
+          if (wasTouch) {
+            const now = performance.now();
+            if (now - this.lastTapTime < 320 && Math.hypot(sx - this.lastTapPos.x, sy - this.lastTapPos.y) < 38) {
+              this.zoomBy(1.45, sx, sy);
+              if (ns.sfx) ns.sfx.playZoom(true);
+              this.lastTapTime = 0;
+            } else {
+              this.lastTapTime = now;
+              this.lastTapPos = { x: sx, y: sy };
+            }
           }
         }
-      });
+      };
 
-      this.canvas.addEventListener('pointerleave', () => {
+      this.canvas.addEventListener('pointerup', (e) => handlePointerEnd(e, false));
+      this.canvas.addEventListener('pointercancel', (e) => handlePointerEnd(e, true));
+
+      this.canvas.addEventListener('pointerleave', (e) => {
+        if (e.pointerType === 'touch') return;
         this.hoveredSpot = null;
         this.canvas.classList.remove('pointer');
         if (this.callbacks.onHover) this.callbacks.onHover(null, 0, 0);
@@ -337,6 +515,21 @@ window.MoabMap = window.MoabMap || {};
     _loop(now) {
       const dt = Math.min(0.05, (now - this.lastFrame) / 1000);
       this.lastFrame = now;
+
+      // Apply smooth kinetic inertia after touch flicks
+      if (!this.isDragging && !this.isPinching && (Math.abs(this.vel.x) > 8 || Math.abs(this.vel.y) > 8)) {
+        this.targetCam.x += this.vel.x * dt;
+        this.targetCam.y += this.vel.y * dt;
+        this.clampCamera(this.targetCam);
+        this.cam.x = this.targetCam.x;
+        this.cam.y = this.targetCam.y;
+        const decay = Math.exp(-5.5 * dt);
+        this.vel.x *= decay;
+        this.vel.y *= decay;
+      } else if (!this.isDragging && !this.isPinching) {
+        this.vel.x = 0;
+        this.vel.y = 0;
+      }
 
       // Smooth camera interpolation
       const ease = 1 - Math.exp(-10 * dt);
