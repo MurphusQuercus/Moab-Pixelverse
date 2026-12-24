@@ -1190,7 +1190,6 @@ window.MoabMap = window.MoabMap || {};
           'Tower Arch Trail (Klondike Bluffs)': 'Tower Arch Trail',
           'Sultan Mediterranean Grill': 'Sultan Grill',
           'Trailhead Public House & Eatery': 'Trailhead Pub',
-          'Zax Restaurant & Watering Hole': 'Zax Restaurant',
           'Spitfire Smokehouse + Taps': 'Spitfire BBQ',
           'Red Rock Bakery & Cafe': 'Red Rock Bakery',
           'Red Wok Chinese Express': 'Red Wok',
