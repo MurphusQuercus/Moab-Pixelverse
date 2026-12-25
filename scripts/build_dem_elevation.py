@@ -61,10 +61,16 @@ def build_canyon_road_bench_mask(WX, WY):
     # Keep Sunset Grill bluff (+220 ft!) completely unflattened!
     draw.ellipse(((745 + OX) / SCALE, (185 + OY) / SCALE, (995 + OX) / SCALE, (365 + OY) / SCALE), fill=0)
 
-    # River-level gorges (UT-279 Potash Rd, UT-128 River Rd, Colorado River, Kane Creek floor)
+    # River-level gorges (UT-279 Potash Rd, UT-128 River Rd, Colorado River, Echo Canyon floodplain & Kane Springs Creek floor)
     poly_bench([(-710, 2315), (-495, 1815), (-295, 1165), (-135, 745), (40, 335), (175, 204), (434, 96)], 28, val=235)
     poly_bench([(430, 80), (485, 175), (520, 230), (855, 185), (1260, 152), (1650, 124), (2180, 110), (2665, 86)], 30, val=235)
-    poly_bench([(515, 2340), (265, 2245), (10, 2270), (-115, 2350), (-255, 2535), (-365, 2770), (-450, 2995), (-515, 3255)], 26, val=210)
+    poly_bench([(56, 1900), (-20, 2045), (-165, 2165), (-340, 2325), (-485, 2505), (-585, 2735), (-610, 2895), (-715, 2965)], 44, val=238)
+    echo_bench = [(-360, 2410), (-490, 2515), (-590, 2740), (-605, 2880), (-428, 2912), (-360, 2760), (-255, 2525)]
+    draw.polygon([((x + OX) / SCALE, (y + OY) / SCALE) for x, y in echo_bench], fill=236)
+    poly_bench([(-184, 2492), (-140, 2520), (-96, 2552), (-58, 2586)], 16, val=220)
+    poly_bench([(515, 2340), (265, 2245), (10, 2270), (-115, 2350), (-255, 2535), (-355, 2750), (-418, 2908), (-462, 2978)], 24, val=224)
+    poly_bench([(-600, 2900), (-485, 2978), (-428, 3075), (-448, 3205), (-392, 3330), (-418, 3485), (-350, 3645)], 24, val=216)
+    poly_bench([(-462, 2978), (-486, 3095), (-524, 3215), (-474, 3335), (-528, 3455), (-572, 3640)], 22, val=212)
     # Photo-faithful wide Moab Canyon Valley Floor (US-191 N) & Open Arches Visitor Center Basin!
     poly_bench([(418, 1488), (405, 1378), (330, 1265), (210, 1135), (70, 1005)], 56, offset_y=0, val=242)
     poly_bench([(70, 1005), (-75, 875), (-245, 745), (-395, 635), (-535, 530), (-710, 395)], 70, offset_y=0, val=242)

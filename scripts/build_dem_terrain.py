@@ -150,9 +150,15 @@ def build_aligned_elevation_grid():
         (1580 + OX,  540 + OY, 38.5815, -109.5375),
         (-135 + OX,  745 + OY, 38.5795, -109.5985),
         (-495 + OX, 1815 + OY, 38.5760, -109.6225),
-        (-115 + OX, 2350 + OY, 38.5565, -109.5890),
-        (-450 + OX, 2995 + OY, 38.5450, -109.6120),
-        (-540 + OX, 3850 + OY, 38.5220, -109.6200),
+        # Re-anchored Kane Creek Corridor (Moab Portal -> Moonflower -> Echo Canyon -> King's Bottom River Bend -> Kane Springs Canyon!)
+        ( -20 + OX, 2045 + OY, 38.5675, -109.5785),  # Moab Portal Colorado River entrance
+        (-215 + OX, 2475 + OY, 38.5547, -109.5867),  # Moonflower Canyon real mouth (38°33'17"N 109°35'12"W)
+        (-485 + OX, 2505 + OY, 38.5555, -109.5935),  # Colorado River west of Moonflower/Echo Canyon
+        (-605 + OX, 2895 + OY, 38.5325, -109.5968),  # King's Bottom Colorado River bend & real Kane Springs Creek mouth!
+        (-360 + OX, 2905 + OY, 38.5335, -109.5885),  # Behind-the-Rocks cliff wall east of King's Bottom
+        (-445 + OX, 3210 + OY, 38.5238, -109.5985),  # Birthing Rock / Kane Springs Creek canyon floor
+        (-540 + OX, 3620 + OY, 38.5125, -109.5960),  # Pritchett Canyon / Hurrah Pass
+        (-100 + OX, 3050 + OY, 38.5380, -109.5740),  # Behind-the-Rocks grooved parallel sandstone fins!
         ( 220 + OX,  950 + OY, 38.5795, -109.5705),
         ( 960 + OX, 1565 + OY, 38.5733, -109.5498),
         (1675 + OX, 1565 + OY, 38.5733, -109.5345),
@@ -303,7 +309,18 @@ def build_soft_protection_field(WX, WY):
     # Seamless wide north bridge valley exit connecting Colorado River Bridge into the Arches Visitor Center Basin!
     poly_clear([(485, 175), (454, 122), (424, 24), (418, -24)], 52, val=248)
     poly_clear([(2165, 112), (2235, 290), (2320, 480), (2375, 595)], 24, val=205)  # Grandstaff Canyon floor
-    poly_clear([(515, 2340), (265, 2245), (10, 2270), (-115, 2350), (-255, 2535), (-365, 2770), (-450, 2995), (-515, 3255)], 34, val=220)
+    # Colorado River Moab Portal -> King's Bottom westward bend around Amasa Back!
+    poly_clear([(56, 1900), (-20, 2045), (-165, 2165), (-340, 2325), (-485, 2505), (-585, 2735), (-610, 2895), (-715, 2965)], 52, val=245)
+    # Full Echo Canyon / King's Bottom riverfront floodplain bench (clears southern rock outcrop down to river bend!)
+    echo_bench = [(-360, 2410), (-490, 2515), (-590, 2740), (-605, 2880), (-428, 2912), (-360, 2760), (-255, 2525)]
+    draw.polygon([((x + OX) / SCALE, (y + OY) / SCALE) for x, y in echo_bench], fill=248)
+    # Real carved SE-trending Moonflower Box Canyon starting strictly east of Kane Creek Blvd (+19px clear of road curb!)
+    poly_clear([(-184, 2492), (-140, 2520), (-96, 2552), (-58, 2586)], 19, val=236)
+    # Paved Kane Creek Blvd (tight east protection so Behind-the-Rocks & Moab Rim cliffs hug the road naturally!)
+    poly_clear([(515, 2340), (265, 2245), (10, 2270), (-115, 2350), (-255, 2535), (-355, 2750), (-418, 2908), (-462, 2978)], 26, val=230)
+    # Real meandering southern Kane Springs Creek canyon floor & graded dirt Kane Springs Rd (single mouth crossing!)
+    poly_clear([(-600, 2900), (-485, 2978), (-428, 3075), (-448, 3205), (-392, 3330), (-418, 3485), (-350, 3645)], 28, val=224)
+    poly_clear([(-462, 2978), (-486, 3095), (-524, 3215), (-474, 3335), (-528, 3455), (-572, 3640)], 24, val=218)
     poly_clear([(1755, 2418), (1888, 2406), (1912, 2324), (1945, 2220), (2065, 2110), (2320, 2115), (2665, 2120)], 30, val=195)
     poly_clear([(1845, 2472), (2045, 2498), (2340, 2545), (2665, 2595)], 26, val=210)  # Mill Creek Canyon floor
     poly_clear([(1445, 3442), (1175, 3448), (1068, 3405)], 36, val=240)

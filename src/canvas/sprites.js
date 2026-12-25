@@ -2402,6 +2402,24 @@ window.MoabMap = window.MoabMap || {};
       outlineRect(ctx, 16, -24, 14, 10, '#8f542e', P.outline);
       rect(ctx, 18, -22, 10, 6, '#f6e6c2');
       rect(ctx, 22, -14, 3, 8, '#4d2b16');
+    } else if (id === 'moonflower-canyon') {
+      // NATURAL MOONFLOWER CANYON ROCK-ART BOULDER & COMPACT BLM TRAILHEAD MARKER (lets the real carved DEM box canyon shine!)
+      ctx.fillStyle = 'rgba(42, 18, 54, 0.26)';
+      ctx.fillRect(-16, 4, 34, 6);
+      // Warm dark-varnished red sandstone petroglyph boulder tucked into the canyon mouth
+      strokeOutlinePoly(ctx, [[-16, 6], [-13, -9], [2, -12], [11, -5], [13, 6]], '#a63e34', P.outline);
+      fillPoly(ctx, [[-12, -7], [1, -10], [8, -4], [-4, -1]], '#e88b58');
+      rect(ctx, -11, -2, 16, 6, '#592334'); // dark desert-varnish petroglyph panel!
+      rect(ctx, -9, -1, 3, 2, '#fff0c7');   // tiny carved spiral/bighorn figure
+      rect(ctx, -8, 1, 1, 2, '#fff0c7');
+      rect(ctx, -3, -1, 4, 2, '#f5d493');
+      rect(ctx, 2, 0, 2, 2, '#fff0c7');
+      // Compact cedar BLM canyon trail post + mini stacked cairn beside boulder
+      rect(ctx, 14, -7, 3, 13, '#5c311b');
+      outlineRect(ctx, 11, -11, 9, 5, '#e8cfa0', P.outline);
+      rect(ctx, 13, -9, 5, 1, '#5c311b');
+      rect(ctx, -18, 3, 5, 3, '#7a301a');
+      rect(ctx, -17, 1, 3, 2, '#d96b38');
     } else if (s.kind === 'waterfall') {
       // SCULPTED 3-TIER *SEA OF STARS* DESERT WATERFALL AMPHITHEATER (Mill Creek Falls & Moonflower Canyon!)
       ctx.fillStyle = 'rgba(42, 18, 54, 0.28)';
@@ -2492,6 +2510,7 @@ window.MoabMap = window.MoabMap || {};
       'petrified-dunes-viewpoint', 'panorama-point-arches', 'pipe-dream-trail', 'hidden-valley-trail',
       'hells-revenge-trail', 'hells-gate-hot-tub', 'abyss-overlook-hells-revenge', 'fins-and-things-trail',
       'matrimony-spring-ut128', 'porcupine-rim-trail', 'pritchett-canyon-trail', 'big-bend-campground-ramp',
+      'moonflower-canyon',
     ]);
     if (!sculpturalKinds.has(s.kind) && !sculpturalIds.has(id)) {
       drawPixelIcon(ctx, s.icon, 0, -34);
@@ -2547,42 +2566,98 @@ window.MoabMap = window.MoabMap || {};
 
   // ===== RICH 16-BIT ENVIRONMENT PROPS =====
 
-  // Lush *Sea of Stars* / *Octopath II* Cottonwood Tree (chartreuse-gold sunlit puffs -> emerald mid -> cool pine-teal shade!)
+  // AUTHENTIC 16-BIT MOAB FREMONT COTTONWOOD TREE (*Populus fremontii* — *Octopath II* / *Sea of Stars* Pixel Craft!)
+  // Solid seamless trunk-to-canopy connection (ZERO holes!), gnarled pale silver-gray furrowed bark & spreading roots,
+  // broad billowing 8-lobe asymmetrical umbrella crown with deep pine-teal under-canopy shade & shimmering yellow-green desert leaves!
   function drawCottonwoodTree(ctx, x, y, scale) {
     const sc = scale || 1;
+    const hSeed = hash2(Math.round(x), Math.round(y));
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
     ctx.scale(sc, sc);
-    // Soft cool royal-plum dappled ground shadow
-    ctx.fillStyle = 'rgba(42, 18, 54, 0.24)';
-    ctx.fillRect(-15, 7, 30, 8);
-    ctx.fillRect(-11, 14, 22, 3);
-    // Hue-shifted warm/plum bark trunk with root flare
-    outlineRect(ctx, -5, -4, 10, 16, P.treeTrunk, P.outline);
-    rect(ctx, -7, 8, 4, 4, P.treeTrunk);
-    rect(ctx, 3, 8, 4, 4, '#472230');
-    rect(ctx, -3, -2, 3, 12, P.treeTrunkLight);
-    rect(ctx, 2, 0, 2, 10, '#452030');
-    // Organic rounded leaf crown (cool pine-teal base shadows -> emerald mid -> glowing chartreuse-gold top puffs!)
-    outlineRect(ctx, -19, -22, 38, 16, P.treeDark, P.outline);
-    outlineRect(ctx, -15, -29, 30, 24, P.treeMid, P.outline);
-    outlineRect(ctx, -10, -34, 20, 12, P.treeLight, P.outline);
-    // Cool pine-teal underside bounce & shaded lower canopy
-    rect(ctx, -17, -15, 34, 7, '#1d4c4c');
-    rect(ctx, -17, -20, 34, 7, P.treeMid);
-    rect(ctx, -13, -27, 26, 15, '#4c9c4e');
-    // Luminous *Sea of Stars* upper-left sunlit chartreuse-gold leaf clusters!
-    rect(ctx, -11, -31, 14, 7, P.treeLight);
-    rect(ctx, -8, -32, 9, 4, P.treeBright);
-    rect(ctx, -6, -32, 5, 2, '#e3fa96');
-    rect(ctx, 3, -26, 9, 6, P.treeLight);
-    rect(ctx, 5, -25, 5, 3, P.treeBright);
-    rect(ctx, -15, -19, 8, 5, '#64b554');
-    rect(ctx, 7, -17, 8, 5, '#2b6b52');
-    // Occasional golden Moab autumn-cottonwood leaf fleck!
-    if (hash2(Math.round(x), Math.round(y)) > 0.58) {
-      rect(ctx, -4, -22, 3, 2, '#ffe078');
-      rect(ctx, 6, -28, 2, 2, '#ffe078');
+
+    // 1. Soft dappled royal-plum ground cast shadow beneath wide umbrella canopy
+    ctx.fillStyle = 'rgba(42, 18, 54, 0.28)';
+    ctx.fillRect(-18, 5, 37, 7);
+    ctx.fillStyle = 'rgba(42, 18, 54, 0.19)';
+    ctx.fillRect(-13, 11, 27, 3);
+
+    // 2. Gnarled pale silver-gray Fremont cottonwood trunk extending seamlessly up into the shaded under-canopy (ZERO gap!)
+    rect(ctx, -8, 6, 4, 4, '#24192b');     // left exposed root outline
+    rect(ctx, 4, 6, 4, 4, '#24192b');      // right exposed root outline
+    rect(ctx, -5, -13, 10, 21, '#24192b'); // solid trunk outline extending deep into canopy!
+    // Connected V-bough forks growing directly out of the upper trunk into the shaded foliage!
+    rect(ctx, -9, -13, 5, 5, '#24192b');
+    rect(ctx, 4, -13, 5, 5, '#24192b');
+    // Bark fills: sunlit silver-gray left ridge, weathered ash-gray core, deep furrowed crevice, cool plum-gray right shade
+    rect(ctx, -7, 7, 4, 2, '#9c9186');
+    rect(ctx, 4, 7, 3, 2, '#635558');
+    rect(ctx, -4, -12, 8, 20, '#7a6f68');
+    rect(ctx, -4, -12, 3, 19, '#b8ada0');  // sunlit pale silver-gray cottonwood bark!
+    rect(ctx, -1, -10, 1, 16, '#4a3b44');  // vertical bark furrow
+    rect(ctx, 2, -11, 2, 18, '#59484f');
+    // Connected forked bough fills meeting the trunk solidly
+    rect(ctx, -8, -12, 5, 3, '#9c9186');
+    rect(ctx, -7, -10, 4, 2, '#6b5f5c');
+    rect(ctx, 3, -12, 5, 3, '#59484f');
+    rect(ctx, 3, -10, 4, 2, '#4a3b44');
+
+    // 3. Broad, Billowing, Continuous 8-Lobe Cottonwood Umbrella Crown (wraps tightly over trunk fork — ZERO holes!)
+    const outlineLobes = [
+      [-22, -21, 14, 12], [8, -20, 15, 11],       // wide lower spreading left & right bough lobes
+      [-13, -19, 26, 10],                         // SOLID central lower canopy lobe bridging right across the trunk fork!
+      [-19, -28, 19, 15], [0, -27, 19, 14],       // broad billowing mid-crown lobes
+      [-14, -34, 17, 11], [1, -32, 14, 10],       // upper asymmetrical sunlit crown domes
+      [-7, -37, 13, 7],                           // top breezy cottonwood crest
+    ];
+    for (let i = 0; i < outlineLobes.length; i++) {
+      const [dx, dy, w, h] = outlineLobes[i];
+      rect(ctx, dx - 1, dy - 1, w + 2, h + 2, '#24192b');
+    }
+
+    // Deep cool pine-teal shaded lower under-canopy wrapping continuously over the trunk & forked boughs!
+    [
+      [-21, -18, 13, 8], [8, -17, 14, 8],
+      [-13, -18, 26, 9],
+      [-17, -23, 35, 10],
+    ].forEach(([dx, dy, w, h]) => rect(ctx, dx, dy, w, h, '#1e524a'));
+    // Subtle shaded under-canopy cast shadow right across the top of the trunk fork for crisp 2.5D depth!
+    rect(ctx, -4, -9, 8, 2, '#3a2e38');
+
+    // Rich sage-emerald mid-canopy cottonwood foliage clusters
+    [
+      [-20, -21, 13, 8], [9, -20, 13, 8],
+      [-12, -19, 24, 7],
+      [-18, -27, 18, 13], [0, -26, 18, 12],
+      [-13, -33, 16, 10], [1, -31, 13, 9],
+      [-6, -36, 11, 6],
+    ].forEach(([dx, dy, w, h]) => rect(ctx, dx, dy, w, h, '#3f8f4e'));
+
+    // Subtle interior foliage shadow pockets (organic leafy depth!)
+    rect(ctx, -10, -18, 5, 3, '#26634d');
+    rect(ctx, 5, -18, 5, 3, '#26634d');
+    rect(ctx, -1, -24, 4, 3, '#2b6e50');
+
+    // Luminous sunlit yellow-green & chartreuse Fremont cottonwood leaf puffs (NW sunlight!)
+    [
+      [-19, -21, 9, 5], [-16, -27, 13, 8], [-12, -33, 12, 7],
+      [-6, -36, 10, 5], [2, -30, 10, 6], [10, -20, 8, 4], [-2, -23, 11, 5],
+    ].forEach(([dx, dy, w, h]) => rect(ctx, dx, dy, w, h, '#79c44e'));
+
+    // Sparkling sunlit chartreuse-gold & shimmering pale-gold cottonwood crown highlights!
+    [
+      [-15, -27, 8, 4], [-11, -33, 9, 4], [-5, -36, 7, 3],
+      [3, -30, 6, 3], [-18, -21, 5, 2], [0, -23, 6, 2],
+    ].forEach(([dx, dy, w, h]) => rect(ctx, dx, dy, w, h, '#c7e868'));
+    rect(ctx, -10, -33, 4, 2, '#f5f293');
+    rect(ctx, -4, -36, 4, 2, '#fff099');
+    rect(ctx, -14, -26, 3, 2, '#ffe375');
+    if (hSeed > 0.5) {
+      rect(ctx, 4, -29, 3, 2, '#ffe375');
+      rect(ctx, 11, -19, 3, 2, '#d8f078');
+    } else {
+      rect(ctx, -17, -20, 3, 2, '#ffe375');
+      rect(ctx, 3, -22, 3, 2, '#f5f293');
     }
     ctx.restore();
   }
@@ -5008,7 +5083,7 @@ window.MoabMap = window.MoabMap || {};
     ctx.restore();
   }
 
-  // CONTROVERSY #2: MASSIVE RIVERFRONT ECHO CANYON FLOODPLAIN CONSTRUCTION SITE (2 Cranes, Bulldozer, Dump Truck, Excavator, 2 Framed Condos & Capped "NO WATER!" Well!)
+  // CONTROVERSY #2: EXPANDED RIVERFRONT ECHO CANYON FLOODPLAIN CONSTRUCTION SITE (3 Cranes, 3 Framed Condos, Bulldozer, Dump Truck, Excavator & Capped "NO WATER!" Well — NO developer billboard!)
   function drawEchoCanyonScene(ctx, x, y, t, lightsOn) {
     const rx = Math.round(x);
     const ry = Math.round(y);
@@ -5049,9 +5124,8 @@ window.MoabMap = window.MoabMap || {};
     }
 
     // 1. NW RIVERBANK BULLDOZER shoving structural red fill dirt right toward the Colorado River shoreline!
-    const bx = -58 + Math.round(Math.sin(t * 1.8) * 5);
-    const by = -48;
-    // Huge red-dirt levee fill berm pushed up against the riverbank
+    const bx = 12 + Math.round(Math.sin(t * 1.8) * 5);
+    const by = -124;
     ctx.fillStyle = '#994b28';
     ctx.beginPath();
     ctx.ellipse(bx - 16, by + 2, 14, 7, -0.5, 0, Math.PI * 2);
@@ -5060,14 +5134,12 @@ window.MoabMap = window.MoabMap || {};
     ctx.beginPath();
     ctx.ellipse(bx - 17, by, 9, 4, -0.5, 0, Math.PI * 2);
     ctx.fill();
-    // Yellow tracked bulldozer + angled steel pusher blade
     ctx.fillStyle = 'rgba(35, 16, 8, 0.28)';
     ctx.fillRect(bx - 10, by + 4, 22, 5);
     outlineRect(ctx, bx - 9, by + 1, 19, 5, '#2b2d38', '#14131a');
     outlineRect(ctx, bx - 6, by - 7, 15, 9, '#f4be37', '#2b1810');
     rect(ctx, bx - 3, by - 5, 5, 4, '#8ad2eb');
-    outlineRect(ctx, bx - 13, by - 5, 4, 11, '#596373', '#2b1810'); // front dozer blade!
-    // Animated dusty red-earth cloud puffing from dozer tracks!
+    outlineRect(ctx, bx - 13, by - 5, 4, 11, '#596373', '#2b1810');
     const du = ((t * 1.1) % 1 + 1) % 1;
     ctx.globalAlpha = (1 - du) * 0.72;
     ctx.fillStyle = '#e0b384';
@@ -5075,8 +5147,8 @@ window.MoabMap = window.MoabMap || {};
     ctx.globalAlpha = 1;
 
     // 2. NORTH DUMP TRUCK tipping loads of structural fill dirt onto a huge floodplain pile!
-    const tx = 20;
-    const ty = -54;
+    const tx = 86;
+    const ty = -112;
     const tilt = Math.sin(t * 2.2) > 0.25 ? 1 : 0;
     ctx.fillStyle = '#8f4424';
     ctx.beginPath();
@@ -5086,7 +5158,6 @@ window.MoabMap = window.MoabMap || {};
     ctx.beginPath();
     ctx.ellipse(tx - 15, ty + 4, 10, 4, 0, 0, Math.PI * 2);
     ctx.fill();
-    // Yellow haul truck cab + tilting dump bed
     outlineRect(ctx, tx + 6, ty - 6, 11, 10, '#f4be37', '#2b1810');
     rect(ctx, tx + 11, ty - 4, 4, 4, '#8ad2eb');
     if (tilt) {
@@ -5096,18 +5167,19 @@ window.MoabMap = window.MoabMap || {};
       ctx.stroke();
     } else {
       outlineRect(ctx, tx - 11, ty - 8, 17, 10, '#d99a1c', '#2b1810');
-      rect(ctx, tx - 9, ty - 10, 12, 3, '#a85228'); // heaped fill load
+      rect(ctx, tx - 9, ty - 10, 12, 3, '#a85228');
     }
     rect(ctx, tx - 8, ty + 3, 5, 4, '#1c1a22');
     rect(ctx, tx + 9, ty + 3, 5, 4, '#1c1a22');
 
-    // 3. TWO TOWERING LATTICE CRANES + TWO PHASE-1 FRAMED CONDO SHELLS!
-    drawCraneAndCondo(-36, 36, 0.0, false);
-    drawCraneAndCondo(42, 4, 2.3, true);
+    // 3. THREE TOWERING LATTICE CRANES + THREE PHASE-1 FRAMED CONDO SHELLS (spanning upper & reclaimed southern King's Bottom bench!)
+    drawCraneAndCondo(-2, -42, 0.0, false);
+    drawCraneAndCondo(60, -26, 2.1, false);
+    drawCraneAndCondo(-40, 112, 4.2, true);
 
-    // 4. SE TRACKED YELLOW EXCAVATOR digging utility trenches beside the gravel haul road!
-    const exX = 40;
-    const exY = 92;
+    // 4. SE TRACKED YELLOW EXCAVATOR digging utility trenches on the reclaimed southern floodplain bench!
+    const exX = -10;
+    const exY = 152;
     const dig = Math.sin(t * 3.8);
     ctx.fillStyle = 'rgba(35, 16, 8, 0.28)';
     ctx.fillRect(exX - 11, exY + 3, 22, 5);
@@ -5127,9 +5199,9 @@ window.MoabMap = window.MoabMap || {};
     ctx.ellipse(exX + 18, exY + 5, 8, 4, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 5. Red-Capped Wellhead with bold "NO WATER!" Tag (Utah Div. of Water Rights shutdown!)
-    const wx = -74;
-    const wy = 98;
+    // 5. Red-Capped Wellhead with bold "NO WATER!" Tag (Utah Div. of Water Rights shutdown — cleanly inside the silt fence!)
+    const wx = -62;
+    const wy = 48;
     outlineRect(ctx, wx - 4, wy - 6, 8, 10, '#788496', '#2b1810');
     outlineRect(ctx, wx - 5, wy - 9, 10, 4, '#d93848', '#2b1810');
     outlineRect(ctx, wx - 16, wy - 18, 34, 8, '#fff7e1', '#2b1810');
@@ -5138,9 +5210,7 @@ window.MoabMap = window.MoabMap || {};
     ctx.textAlign = 'center';
     ctx.fillText('NO WATER!', wx + 1, wy - 12);
 
-    // 6. Bold Giant Riverfront Developer Billboard crowning the raised floodplain levee!
-    drawSatirePlaque(ctx, 18, -86, 'ECHO CANYON', '10FT RIVERBANK FILL · SB258', '#1d3557', '#ffd166', '#a82323', true);
-
+    // (Developer billboard removed per user review — protesters' "NO ECHO CANYON! / SAVE KANE CREEK" banner cleanly tells the story!)
     ctx.restore();
   }
 

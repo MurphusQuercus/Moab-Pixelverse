@@ -8,8 +8,8 @@ window.MoabMap = window.MoabMap || {};
   const DEM_ASSETS = { base: null, cliffs: null, loaded: 0, ready: false, listeners: [] };
   (function preloadDemLayers() {
     const specs = [
-      ['base', 'src/data/dem_relief_base.png?v=80'],
-      ['cliffs', 'src/data/dem_cliffs_depth.png?v=80'],
+      ['base', 'src/data/dem_relief_base.png?v=92'],
+      ['cliffs', 'src/data/dem_cliffs_depth.png?v=92'],
     ];
     specs.forEach(([key, src]) => {
       const img = new Image();
@@ -80,8 +80,7 @@ window.MoabMap = window.MoabMap || {};
       ctx.translate(OX, OY);
       drawCanyonWallEdge(ctx, moabW, moabH, OX, hasDem);
       drawDowntownGroundDetail(ctx);
-      drawColoradoRiver(ctx, moabW, moabH, OX, OY);
-      drawMillCreek(ctx, OX, OY);
+      drawMoabWaterways(ctx, moabW, moabH, OX, OY);
       drawKensLakeAndFauxFalls(ctx, OX, OY);
       drawParks(ctx);
       drawUgrcPathwaysAndRamps(ctx);
@@ -1313,9 +1312,9 @@ window.MoabMap = window.MoabMap || {};
     ctx.setLineDash([6, 6]);
     ctx.stroke();
 
-    // 10f. UGRC PRITCHETT CANYON 4x4 TRAIL (South of Amasa Back off Kane Creek Blvd!)
+    // 10f. UGRC PRITCHETT CANYON 4x4 TRAIL (Branches cleanly west/south off dirt Kane Springs Rd south of Birthing Rock!)
     const pritchettPts = [
-      { x: -505, y: 3255 }, { x: -535, y: 3355 }, { x: -545, y: 3455 }, { x: -505, y: 3575 }, { x: -425, y: 3675 },
+      { x: -540, y: 3466 }, { x: -556, y: 3538 }, { x: -512, y: 3616 }, { x: -435, y: 3678 },
     ];
     traceRoadPath(ctx, pritchettPts, true);
     ctx.strokeStyle = 'rgba(54, 24, 42, 0.72)';
@@ -1387,8 +1386,8 @@ window.MoabMap = window.MoabMap || {};
       ctx.setLineDash([]);
     });
 
-    // UGRC BoatRamps: Moab Bridge Boat Ramp (beside Lions Park!) & Gold Bar Boat Ramp (Potash Rd!)
-    [[542, 160], [-368, 2248]].forEach(([rx, ry]) => {
+    // UGRC BoatRamps: Moab Bridge Boat Ramp (beside Lions Park!) & Gold Bar Boat Ramp (Potash Rd north bank!)
+    [[542, 160], [-374, 2318]].forEach(([rx, ry]) => {
       S.outlineRect(ctx, rx - 10, ry - 6, 20, 12, '#bfb8ac', '#473e37');
       S.rect(ctx, rx - 8, ry - 4, 16, 2, '#ede6da');
       S.rect(ctx, rx - 8, ry + 1, 16, 2, '#857d72');
@@ -1468,100 +1467,204 @@ window.MoabMap = window.MoabMap || {};
     return { x, y, tx, ty, nx: -ty, ny: tx };
   }
 
-  // Paint a smooth pixel-snapped organic disc (snapped to 2px grid so curves look flowy yet 16-bit crisp!)
+  // Paint a smooth pixel-snapped organic disc (2px center snap + 1px radius precision so slim creeks keep crisp layered banks!)
   function stampPixelDisc(ctx, cx, cy, r, color) {
     ctx.fillStyle = color;
     const rx = Math.round(cx / 2) * 2;
     const ry = Math.round(cy / 2) * 2;
-    const ri = Math.max(2, Math.round(r / 2) * 2);
+    const ri = Math.max(1, Math.round(r));
+    if (ri <= 2) {
+      ctx.fillRect(rx - ri, ry - ri, ri * 2, ri * 2);
+      return;
+    }
     // Crisp 16-bit octagon/circle silhouette
     ctx.fillRect(rx - ri, ry - Math.round(ri * 0.55), ri * 2, Math.round(ri * 1.1));
     ctx.fillRect(rx - Math.round(ri * 0.55), ry - ri, Math.round(ri * 1.1), ri * 2);
     ctx.fillRect(rx - Math.round(ri * 0.8), ry - Math.round(ri * 0.8), Math.round(ri * 1.6), Math.round(ri * 1.6));
   }
 
-  // Paint a multi-layered sinuous 16-bit river or creek with organic width swell & sandbars
-  function drawFlowyWaterway(ctx, pts, cfg) {
+  // Sample a waterway spline into uniform steps with optional natural delta flaring at confluence mouths!
+  function sampleWaterway(pts, cfg) {
     const steps = cfg.steps || 360;
     const samples = [];
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
       const p = sampleSpline(pts, t);
       const swell = 1 + Math.sin(t * Math.PI * (cfg.meanderFreq || 9) + (cfg.phase || 0)) * (cfg.widthVar || 0.14);
-      samples.push({ ...p, r: cfg.baseRadius * swell, t });
+      let r = cfg.baseRadius * swell;
+      // Gently flare tributary mouth on final 6% so forks merge organically like real rivers!
+      if (cfg.flareMouth && t > 0.94) {
+        const u = (t - 0.94) / 0.06;
+        r *= 1 + u * u * 0.48;
+      }
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.y > maxY) maxY = p.y;
+      samples.push({ ...p, r, t });
+    }
+    const pad = (cfg.grassRadius || cfg.baseRadius) + 28;
+    return {
+      cfg,
+      samples,
+      bbox: { minX: minX - pad, maxX: maxX + pad, minY: minY - pad, maxY: maxY + pad },
+    };
+  }
+
+  // UNIFIED MULTI-PASS WATERWAY COMPOSITOR — Blends ALL Connected Rivers & Creeks Seamlessly at EVERY Fork!
+  // Executes Pass 0 (Riparian Meadow) -> Pass 1 (Cream Sand & Bank) -> Pass 2 (Wet Waterline Rim) ->
+  // Pass 3 (Shallow Aqua Shelf) -> Pass 4 (Turquoise) -> Pass 5 (Mid Cerulean) -> Pass 6 (Deep Thalweg) ->
+  // Pass 7 (Confluence-Aware Foam & Bank Cobbles) across every waterway together so ZERO seams ever appear!
+  function drawUnifiedWaterways(ctx, waterwayDefs) {
+    const list = waterwayDefs.map((w) => sampleWaterway(w.pts, w.cfg));
+
+    // Fast confluence interior check so bank stones & shoreline foam never stamp across an open fork!
+    function isInsideOtherWater(px, py, selfIdx, extraPad) {
+      for (let j = 0; j < list.length; j++) {
+        if (j === selfIdx) continue;
+        const other = list[j];
+        const b = other.bbox;
+        if (px < b.minX || px > b.maxX || py < b.minY || py > b.maxY) continue;
+        const os = other.samples;
+        const stride = os.length > 260 ? 2 : 1;
+        for (let k = 0; k < os.length; k += stride) {
+          const s = os[k];
+          const lim = s.r + extraPad;
+          const dx = px - s.x;
+          const dy = py - s.y;
+          if (dx * dx + dy * dy < lim * lim) return true;
+        }
+      }
+      return false;
     }
 
-    // Optional riparian lush grass meadow band (hue-shifted pine-teal -> emerald -> chartreuse!)
-    if (cfg.grassRadius) {
-      for (const s of samples) {
-        stampPixelDisc(ctx, s.x, s.y, cfg.grassRadius * (0.94 + Math.sin(s.t * 23) * 0.1), P.grassMid);
+    // PASS 0: Lush riparian meadow band (hue-shifted pine-teal -> emerald -> chartreuse) across all waterways!
+    for (const w of list) {
+      if (!w.cfg.grassRadius) continue;
+      const tMin = w.cfg.riparianFromT || 0;
+      for (const s of w.samples) {
+        if (s.t < tMin) continue;
+        stampPixelDisc(ctx, s.x, s.y, w.cfg.grassRadius * (0.94 + Math.sin(s.t * 23) * 0.1), P.grassMid);
       }
-      for (const s of samples) {
-        stampPixelDisc(ctx, s.x, s.y, cfg.grassRadius * 0.78, P.grassBase);
+    }
+    for (const w of list) {
+      if (!w.cfg.grassRadius) continue;
+      const tMin = w.cfg.riparianFromT || 0;
+      for (const s of w.samples) {
+        if (s.t < tMin) continue;
+        stampPixelDisc(ctx, s.x, s.y, w.cfg.grassRadius * 0.78, P.grassBase);
       }
-      for (const s of samples) {
-        stampPixelDisc(ctx, s.x, s.y, cfg.grassRadius * 0.56, P.grassLight);
+    }
+    for (const w of list) {
+      if (!w.cfg.grassRadius) continue;
+      const tMin = w.cfg.riparianFromT || 0;
+      for (const s of w.samples) {
+        if (s.t < tMin) continue;
+        stampPixelDisc(ctx, s.x, s.y, w.cfg.grassRadius * 0.58, P.grassLight);
       }
     }
 
-    // 1. Sunlit warm cream sandy shore + wet royal-plum/umber bank rim (*Sea of Stars* shoreline!)
-    for (const s of samples) {
-      stampPixelDisc(ctx, s.x, s.y, s.r + (cfg.bankExtra || 7), '#f2d9aa');
-    }
-    for (const s of samples) {
-      stampPixelDisc(ctx, s.x, s.y, s.r + Math.max(4, (cfg.bankExtra || 7) - 2), P.waterBank);
-    }
-    // 2. Crisp dark wet plum-umber waterline rim + shallow cool shadow lip
-    for (const s of samples) {
-      stampPixelDisc(ctx, s.x, s.y, s.r + 2.5, '#593242');
-    }
-    // 3. Luminous translucent shallow aqua-mint shelf!
-    for (const s of samples) {
-      stampPixelDisc(ctx, s.x, s.y, s.r + 0.5, '#6cded8');
-    }
-    // 4. Vibrant jewel turquoise inner shelf
-    for (const s of samples) {
-      stampPixelDisc(ctx, s.x, s.y, s.r * 0.86, P.waterLight);
-    }
-    // 5. Rich cerulean-turquoise mid-depth channel
-    for (const s of samples) {
-      stampPixelDisc(ctx, s.x, s.y, s.r * 0.72, P.waterMid);
-    }
-    // 6. Deep royal cerulean-indigo thalweg current (shifts organically around bends!)
-    for (const s of samples) {
-      const shift = Math.sin(s.t * 14) * s.r * 0.16;
-      stampPixelDisc(ctx, s.x + s.nx * shift, s.y + s.ny * shift, s.r * 0.44, P.waterDeep);
-    }
-
-    // 7. Crisp *Sea of Stars* stepped pixel water caustic scallops, submerged shallow cobbles & shoreline foam!
-    for (let i = 3; i < samples.length - 3; i += Math.max(6, Math.round((cfg.stoneStep || 16) * 0.55))) {
-      const s = samples[i];
-      const side = (i % 2 === 0 ? 1 : -1);
-      // Submerged translucent shallow cobble peeking through the aqua shelf!
-      const cx = Math.round((s.x + s.nx * side * (s.r * 0.88)) / 2) * 2;
-      const cy = Math.round((s.y + s.ny * side * (s.r * 0.88)) / 2) * 2;
-      S.rect(ctx, cx - 2, cy - 1, 4, 2, '#3ba6a8');
-      // Crisp cream-white pixel shoreline foam scallop hugging the water's edge!
-      const fx = Math.round((s.x - s.nx * side * (s.r - 1.5)) / 2) * 2;
-      const fy = Math.round((s.y - s.ny * side * (s.r - 1.5)) / 2) * 2;
-      S.rect(ctx, fx - 3, fy - 1, 6, 2, P.waterFoam);
-      if (i % 3 === 0) S.rect(ctx, fx - 1, fy - 1, 2, 2, P.waterSparkle);
-
-      // Stepped pixel wave-crest ripple highlight inside the turquoise channel!
-      if (s.r >= 11 && i % 2 === 0) {
-        const wx = Math.round((s.x + s.nx * Math.sin(i * 1.7) * s.r * 0.35) / 2) * 2;
-        const wy = Math.round((s.y + s.ny * Math.sin(i * 1.7) * s.r * 0.35) / 2) * 2;
-        S.rect(ctx, wx - 4, wy, 8, 2, '#7ce6eb');
-        S.rect(ctx, wx - 2, wy - 2, 4, 2, '#153e66'); // crisp deep-indigo wave trough beneath crest!
-      }
-      // Smooth river bank cobble on shore
-      if (i % 2 === 1) {
-        const bx = Math.round((s.x + s.nx * side * (s.r + 4)) / 2) * 2;
-        const by = Math.round((s.y + s.ny * side * (s.r + 4)) / 2) * 2;
-        S.rect(ctx, bx - 3, by - 2, 6, 4, P.stoneMid);
-        S.rect(ctx, bx - 2, by - 2, 4, 2, P.stoneLight);
+    // PASS 1: Sunlit warm cream sandy shore + wet sandstone bank across ALL waterways together!
+    for (const w of list) {
+      const extra = w.cfg.bankExtra || 7;
+      for (const s of w.samples) {
+        stampPixelDisc(ctx, s.x, s.y, s.r + extra, '#f2d9aa');
       }
     }
+    for (const w of list) {
+      const extra = w.cfg.bankExtra || 7;
+      const inner = Math.max(2.5, extra - 1.8);
+      for (const s of w.samples) {
+        stampPixelDisc(ctx, s.x, s.y, s.r + inner, P.waterBank);
+      }
+    }
+
+    // PASS 2: Crisp dark wet plum-umber waterline rim across ALL waterways together!
+    for (const w of list) {
+      for (const s of w.samples) {
+        const rimOff = s.r < 9 ? 1.5 : 2.5;
+        stampPixelDisc(ctx, s.x, s.y, s.r + rimOff, '#593242');
+      }
+    }
+
+    // PASS 3: Luminous translucent shallow aqua-mint shelf (wipes out every wet-rim seam at forks!)
+    for (const w of list) {
+      for (const s of w.samples) {
+        stampPixelDisc(ctx, s.x, s.y, s.r + 0.5, '#6cded8');
+      }
+    }
+
+    // PASS 4: Vibrant jewel turquoise inner shelf across ALL waterways together!
+    for (const w of list) {
+      for (const s of w.samples) {
+        stampPixelDisc(ctx, s.x, s.y, s.r * 0.86, P.waterLight);
+      }
+    }
+
+    // PASS 5: Rich cerulean-turquoise mid-depth channel across ALL waterways together!
+    for (const w of list) {
+      for (const s of w.samples) {
+        stampPixelDisc(ctx, s.x, s.y, s.r * 0.72, P.waterMid);
+      }
+    }
+
+    // PASS 6: Deep royal cerulean-indigo thalweg current across ALL waterways together!
+    for (const w of list) {
+      for (const s of w.samples) {
+        const shift = Math.sin(s.t * 14) * s.r * 0.16;
+        stampPixelDisc(ctx, s.x + s.nx * shift, s.y + s.ny * shift, s.r * 0.44, P.waterDeep);
+      }
+    }
+
+    // PASS 7: Confluence-aware *Sea of Stars* water caustics, shoreline foam & river bank cobbles!
+    for (let idx = 0; idx < list.length; idx++) {
+      const w = list[idx];
+      const samples = w.samples;
+      const step = Math.max(6, Math.round((w.cfg.stoneStep || 16) * 0.55));
+      for (let i = 3; i < samples.length - 3; i += step) {
+        const s = samples[i];
+        const side = (i % 2 === 0 ? 1 : -1);
+
+        // Submerged shallow cobble (skipped inside another waterway's channel!)
+        const cx = Math.round((s.x + s.nx * side * (s.r * 0.88)) / 2) * 2;
+        const cy = Math.round((s.y + s.ny * side * (s.r * 0.88)) / 2) * 2;
+        if (!isInsideOtherWater(cx, cy, idx, 1)) {
+          S.rect(ctx, cx - 2, cy - 1, 4, 2, '#3ba6a8');
+        }
+
+        // Crisp cream-white shoreline foam scallop (skipped across open confluence water!)
+        const fx = Math.round((s.x - s.nx * side * (s.r - 1.5)) / 2) * 2;
+        const fy = Math.round((s.y - s.ny * side * (s.r - 1.5)) / 2) * 2;
+        if (!isInsideOtherWater(fx, fy, idx, 2.5)) {
+          S.rect(ctx, fx - 3, fy - 1, 6, 2, P.waterFoam);
+          if (i % 3 === 0) S.rect(ctx, fx - 1, fy - 1, 2, 2, P.waterSparkle);
+        }
+
+        // Stepped pixel wave-crest ripple highlight inside wide channels!
+        if (s.r >= 11 && i % 2 === 0) {
+          const wx = Math.round((s.x + s.nx * Math.sin(i * 1.7) * s.r * 0.35) / 2) * 2;
+          const wy = Math.round((s.y + s.ny * Math.sin(i * 1.7) * s.r * 0.35) / 2) * 2;
+          S.rect(ctx, wx - 4, wy, 8, 2, '#7ce6eb');
+          S.rect(ctx, wx - 2, wy - 2, 4, 2, '#153e66');
+        }
+
+        // Smooth river bank cobble on shore (NEVER placed inside a forking stream!)
+        if (i % 2 === 1) {
+          const bx = Math.round((s.x + s.nx * side * (s.r + 4)) / 2) * 2;
+          const by = Math.round((s.y + s.ny * side * (s.r + 4)) / 2) * 2;
+          if (!isInsideOtherWater(bx, by, idx, 5)) {
+            S.rect(ctx, bx - 3, by - 2, 6, 4, P.stoneMid);
+            S.rect(ctx, bx - 2, by - 2, 4, 2, P.stoneLight);
+          }
+        }
+      }
+    }
+  }
+
+  // Paint a single standalone sinuous 16-bit waterway (convenience wrapper over unified renderer)
+  function drawFlowyWaterway(ctx, pts, cfg) {
+    drawUnifiedWaterways(ctx, [{ pts, cfg }]);
   }
 
   // ===== RICH *EASTWARD* / *SEA OF STARS* DOWNTOWN & NEIGHBORHOOD GROUND DETAIL =====
@@ -1762,10 +1865,13 @@ window.MoabMap = window.MoabMap || {};
     });
   }
 
-  function drawColoradoRiver(ctx, W, H, OX, OY) {
+  // UNIFIED MOAB WATERWAYS: Colorado River (Moab Portal -> Moonflower -> Echo Canyon -> King's Bottom Westward Bend),
+  // Mill Creek, Pack Creek, Real Southern Kane Springs Creek (USGS NHD Perennial) & Grandstaff Creek — ALL Seamless at EVERY Fork!
+  function drawMoabWaterways(ctx, W, H, OX, OY) {
     const ox = OX || 0;
     const oy = OY || 0;
-    // Graceful sinuous Colorado River curving NE -> SW under US-191 bridge -> Matheson Wetlands -> dramatically SW through THE MOAB PORTAL!
+
+    // 1. Colorado River: Smooth SSW curve through Moab Portal, past Moonflower & Echo Canyon, to sharp westward bend at King's Bottom!
     const riverPts = [
       { x: W + 30, y: 42 },
       { x: 2220, y: 66 },
@@ -1783,18 +1889,88 @@ window.MoabMap = window.MoabMap || {};
       { x: 76, y: 1510 },
       { x: 56, y: 1900 },  // Mill Creek confluence
       { x: -20, y: 2045 }, // Enters The Moab Portal Gorge!
-      { x: -165, y: 2155 },
-      { x: -345, y: 2295 }, // Flowing SW between Potash Rd (north) & Kane Creek / Amasa Back (south)!
-      { x: -515, y: 2450 },
-      { x: -710, y: 2635 },
+      { x: -165, y: 2165 },
+      { x: -340, y: 2325 }, // Opposite Moonflower Canyon & sandy mid-river gravel bars!
+      { x: -485, y: 2505 }, // Flanking Echo Canyon riverfront levee!
+      { x: -585, y: 2735 }, // Sweeping south along Echo Canyon / King's Bottom bench!
+      { x: -610, y: 2895 }, // King's Bottom — real Kane Springs Creek confluence!
+      { x: -715, y: 2965 }, // Sharp westward bend around Amasa Back Peninsula!
     ];
     ns.RIVER_POINTS = riverPts.map((p) => ({ x: p.x + ox, y: p.y + oy }));
 
-    // Scott M. Matheson Wetlands Preserve — TRUE Google Maps location:
-    // Broad lush desert wetland sloughs in the NW (south of the Colorado River bend, west of N 500 W / US-191)
-    // tapering south along the east bank of the Colorado River, ending cleanly NORTH of Mill Creek (y ~ 1845)!
+    // 2. Mill Creek (meets Colorado River cleanly inside the river centerline at Moab Portal!)
+    const creekPts = [
+      { x: 2670, y: 2610 },
+      { x: 2340, y: 2548 },
+      { x: 2045, y: 2498 },
+      { x: 1845, y: 2472 },
+      { x: 1675, y: 2425 }, // S 400 E bridge
+      { x: 1575, y: 2385 },
+      { x: 1488, y: 2335 }, // E 300 S bridge
+      { x: 1410, y: 2285 }, // S 200 E bridge
+      { x: 1285, y: 2205 }, // E 200 S bridge
+      { x: 1145, y: 2108 },
+      { x: 1055, y: 2050 },
+      { x: 960, y: 2010 },  // Main St bridge
+      { x: 790, y: 2012 },  // Cleanly SOUTH of W 100 S (matching real Moab satellite imagery!)
+      { x: 605, y: 2014 },
+      { x: 425, y: 2002 },  // Pack Creek confluence (cleanly south of 100 W / 100 S!)
+      { x: 280, y: 1988 },
+      { x: 145, y: 1978 },  // S 500 W wooden road bridge!
+      { x: 66, y: 1966 },
+      { x: 20, y: 1962 },   // Seamless Colorado River confluence!
+    ];
+    ns.CREEK_POINTS = creekPts.map((p) => ({ x: p.x + ox, y: p.y + oy }));
+
+    // 3. Pack Creek (joins Mill Creek seamlessly at (425, 2002)!)
+    const packPts = [
+      { x: 1855, y: 3895 },
+      { x: 1795, y: 3785 },
+      { x: 1745, y: 3685 },
+      { x: 1655, y: 3560 },
+      { x: 1585, y: 3340 },
+      { x: 1515, y: 3130 },
+      { x: 1445, y: 2960 },
+      { x: 1410, y: 2855 },
+      { x: 1350, y: 2745 },
+      { x: 1235, y: 2690 },
+      { x: 1125, y: 2655 },
+      { x: 920, y: 2635 },
+      { x: 790, y: 2492 },  // Clean perpendicular bridge crossing under Kane Creek Blvd!
+      { x: 690, y: 2350 },
+      { x: 572, y: 2205 },  // W 200 S bridge
+      { x: 492, y: 2095 },
+      { x: 425, y: 2002 },  // Seamless Mill Creek confluence!
+    ];
+    ns.PACK_POINTS = packPts.map((p) => ({ x: p.x + ox, y: p.y + oy }));
+
+    // 4. Real Southern Kane Springs Creek (USGS NHD FCode 46006 — Perennial):
+    // Slim, cottonwood-shaded S-curving desert stream ONLY in the southern canyon, crossed ONCE at King's Bottom!
+    const kaneCreekPts = [
+      { x: -350, y: 3645 },
+      { x: -418, y: 3485 },
+      { x: -392, y: 3330 },
+      { x: -444, y: 3205 },
+      { x: -424, y: 3080 },
+      { x: -468, y: 2982 }, // Single rustic timber crossing where paved Kane Creek Blvd -> dirt Kane Springs Rd!
+      { x: -545, y: 2936 },
+      { x: -608, y: 2898 }, // Seamless confluence into westward Colorado River bend at King's Bottom!
+    ];
+    ns.KANE_CREEK_POINTS = kaneCreekPts.map((p) => ({ x: p.x + ox, y: p.y + oy }));
+
+    // 5. Grandstaff Creek (flowing NW from Morning Glory Natural Bridge seamlessly into Colorado River!)
+    const grandstaffPts = [
+      { x: 2430, y: 610 },
+      { x: 2368, y: 542 },
+      { x: 2315, y: 452 },
+      { x: 2255, y: 332 },
+      { x: 2205, y: 215 },
+      { x: 2168, y: 112 },
+      { x: 2162, y: 70 }, // Seamless Colorado River confluence under UT-128!
+    ];
+
+    // Scott M. Matheson Wetlands Preserve — painted directly underneath the unified river water & banks!
     for (let y = 265; y < 1850; y += 12) {
-      // Broad widest NW slough basin (y: 265..620) west of 500 W, tapering gently along river down to Mill Creek!
       const nwBasin = y < 680 ? Math.sin(Math.min(1, (y - 240) / 440) * Math.PI) * 195 : 0;
       const sway = Math.round(Math.sin(y * 0.008) * 14);
       const eastX = Math.min(340, 118 + Math.round(nwBasin) + sway + Math.floor(hashInt(12, y) * 14));
@@ -1815,19 +1991,105 @@ window.MoabMap = window.MoabMap || {};
       S.rect(ctx, px + 4, py + 4, pw - 8, ph - 8, P.waterLight);
       S.rect(ctx, px + 8, py + 6, Math.max(6, pw * 0.35), 2, P.waterFoam);
     });
-    // Cute wooden wildlife viewing boardwalk from W 400 N west access into the NW wetlands!
     S.outlineRect(ctx, 132, 524, 52, 10, '#96592d', P.outline);
     for (let bx = 136; bx < 182; bx += 6) S.rect(ctx, bx, 526, 2, 6, '#5c3218');
     S.outlineRect(ctx, 174, 468, 10, 62, '#96592d', P.outline);
     for (let by = 472; by < 528; by += 6) S.rect(ctx, 176, by, 6, 2, '#5c3218');
 
-    drawFlowyWaterway(ctx, riverPts, {
-      steps: 520,
-      baseRadius: 31,
-      widthVar: 0.16,
-      meanderFreq: 8,
-      bankExtra: 8,
-      stoneStep: 18,
+    // RENDER ALL 5 CONNECTED WATERWAYS IN UNIFIED LOCKSTEP PASSES (ZERO FORK SEAMS MAP-WIDE!)
+    drawUnifiedWaterways(ctx, [
+      {
+        pts: riverPts,
+        cfg: {
+          steps: 560,
+          baseRadius: 31,
+          widthVar: 0.16,
+          meanderFreq: 8,
+          bankExtra: 8,
+          stoneStep: 18,
+          grassRadius: 43,
+          riparianFromT: 0.68, // Lush riparian willow/cottonwood shore through Moab Portal -> Moonflower -> King's Bottom!
+        },
+      },
+      {
+        pts: creekPts,
+        cfg: {
+          steps: 420,
+          baseRadius: 14,
+          widthVar: 0.18,
+          meanderFreq: 10,
+          grassRadius: 34,
+          bankExtra: 5,
+          stoneStep: 18,
+          flareMouth: true,
+        },
+      },
+      {
+        pts: packPts,
+        cfg: {
+          steps: 300,
+          baseRadius: 9,
+          widthVar: 0.16,
+          meanderFreq: 7,
+          grassRadius: 24,
+          bankExtra: 4,
+          stoneStep: 20,
+          flareMouth: true,
+        },
+      },
+      {
+        pts: kaneCreekPts,
+        cfg: {
+          steps: 220,
+          baseRadius: 4.8,
+          widthVar: 0.14,
+          meanderFreq: 7,
+          grassRadius: 17,
+          bankExtra: 3,
+          stoneStep: 20,
+          flareMouth: true,
+        },
+      },
+      {
+        pts: grandstaffPts,
+        cfg: {
+          steps: 150,
+          baseRadius: 7,
+          widthVar: 0.16,
+          meanderFreq: 6,
+          grassRadius: 20,
+          bankExtra: 3,
+          stoneStep: 20,
+          flareMouth: true,
+        },
+      },
+    ]);
+
+    // 2 Satellite-True Sandy Mid-River Gravel Bars / Willow Islands opposite Moonflower Canyon!
+    [
+      { x: -248, y: 2242, rx: 22, ry: 6.5, ang: -0.74 },
+      { x: -414, y: 2418, rx: 24, ry: 7, ang: -0.92 },
+    ].forEach((bar) => {
+      ctx.save();
+      ctx.translate(bar.x, bar.y);
+      ctx.rotate(bar.ang);
+      ctx.fillStyle = '#593242';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, bar.rx + 2, bar.ry + 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#d8b07a';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, bar.rx, bar.ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f5dfb2';
+      ctx.beginPath();
+      ctx.ellipse(-2, -1, bar.rx * 0.72, bar.ry * 0.56, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Tiny river willow tufts sprouting on the sandy bar
+      S.rect(ctx, -8, -2, 5, 3, '#3f8f4e');
+      S.rect(ctx, -7, -3, 3, 2, '#79c44e');
+      S.rect(ctx, 5, -1, 4, 3, '#2b6e4c');
+      ctx.restore();
     });
 
     // River boulders creating rapids & white-water eddies!
@@ -1839,8 +2101,9 @@ window.MoabMap = window.MoabMap || {};
       { x: 255, y: 230 },
       { x: 66, y: 920 },
       { x: 68, y: 1680 },
-      { x: -125, y: 2130 },
-      { x: -385, y: 2335 },
+      { x: -125, y: 2132 },
+      { x: -348, y: 2334 },
+      { x: -552, y: 2660 },
     ];
     localBoulders.forEach((rb) => {
       S.outlineRect(ctx, rb.x - 6, rb.y - 4, 12, 8, P.mesaFace, P.outline);
@@ -1881,139 +2144,73 @@ window.MoabMap = window.MoabMap || {};
     S.rect(ctx, 753, 171, 6, 1, '#fff8e1');
   }
 
-  function drawMillCreek(ctx, OX, OY) {
-    const ox = OX || 0;
-    const oy = OY || 0;
-    const creekPts = [
-      { x: 2670, y: 2610 },
-      { x: 2340, y: 2548 },
-      { x: 2045, y: 2498 },
-      { x: 1845, y: 2472 },
-      { x: 1675, y: 2425 }, // S 400 E bridge
-      { x: 1575, y: 2385 },
-      { x: 1488, y: 2335 }, // E 300 S bridge
-      { x: 1410, y: 2285 }, // S 200 E bridge
-      { x: 1285, y: 2205 }, // E 200 S bridge
-      { x: 1145, y: 2108 },
-      { x: 1055, y: 2050 },
-      { x: 960, y: 2010 },  // Main St bridge
-      { x: 790, y: 2012 },  // Cleanly SOUTH of W 100 S (matching real Moab satellite imagery!)
-      { x: 605, y: 2014 },
-      { x: 425, y: 2002 },  // Pack Creek confluence (cleanly south of 100 W / 100 S!)
-      { x: 280, y: 1988 },
-      { x: 145, y: 1978 },  // S 500 W wooden road bridge!
-      { x: 66, y: 1964 },   // Colorado River confluence
-    ];
-    ns.CREEK_POINTS = creekPts.map((p) => ({ x: p.x + ox, y: p.y + oy }));
-
-    const packPts = [
-      { x: 1855, y: 3895 },
-      { x: 1795, y: 3785 },
-      { x: 1745, y: 3685 },
-      { x: 1655, y: 3560 },
-      { x: 1585, y: 3340 },
-      { x: 1515, y: 3130 },
-      { x: 1445, y: 2960 },
-      { x: 1410, y: 2855 },
-      { x: 1350, y: 2745 },
-      { x: 1235, y: 2690 },
-      { x: 1125, y: 2655 },
-      { x: 920, y: 2635 },
-      { x: 790, y: 2492 },  // Clean perpendicular bridge crossing under Kane Creek Blvd!
-      { x: 690, y: 2350 },
-      { x: 572, y: 2205 },  // W 200 S bridge
-      { x: 492, y: 2095 },
-      { x: 425, y: 2002 },  // Joins Mill Creek cleanly SOUTH of W 100 S!
-    ];
-    ns.PACK_POINTS = packPts.map((p) => ({ x: p.x + ox, y: p.y + oy }));
-
-    const kaneCreekPts = [
-      // Flows cleanly through the Kane Creek canyon floor SE of Kane Creek Blvd, crossing cleanly under one bridge into the Colorado River!
-      { x: -455, y: 3420 },
-      { x: -395, y: 3165 },
-      { x: -332, y: 2945 },
-      { x: -275, y: 2735 },
-      { x: -232, y: 2580 },
-      { x: -246, y: 2520 },  // Clean perpendicular bridge crossing under Kane Creek Blvd!
-      { x: -292, y: 2335 },  // Joins Colorado River
-    ];
-    ns.KANE_CREEK_POINTS = kaneCreekPts.map((p) => ({ x: p.x + ox, y: p.y + oy }));
-
-    drawFlowyWaterway(ctx, kaneCreekPts, {
-      steps: 180,
-      baseRadius: 7,
-      widthVar: 0.16,
-      meanderFreq: 6,
-      grassRadius: 20,
-      bankExtra: 3,
-      stoneStep: 20,
-    });
-
-    drawFlowyWaterway(ctx, packPts, {
-      steps: 300,
-      baseRadius: 9,
-      widthVar: 0.16,
-      meanderFreq: 7,
-      grassRadius: 24,
-      bankExtra: 4,
-      stoneStep: 20,
-    });
-
-    const grandstaffPts = [
-      { x: 2430, y: 610 },
-      { x: 2368, y: 542 },
-      { x: 2315, y: 452 },
-      { x: 2255, y: 332 },
-      { x: 2205, y: 215 },
-      { x: 2168, y: 112 },
-    ];
-    drawFlowyWaterway(ctx, grandstaffPts, {
-      steps: 150,
-      baseRadius: 7,
-      widthVar: 0.16,
-      meanderFreq: 6,
-      grassRadius: 20,
-      bankExtra: 3,
-      stoneStep: 20,
-    });
-
-    drawFlowyWaterway(ctx, creekPts, {
-      steps: 420,
-      baseRadius: 14,
-      widthVar: 0.18,
-      meanderFreq: 10,
-      grassRadius: 34,
-      bankExtra: 5,
-      stoneStep: 18,
-    });
-  }
-
-  // Sparkling 16-Bit Ken's Lake Reservoir, Faux Falls (Sheley Tunnel Waterfall) & BLM Campground at South End of Map!
+  // Sparkling 16-Bit Ken's Lake Reservoir, Seamless Faux Falls Stream & BLM Campground at South End of Map!
   function drawKensLakeAndFauxFalls(ctx, OX, OY) {
     const ox = OX || 0;
     const oy = OY || 0;
     const cx = 1665;
     const cy = 4235;
+    const fx = 1772;
+    const fy = 4035;
 
     const meadowDiscs = [
       [1600, 4210, 62], [1665, 4195, 70], [1728, 4212, 64],
       [1608, 4266, 62], [1672, 4276, 70], [1732, 4262, 60],
     ];
-    meadowDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r + 14, P.grassMid));
-    meadowDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r + 6, P.grassBase));
-    meadowDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r, P.waterBank));
-
     const waterDiscs = [
       [1606, 4215, 48], [1665, 4204, 56], [1724, 4218, 50],
       [1614, 4260, 48], [1670, 4266, 56], [1726, 4256, 46],
     ];
-    waterDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r + 3, '#7a4d54'));
+    // Faux Falls stream enters cleanly into the NE water cove of Ken's Lake (unified multi-pass = ZERO inlet seam!)
+    const fauxStream = sampleWaterway([
+      { x: fx, y: fy + 28 },
+      { x: fx - 12, y: fy + 76 },
+      { x: fx - 26, y: fy + 114 },
+      { x: 1732, y: 4180 },
+      { x: 1718, y: 4208 },
+    ], {
+      steps: 90,
+      baseRadius: 7,
+      widthVar: 0.14,
+      meanderFreq: 5,
+      grassRadius: 18,
+      bankExtra: 3,
+      flareMouth: true,
+    });
+
+    // PASS 0: Unified riparian grass meadow for Ken's Lake + Faux Falls plunge pool + stream!
+    meadowDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r + 14, P.grassMid));
+    for (const s of fauxStream.samples) stampPixelDisc(ctx, s.x, s.y, 18 * (0.94 + Math.sin(s.t * 23) * 0.1), P.grassMid);
+    stampPixelDisc(ctx, fx, fy + 26, 22, P.grassMid);
+    meadowDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r + 6, P.grassBase));
+    for (const s of fauxStream.samples) stampPixelDisc(ctx, s.x, s.y, 14, P.grassBase);
+    stampPixelDisc(ctx, fx, fy + 26, 19, P.grassBase);
+    for (const s of fauxStream.samples) stampPixelDisc(ctx, s.x, s.y, 10, P.grassLight);
+
+    // PASS 1: Unified sandy shore & bank for Ken's Lake + Faux Falls stream!
+    meadowDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r, P.waterBank));
+    for (const s of fauxStream.samples) stampPixelDisc(ctx, s.x, s.y, s.r + 3.5, '#f2d9aa');
+    for (const s of fauxStream.samples) stampPixelDisc(ctx, s.x, s.y, s.r + 2.2, P.waterBank);
+
+    // PASS 2: Unified dark wet waterline rim for Ken's Lake + Faux Falls plunge pool + stream!
+    waterDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r + 3, '#593242'));
+    for (const s of fauxStream.samples) stampPixelDisc(ctx, s.x, s.y, s.r + 1.5, '#593242');
+    stampPixelDisc(ctx, fx, fy + 26, 16, '#593242');
+
+    // PASS 3-6: Unified water passes (aqua shelf -> turquoise -> cerulean -> deep core) — 100% seamless inlet!
+    waterDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r + 0.5, '#6cded8'));
+    for (const s of fauxStream.samples) stampPixelDisc(ctx, s.x, s.y, s.r + 0.5, '#6cded8');
     waterDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r, P.waterLight));
+    for (const s of fauxStream.samples) stampPixelDisc(ctx, s.x, s.y, s.r * 0.86, P.waterLight);
+    stampPixelDisc(ctx, fx, fy + 26, 14, P.waterLight);
     waterDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r * 0.84, P.waterMid));
-    // Smooth unified deep cerulean-indigo reservoir core (no separate polka-dot rings!)
+    for (const s of fauxStream.samples) stampPixelDisc(ctx, s.x, s.y, s.r * 0.72, P.waterMid);
+    stampPixelDisc(ctx, fx, fy + 26, 9, P.waterMid);
+    // Smooth unified deep cerulean-indigo reservoir core + stream thalweg!
     [
       [1632, 4236, 42], [1666, 4236, 48], [1702, 4236, 42],
     ].forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r, P.waterDeep));
+    for (const s of fauxStream.samples) stampPixelDisc(ctx, s.x, s.y, s.r * 0.44, P.waterDeep);
     // Crisp *Sea of Stars* dappled surface ripples across the reservoir!
     [[1618, 4202, 16], [1686, 4196, 18], [1642, 4232, 22], [1694, 4254, 16], [1614, 4268, 14]].forEach(([rx, ry, rw]) => {
       S.rect(ctx, rx, ry, rw, 2, P.waterLight);
@@ -2042,31 +2239,11 @@ window.MoabMap = window.MoabMap || {};
       S.rect(ctx, rx, ry - 2, 2, 3, '#6b3f22');
     });
 
-    // Faux Falls (Sheley Tunnel Waterfall) feeding into the NE cove of Ken's Lake
-    const fx = 1772;
-    const fy = 4035;
+    // Faux Falls (Sheley Tunnel Waterfall) sandstone cliff & foaming spout cleanly on top of the plunge pool!
     drawSculptedMesa(ctx, fx - 26, fy - 42, 88, 36, 30, { shadowX: -6, shadowY: 10, noTrees: true });
     S.outlineRect(ctx, fx - 8, fy - 18, 18, 12, '#2b160c', P.outline);
     S.rect(ctx, fx - 7, fy - 10, 16, 30, P.waterLight);
     S.rect(ctx, fx - 4, fy - 10, 10, 30, '#e3fbff');
-    stampPixelDisc(ctx, fx, fy + 26, 20, P.grassBase);
-    stampPixelDisc(ctx, fx, fy + 26, 14, P.waterLight);
-    stampPixelDisc(ctx, fx, fy + 26, 9, P.waterMid);
-    const fauxStream = [
-      { x: fx, y: fy + 34 },
-      { x: fx - 12, y: fy + 76 },
-      { x: fx - 26, y: fy + 114 },
-      { x: 1734, y: 4176 },
-    ];
-    drawFlowyWaterway(ctx, fauxStream, {
-      steps: 80,
-      baseRadius: 7,
-      widthVar: 0.14,
-      meanderFreq: 5,
-      grassRadius: 18,
-      bankExtra: 3,
-      stoneStep: 18,
-    });
 
     // Ken's Lake BLM Campground pad perched just north of Ken's Lake Rd (matches real UGRC GIS!)
     S.outlineRect(ctx, 1544, 4050, 104, 42, '#d9ba86', '#8f623d');
@@ -3061,7 +3238,7 @@ window.MoabMap = window.MoabMap || {};
         w: 24, walk: 4, smooth: true, dash: true, demMode: 'valley',
       },
       {
-        // Kane Creek Blvd sweeping west along south bank of Colorado River past Moab Rim, Moonflower Canyon, Birthing Rock & Amasa Back!
+        // Paved Kane Creek Blvd sweeping SW past Moab Rim, Moonflower Box Canyon & Echo Canyon -> ends cleanly at King's Bottom timber bridge!
         pts: [
           { x: 1125, y: 2655 },
           { x: 960, y: 2575 },
@@ -3072,9 +3249,9 @@ window.MoabMap = window.MoabMap || {};
           { x: 10, y: 2270 },
           { x: -115, y: 2350 },
           { x: -255, y: 2535 },
-          { x: -365, y: 2770 },
-          { x: -450, y: 2995 },
-          { x: -515, y: 3255 },
+          { x: -355, y: 2750 },
+          { x: -418, y: 2908 },
+          { x: -468, y: 2982 }, // Seamless transition to graded red-dirt Kane Springs Rd at King's Bottom Bridge!
         ],
         w: 22, walk: 4, smooth: true, dash: true, demMode: 'valley',
       },
@@ -3134,7 +3311,7 @@ window.MoabMap = window.MoabMap || {};
           { x: 1534, y: 4225 },
           { x: 1568, y: 4130 },
           { x: 1655, y: 4108 },
-          { x: 1742, y: 4088 },
+          { x: 1718, y: 4094 }, // Stops cleanly west of Faux Falls stream trailhead!
         ],
         w: 16, walk: 3, smooth: true, dash: true,
       },
@@ -3176,6 +3353,33 @@ window.MoabMap = window.MoabMap || {};
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+
+    // Graded Red-Dirt Kane Springs Rd (King's Bottom Timber Bridge -> Amasa Back -> Birthing Rock -> Pritchett Canyon / Hurrah Pass!)
+    // Stays strictly on the west canyon bench (ZERO double-crossings of southern Kane Springs Creek!)
+    const kaneSpringsDirtPts = [
+      { x: -468, y: 2982 },
+      { x: -492, y: 3095 },
+      { x: -524, y: 3215 },
+      { x: -474, y: 3335 },
+      { x: -528, y: 3455 },
+      { x: -572, y: 3640 },
+    ];
+    traceRoadPath(ctx, kaneSpringsDirtPts, true);
+    ctx.strokeStyle = 'rgba(138, 72, 46, 0.36)';
+    ctx.lineWidth = 22;
+    ctx.stroke();
+    traceRoadPath(ctx, kaneSpringsDirtPts, true);
+    ctx.strokeStyle = '#754128';
+    ctx.lineWidth = 17;
+    ctx.stroke();
+    traceRoadPath(ctx, kaneSpringsDirtPts, true);
+    ctx.strokeStyle = '#c88d60';
+    ctx.lineWidth = 13;
+    ctx.stroke();
+    traceRoadPath(ctx, kaneSpringsDirtPts, true);
+    ctx.strokeStyle = '#e6c396';
+    ctx.lineWidth = 6;
+    ctx.stroke();
 
     // PASS 0 (USGS 3DEP DEM Foundations): 2.5D Downhill Sandstone Retaining Walls & Uphill Rock-Cut Slopes!
     drawDemRoadFoundations(ctx, roadSpecs, ox, oy);
@@ -3442,8 +3646,8 @@ window.MoabMap = window.MoabMap || {};
       { x: 1486, y: 3060, w: 36, h: 28, vertical: false }, // S Mill Creek Dr over Pack Creek
       { x: 1600, y: 3395, w: 34, h: 26, vertical: false }, // Spanish Trail Rd over Pack Creek
       { x: 1712, y: 3638, w: 34, h: 40, vertical: true },  // Spanish Valley Dr over Pack Creek
-      // Kane Creek bridge
-      { x: -246, y: 2520, w: 36, h: 30, vertical: false }, // Kane Creek Blvd over Kane Creek mouth!
+      // Single rustic timber bridge crossing real southern Kane Springs Creek at King's Bottom (paved -> dirt transition!)
+      { x: -468, y: 2982, w: 30, h: 24, vertical: true },
     ].forEach((b) => drawWoodenBridge(ctx, b));
 
     // Export 78 Ornamental Cast-Iron Downtown Moab Streetlamps (World Coords + Style Variant!)
@@ -3557,30 +3761,23 @@ window.MoabMap = window.MoabMap || {};
   }
 
   function drawValleyScenery(ctx, W, H, OX) {
-    // 0. West Moab Scenic Details: Corona Arch slickrock trail, Moonflower shaded emerald alcove, Birthing Rock & Hurrah Pass dirt road!
+    // 0. West Moab Scenic Details: Expanded Echo Canyon Floodplain, Real Carved Moonflower Box Canyon & Moab Local Controversies!
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    const hurrahPts = [{ x: -515, y: 3255 }, { x: -545, y: 3440 }, { x: -575, y: 3640 }];
-    traceRoadPath(ctx, hurrahPts, true);
-    ctx.strokeStyle = '#9e5d38';
-    ctx.lineWidth = 14;
-    ctx.stroke();
-    traceRoadPath(ctx, hurrahPts, true);
-    ctx.strokeStyle = '#cfa074';
-    ctx.lineWidth = 9;
-    ctx.stroke();
 
-    // 0b. MOAB LOCAL CONTROVERSY GROUND PADS (Massive Riverfront Echo Canyon Fill Pad, Built Lionsback Resort Grounds, UMTRA Mound & SITLA Lot!)
-    // 1. MASSIVE ECHO CANYON RIVERBANK FLOODPLAIN FILL EMBANKMENT (4-10ft structural fill hugging Colorado Riverbank to Kane Creek Blvd!)
+    // 0b. MOAB LOCAL CONTROVERSY GROUND PADS (Expanded Riverfront Echo Canyon Floodplain, Built Lionsback Resort Grounds, UMTRA Mound & SITLA Lot!)
+    // 1. EXPANDED ECHO CANYON RIVERBANK FLOODPLAIN FILL EMBANKMENT (stretches all the way down the cleared King's Bottom bench!)
+    // Strictly +14.4px..+24.0px CLEAR west of paved Kane Creek Blvd!
     const echoPoly = [
-      [-406, 2402], // North tip hugging Colorado River SE shoreline!
-      [-492, 2478], // Mid-NW riverbank riprap levee!
-      [-574, 2566], // SW riverbank riprap levee right against the blue Colorado River!
-      [-556, 2688], // South-west terraced fill embankment corner
-      [-382, 2736], // South-east corner cleanly NW of Kane Creek Blvd!
-      [-316, 2594], // East edge along Kane Creek Blvd!
-      [-304, 2512], // NE corner cleanly west of Kane Creek bridge!
+      [-376, 2450], // North tip hugging Colorado River SE shoreline!
+      [-468, 2556], // Upper-NW riverbank riprap levee!
+      [-534, 2685], // Mid-SW riverbank riprap levee flush along Colorado River shoreline!
+      [-560, 2845], // Reclaimed southern King's Bottom corner (old rock outcrop cleared!)
+      [-438, 2872], // Southern SE corner cleanly NW of Kane Creek Blvd!
+      [-392, 2758], // Mid-SE edge cleanly west of Kane Creek Blvd!
+      [-328, 2608], // East edge cleanly west of Kane Creek Blvd!
+      [-296, 2525], // NE corner cleanly west of Kane Creek Blvd!
     ];
     // 10-foot raised floodplain embankment drop-shadow along south & west edges
     ctx.fillStyle = 'rgba(54, 24, 14, 0.34)';
@@ -3601,47 +3798,70 @@ window.MoabMap = window.MoabMap || {};
     ctx.fillStyle = '#cf9662';
     ctx.beginPath();
     echoPoly.forEach(([px, py], idx) => {
-      const ix = px + (px < -440 ? 6 : -6);
-      const iy = py + (py < 2570 ? 6 : -6);
+      const ix = px + (px < -430 ? 7 : -7);
+      const iy = py + (py < 2670 ? 7 : -7);
       if (idx === 0) ctx.moveTo(ix, iy);
       else ctx.lineTo(ix, iy);
     });
     ctx.closePath();
     ctx.fill();
 
-    // Heavy gray-sandstone riprap boulder flood levee right along the Colorado River shoreline!
-    for (let i = 0; i <= 14; i++) {
-      const f = i / 14;
-      const rx = Math.round(-406 + (-574 - -406) * f);
-      const ry = Math.round(2402 + (2566 - 2402) * f);
-      S.outlineRect(ctx, rx - 5, ry - 4, 10, 8, i % 2 === 0 ? '#7c756c' : '#968c80', '#3d332c');
-      S.rect(ctx, rx - 3, ry - 3, 5, 3, '#b8afa2');
-    }
-    // Freshly cut riparian cottonwood stumps & downed logs along cleared Colorado Riverbank!
-    [
-      [-430, 2444], [-468, 2480], [-512, 2524], [-552, 2566],
-      [-538, 2610], [-496, 2556], [-448, 2504],
-    ].forEach(([sx, sy], idx) => {
-      S.outlineRect(ctx, sx - 4, sy - 3, 8, 6, '#7a4b2a', '#2b1810');
-      S.rect(ctx, sx - 3, sy - 2, 6, 3, '#e8c492'); // freshly sawed light heartwood!
-      S.rect(ctx, sx - 1, sy - 1, 2, 1, '#a66d3f');
-      if (idx % 2 === 0) {
-        S.outlineRect(ctx, sx + 5, sy + 1, 10, 4, '#6e4225', '#2b1810'); // felled cottonwood trunk
+    // Continuous heavy gray-sandstone riprap boulder flood levee tracing the ENTIRE NW/W Colorado River shoreline!
+    const riprapSegs = [
+      [[-376, 2450], [-468, 2556], 9],
+      [[-468, 2556], [-534, 2685], 9],
+      [[-534, 2685], [-560, 2845], 10],
+    ];
+    let ripIdx = 0;
+    riprapSegs.forEach(([[x0, y0], [x1, y1], count]) => {
+      for (let i = 0; i < count; i++) {
+        const f = i / count;
+        const rx = Math.round(x0 + (x1 - x0) * f);
+        const ry = Math.round(y0 + (y1 - y0) * f);
+        S.outlineRect(ctx, rx - 5, ry - 4, 10, 8, ripIdx % 2 === 0 ? '#7c756c' : '#968c80', '#3d332c');
+        S.rect(ctx, rx - 3, ry - 3, 5, 3, '#b8afa2');
+        ripIdx++;
       }
     });
-    // 14 Phase-1 plat white survey pin flags dotting the raised floodplain pad!
+    // Freshly cut riparian cottonwood stumps & felled trunks along the cleared riverfront!
     [
-      [-372, 2508], [-418, 2514], [-462, 2548], [-356, 2554], [-404, 2562],
-      [-498, 2592], [-446, 2608], [-530, 2634], [-482, 2648], [-370, 2624],
-      [-422, 2672], [-514, 2676], [-456, 2704], [-398, 2714],
+      [-406, 2514], [-450, 2566], [-494, 2628], [-530, 2694],
+      [-544, 2758], [-546, 2816], [-482, 2838],
+    ].forEach(([sx, sy], idx) => {
+      S.outlineRect(ctx, sx - 4, sy - 3, 8, 6, '#7a4b2a', '#2b1810');
+      S.rect(ctx, sx - 3, sy - 2, 6, 3, '#e8c492');
+      S.rect(ctx, sx - 1, sy - 1, 2, 1, '#a66d3f');
+      if (idx % 2 === 0) {
+        S.outlineRect(ctx, sx + 5, sy + 1, 10, 4, '#6e4225', '#2b1810');
+      }
+    });
+    // Internal dusty red-dirt construction haul road + short flush stub stopping cleanly outside Kane Creek Blvd's west curb!
+    const echoHaulPts = [
+      { x: -358, y: 2678 }, // Stops cleanly west of Kane Creek Blvd's west curb (0px asphalt overlap!)
+      { x: -396, y: 2694 },
+      { x: -454, y: 2742 },
+      { x: -492, y: 2806 },
+    ];
+    traceRoadPath(ctx, echoHaulPts, true);
+    ctx.strokeStyle = '#9e5d38';
+    ctx.lineWidth = 14;
+    ctx.stroke();
+    traceRoadPath(ctx, echoHaulPts, true);
+    ctx.strokeStyle = '#cfa074';
+    ctx.lineWidth = 9;
+    ctx.stroke();
+
+    // 18 Phase-1 plat white survey pin flags dotting both upper & reclaimed southern King's Bottom terraces!
+    [
+      [-342, 2528], [-388, 2536], [-434, 2576], [-334, 2584], [-382, 2592],
+      [-468, 2624], [-416, 2642], [-506, 2668], [-456, 2684], [-364, 2652],
+      [-406, 2722], [-512, 2736], [-454, 2774], [-414, 2796], [-482, 2826],
+      [-446, 2848], [-532, 2824], [-384, 2740],
     ].forEach(([fx, fy]) => {
       S.rect(ctx, fx, fy - 5, 1, 6, '#4a4f59');
       S.rect(ctx, fx + 1, fy - 5, 4, 3, '#ffffff');
       S.rect(ctx, fx + 2, fy - 4, 2, 1, '#ff4d4d');
     });
-    // Dusty graded gravel haul road stopping cleanly at the west shoulder of Kane Creek Blvd (zero asphalt overlap!)
-    S.rect(ctx, -374, 2642, 34, 16, '#a66b3c');
-    S.rect(ctx, -372, 2645, 30, 10, '#cfa074');
     // Bright orange construction silt-fence border tracing the perimeter!
     ctx.strokeStyle = '#ff6a1a';
     ctx.lineWidth = 2;
@@ -3651,7 +3871,7 @@ window.MoabMap = window.MoabMap || {};
     ctx.closePath();
     ctx.stroke();
     ctx.setLineDash([]);
-    // (Echo Canyon protesters now stand directly on natural sandy Kane Creek roadside terrain — zero rectangular pad!)
+    // (Echo Canyon protesters stand directly on natural sandy Kane Creek roadside terrain — zero rectangular pad!)
 
     // 2. ORGANIC LIONSBACK RESORT (WEST / NW SIDE OF SAND FLATS RD — NO BOXY SLAB, ZERO ROAD OVERLAP!)
     // Slender curved private desert resort lane stopping cleanly at the NW curb of Sand Flats Rd (1956, 2180)!
@@ -3717,9 +3937,11 @@ window.MoabMap = window.MoabMap || {};
     const westAndLakeTrails = [
       { pts: [{ x: -495, y: 1815 }, { x: -540, y: 1765 }, { x: -575, y: 1720 }], col: '#80d47e' },
       { pts: [{ x: -135, y: 745 }, { x: -195, y: 690 }, { x: -245, y: 650 }], col: '#fff0c7' },
-      { pts: [{ x: -115, y: 2350 }, { x: -85, y: 2425 }, { x: -45, y: 2475 }], col: '#fff0c7' },
-      { pts: [{ x: -450, y: 2995 }, { x: -515, y: 2955 }, { x: -555, y: 2880 }], col: '#fff0c7' },
-      { pts: [{ x: 1732, y: 4088 }, { x: 1756, y: 4065 }, { x: 1768, y: 4046 }], col: '#fff0c7' },
+      // Moab Rim Trail climbing strictly east of Kane Creek Blvd curb!
+      { pts: [{ x: -94, y: 2354 }, { x: -64, y: 2398 }, { x: -32, y: 2445 }], col: '#fff0c7' },
+      // Amasa Back / Captain Ahab singletrack climbing west above King's Bottom!
+      { pts: [{ x: -556, y: 3000 }, { x: -608, y: 2992 }, { x: -642, y: 3022 }], col: '#fff0c7' },
+      { pts: [{ x: 1720, y: 4094 }, { x: 1752, y: 4068 }, { x: 1768, y: 4046 }], col: '#fff0c7' },
       // PIPE DREAM TRAIL (4.7-mi technical MTB singletrack hugging the western Moab Rim cliff base from Hidden Valley TH -> Aspen Ave / Kane Creek Blvd!)
       {
         pts: [
@@ -3803,13 +4025,79 @@ window.MoabMap = window.MoabMap || {};
       S.rect(ctx, cx - 1, cy - 5, 2, 2, '#f0a672');
     });
 
-    S.outlineRect(ctx, -238, 2555, 42, 24, P.grassBase, P.grassDark);
-    S.rect(ctx, -226, 2562, 18, 10, P.waterLight);
-    S.drawCottonwoodTree(ctx, -232, 2552, 0.85);
-    S.drawCottonwoodTree(ctx, -200, 2562, 0.85);
-    S.drawRedBoulder(ctx, -352, 2762, 24, 18);
-    S.rect(ctx, -346, 2768, 4, 2, '#f5e2ba');
-    S.rect(ctx, -338, 2770, 5, 2, '#f5e2ba');
+    // REAL CARVED MOONFLOWER BOX CANYON INTERIOR (38°33'17"N 109°35'12"W — strictly +19px CLEAR east of Kane Creek Blvd!)
+    // Shaded sandstone slot floor, delicate USGS NHD intermittent spring stream (FCode 46003), back-canyon emerald pool,
+    // dark-varnish north wall petroglyph panel, tiny BLM walk-in camper tent & scree boulders!
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const moonFloorPts = [
+      { x: -186, y: 2494 }, // Mouth strictly +19.2px CLEAR east of Kane Creek Blvd curb!
+      { x: -142, y: 2520 },
+      { x: -98, y: 2552 },
+      { x: -58, y: 2586 },  // Shaded box-end amphitheater!
+    ];
+    // 1. Cool royal-plum canyon shadow rim + recessed sandy floor + winding canyon footpath
+    traceRoadPath(ctx, moonFloorPts, true);
+    ctx.strokeStyle = 'rgba(54, 20, 48, 0.52)';
+    ctx.lineWidth = 28;
+    ctx.stroke();
+    traceRoadPath(ctx, moonFloorPts, true);
+    ctx.strokeStyle = '#c89b6e';
+    ctx.lineWidth = 21;
+    ctx.stroke();
+    traceRoadPath(ctx, moonFloorPts, true);
+    ctx.strokeStyle = '#e6c696';
+    ctx.lineWidth = 11;
+    ctx.stroke();
+
+    // 2. Delicate USGS NHD Intermittent Spring Stream (FCode 46003) flowing NW down canyon floor (+23.6px CLEAR of road!)
+    const moonSpringPts = [
+      { x: -60, y: 2584 },
+      { x: -102, y: 2554 },
+      { x: -146, y: 2522 },
+      { x: -182, y: 2496 },
+    ];
+    traceRoadPath(ctx, moonSpringPts, true);
+    ctx.strokeStyle = '#593242';
+    ctx.lineWidth = 6.2;
+    ctx.stroke();
+    traceRoadPath(ctx, moonSpringPts, true);
+    ctx.strokeStyle = '#6cded8';
+    ctx.lineWidth = 4.2;
+    ctx.stroke();
+    traceRoadPath(ctx, moonSpringPts, true);
+    ctx.strokeStyle = '#28a4c9';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // 3. Shaded back-canyon emerald seasonal waterfall pool at box-end amphitheater!
+    ctx.fillStyle = '#3b1c36';
+    ctx.beginPath();
+    ctx.ellipse(-57, 2586, 11, 8, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#248fa8';
+    ctx.beginPath();
+    ctx.ellipse(-57, 2586, 9, 6, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#79ebe6';
+    ctx.beginPath();
+    ctx.ellipse(-58, 2585, 6, 3.5, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+    S.rect(ctx, -60, 2583, 4, 2, '#f5feff'); // tiny seasonal trickle foam highlight!
+    ctx.restore();
+
+    // 4. Dark-varnish north wall Moonflower Petroglyph Panel + tiny BLM walk-in tent + canyon scree boulders!
+    S.outlineRect(ctx, -152, 2497, 20, 10, '#4a2434', P.outline);
+    S.rect(ctx, -148, 2500, 3, 2, '#fff0c7');
+    S.rect(ctx, -147, 2502, 1, 3, '#fff0c7');
+    S.rect(ctx, -142, 2500, 4, 2, '#f5d493');
+    S.rect(ctx, -136, 2501, 2, 3, '#fff0c7');
+    // Tiny BLM walk-in canyon-mouth camp tent (+38px clear east of Kane Creek Blvd!)
+    S.outlineRect(ctx, -178, 2510, 12, 9, '#e07a5f', P.outline);
+    S.rect(ctx, -174, 2513, 4, 6, '#3b1f12');
+    S.drawRedBoulder(ctx, -124, 2544, 16, 10);
+    S.drawRedBoulder(ctx, -84, 2576, 18, 11);
 
     // 1. Rich Lived-In Moab Neighborhoods & Satellite-Guided Town Fill (170+ Stardew cottages, adobes, parking lots, gas stations, churches, hotel pools & gardens!)
     const townProps = [
@@ -3955,6 +4243,8 @@ window.MoabMap = window.MoabMap || {};
       [925, 3165, 38, 22], [1054, 3274, 34, 20], [1085, 3615, 42, 24],
       [1145, 3835, 40, 24], [1165, 4065, 38, 22],
       [968, 2875, 30, 18], [1052, 3095, 32, 20], [1105, 3285, 30, 18], [1195, 3725, 34, 20],
+      // Natural sculpted 16-bit Moab red-rock talus boulders framing southern Kane Springs Canyon (NO flat trapezoid rock!)
+      [-376, 2962, 28, 18], [-392, 3045, 26, 16], [-348, 3165, 30, 18], [-556, 3164, 26, 16],
     ];
     boulders.forEach(([x, y, w, h]) => S.drawRedBoulder(ctx, x, y, w, h));
 
@@ -4010,9 +4300,12 @@ window.MoabMap = window.MoabMap || {};
       [1245, 3125], [1295, 3345], [1345, 3545], [1745, 3455],
       [1685, 3785], [1725, 3895], [1785, 3965],
       [1585, 4156], [1625, 4145], [1705, 4146], [1772, 4195], [1772, 4290], [1585, 4315], [1695, 4322],
-      // West Moab riverfront cottonwoods at Jaycee Park, Potash Rd & Kane Creek!
+      // West Moab Fremont cottonwoods along Potash Rd, Moonflower Box Canyon & lush southern Kane Springs Creek (ALL strictly clear of roads!)
       [-95, 720], [-145, 795], [-235, 1185], [-345, 1525], [-435, 1865],
-      [-310, 2368], [-475, 2945], [-515, 3185],
+      // Moonflower Box Canyon shaded cottonwoods (strictly east of Kane Creek Blvd!)
+      [-158, 2528], [-116, 2560], [-78, 2566],
+      // Real southern Kane Springs Creek cottonwood gallery (strictly along creek / clear of dirt Kane Springs Rd!)
+      [-524, 2948], [-422, 3032], [-418, 3112], [-438, 3188], [-398, 3268], [-380, 3348], [-404, 3432], [-396, 3522], [-348, 3605],
     ];
     trees.forEach(([x, y]) => S.drawCottonwoodTree(ctx, x, y, 0.9));
 

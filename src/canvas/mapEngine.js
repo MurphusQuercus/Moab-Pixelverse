@@ -174,7 +174,7 @@ window.MoabMap = window.MoabMap || {};
         { x1: 165, y1: 1264, x2: 278, y2: 1264, speed: 10, phase: 1.1, shirt: '#2d689c', hair: '#3b2416' },
         { x1: 1465, y1: 3382, x2: 1665, y2: 3382, speed: 12, phase: 0.4, shirt: '#b84222', hat: '#d9b478' },
         { x1: 1625, y1: 3120, x2: 1625, y2: 3340, speed: 13, phase: 2.2, shirt: '#4d8a4b', dog: '#a86b3e' },
-        { x1: -260, y1: 2545, x2: -210, y2: 2565, speed: 8, phase: 0.6, shirt: '#2a9d8f', hat: '#f5e2ba', backpack: '#e06a41' },
+        { x1: -176, y1: 2498, x2: -72, y2: 2576, speed: 8, phase: 0.6, shirt: '#2a9d8f', hat: '#f5e2ba', backpack: '#e06a41' },
         { x1: -500, y1: 1810, x2: -565, y2: 1732, speed: 9, phase: 1.8, shirt: '#d9483b', hat: '#e9c46a', backpack: '#3b6ea5' },
         { x1: 1645, y1: 4108, x2: 1762, y2: 4052, speed: 10, phase: 0.9, shirt: '#f0b429', hat: '#5c311b', backpack: '#4d8a4b' },
         // Hidden Valley Trail hikers climbing the switchbacks & exploring the hanging canyon!
@@ -209,7 +209,7 @@ window.MoabMap = window.MoabMap || {};
         { path: [{ x: 1755, y: 2418 }, { x: 1812, y: 2436 }, { x: 1888, y: 2406 }, { x: 1922, y: 2312 }, { x: 1945, y: 2215 }, { x: 2018, y: 2145 }, { x: 2115, y: 2114 }], speed: 0.068, phase: 0.1, shirt: '#e63946', helmet: '#ffd166', bike: '#f0b429' },
         { path: [{ x: 2195, y: 1970 }, { x: 2285, y: 1855 }, { x: 2415, y: 1740 }, { x: 2518, y: 1555 }, { x: 2545, y: 1335 }, { x: 2472, y: 1195 }, { x: 2368, y: 1415 }, { x: 2275, y: 1655 }, { x: 2195, y: 1970 }], speed: 0.042, phase: 0.25, shirt: '#2a9d8f', helmet: '#fffaf0', bike: '#e76f51' },
         { path: [{ x: 2148, y: 2055 }, { x: 2195, y: 1970 }, { x: 2265, y: 1995 }, { x: 2225, y: 2065 }, { x: 2148, y: 2055 }], speed: 0.075, phase: 0.6, shirt: '#ffd166', helmet: '#264653', bike: '#4cc9f0' },
-        { path: [{ x: 1085, y: 2635 }, { x: 760, y: 2475 }, { x: 265, y: 2245 }, { x: -115, y: 2350 }, { x: -255, y: 2535 }, { x: -450, y: 2995 }], speed: 0.055, phase: 0.25, shirt: '#f4a261', helmet: '#264653', bike: '#4cc9f0' },
+        { path: [{ x: 1085, y: 2635 }, { x: 760, y: 2475 }, { x: 265, y: 2245 }, { x: -115, y: 2350 }, { x: -255, y: 2535 }, { x: -355, y: 2750 }, { x: -418, y: 2908 }, { x: -468, y: 2982 }], speed: 0.055, phase: 0.25, shirt: '#f4a261', helmet: '#264653', bike: '#4cc9f0' },
         { path: [{ x: 580, y: 236 }, { x: 860, y: 185 }, { x: 1260, y: 152 }, { x: 1650, y: 124 }, { x: 2175, y: 108 }], speed: 0.052, phase: 0.72, shirt: '#3b6ea5', helmet: '#f0b429', bike: '#e63946' },
         { path: [{ x: 1620, y: 2980 }, { x: 1640, y: 3175 }, { x: 1682, y: 3395 }, { x: 1712, y: 3615 }, { x: 1668, y: 3795 }, { x: 1575, y: 3960 }], speed: 0.058, phase: 0.4, shirt: '#e06a41', helmet: '#fffaf0', bike: '#2a9d8f' },
         // Pipe Dream Trail technical mountain bikers riding along the western Moab Rim cliff base!
@@ -276,7 +276,7 @@ window.MoabMap = window.MoabMap || {};
             { x: 760 + OX, y: 2475 + OY }, { x: 515 + OX, y: 2340 + OY },
             { x: 265 + OX, y: 2245 + OY }, { x: 145 + OX, y: 2225 + OY },
             { x: 10 + OX, y: 2270 + OY }, { x: -115 + OX, y: 2350 + OY },
-            { x: -255 + OX, y: 2535 + OY }, { x: -365 + OX, y: 2770 + OY },
+            { x: -255 + OX, y: 2535 + OY }, { x: -355 + OX, y: 2750 + OY }, { x: -418 + OX, y: 2908 + OY },
           ],
           speed: 0.034, phase: 0.72, color: '#ff661a',
         },
@@ -293,7 +293,7 @@ window.MoabMap = window.MoabMap || {};
         { cx: 1205 + OX, cy: 3380 + OY, rx: 42, ry: 26, color: '#ffd166', phase: 1.5 },
         { cx: 1455 + OX, cy: 705 + OY, rx: 30, ry: 20, color: '#ff8fab', phase: 3.7 },
         { cx: 635 + OX, cy: 185 + OY, rx: 34, ry: 18, color: '#72efdd', phase: 2.9 },
-        { cx: -225 + OX, cy: 2560 + OY, rx: 26, ry: 18, color: '#72efdd', phase: 1.1 },
+        { cx: -120 + OX, cy: 2540 + OY, rx: 22, ry: 14, color: '#72efdd', phase: 1.1 },
         { cx: 1620 + OX, cy: 4265 + OY, rx: 44, ry: 24, color: '#ffd166', phase: 2.2 },
         { cx: 1035 + OX, cy: 350, rx: 34, ry: 22, color: '#ffd166', phase: 0.7 },
         { cx: 1555 + OX, cy: 585, rx: 32, ry: 22, color: '#ff9f1c', phase: 2.1 },
@@ -1639,7 +1639,7 @@ window.MoabMap = window.MoabMap || {};
         ],
       });
 
-      // 4. West Moab Kane Creek tributary flowing into the Colorado River!
+      // 4. Real Southern Kane Springs Creek (USGS NHD Perennial) flowing into westward Colorado River bend at King's Bottom!
       const kcPts = ns.KANE_CREEK_POINTS || [];
       if (kcPts.length > 1) {
         this._drawFlowingCurrent(ctx, kcPts, t, {
@@ -1647,10 +1647,10 @@ window.MoabMap = window.MoabMap || {};
           streaks: 10,
           streakLen: 0.04,
           speed: 0.022,
-          spread: 2.2,
-          lineW: 2,
+          spread: 1.4,
+          lineW: 1.6,
           sparkles: 10,
-          bridges: [[-246 + ox, 2520 + oy, 36, 30]],
+          bridges: [[-468 + ox, 2982 + oy, 30, 24]],
         });
       }
 
@@ -1823,9 +1823,9 @@ window.MoabMap = window.MoabMap || {};
       const OX = ns.MOAB_OFFSET_X || 680;
       const OY = ns.MOAB_OFFSET_Y || 1480;
 
-      // 1. MASSIVE RIVERFRONT ECHO CANYON ON KANE CREEK (Floodplain Construction hugging Colorado Riverbank + 5 Pad-Free Protesters ACROSS the canyon!)
-      S.drawEchoCanyonScene(ctx, -445 + OX, 2582 + OY, t, lightsOn);
-      S.drawEchoCanyonProtesters(ctx, -184 + OX, 2694 + OY, t);
+      // 1. EXPANDED RIVERFRONT ECHO CANYON ON KANE CREEK (3 Cranes across cleared King's Bottom floodplain, NO developer sign!) + 5 Pad-Free Protesters on sunlit bench ACROSS paved Kane Creek Blvd!
+      S.drawEchoCanyonScene(ctx, -445 + OX, 2680 + OY, t, lightsOn);
+      S.drawEchoCanyonProtesters(ctx, -222 + OX, 2688 + OY, t);
 
       // 2. MOAB UMTRA 16M-TON URANIUM TAILINGS PILE (Real US-191 & UT-279 NW Riverfront Gateway — cleanly clear of both roads!)
       S.drawUmtraPileScene(ctx, 294 + OX, 70 + OY, t, lightsOn);
@@ -1902,7 +1902,7 @@ window.MoabMap = window.MoabMap || {};
         const sx = Math.round(rrb.x - 28 + spIdx * 13);
         S.rect(ctx, sx, Math.round(rrb.y - 23), 4, 2, '#d9f4ff');
       }
-      ['mill-creek-waterfall', 'moonflower-canyon', 'faux-falls-waterfall'].forEach((wid, idx) => {
+      ['mill-creek-waterfall', 'faux-falls-waterfall'].forEach((wid, idx) => {
         const wf = this.spotById.get(wid);
         if (!wf) return;
         const drop = Math.round((t * 26 + idx * 7) % 16);
@@ -1910,6 +1910,10 @@ window.MoabMap = window.MoabMap || {};
         const foamW = 6 + Math.round(Math.sin(t * 6 + idx) * 2);
         S.rect(ctx, Math.round(wf.x - foamW), Math.round(wf.y + 4), foamW * 2, 2, '#e8fbff');
       });
+      // Subtle sparkling glint inside Moonflower Box Canyon's shaded back-canyon emerald spring pool!
+      if (Math.sin(t * 4.5) > 0.25) {
+        S.rect(ctx, -60 + this.ox, 2583 + this.oy, 4, 2, '#f5feff');
+      }
     }
 
     _drawChimneySmoke(ctx, t) {
