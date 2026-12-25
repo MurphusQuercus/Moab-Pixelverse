@@ -1169,6 +1169,9 @@ window.MoabMap = window.MoabMap || {};
         ctx.restore();
       }
 
+      // 7b. Animated Cozy Flickering Campfires (Sand Flats, Devils Garden, Ken's Lake & Big Bend) + Rising Waterfall Mist!
+      this._drawCampfiresAndMist(ctx, t, lightsOn);
+
       // Twinkling Pastel-Gold & Ice-Blue Desert Stars at Night (*Octopath II* starlight!)
       if (preset.stars) {
         for (let si = 0; si < this.stars.length; si++) {
@@ -1196,6 +1199,61 @@ window.MoabMap = window.MoabMap || {};
 
       // 9. Screen-Space 16-Bit RPG Compass Rose (top-left below brand panel)
       this._drawCompassRose(ctx);
+    }
+
+    _drawCampfiresAndMist(ctx, t, lightsOn) {
+      const ox = this.ox;
+      const oy = this.oy;
+      // Flickering 16-bit Moab desert campfires (glow warmly at Sunset & Night!)
+      const campfires = [
+        [2238 + ox, 2158 + oy], // Sand Flats Camp Loop A
+        [2332 + ox, 2162 + oy], // Sand Flats Camp Loop D
+        [1598 + ox, 4076 + oy], // Ken's Lake BLM Campground
+        [2535 + ox, 146 + oy],  // Big Bend Riverside Campground
+        [1062 + ox, 238],       // Devils Garden Campground (Arches NP!)
+      ];
+      for (let i = 0; i < campfires.length; i++) {
+        const [fx, fy] = campfires[i];
+        const flick = 0.82 + 0.18 * Math.sin(t * 9.5 + i * 2.3);
+        if (lightsOn) {
+          const rad = 34 * flick;
+          const g = ctx.createRadialGradient(fx, fy - 2, 2, fx, fy - 2, rad);
+          g.addColorStop(0, `rgba(255, 198, 92, ${(0.62 * flick).toFixed(2)})`);
+          g.addColorStop(0.5, `rgba(242, 108, 48, ${(0.28 * flick).toFixed(2)})`);
+          g.addColorStop(1, 'rgba(210, 60, 30, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(fx, fy - 2, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        const fh = 4 + Math.round(Math.abs(Math.sin(t * 11 + i)) * 3);
+        S.rect(ctx, fx - 2, fy - fh, 4, fh, '#ff7b29');
+        S.rect(ctx, fx - 1, fy - Math.max(2, fh - 2), 2, Math.max(2, fh - 2), '#ffe875');
+        // Rising glowing spark ember
+        const emberY = fy - 6 - ((t * 14 + i * 7) % 14);
+        const emberX = fx + Math.sin(t * 4 + i) * 3;
+        ctx.fillStyle = 'rgba(255, 224, 120, 0.72)';
+        ctx.fillRect(Math.round(emberX), Math.round(emberY), 2, 2);
+      }
+
+      // Shimmering animated spray mist at Mill Creek Falls, Faux Falls, Moonflower Canyon & Matrimony Spring!
+      const mistSpots = [
+        [2032 + ox, 2498 + oy],
+        [1772 + ox, 4050 + oy],
+        [-214 + ox, 2576 + oy],
+        [695 + ox, 276 + oy],
+      ];
+      for (let m = 0; m < mistSpots.length; m++) {
+        const [mx, my] = mistSpots[m];
+        for (let k = 0; k < 3; k++) {
+          const phase = (t * 0.9 + m * 0.37 + k * 0.33) % 1;
+          const px = mx + (k - 1) * 7 + Math.sin(phase * 6.28 + m) * 2;
+          const py = my + 4 - phase * 12;
+          const alpha = Math.sin(phase * Math.PI) * 0.55;
+          ctx.fillStyle = `rgba(235, 252, 255, ${alpha.toFixed(2)})`;
+          ctx.fillRect(Math.round(px), Math.round(py), 3, 2);
+        }
+      }
     }
 
     _drawHd2dAtmosphere(ctx, preset) {

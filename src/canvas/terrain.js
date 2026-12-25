@@ -102,7 +102,7 @@ window.MoabMap = window.MoabMap || {};
         ctx.restore();
       }
 
-      // 4. Real 10-Year iNaturalist Botanical Vegetation Layer (Colorado Plateau flora in Octopath / Sea of Stars pixel style!)
+    // 4. Real 10-Year iNaturalist Botanical Vegetation Layer (Colorado Plateau flora in Octopath / Sea of Stars pixel style!)
       if (ns.INAT_PLANTS && Array.isArray(ns.INAT_PLANTS.plants) && S.drawInatPlant) {
         const plants = ns.INAT_PLANTS.plants;
         for (let i = 0; i < plants.length; i++) {
@@ -111,6 +111,40 @@ window.MoabMap = window.MoabMap || {};
           // Quick vertical tile cull (with generous margin for tall cottonwoods/junipers)
           if (py < t.y - 45 || py > t.y + t.h + 45) continue;
           S.drawInatPlant(ctx, p[0], py, p[2], p[3]);
+        }
+      }
+
+      // 5. Real UGRC Open SGID Arches National Park Official Boundary & Desert Springs (SpringsNHDHighRes)!
+      if (ns.UGRC_FEATURES) {
+        const rings = ns.UGRC_FEATURES.archesBoundary || [];
+        if (rings.length && t.y < OY + 40) {
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          rings.forEach((pts) => {
+            if (!pts || pts.length < 3) return;
+            ctx.beginPath();
+            pts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt[0], pt[1]) : ctx.lineTo(pt[0], pt[1])));
+            ctx.closePath();
+            ctx.strokeStyle = 'rgba(72, 138, 92, 0.34)';
+            ctx.lineWidth = 6;
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(247, 232, 174, 0.78)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([10, 8]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          });
+          ctx.restore();
+        }
+        const springs = ns.UGRC_FEATURES.springs || [];
+        if (S.drawUgrcSpring) {
+          for (let i = 0; i < springs.length; i++) {
+            const sp = springs[i];
+            const sy = sp[1];
+            if (sy < t.y - 30 || sy > t.y + t.h + 30) continue;
+            S.drawUgrcSpring(ctx, sp[0], sy, sp[2]);
+          }
         }
       }
 
@@ -1003,7 +1037,7 @@ window.MoabMap = window.MoabMap || {};
     });
 
     // Elevation signpost cleanly east of US-191 at the base of the climb!
-    drawWoodenSign(ctx, 908, 434, '↑ STEEP HILL (+250 FT)');
+    drawWoodenSign(ctx, 948, 405, '↑ STEEP HILL (+250 FT)');
   }
 
   // ELEVATED EASTERN FOOTHILL BENCH & STEEP E 100 N HILL CLIMB FOR GRAND COUNTY EMS (520 E 100 N!)
@@ -1272,6 +1306,36 @@ window.MoabMap = window.MoabMap || {};
     ctx.strokeStyle = '#fff3cf';
     ctx.lineWidth = 2.8;
     ctx.setLineDash([6, 5]);
+    ctx.stroke();
+
+    // 10e. UGRC PORCUPINE RIM SINGLETRACK (NE Sand Flats rim — epic Whole Enchilada finish!)
+    const porcupineRimPts = [
+      { x: 2485, y: 1295 }, { x: 2545, y: 1225 }, { x: 2585, y: 1125 }, { x: 2555, y: 985 }, { x: 2495, y: 845 }, { x: 2435, y: 715 },
+    ];
+    traceRoadPath(ctx, porcupineRimPts, true);
+    ctx.strokeStyle = '#264d24';
+    ctx.lineWidth = 5.5;
+    ctx.setLineDash([6, 6]);
+    ctx.stroke();
+    traceRoadPath(ctx, porcupineRimPts, true);
+    ctx.strokeStyle = '#9be884';
+    ctx.lineWidth = 2.6;
+    ctx.setLineDash([6, 6]);
+    ctx.stroke();
+
+    // 10f. UGRC PRITCHETT CANYON 4x4 TRAIL (South of Amasa Back off Kane Creek Blvd!)
+    const pritchettPts = [
+      { x: -505, y: 3255 }, { x: -535, y: 3355 }, { x: -545, y: 3455 }, { x: -505, y: 3575 }, { x: -425, y: 3675 },
+    ];
+    traceRoadPath(ctx, pritchettPts, true);
+    ctx.strokeStyle = 'rgba(54, 24, 42, 0.72)';
+    ctx.lineWidth = 6.5;
+    ctx.setLineDash([]);
+    ctx.stroke();
+    traceRoadPath(ctx, pritchettPts, true);
+    ctx.strokeStyle = '#ff9f43';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([7, 6]);
     ctx.stroke();
 
     ctx.setLineDash([]);

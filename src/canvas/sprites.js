@@ -388,6 +388,32 @@ window.MoabMap = window.MoabMap || {};
     'cactus-jacks': { w: 62, h: 34, wall: '#e8c492', roof: '#4d8a4b', accent: '#d96b43', arch: 'southwest_cafe', tex: 'adobe', feature: 'saguaro_sign' },
     'moyo-frozen-yogurt': { w: 58, h: 32, wall: '#f7f0f4', roof: '#d45079', accent: '#4cb5c9', arch: 'modern_sweet', tex: 'smooth', feature: 'swirl_awning' },
     'doughbird': { w: 58, h: 34, wall: '#f5e6cc', roof: '#c85a32', accent: '#f2c14e', arch: 'patio_cafe', tex: 'clapboard', feature: 'patio_umbrella' },
+    // Remaining 18 Downtown Restaurants + 3 Civic Safety + 4 Essentials — 100% Bespoke Moab Architecture!
+    'sultan-mediterranean': { w: 62, h: 34, wall: '#f2dfbd', roof: '#2d6ea3', accent: '#f0b429', arch: 'mediterranean_arch', tex: 'adobe', feature: 'blue_dome' },
+    'josie-wyatts-grille': { w: 68, h: 36, wall: '#c9a684', roof: '#4a3028', accent: '#f0b429', arch: 'mansion_terrace', tex: 'stone', feature: 'hearth_lanterns' },
+    'arches-thai': { w: 62, h: 34, wall: '#ebd6b0', roof: '#2e6e49', accent: '#f2c14e', arch: 'asian', tex: 'smooth', feature: 'thai_gable' },
+    'sabaku-sushi': { w: 62, h: 34, wall: '#423945', roof: '#272936', accent: '#3d8ea8', arch: 'sushi_izakaya', tex: 'timber', feature: 'noren_curtain' },
+    'singha-thai': { w: 62, h: 34, wall: '#e8cfa6', roof: '#8f2930', accent: '#ffd166', arch: 'asian', tex: 'smooth', feature: 'thai_gable' },
+    'thai-bella': { w: 60, h: 34, wall: '#e6d9be', roof: '#4b6e44', accent: '#e89d3c', arch: 'asian', tex: 'clapboard', feature: 'lotus_lanterns' },
+    'indo-grill': { w: 64, h: 34, wall: '#f0cc96', roof: '#b83c2b', accent: '#ffd166', arch: 'mediterranean_arch', tex: 'adobe', feature: 'saffron_dome' },
+    '98-center': { w: 64, h: 36, wall: '#544a48', roof: '#2e2629', accent: '#e08a42', arch: 'modern_taproom', tex: 'metal_wood', feature: 'clerestory_glass' },
+    'rooted-vine': { w: 62, h: 34, wall: '#b85c44', roof: '#3d5238', accent: '#87bd59', arch: 'garden_bistro', tex: 'brick', feature: 'lush_trellis' },
+    'elsies-cafe': { w: 58, h: 34, wall: '#f5ead6', roof: '#4a6b8c', accent: '#e8a248', arch: 'patio_cafe', tex: 'clapboard', feature: 'bakery_display' },
+    'dos-mas-desert-tropics': { w: 60, h: 34, wall: '#f2e0ba', roof: '#2b95b3', accent: '#ff7a59', arch: 'patio_cafe', tex: 'adobe', feature: 'patio_umbrella' },
+    'deweys-restaurant': { w: 64, h: 36, wall: '#b36244', roof: '#3d2824', accent: '#f0b429', arch: 'two_story_deck', tex: 'brick', feature: 'upper_balcony' },
+    'cafe-italiano': { w: 62, h: 34, wall: '#e8c492', roof: '#9c3424', accent: '#3d824b', arch: 'italian_trattoria', tex: 'brick', feature: 'tricolore_patio' },
+    'gilibertos': { w: 62, h: 32, wall: '#f7d06b', roof: '#c83e2b', accent: '#2e7d32', arch: 'baja_atrium', tex: 'adobe', feature: 'papel_picado' },
+    'la-duena': { w: 62, h: 34, wall: '#e39a68', roof: '#2f8f9d', accent: '#ffd166', arch: 'baja_atrium', tex: 'adobe', feature: 'papel_picado' },
+    'unravel-coffee': { w: 62, h: 34, wall: '#3c4047', roof: '#24262b', accent: '#d49a5a', arch: 'modern_taproom', tex: 'metal_wood', feature: 'clerestory_glass' },
+    'moab-canyon-pizza': { w: 62, h: 34, wall: '#b8513c', roof: '#472820', accent: '#f2c14e', arch: 'italian_trattoria', tex: 'brick', feature: 'tricolore_patio' },
+    'moab-grill': { w: 68, h: 34, wall: '#e8d4b0', roof: '#8c3424', accent: '#f0b429', arch: 'retro_diner', tex: 'timber', feature: 'neon_diner_sign' },
+    'grand-county-sheriff': { w: 66, h: 36, wall: '#ded4c1', roof: '#2b384d', accent: '#f0b429', arch: 'sheriff_hq', tex: 'stone', feature: 'patrol_cruiser' },
+    'moab-fire-dept': { w: 68, h: 36, wall: '#ba4134', roof: '#472320', accent: '#ffd166', arch: 'fire_station_1', tex: 'brick', feature: 'fire_engine' },
+    'grand-county-ems': { w: 70, h: 36, wall: '#eef2f7', roof: '#295b8f', accent: '#d93848', arch: 'ems_modern_hq', tex: 'smooth', feature: 'star_of_life' },
+    'canyonlands-jeep-rentals': { w: 68, h: 34, wall: '#e0c69e', roof: '#c7522c', accent: '#f0b429', arch: 'jeep_rental_lot', tex: 'timber', feature: 'two_jeeps' },
+    'downtown-free-parking-ev': { w: 66, h: 30, wall: '#d9d4c7', roof: '#2b5878', accent: '#52b788', arch: 'ev_solar_hub', tex: 'smooth', feature: 'solar_ev' },
+    'sun-outdoors-moab-downtown': { w: 66, h: 34, wall: '#d9b584', roof: '#4d7a42', accent: '#f0b429', arch: 'rv_resort_lodge', tex: 'logs', feature: 'rv_camper' },
+    'moab-rim-campark': { w: 66, h: 34, wall: '#d4a678', roof: '#6b3e28', accent: '#e08a42', arch: 'rv_resort_lodge', tex: 'timber', feature: 'rv_camper' },
   };
 
   // Ultra-detailed 16-Bit 3/4-Perspective Bespoke Moab Building Sprite (116x106 canvas, centered at 58,66)
@@ -1101,14 +1127,84 @@ window.MoabMap = window.MoabMap || {};
         rect(ctx, lx + 2, fTop + 9, 3, 4, lightsOn ? '#ffe073' : '#eb7363');
       });
       iconY = fTop - 32;
-    } else if (s.kind === 'firestation' || s.kind === 'ems') {
+    } else if (arch === 'mediterranean_arch') {
+      // SULTAN MEDITERRANEAN & INDO GRILL — Cobalt/Crimson tiled dome + golden crescent/finial & scalloped archway!
+      draw3DFlatParapetRoof(10, roofLight, roofCol, accentCol);
+      outlineRect(ctx, fMid - 14, fTop - 22, 28, 12, roofCol, P.outline);
+      rect(ctx, fMid - 10, fTop - 20, 14, 4, roofLight);
+      rect(ctx, fMid - 1, fTop - 27, 2, 6, accentCol);
+      rect(ctx, fMid - 3, fTop - 25, 6, 2, accentCol);
+      iconY = fTop - 36;
+    } else if (arch === 'sushi_izakaya') {
+      // SABAKU SUSHI — Modern Japanese cedar izakaya with stepped dark slate eaves, blue noren curtain & warm lanterns!
+      draw3DFlatParapetRoof(10, '#4a5368', roofCol, accentCol);
+      rect(ctx, fxL - 4, fTop - 3, fw + 8, 4, '#2a3040');
+      // Blue Japanese noren entry curtain panels!
+      [-10, -4, 2, 8].forEach((nx) => {
+        rect(ctx, fMid + nx, fTop + 3, 4, 8, '#2b6cb0');
+        rect(ctx, fMid + nx + 1, fTop + 5, 2, 2, '#f7fafc');
+      });
+      [fxL + 5, fxR - 11].forEach((lx) => {
+        outlineRect(ctx, lx, fTop + 5, 6, 9, lightsOn ? '#fff299' : '#f5e6c4', P.outline);
+        rect(ctx, lx + 2, fTop + 8, 2, 3, '#e63946');
+      });
+      iconY = fTop - 26;
+    } else if (arch === 'jeep_rental_lot') {
+      // CANYONLANDS JEEP RENTALS — Moab outfitter lot with TWO lifted 4x4 Wrangler Jeeps parked out front!
+      draw3DFlatParapetRoof(11, roofLight, roofCol, accentCol);
+      outlineRect(ctx, fxL - 2, fBot - 10, 17, 10, '#d9483b', P.outline);
+      rect(ctx, fxL + 1, fBot - 8, 6, 4, '#8ad2eb');
+      outlineRect(ctx, fxR - 15, fBot - 10, 17, 10, '#f0b429', P.outline);
+      rect(ctx, fxR - 12, fBot - 8, 6, 4, '#8ad2eb');
+      iconY = fTop - 25;
+    } else if (arch === 'ev_solar_hub') {
+      // DOWNTOWN FREE PARKING & EV HUB — Sleek blue solar shade canopy + glowing green EV charger pedestals!
+      draw3DFlatParapetRoof(11, '#3b7aa8', '#224766', '#52b788');
+      for (let sx = fxL + 4; sx < fxR - 6; sx += 10) rect(ctx, sx, fTop - 9, 7, 5, '#59a6d9');
+      [-16, 12].forEach((ex) => {
+        outlineRect(ctx, fMid + ex, fBot - 13, 8, 13, '#edf2f7', P.outline);
+        rect(ctx, fMid + ex + 2, fBot - 11, 4, 4, '#52b788');
+      });
+      iconY = fTop - 25;
+    } else if (arch === 'rv_resort_lodge') {
+      // SUN OUTDOORS & MOAB RIM CAMPARK — Timber welcome lodge + shiny silver-and-amber RV camper trailer!
+      draw3DPitchedRoof(40, fTop + 2, 20);
+      outlineRect(ctx, fxR - 16, fBot - 13, 20, 12, '#e6edf2', P.outline);
+      rect(ctx, fxR - 14, fBot - 9, 16, 3, accentCol);
+      rect(ctx, fxR - 13, fBot - 11, 6, 3, '#8ad2eb');
+      rect(ctx, fxR - 10, fBot - 2, 5, 3, '#241e26');
+      iconY = fTop - 32;
+    } else if (arch === 'fire_station_1' || arch === 'ems_modern_hq' || s.kind === 'firestation' || s.kind === 'ems') {
       draw3DFlatParapetRoof(12, roofLight, roofCol, accentCol);
       rect(ctx, fxL + 5, fTop - 16, 6, 4, lightsOn ? '#ff4d4d' : '#c83e2b');
       rect(ctx, fxR - 11, fTop - 16, 6, 4, lightsOn ? '#4da6ff' : '#2b6cb0');
-      outlineRect(ctx, fxL + 4, fTop + 11, 24, 23, '#3d2a22', P.outline);
-      rect(ctx, fxL + 6, fTop + 13, 20, 19, s.kind === 'firestation' ? '#e8dfd1' : '#dce6f0');
-      for (let by = fTop + 17; by < fBot - 3; by += 4) rect(ctx, fxL + 6, by, 20, 1, '#9c9286');
+      outlineRect(ctx, fxL + 4, fTop + 11, 26, 23, '#3d2a22', P.outline);
+      if (arch === 'fire_station_1' || s.kind === 'firestation') {
+        // Classic Station 1 open bay with shiny crimson fire engine bumper & brass bell!
+        rect(ctx, fxL + 6, fTop + 13, 22, 19, '#3a2228');
+        outlineRect(ctx, fxL + 8, fTop + 21, 18, 11, '#d93848', P.outline);
+        rect(ctx, fxL + 10, fTop + 23, 14, 3, '#a8e4f5');
+        rect(ctx, fxL + 9, fTop + 28, 3, 2, '#fff5a8');
+        rect(ctx, fxL + 22, fTop + 28, 3, 2, '#fff5a8');
+        rect(ctx, fMid + 2, fTop - 16, 5, 5, '#ffd166'); // brass fire bell!
+      } else {
+        // Modern 2021 Grand County EMS bay + Star-of-Life blue crest!
+        rect(ctx, fxL + 6, fTop + 13, 22, 19, '#dce6f0');
+        for (let by = fTop + 17; by < fBot - 3; by += 4) rect(ctx, fxL + 6, by, 22, 1, '#9c9286');
+        rect(ctx, fMid + 8, fTop + 4, 4, 10, '#2b6cb0');
+        rect(ctx, fMid + 5, fTop + 7, 10, 4, '#2b6cb0');
+        rect(ctx, fMid + 9, fTop + 6, 2, 6, '#ffffff');
+      }
       iconY = fTop - 26;
+    } else if (arch === 'sheriff_hq') {
+      // GRAND COUNTY SHERIFF HQ — Civic stone headquarters + golden star crest + parked patrol cruiser!
+      draw3DPitchedRoof(44, fTop + 2, 21);
+      rect(ctx, fxL + 1, fTop + 1, fw - 2, 3, accentCol);
+      rect(ctx, fMid - 3, fTop - 14, 6, 6, '#ffd166'); // golden sheriff star!
+      outlineRect(ctx, fxL - 2, fBot - 9, 17, 8, '#f7fafc', P.outline);
+      rect(ctx, fxL + 2, fBot - 7, 9, 4, '#242938');
+      rect(ctx, fxL + 5, fBot - 10, 4, 2, '#3b9cff');
+      iconY = fTop - 34;
     } else if (arch === 'civic_modern' || arch === 'library_wing' || arch === 'post_office' || s.kind === 'sheriff' || s.kind === 'cityhall') {
       draw3DPitchedRoof(44, fTop + 2, 22);
       rect(ctx, fxL + 1, fTop + 1, fw - 2, 3, accentCol);
@@ -1249,10 +1345,13 @@ window.MoabMap = window.MoabMap || {};
     const isCedarVegan = id === 'moab-kitchen';
     const isCactusTaco = id === 'el-local';
     const isStreetDog = id === 'moab-street-dogs';
+    const isFreshGreen = id === 'fresh-2-go';
+    const isMedWrap = id === 'wrap-it-up-mediterranean';
+    const isSmokedBowl = id === 'smoked-bowls';
     const isTacoBunting = ['tacos-el-gordo', 'la-preferida', 'teys-mexican', 'el-charro-loco'].includes(id);
     const isAsianLantern = ['red-wok-express', 'ak-roll-and-bowl', 'little-asian-kitchen'].includes(id);
 
-    const bodyCol = isYellowQM ? '#f7c931' : isPinkGelato ? '#f59eb8' : isTikiShave ? '#38b5c4' : isBbqSmoker ? '#363230' : isCedarVegan ? '#b37b47' : s.body;
+    const bodyCol = isYellowQM ? '#f7c931' : isPinkGelato ? '#f59eb8' : isTikiShave ? '#38b5c4' : isBbqSmoker ? '#363230' : isCedarVegan ? '#b37b47' : isFreshGreen ? '#48a868' : isMedWrap ? '#2b6cb0' : isSmokedBowl ? '#4a3028' : s.body;
     const bodyLight = shadeHex(bodyCol, 22);
     const bodyDark = shadeHex(bodyCol, -26);
     const bodySide = shadeHex(bodyCol, -40);
@@ -1297,6 +1396,19 @@ window.MoabMap = window.MoabMap || {};
       rect(ctx, -31, 8, 50, 2, '#ffffff');
       rect(ctx, -31, 10, 50, 2, '#c83e2b');
       outlineRect(ctx, -29, -31, 7, 9, '#9e4332', P.outline);
+    } else if (isFreshGreen) {
+      // Fresh2Go crisp white-and-lime fresh produce stripe!
+      rect(ctx, -31, 5, 50, 4, '#f7fff7');
+      rect(ctx, -31, 9, 50, 2, '#a4e36d');
+    } else if (isMedWrap) {
+      // Wrap It Up Santorini cobalt & white Mediterranean wave border!
+      rect(ctx, -31, 6, 50, 4, '#f7fafc');
+      for (let mx = -28; mx < 16; mx += 8) rect(ctx, mx, 7, 4, 2, '#f0b429');
+    } else if (isSmokedBowl) {
+      // Smoked Bowls sizzling ember flame stripe + rooftop smoker flue!
+      rect(ctx, -31, 7, 50, 3, '#e06a41');
+      rect(ctx, -31, 10, 50, 2, '#ffd166');
+      outlineRect(ctx, -28, -30, 5, 8, '#2b2d30', P.outline);
     }
 
     // Cab front (right) with bumper & 3D depth
@@ -1551,39 +1663,47 @@ window.MoabMap = window.MoabMap || {};
       rect(ctx, -29, 7, 8, 4, '#ffe599');
       rect(ctx, 21, 5, 7, 5, '#7a5838'); // bronze bighorn sheep!
       rect(ctx, 26, 2, 3, 4, '#9c734b');
+      // Authentic NPS Flagpole beside Arches Visitor Center!
+      rect(ctx, -37, -28, 2, 38, '#dce5ec');
+      rect(ctx, -35, -27, 8, 5, '#c83e2b');
+      rect(ctx, -35, -27, 4, 3, '#2b4f81');
     } else if (s.kind === 'delicate_arch') {
-      // DELICATE ARCH — Utah's Iconic 52-ft Freestanding Asymmetrical Navajo Sandstone Arch on Sloping Slickrock!
-      // Subtle sloping slickrock sandstone shelf right under the two legs
-      fillPoly(ctx, [[-40, 18], [-22, 10], [32, 11], [42, 19], [-34, 21]], '#d47442');
-      fillPoly(ctx, [[-32, 15], [-18, 11], [26, 12], [32, 17], [-26, 18]], '#f0a672');
-      // True open-air asymmetrical curved Navajo arch (stout left leg, graceful slender right leg, high sweeping crown!)
+      // DELICATE ARCH — Utah's Iconic 52-ft Freestanding Asymmetrical Entrada Arch + Sloping Slickrock Bowl + Tiny Silhouetted Hikers!
+      fillPoly(ctx, [[-44, 19], [-24, 9], [34, 10], [45, 20], [-36, 22]], '#c9623b');
+      fillPoly(ctx, [[-34, 16], [-18, 10], [28, 11], [34, 17], [-28, 19]], '#f5b27a');
+      fillPoly(ctx, [[-26, 14], [-14, 11], [22, 12], [24, 15], [-20, 16]], '#ffe2a8');
       drawCurvedArch(ctx, {
-        xL: -32, xR: 28, baseY: 14, peakY: -42,
+        xL: -32, xR: 28, baseY: 14, peakY: -44,
         legL: 15, legR: 10, crownThick: 12,
         skewX: 2, depthX: 8, depthY: -4,
-        colFront: '#e06c3a', colTop: '#fab882', colMid: '#c44d24', colDeep: '#7d2414',
+        colFront: '#e06c3a', colTop: '#ffd699', colMid: '#bf4b32', colDeep: '#6b2238',
         shadowOffX: 13, shadowOffY: 7,
       });
       // Characteristic flared sandstone foot pedestal on left leg
-      strokeOutlinePoly(ctx, [[-37, 15], [-32, 4], [-22, 6], [-20, 16]], '#cf5c2e', '#3b160c');
-      rect(ctx, -33, 9, 5, 5, '#f2a46f');
+      strokeOutlinePoly(ctx, [[-37, 15], [-32, 4], [-22, 6], [-20, 16]], '#cf5c2e', P.outline);
+      rect(ctx, -33, 9, 5, 5, '#ffd096');
+      // Two tiny silhouetted hikers admiring Delicate Arch from the slickrock bowl for instant epic scale!
+      rect(ctx, -4, 11, 2, 5, '#2b162d');
+      rect(ctx, -4, 9, 2, 2, '#f0b429');
+      rect(ctx, 2, 12, 2, 4, '#2b162d');
+      rect(ctx, 2, 10, 2, 2, '#3b9ab0');
     } else if (s.kind === 'landscape_arch') {
-      // LANDSCAPE ARCH — North America's Longest 306-ft Ultra-Slender Ribbon Arch!
-      // Massive eroded red fin abutments on far left & far right
-      strokeOutlinePoly(ctx, [[-52, 15], [-49, -16], [-35, -24], [-31, 15]], '#b84924', '#3b160c');
-      strokeOutlinePoly(ctx, [[31, 15], [35, -22], [49, -14], [52, 15]], '#9e391b', '#3b160c');
-      // Dramatic 100px-wide razor-thin curved ribbon span with HUGE transparent open air underneath!
+      // LANDSCAPE ARCH — North America's Longest 306-ft Ultra-Slender Ribbon Arch + Viewing Trail Hikers!
+      strokeOutlinePoly(ctx, [[-52, 15], [-49, -16], [-35, -24], [-31, 15]], '#b8492e', P.outline);
+      strokeOutlinePoly(ctx, [[31, 15], [35, -22], [49, -14], [52, 15]], '#8f3038', P.outline);
       drawCurvedArch(ctx, {
-        xL: -48, xR: 48, baseY: 14, peakY: -34,
+        xL: -48, xR: 48, baseY: 14, peakY: -35,
         legL: 13, legR: 13, crownThick: 6,
         skewX: 0, depthX: 6, depthY: -4,
-        colFront: '#e07240', colTop: '#fac08c', colMid: '#c25128', colDeep: '#782515',
+        colFront: '#e07240', colTop: '#ffe0a8', colMid: '#bf4d30', colDeep: '#6b2238',
         shadowOffX: 10, shadowOffY: 8,
       });
-      // Tiny desert sagebrush & boulders resting far below in the open wash!
-      rect(ctx, -14, 13, 8, 4, '#6a8251');
-      rect(ctx, -12, 11, 5, 2, '#8aa668');
-      rect(ctx, 10, 14, 7, 3, '#6a8251');
+      // Tiny desert sagebrush & silhouetted canyon hikers standing far below the colossal 306-ft span!
+      rect(ctx, -18, 13, 8, 4, '#4c8f58');
+      rect(ctx, -16, 11, 5, 2, '#8ed669');
+      rect(ctx, 12, 14, 7, 3, '#4c8f58');
+      rect(ctx, -2, 11, 2, 4, '#2b162d');
+      rect(ctx, -2, 9, 2, 2, '#e63946');
     } else if (s.kind === 'double_arch') {
       // DOUBLE ARCH — Twin Soaring 112-ft Intersecting Cathedral Arches (Open Air Under BOTH Spans!)
       // Back secondary soaring sandstone arch angling to the right
@@ -2013,6 +2133,50 @@ window.MoabMap = window.MoabMap || {};
       rect(ctx, 5, -5, 11, 5, '#8ad2eb');
       outlineRect(ctx, 3, 6, 6, 6, '#241e26', P.outline);
       outlineRect(ctx, 15, 6, 6, 6, '#241e26', P.outline);
+    } else if (s.kind === 'spring' || id === 'matrimony-spring-ut128') {
+      // MATRIMONY SPRING (UGRC SpringsNHDHighRes) — Red-rock cliff wall with silver artesian spout pouring crystal water into mossy stone basin!
+      ctx.fillStyle = 'rgba(42, 18, 54, 0.28)';
+      ctx.fillRect(-30, 10, 62, 7);
+      strokeOutlinePoly(ctx, [[18, -24], [25, -29], [25, 4], [18, 9]], '#6e2636', P.outline);
+      strokeOutlinePoly(ctx, [[-26, 8], [-24, -24], [20, -24], [22, 8]], '#c95334', P.outline);
+      rect(ctx, -22, -22, 40, 5, '#f7b27a');
+      // Lush hanging maidenhair moss & silver artesian cliff spout!
+      rect(ctx, -14, -14, 24, 8, '#3b8c52');
+      rect(ctx, -10, -16, 16, 4, '#8ed669');
+      outlineRect(ctx, -4, -10, 12, 4, '#cfd8de', P.outline);
+      // Gleaming crystal water arc pouring into stone trough + traveler's blue water jug!
+      rect(ctx, 4, -6, 5, 13, '#47c9d4');
+      rect(ctx, 5, -6, 2, 12, '#f5feff');
+      outlineRect(ctx, -14, 4, 34, 10, '#857d72', P.outline);
+      rect(ctx, -11, 6, 28, 5, '#53d1d9');
+      rect(ctx, -7, 7, 14, 2, '#f5feff');
+      outlineRect(ctx, -22, 2, 8, 10, '#3b9cff', P.outline); // traveler's water jug!
+      rect(ctx, -20, 0, 4, 3, '#ffffff');
+    } else if (id === 'porcupine-rim-trail') {
+      // PORCUPINE RIM — Sheer 1,000-ft Castle Valley rim overhang + green Whole Enchilada singletrack + technical MTB!
+      ctx.fillStyle = 'rgba(42, 18, 54, 0.34)';
+      ctx.fillRect(-34, 8, 70, 10);
+      strokeOutlinePoly(ctx, [[-34, 14], [-30, -14], [14, -20], [32, -8], [34, 14]], '#c95232', P.outline);
+      fillPoly(ctx, [[-28, -12], [12, -18], [26, -8], [-20, -2]], '#f7b27a');
+      rect(ctx, -22, -10, 38, 3, '#9be884'); // Whole Enchilada singletrack!
+      outlineRect(ctx, -10, -18, 6, 6, '#241e26', P.outline);
+      outlineRect(ctx, 4, -17, 6, 6, '#241e26', P.outline);
+      rect(ctx, -7, -20, 14, 2, '#f0b429');
+      rect(ctx, 2, -24, 2, 6, '#e63946');
+    } else if (id === 'pritchett-canyon-trail') {
+      // PRITCHETT CANYON 4x4 & ARCH — Stepped canyon rock obstacles + secluded red-rock Pritchett Arch + crawler rig!
+      drawCurvedArch(ctx, {
+        xL: -34, xR: 34, baseY: 12, peakY: -34,
+        legL: 11, legR: 11, crownThick: 9,
+        depthX: 6, depthY: -4,
+        colFront: '#cf5630', colTop: '#f7b27a', colMid: '#ad3e28', colDeep: '#6b2238',
+        shadowOffX: 9, shadowOffY: 6,
+      });
+      // Built orange 4x4 rock-crawler scaling the canyon boulder step below!
+      outlineRect(ctx, -10, 2, 18, 8, '#ff9f43', P.outline);
+      rect(ctx, -6, -3, 10, 5, '#8ad2eb');
+      outlineRect(ctx, -10, 8, 6, 6, '#241e26', P.outline);
+      outlineRect(ctx, 2, 8, 6, 6, '#241e26', P.outline);
     } else if (s.kind === 'boat_ramp') {
       // UGRC COLORADO RIVER BOAT RAMP (Take Out Beach / Moab Bridge) — Concrete launch ramp, crystal turquoise water & bright yellow raft!
       ctx.fillStyle = 'rgba(42, 18, 54, 0.24)';
@@ -2114,7 +2278,7 @@ window.MoabMap = window.MoabMap || {};
     // Crisp Centered Rooftop Badge (omit on pure sculptural sandstone landmarks so silhouettes shine unobstructed!)
     const sculpturalKinds = new Set([
       'delicate_arch', 'balanced_rock', 'windows_arch', 'double_arch',
-      'landscape_arch', 'double_o_arch', 'fin_maze', 'sand_arch', 'campground', 'boat_ramp',
+      'landscape_arch', 'double_o_arch', 'fin_maze', 'sand_arch', 'campground', 'boat_ramp', 'spring',
     ]);
     const sculpturalIds = new Set([
       'corona-arch-potash-rd', 'grandstaff-canyon-trail', 'wall-street-climbing',
@@ -2122,6 +2286,7 @@ window.MoabMap = window.MoabMap || {};
       'moab-brands-bar-m', 'kane-creek-amasa-back', 'courthouse-towers-viewpoint',
       'petrified-dunes-viewpoint', 'panorama-point-arches', 'pipe-dream-trail', 'hidden-valley-trail',
       'hells-revenge-trail', 'hells-gate-hot-tub', 'abyss-overlook-hells-revenge', 'fins-and-things-trail',
+      'matrimony-spring-ut128', 'porcupine-rim-trail', 'pritchett-canyon-trail', 'big-bend-campground-ramp',
     ]);
     if (!sculpturalKinds.has(s.kind) && !sculpturalIds.has(id)) {
       drawPixelIcon(ctx, s.icon, 0, -34);
@@ -3757,6 +3922,35 @@ window.MoabMap = window.MoabMap || {};
     ctx.restore();
   }
 
+  // Real UGRC SpringsNHDHighRes Crystal Desert Spring / Seep Pool (*Sea of Stars* aqua-mint spring + maidenhair ferns!)
+  function drawUgrcSpring(ctx, x, y, name) {
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    ctx.save();
+    ctx.translate(rx, ry);
+    // Soft lush fern oasis halo
+    ctx.fillStyle = 'rgba(46, 128, 84, 0.42)';
+    ctx.fillRect(-10, -5, 20, 10);
+    // Cool plum wet sandstone rim + crystal aqua-mint spring pool!
+    outlineRect(ctx, -8, -4, 16, 8, '#3cc4d4', '#40203b');
+    rect(ctx, -6, -2, 12, 4, '#8ff7f2');
+    rect(ctx, -3, -2, 5, 2, '#f5feff');
+    // Tiny maidenhair fern tufts flanking the spring
+    rect(ctx, -10, -5, 4, 3, '#3b8c52');
+    rect(ctx, 6, 2, 4, 3, '#6cc464');
+    if (name) {
+      ctx.font = 'bold 7px "Silkscreen", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      const tw = ctx.measureText(name).width + 8;
+      ctx.fillStyle = 'rgba(38, 22, 46, 0.78)';
+      ctx.fillRect(-tw / 2, 6, tw, 10);
+      ctx.fillStyle = '#c4f7f5';
+      ctx.fillText(name, 0, 7);
+    }
+    ctx.restore();
+  }
+
   // Tiny Animated Stardew-Style Pixel Butterfly fluttering near parks, gardens & wetlands!
   function drawPixelButterfly(ctx, x, y, color, t, phase) {
     const bx = Math.round(x);
@@ -3790,6 +3984,7 @@ window.MoabMap = window.MoabMap || {};
     drawDesertShrub,
     drawCactus,
     drawInatPlant,
+    drawUgrcSpring,
     drawRedBoulder,
     drawPicnicTable,
     drawTownPropHouse,

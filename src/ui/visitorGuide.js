@@ -140,6 +140,33 @@ window.MoabMap = window.MoabMap || {};
             { id: 'susies-branding-iron', label: '4. Susie’s Branding Iron' },
           ],
         },
+        {
+          ribbon: '🚙 HELL’S REVENGE, RIVER & SPRINGS DAY',
+          body: 'Fill jugs at Matrimony Spring along UT-128, watch rafters finish the Moab Daily at Take Out Beach, hike Grandstaff Canyon to 243-ft Morning Glory Bridge, and crawl the petrified dunes of Hell’s Revenge at golden hour!',
+          chips: ['💧 Matrimony Spring', '🛶 Take Out Beach', '🌉 Morning Glory Bridge', '🚙 Hell’s Revenge'],
+          jumps: [
+            { id: 'matrimony-spring-ut128', label: '1. Matrimony Spring' },
+            { id: 'take-out-beach-ramp', label: '2. Take Out Beach' },
+            { id: 'grandstaff-canyon-trail', label: '3. Morning Glory' },
+            { id: 'hells-revenge-trail', label: '4. Hell’s Revenge' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'opendata',
+      label: 'UGRC & Data',
+      cards: [
+        {
+          ribbon: '🗺️ UTAH GEOSPATIAL RESOURCE CENTER (UGRC OPEN SGID)',
+          body: 'Moab Pixelverse is built directly on official public geospatial datasets from gis.utah.gov: UGRC UtahRoads (street & highway geometry), Utah Geological Survey Moab/San Rafael Geologic Units (1,823 interactive rock-formation polygons), Trails & Pathways (Mill Creek Parkway, Colorado River Parkway, Moab Canyon Pathway), UtahTrailheads, Utah DNR Boat Ramps, UDOT Scenic Byways, SpringsNHDHighRes, and NPS Arches Park Boundaries.',
+          chips: ['🪨 1,823 UGS Rock Polygons', '🛣 UGRC UtahRoads', '🛶 Official DNR Boat Ramps', '💧 18 Real Desert Springs'],
+        },
+        {
+          ribbon: '⛰️ USGS 3DEP DEM & LIVE iNATURALIST BIODIVERSITY',
+          body: 'Every canyon wall, hanging valley, and slickrock mesa is sculpted from real USGS 3DEP bare-earth elevation data rendered in a hue-shifted 16-bit pixel-art palette. Living wildlife birds sync from open-GPS iNaturalist observations, and 560 native plants reflect 10 years (2016–2026) of research-grade Colorado Plateau botany!',
+          chips: ['⛰ USGS 3DEP Bare-Earth DEM', '🦅 Live iNaturalist Birds', '🌵 560 Real 10-Yr Plants', '🎨 141 Custom 16-Bit Models'],
+        },
       ],
     },
   ];
