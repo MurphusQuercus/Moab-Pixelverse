@@ -20,7 +20,7 @@ window.MoabMap = window.MoabMap || {};
     north: { x: 760 + OX, y: 340 + OY, zoom: 0.72, label: 'North Moab & Cliffs' },
     south: { x: 1180 + OX, y: 2480 + OY, zoom: 0.72, label: 'Mill Creek & South Main' },
     'spanish-valley': { x: 1460 + OX, y: 3340 + OY, zoom: 0.68, label: 'Spanish Valley' },
-    'kens-lake': { x: 1590 + OX, y: 4255 + OY, zoom: 0.78, label: 'Ken’s Lake & Faux Falls' },
+    'kens-lake': { x: 1565 + OX, y: 4285 + OY, zoom: 0.72, label: 'Ken’s Lake & Faux Falls' },
   };
 
   ns.CATEGORIES = [
@@ -131,9 +131,12 @@ window.MoabMap = window.MoabMap || {};
       { text: 'POTASH RD SCENIC BYWAY', x: -455, y: 1645, angle: -1.12 },
       { text: 'KANE CREEK CANYON RD', x: -335, y: 2665, angle: -1.04 },
       { text: 'US-191 (SPANISH VALLEY)', x: 1365, y: 3175, angle: 1.24 },
-      { text: 'US-191 SOUTH', x: 1515, y: 4045, angle: 1.48 },
-      { text: 'SPANISH VALLEY DR', x: 1712, y: 3530, angle: 1.38 },
-      { text: 'KEN’S LAKE CUTOFF', x: 1630, y: 4165, angle: -0.06 },
+      { text: 'US-191 SOUTH', x: 1380, y: 4125, angle: -1.30 },
+      { text: 'SPANISH VALLEY DR', x: 1695, y: 3530, angle: 1.38 },
+      { text: 'OLD AIRPORT RD', x: 1500, y: 3960, angle: 0 },
+      { text: 'KEN’S LAKE RD', x: 1538, y: 4215, angle: -1.28 },
+      { text: 'KEN’S LAKE CUTOFF', x: 1414, y: 4364, angle: -0.34 },
+      { text: 'LA SAL LOOP RD', x: 1682, y: 4418, angle: 0.22 },
       { text: 'MURPHY LN', x: 1785, y: 3060, angle: 1.46 },
       { text: 'SPANISH TRAIL RD', x: 1595, y: 3395, angle: 0.02 },
     ],
@@ -149,8 +152,8 @@ window.MoabMap = window.MoabMap || {};
       { text: 'MILL CREEK', x: 1510, y: 2395 },
       { text: 'MOAB GOLF CLUB', x: 1720, y: 3268 },
       { text: 'SPANISH VALLEY', x: 1165, y: 3290 },
-      { text: 'KEN’S LAKE RESERVOIR', x: 1605, y: 4445 },
-      { text: '↓ MONTICELLO / NEEDLES', x: 1410, y: 4495 },
+      { text: 'KEN’S LAKE RESERVOIR', x: 1665, y: 4332 },
+      { text: '↓ MONTICELLO / NEEDLES', x: 1295, y: 4495 },
     ],
   };
 })(window.MoabMap);

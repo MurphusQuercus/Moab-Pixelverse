@@ -159,7 +159,12 @@ window.MoabMap = window.MoabMap || {};
         { x1: 1625, y1: 3120, x2: 1625, y2: 3340, speed: 13, phase: 2.2, shirt: '#4d8a4b', dog: '#a86b3e' },
         { x1: -260, y1: 2545, x2: -210, y2: 2565, speed: 8, phase: 0.6, shirt: '#2a9d8f', hat: '#f5e2ba', backpack: '#e06a41' },
         { x1: -500, y1: 1810, x2: -565, y2: 1732, speed: 9, phase: 1.8, shirt: '#d9483b', hat: '#e9c46a', backpack: '#3b6ea5' },
-        { x1: 1590, y1: 4175, x2: 1730, y2: 4148, speed: 10, phase: 0.9, shirt: '#f0b429', hat: '#5c311b', backpack: '#4d8a4b' },
+        { x1: 1645, y1: 4108, x2: 1762, y2: 4052, speed: 10, phase: 0.9, shirt: '#f0b429', hat: '#5c311b', backpack: '#4d8a4b' },
+        // Extra lively downtown strollers along Main St & Center St!
+        { x1: 912, y1: 1220, x2: 912, y2: 1840, speed: 15, phase: 0.5, shirt: '#e63946', hat: '#fff4d6' },
+        { x1: 1008, y1: 1480, x2: 1008, y2: 2040, speed: 14, phase: 2.1, shirt: '#2f8f9d', backpack: '#f0b429' },
+        { x1: 985, y1: 1538, x2: 1465, y2: 1538, speed: 13, phase: 1.4, shirt: '#4d8a4b', dog: '#c98842' },
+        { x1: 585, y1: 1390, x2: 735, y2: 1390, speed: 8, phase: 0.8, shirt: '#f0b429', hair: '#3b2416' },
       ].map((p) => ({ ...p, x1: p.x1 + OX, x2: p.x2 + OX, y1: p.y1 + OY, y2: p.y2 + OY }));
 
       // Arches National Park backpackers & hikers along real NPS trails!
@@ -181,7 +186,7 @@ window.MoabMap = window.MoabMap || {};
         { path: [{ x: 1755, y: 2418 }, { x: 1812, y: 2436 }, { x: 1888, y: 2406 }, { x: 1912, y: 2324 }, { x: 1912, y: 2232 }, { x: 1938, y: 2195 }], speed: 0.075, phase: 0.55, shirt: '#2a9d8f', helmet: '#fffaf0', bike: '#e76f51' },
         { path: [{ x: 1085, y: 2635 }, { x: 760, y: 2475 }, { x: 265, y: 2245 }, { x: -115, y: 2350 }, { x: -255, y: 2535 }, { x: -450, y: 2995 }], speed: 0.055, phase: 0.25, shirt: '#f4a261', helmet: '#264653', bike: '#4cc9f0' },
         { path: [{ x: 580, y: 236 }, { x: 860, y: 185 }, { x: 1260, y: 152 }, { x: 1620, y: 126 }], speed: 0.06, phase: 0.72, shirt: '#3b6ea5', helmet: '#f0b429', bike: '#e63946' },
-        { path: [{ x: 1620, y: 2980 }, { x: 1640, y: 3175 }, { x: 1682, y: 3395 }, { x: 1732, y: 3615 }, { x: 1745, y: 4035 }], speed: 0.058, phase: 0.4, shirt: '#e06a41', helmet: '#fffaf0', bike: '#2a9d8f' },
+        { path: [{ x: 1620, y: 2980 }, { x: 1640, y: 3175 }, { x: 1682, y: 3395 }, { x: 1712, y: 3615 }, { x: 1668, y: 3795 }, { x: 1575, y: 3960 }], speed: 0.058, phase: 0.4, shirt: '#e06a41', helmet: '#fffaf0', bike: '#2a9d8f' },
       ].map((c) => ({ ...c, path: c.path.map((pt) => ({ x: pt.x + OX, y: pt.y + OY })) }));
 
       // Tiny 16-bit Moab Jeeps & camper vans cruising Main Street (US-191)!
@@ -221,13 +226,48 @@ window.MoabMap = window.MoabMap || {};
         { cx: 1555 + OX, cy: 585, rx: 32, ry: 22, color: '#ff9f1c', phase: 2.1 },
       ];
 
-      this.smokeSources = [
-        { x: 307 + OX, y: 1592 + OY },
-        { x: 1290 + OX, y: 2708 + OY },
-        { x: 535 + OX, y: 1326 + OY }, // Desert Smoke BBQ truck (west side of Food Truck Park)
-        { x: 896 + OX, y: 749 + OY },
-        { x: 682 + OX, y: 588 + OY },
+      // Dynamically bind chimney smoke, cafe steam, waving flags, patio string lights & animated pool/waterfalls directly to real spots!
+      this.spotById = new Map(this.spots.map((sp) => [sp.id, sp]));
+      const steamIds = [
+        ['spitfire-smokehouse', 14, -44, 'smoke'],
+        ['the-blu-pig', 14, -44, 'smoke'],
+        ['desert-smoke-bbq', -42, -18, 'smoke'],
+        ['big-dons-pizza', -26, -34, 'smoke'],
+        ['broken-oar', 13, -40, 'smoke'],
+        ['antica-forma', 12, -38, 'steam'],
+        ['moab-coffee-roasters', 10, -34, 'steam'],
+        ['eklecticafe', -33, 6, 'steam'], // rising right out of the giant mosaic coffee mug!
+        ['wicked-brew', 0, -24, 'steam'],
+        ['love-muffin-cafe', 10, -34, 'steam'],
+        ['red-rock-bakery', 10, -36, 'steam'],
+        ['bonjour-bakery', 10, -34, 'steam'],
       ];
+      this.smokeSources = steamIds
+        .map(([id, ox, oy, kind]) => {
+          const sp = this.spotById.get(id);
+          return sp ? { x: sp.x + ox, y: sp.y + oy, kind } : null;
+        })
+        .filter(Boolean);
+
+      this.flagSources = [
+        ['grand-county-courthouse', 48, -32, 'us'],
+        ['moab-city-hall', 46, -24, 'us'],
+        ['moab-museum', 46, -24, 'utah'],
+        ['moab-post-office', 45, -22, 'us'],
+        ['moab-golf-club', 18, -24, 'golf'],
+      ]
+        .map(([id, ox, oy, style]) => {
+          const sp = this.spotById.get(id);
+          return sp ? { x: sp.x + ox, y: sp.y + oy, style } : null;
+        })
+        .filter(Boolean);
+
+      this.patioLightSpots = [
+        'moab-brewery', 'the-spoke-on-center', 'zax-restaurant', 'trailhead-public-house',
+        'desert-bistro', 'pasta-jays', 'miguels-baja-grill', 'moab-diner', 'the-blu-pig', 'sunset-grill',
+      ]
+        .map((id) => this.spotById.get(id))
+        .filter(Boolean);
       this.stars = Array.from({ length: 85 }, (_, i) => ({
         x: Math.floor(S.hash2(i, 11) * ns.WORLD.width),
         y: Math.floor(S.hash2(i, 29) * 340),
@@ -942,11 +982,11 @@ window.MoabMap = window.MoabMap || {};
 
         const sprite = S.getSpotSprite(spot, lightsOn);
         const bounceY = isHovered ? Math.sin(t * 8) * 2.5 - 2 : 0;
-        ctx.drawImage(sprite, Math.round(spot.x - 52), Math.round(spot.y - 58 + bounceY));
+        ctx.drawImage(sprite, Math.round(spot.x - 58), Math.round(spot.y - 66 + bounceY));
 
         // Bouncing golden Stardew indicator arrow if filtered match or hovered
         if ((this.hasActiveFilter && isMatch) || isHovered) {
-          const ay = spot.y - (spot.type === 'food-truck' ? 52 : 62) + Math.sin(t * 7 + spot.x) * 3;
+          const ay = spot.y - (spot.type === 'food-truck' ? 56 : 66) + Math.sin(t * 7 + spot.x) * 3;
           this._drawGoldenArrow(ctx, spot.x, ay);
         }
 
@@ -958,10 +998,11 @@ window.MoabMap = window.MoabMap || {};
         ctx.restore();
       }
 
-      // 4. Twinkling Food Truck Park String Lights
+      // 4. Twinkling Food Truck Park String Lights + Living Building Accents (waving flags, patio lights, pool shimmer!)
       this._drawFoodTruckStringLights(ctx, t, lightsOn);
+      this._drawLivingBuildingAccents(ctx, t, lightsOn);
 
-      // 5. Chimney & Smoker Woodsmoke Wisps
+      // 5. Chimney Woodsmoke & Cozy Café Steam Wisps
       this._drawChimneySmoke(ctx, t);
 
       // 6. Layered 16-Bit Pixel Clouds (soft ground shadow + fluffy drifting desert clouds) & Soaring Canyon Hawks
@@ -1393,16 +1434,82 @@ window.MoabMap = window.MoabMap || {};
       }
     }
 
+    _drawLivingBuildingAccents(ctx, t, lightsOn) {
+      // 1. Gently Waving Pixel Flags on Civic Buildings & Golf Course!
+      for (let i = 0; i < (this.flagSources || []).length; i++) {
+        const fl = this.flagSources[i];
+        const wave1 = Math.round(Math.sin(t * 5.2 + i * 1.3));
+        const wave2 = Math.round(Math.sin(t * 5.2 + i * 1.3 - 1.1));
+        const fx = Math.round(fl.x);
+        const fy = Math.round(fl.y);
+        if (fl.style === 'golf') {
+          S.rect(ctx, fx, fy, 4, 4, '#e63946');
+          S.rect(ctx, fx + 4, fy + wave1, 4, 3, '#c82838');
+        } else if (fl.style === 'utah') {
+          S.rect(ctx, fx, fy, 4, 5, '#1f4575');
+          S.rect(ctx, fx + 4, fy + wave1, 4, 5, '#2b5b96');
+          S.rect(ctx, fx + 3, fy + 1 + wave2, 2, 2, '#f0b429');
+        } else {
+          S.rect(ctx, fx, fy, 4, 3, '#2b4f81');
+          S.rect(ctx, fx + 4, fy + wave1, 4, 2, '#d93848');
+          S.rect(ctx, fx, fy + 3, 4, 2, '#fff5e6');
+          S.rect(ctx, fx + 4, fy + 2 + wave2, 4, 2, '#d93848');
+        }
+      }
+
+      // 2. Twinkling Evening Patio String Lights & Warm Neon Pulse at Sunset / Night!
+      if (lightsOn) {
+        for (let i = 0; i < (this.patioLightSpots || []).length; i++) {
+          const sp = this.patioLightSpots[i];
+          for (let b = 0; b < 5; b++) {
+            const bx = Math.round(sp.x - 24 + b * 11);
+            const by = Math.round(sp.y - 11 + Math.sin((b / 4) * Math.PI) * 3);
+            const pulse = 0.65 + 0.35 * Math.sin(t * 4.5 + i * 1.7 + b * 1.2);
+            ctx.fillStyle = `rgba(255, 224, 120, ${(0.36 * pulse).toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(bx, by, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fff5b8';
+            ctx.fillRect(bx - 1, by - 1, 2, 2);
+          }
+        }
+      }
+
+      // 3. Sparkling Aquatic Center Pool Ripples, Red Rock Solar Glint & Waterfall Foam Shimmer!
+      const aq = this.spotById.get('moab-aquatic-center');
+      if (aq) {
+        const glintX = Math.round(aq.x - 44 + ((t * 14) % 12));
+        S.rect(ctx, glintX, Math.round(aq.y + 15), 4, 2, '#e6fbff');
+      }
+      const rrb = this.spotById.get('red-rock-bakery');
+      if (rrb && !lightsOn) {
+        const spIdx = Math.floor(t * 2.2) % 4;
+        const sx = Math.round(rrb.x - 28 + spIdx * 13);
+        S.rect(ctx, sx, Math.round(rrb.y - 23), 4, 2, '#d9f4ff');
+      }
+      ['mill-creek-waterfall', 'moonflower-canyon', 'faux-falls-waterfall'].forEach((wid, idx) => {
+        const wf = this.spotById.get(wid);
+        if (!wf) return;
+        const drop = Math.round((t * 26 + idx * 7) % 16);
+        S.rect(ctx, Math.round(wf.x - 3), Math.round(wf.y - 16 + drop), 3, 4, '#ffffff');
+        const foamW = 6 + Math.round(Math.sin(t * 6 + idx) * 2);
+        S.rect(ctx, Math.round(wf.x - foamW), Math.round(wf.y + 4), foamW * 2, 2, '#e8fbff');
+      });
+    }
+
     _drawChimneySmoke(ctx, t) {
       for (let i = 0; i < this.smokeSources.length; i++) {
         const src = this.smokeSources[i];
+        const isSteam = src.kind === 'steam';
         for (let p = 0; p < 3; p++) {
-          const cycle = (t * 0.45 + p * 0.33 + i * 0.2) % 1;
-          const px = src.x + Math.sin(cycle * 5 + i) * 5 + cycle * 6;
-          const py = src.y - cycle * 26;
-          const size = 4 + cycle * 6;
-          const alpha = (1 - cycle) * 0.48;
-          ctx.fillStyle = `rgba(246, 236, 222, ${alpha.toFixed(2)})`;
+          const cycle = (t * (isSteam ? 0.58 : 0.45) + p * 0.33 + i * 0.2) % 1;
+          const px = src.x + Math.sin(cycle * 5 + i) * (isSteam ? 3 : 5) + cycle * (isSteam ? 3 : 6);
+          const py = src.y - cycle * (isSteam ? 17 : 26);
+          const size = isSteam ? (2.5 + cycle * 3.5) : (4 + cycle * 6);
+          const alpha = (1 - cycle) * (isSteam ? 0.44 : 0.48);
+          ctx.fillStyle = isSteam
+            ? `rgba(255, 252, 244, ${alpha.toFixed(2)})`
+            : `rgba(246, 236, 222, ${alpha.toFixed(2)})`;
           ctx.fillRect(Math.round(px - size / 2), Math.round(py - size / 2), Math.round(size), Math.round(size));
         }
       }

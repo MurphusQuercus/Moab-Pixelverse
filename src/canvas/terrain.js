@@ -530,8 +530,8 @@ window.MoabMap = window.MoabMap || {};
       [-120, 3260, 860, 155, 62],
       [-60, 3475, 960, 160, 64],
       [60, 3695, 1040, 165, 64],
-      [180, 3925, 1060, 168, 66],
-      [310, 4160, 1020, 172, 66],
+      [150, 3925, 1020, 168, 66],
+      [220, 4160, 960, 172, 66],
     ];
     swMesas.forEach(([mx, my, mw, mh, ch]) => {
       drawSculptedMesa(ctx, mx, my, mw, mh, ch, { shadowX: 14, shadowY: 14 });
@@ -580,8 +580,8 @@ window.MoabMap = window.MoabMap || {};
     );
 
     // ===== D. SOUTHERN KEN'S LAKE & LA SAL FOOTHILLS TERMINUS RIM (Cleanly Closes Map Below Ken's Lake!) =====
-    drawSculptedMesa(ctx, 410, H - 88, 920, 76, 38, { shadowX: 10, shadowY: -10 });
-    drawSculptedMesa(ctx, 1525, H - 72, 465, 68, 36, { shadowX: -10, shadowY: -10 });
+    drawSculptedMesa(ctx, 310, H - 88, 880, 76, 38, { shadowX: 10, shadowY: -10 });
+    drawSculptedMesa(ctx, 1555, H - 54, 435, 50, 26, { shadowX: -10, shadowY: -10 });
   }
 
   // HEROIC 3-TIER TOWERING RED-ROCK PROMONTORY FOR MOAB SUNSET GRILL (Charlie Steen Hilltop!)
@@ -924,10 +924,10 @@ window.MoabMap = window.MoabMap || {};
     ns.CREEK_POINTS = creekPts.map((p) => ({ x: p.x + ox, y: p.y + oy }));
 
     const packPts = [
-      { x: 1840, y: 4010 },
-      { x: 1745, y: 3885 },
-      { x: 1680, y: 3755 },
-      { x: 1645, y: 3560 },
+      { x: 1855, y: 3895 },
+      { x: 1795, y: 3785 },
+      { x: 1745, y: 3685 },
+      { x: 1655, y: 3560 },
       { x: 1585, y: 3340 },
       { x: 1515, y: 3130 },
       { x: 1445, y: 2960 },
@@ -988,50 +988,52 @@ window.MoabMap = window.MoabMap || {};
   function drawKensLakeAndFauxFalls(ctx, OX, OY) {
     const ox = OX || 0;
     const oy = OY || 0;
-    const cx = 1615;
-    const cy = 4345;
+    const cx = 1665;
+    const cy = 4235;
 
     const meadowDiscs = [
-      [1525, 4315, 76], [1605, 4295, 86], [1695, 4315, 84],
-      [1540, 4385, 78], [1625, 4395, 88], [1705, 4380, 76],
+      [1600, 4210, 62], [1665, 4195, 70], [1728, 4212, 64],
+      [1608, 4266, 62], [1672, 4276, 70], [1732, 4262, 60],
     ];
-    meadowDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r + 18, P.grassMid));
-    meadowDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r + 8, P.grassBase));
+    meadowDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r + 14, P.grassMid));
+    meadowDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r + 6, P.grassBase));
     meadowDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r, P.waterBank));
 
     const waterDiscs = [
-      [1535, 4322, 60], [1612, 4308, 68], [1692, 4324, 64],
-      [1548, 4378, 58], [1624, 4384, 68], [1696, 4372, 56],
+      [1606, 4215, 48], [1665, 4204, 56], [1724, 4218, 50],
+      [1614, 4260, 48], [1670, 4266, 56], [1726, 4256, 46],
     ];
     waterDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r + 3, '#8f623d'));
     waterDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r, P.waterLight));
     waterDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r * 0.80, P.waterMid));
     waterDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r * 0.50, P.waterDeep));
 
-    S.outlineRect(ctx, 1468, 4275, 16, 148, '#b58d58', '#6e4e2d');
-    for (let dy = 4282; dy < 4418; dy += 10) {
-      S.rect(ctx, 1471, dy, 10, 4, '#d9b478');
+    // Earthen western reservoir dam embankment
+    S.outlineRect(ctx, 1554, 4178, 14, 118, '#b58d58', '#6e4e2d');
+    for (let dy = 4184; dy < 4292; dy += 10) {
+      S.rect(ctx, 1557, dy, 8, 4, '#d9b478');
     }
-    S.rect(ctx, 1525, 4244, 126, 16, '#f2daab');
-    S.rect(ctx, 1532, 4247, 110, 9, '#f7e6c4');
-    // Tiny Stardew wooden kayak & fishing launch dock jutting off the north beach into Ken's Lake!
-    S.outlineRect(ctx, 1612, 4254, 20, 24, '#96592d', P.outline);
-    for (let dy = 4258; dy < 4276; dy += 5) S.rect(ctx, 1614, dy, 16, 2, '#5c3218');
-    S.rect(ctx, 1611, 4274, 4, 4, '#4a2514');
-    S.rect(ctx, 1629, 4274, 4, 4, '#4a2514');
+    // North sandy shoreline beach + wooden kayak launch dock
+    S.rect(ctx, 1600, 4148, 114, 15, '#f2daab');
+    S.rect(ctx, 1608, 4151, 98, 8, '#f7e6c4');
+    S.outlineRect(ctx, 1662, 4158, 18, 22, '#96592d', P.outline);
+    for (let dy = 4162; dy < 4178; dy += 5) S.rect(ctx, 1664, dy, 14, 2, '#5c3218');
+    S.rect(ctx, 1661, 4176, 4, 4, '#4a2514');
+    S.rect(ctx, 1677, 4176, 4, 4, '#4a2514');
 
     [
-      [1510, 4410], [1545, 4428], [1665, 4425], [1732, 4395],
-      [1744, 4355], [1740, 4310], [1685, 4252],
+      [1586, 4296], [1620, 4312], [1710, 4308], [1762, 4282],
+      [1768, 4242], [1762, 4202], [1720, 4154],
     ].forEach(([rx, ry]) => {
       S.rect(ctx, rx, ry, 2, 10, P.grassDark);
       S.rect(ctx, rx + 4, ry + 2, 2, 8, P.grassDark);
       S.rect(ctx, rx, ry - 2, 2, 3, '#6b3f22');
     });
 
-    const fx = 1748;
-    const fy = 4135;
-    drawSculptedMesa(ctx, fx - 26, fy - 42, 92, 36, 30, { shadowX: -6, shadowY: 10, noTrees: true });
+    // Faux Falls (Sheley Tunnel Waterfall) feeding into the NE cove of Ken's Lake
+    const fx = 1772;
+    const fy = 4035;
+    drawSculptedMesa(ctx, fx - 26, fy - 42, 88, 36, 30, { shadowX: -6, shadowY: 10, noTrees: true });
     S.outlineRect(ctx, fx - 8, fy - 18, 18, 12, '#2b160c', P.outline);
     S.rect(ctx, fx - 7, fy - 10, 16, 30, P.waterLight);
     S.rect(ctx, fx - 4, fy - 10, 10, 30, '#e3fbff');
@@ -1040,9 +1042,9 @@ window.MoabMap = window.MoabMap || {};
     stampPixelDisc(ctx, fx, fy + 26, 9, P.waterMid);
     const fauxStream = [
       { x: fx, y: fy + 34 },
-      { x: fx - 14, y: fy + 76 },
-      { x: fx - 32, y: fy + 118 },
-      { x: 1702, y: 4282 },
+      { x: fx - 12, y: fy + 76 },
+      { x: fx - 26, y: fy + 114 },
+      { x: 1734, y: 4176 },
     ];
     drawFlowyWaterway(ctx, fauxStream, {
       steps: 80,
@@ -1054,16 +1056,17 @@ window.MoabMap = window.MoabMap || {};
       stoneStep: 18,
     });
 
-    S.outlineRect(ctx, 1482, 4192, 110, 44, '#d9ba86', '#8f623d');
-    S.rect(ctx, 1488, 4198, 98, 32, '#e8cfa0');
-    S.drawPicnicTable(ctx, 1512, 4214, '#2a9d8f');
-    S.drawPicnicTable(ctx, 1564, 4214, '#e06a41');
-    [[1494, 4200, '#e63946'], [1538, 4200, '#3b9ab0'], [1578, 4202, '#f0b429']].forEach(([tx, ty, col]) => {
+    // Ken's Lake BLM Campground pad perched just north of Ken's Lake Rd (matches real UGRC GIS!)
+    S.outlineRect(ctx, 1544, 4050, 104, 42, '#d9ba86', '#8f623d');
+    S.rect(ctx, 1550, 4056, 92, 30, '#e8cfa0');
+    S.drawPicnicTable(ctx, 1572, 4072, '#2a9d8f');
+    S.drawPicnicTable(ctx, 1620, 4072, '#e06a41');
+    [[1556, 4058, '#e63946'], [1596, 4058, '#3b9ab0'], [1632, 4060, '#f0b429']].forEach(([tx, ty, col]) => {
       S.outlineRect(ctx, tx, ty, 12, 9, col, P.outline);
       S.rect(ctx, tx + 4, ty + 3, 4, 6, '#3b1f12');
     });
 
-    ns.KENS_LAKE = { cx: cx + ox, cy: cy + oy, rx: 112, ry: 74 };
+    ns.KENS_LAKE = { cx: cx + ox, cy: cy + oy, rx: 100, ry: 64 };
     ns.FAUX_FALLS = { x: fx + ox, y: fy + oy };
   }
 
@@ -1534,11 +1537,11 @@ window.MoabMap = window.MoabMap || {};
       { x: 1350, y: 3145 },
       { x: 1418, y: 3365 },
       { x: 1492, y: 3585 },
-      { x: 1532, y: 3825 },
-      { x: 1515, y: 4035 },
-      { x: 1475, y: 4185 }, // Old Airport Rd / Ken's Lake Cutoff junction!
-      { x: 1442, y: 4385 },
-      { x: 1418, y: H + 30 },
+      { x: 1475, y: 3785 },
+      { x: 1425, y: 3960 }, // Old Airport Rd junction (NORTH of Ken's Lake!)
+      { x: 1365, y: 4185 },
+      { x: 1315, y: 4395 }, // Ken's Lake Cutoff Rd junction (SOUTH of Ken's Lake!)
+      { x: 1295, y: H + 30 },
     ];
 
     const roadSpecs = [
@@ -1664,26 +1667,49 @@ window.MoabMap = window.MoabMap || {};
         w: 20, walk: 4, smooth: true, dash: true,
       },
       {
+        // Spanish Valley Dr -> La Sal Loop Rd (sweeps past Old Airport Rd, west & south of Ken's Lake toward the La Sal Mountains!)
         pts: [
           { x: 1618, y: 2968 },
           { x: 1638, y: 3165 },
           { x: 1682, y: 3395 },
-          { x: 1732, y: 3615 },
-          { x: 1758, y: 3845 },
-          { x: 1745, y: 4035 },
-          { x: 1695, y: 4160 },
+          { x: 1712, y: 3615 },
+          { x: 1668, y: 3795 },
+          { x: 1575, y: 3960 }, // Old Airport Rd junction -> becomes La Sal Loop Rd!
+          { x: 1478, y: 4165 }, // West of Ken's Lake
+          { x: 1515, y: 4325 }, // 4-way junction with Ken's Lake Cutoff (SW) & Ken's Lake Rd (NE)!
+          { x: 1665, y: 4412 }, // Sweeping SE along the SOUTHERN side of Ken's Lake!
+          { x: 1845, y: 4438 }, // Climbing east toward the La Sal Mountains!
         ],
         w: 20, walk: 4, smooth: true, dash: true,
       },
       {
-        // Old Airport Rd / Ken's Lake Cutoff connecting US-191 South -> Ken's Lake BLM Campground -> Faux Falls Trailhead!
+        // Old Airport Rd (UGRC GIS-verified E-W connector NORTH of Ken's Lake: US-191 -> Spanish Valley Dr / La Sal Loop Rd)
         pts: [
-          { x: 1475, y: 4185 },
-          { x: 1585, y: 4176 },
-          { x: 1695, y: 4160 },
-          { x: 1732, y: 4155 },
+          { x: 1425, y: 3960 },
+          { x: 1500, y: 3960 },
+          { x: 1575, y: 3960 },
+        ],
+        w: 18, walk: 3, smooth: false, dash: true,
+      },
+      {
+        // Ken's Lake Cutoff Rd (UGRC GIS-verified SOUTHERN connector: US-191 South -> NE to La Sal Loop Rd / Ken's Lake Rd!)
+        pts: [
+          { x: 1315, y: 4395 },
+          { x: 1418, y: 4362 },
+          { x: 1515, y: 4325 },
         ],
         w: 18, walk: 3, smooth: true, dash: true,
+      },
+      {
+        // Ken's Lake Rd (branches NE from Ken's Lake Cutoff / La Sal Loop Rd junction up along north shore to Campground & Faux Falls!)
+        pts: [
+          { x: 1515, y: 4325 },
+          { x: 1534, y: 4225 },
+          { x: 1568, y: 4130 },
+          { x: 1655, y: 4108 },
+          { x: 1742, y: 4088 },
+        ],
+        w: 16, walk: 3, smooth: true, dash: true,
       },
       {
         // Murphy Ln (UGRC CARTOCODE=10): upper Spanish Valley bench road east of Moab Golf Club!
@@ -1919,7 +1945,7 @@ window.MoabMap = window.MoabMap || {};
       { pts: [{ x: -135, y: 745 }, { x: -195, y: 690 }, { x: -245, y: 650 }], col: '#fff0c7' },
       { pts: [{ x: -115, y: 2350 }, { x: -85, y: 2425 }, { x: -45, y: 2475 }], col: '#fff0c7' },
       { pts: [{ x: -450, y: 2995 }, { x: -515, y: 2955 }, { x: -555, y: 2880 }], col: '#fff0c7' },
-      { pts: [{ x: 1585, y: 4176 }, { x: 1665, y: 4160 }, { x: 1735, y: 4148 }], col: '#fff0c7' },
+      { pts: [{ x: 1732, y: 4088 }, { x: 1756, y: 4065 }, { x: 1768, y: 4046 }], col: '#fff0c7' },
     ];
     westAndLakeTrails.forEach(({ pts, col }) => {
       traceRoadPath(ctx, pts, true);
@@ -2004,11 +2030,11 @@ window.MoabMap = window.MoabMap || {};
       [1745, 3325, 'ranch'], [1765, 2865, 'cottage'],
       [1355, 3445, 'cottage'], [1395, 3605, 'ranch'], [1265, 3425, 'adobe'],
       [1765, 3505, 'ranch'], [1765, 3585, 'cottage'], [1765, 3665, 'garden'],
-      [1235, 3625, 'garden'], [1415, 3665, 'cottage'], [1585, 3655, 'adobe'], [1665, 3665, 'ranch'],
-      // South Spanish Valley ranches & homesteads leading down to Ken's Lake!
-      [1385, 3810, 'ranch'], [1615, 3825, 'adobe'], [1795, 3865, 'cottage'],
-      [1415, 3965, 'garden'], [1635, 3965, 'ranch'], [1795, 4015, 'adobe'],
-      [1395, 4095, 'cottage'], [1615, 4085, 'ranch'],
+      [1235, 3625, 'garden'], [1415, 3665, 'cottage'], [1565, 3655, 'adobe'], [1610, 3720, 'ranch'],
+      // South Spanish Valley ranches & homesteads leading down to Old Airport Rd & Ken's Lake!
+      [1335, 3810, 'ranch'], [1575, 3825, 'adobe'], [1745, 3845, 'cottage'],
+      [1315, 3965, 'garden'], [1695, 3935, 'ranch'], [1785, 3955, 'adobe'],
+      [1295, 4095, 'cottage'], [1432, 4065, 'ranch'],
     ];
     townProps.forEach(([x, y, style], idx) => S.drawTownPropHouse(ctx, x, y, style, idx));
 
@@ -2067,8 +2093,8 @@ window.MoabMap = window.MoabMap || {};
       // Spanish Valley cottonwood groves along Pack Creek banks, ranches, Arena & Ken's Lake shoreline!
       [1468, 3095], [1515, 3335], [1592, 3465], [1695, 3585],
       [1245, 3125], [1295, 3345], [1345, 3545], [1745, 3455],
-      [1685, 3785], [1725, 3925], [1785, 4055],
-      [1495, 4265], [1545, 4245], [1675, 4248], [1755, 4295], [1755, 4405], [1515, 4435], [1635, 4445],
+      [1685, 3785], [1725, 3895], [1785, 3965],
+      [1585, 4156], [1625, 4145], [1705, 4146], [1772, 4195], [1772, 4290], [1585, 4315], [1695, 4322],
       // West Moab riverfront cottonwoods at Jaycee Park, Potash Rd & Kane Creek!
       [-95, 720], [-145, 795], [-235, 1185], [-345, 1525], [-435, 1865],
       [-315, 2415], [-395, 2685], [-475, 2945], [-515, 3185],

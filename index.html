@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/stardew.css?v=35" />
+  <link rel="stylesheet" href="styles/stardew.css?v=41" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -23,13 +23,13 @@
       <!-- Floating Hover Tooltip -->
       <div id="hover-tooltip" class="hover-tooltip hidden" role="status" aria-live="polite"></div>
 
-      <!-- Top Stardew HUD Bar -->
+      <!-- Streamlined Single-Row Top Stardew HUD Bar -->
       <header class="top-hud">
         <div class="wood-panel brand-panel">
           <div class="brand-emblem" aria-hidden="true"></div>
           <div class="brand-text">
             <h1 class="pixel-title">MOAB VALLEY</h1>
-            <p class="brand-sub">Utah Visitor Atlas</p>
+            <p class="brand-sub">Utah Atlas</p>
           </div>
           <button id="visitor-guide-btn" class="pixel-btn sm guide-pill-btn" title="Moab Visitor Guide, Parks, Safety &amp; Day Plans">
             &#129517; Plan
@@ -44,7 +44,7 @@
                 id="search-input"
                 type="search"
                 class="pixel-input"
-                placeholder="Search food, trails, water, hospital..."
+                placeholder="Search food, trails, birds..."
                 autocomplete="off"
               />
               <button id="clear-search-btn" class="clear-btn hidden" title="Clear search" aria-label="Clear search">&times;</button>
@@ -52,40 +52,33 @@
 
             <div class="type-toggle" role="group" aria-label="Filter by spot type">
               <button class="pixel-btn active" data-type="all">All <span id="count-all" class="count-pill">128</span></button>
-              <button class="pixel-btn" data-type="restaurant">Food <span id="count-rest" class="count-pill">50</span></button>
-              <button class="pixel-btn" data-type="food-truck">Trucks <span id="count-truck" class="count-pill">18</span></button>
-              <button class="pixel-btn" data-type="trail">Trails <span id="count-trail" class="count-pill">37</span></button>
-              <button class="pixel-btn" data-type="essential">Gear <span id="count-essential" class="count-pill">11</span></button>
-              <button class="pixel-btn" data-type="civic">Civic <span id="count-civic" class="count-pill">12</span></button>
+              <button class="pixel-btn" data-type="restaurant" title="Restaurants">Food <span id="count-rest" class="count-pill type-sub-cnt">50</span></button>
+              <button class="pixel-btn" data-type="food-truck" title="Food Trucks">Trucks <span id="count-truck" class="count-pill type-sub-cnt">18</span></button>
+              <button class="pixel-btn" data-type="trail" title="Trails &amp; Parks">Trails <span id="count-trail" class="count-pill type-sub-cnt">37</span></button>
+              <button class="pixel-btn" data-type="essential" title="Gear &amp; Essentials">Gear <span id="count-essential" class="count-pill type-sub-cnt">11</span></button>
+              <button class="pixel-btn" data-type="civic" title="Civic &amp; Medical">Civic <span id="count-civic" class="count-pill type-sub-cnt">12</span></button>
             </div>
 
-            <button id="birds-toggle-btn" class="pixel-btn bird-toggle-btn active" aria-pressed="true" title="Living iNaturalist birds ON — click to hide">
-              &#129413; Birds <span id="birds-count-pill" class="count-pill">0</span>
+            <button id="cuisine-popover-btn" class="pixel-btn popover-trigger-btn" aria-expanded="false" aria-controls="cuisine-popover" title="Filter by cuisine or Arches NP">
+              <span class="btn-emoji" aria-hidden="true">&#127869;</span><span class="btn-lbl-desk">Cuisines</span><span id="cuisine-active-dot" class="filter-dot hidden"></span><span class="caret-glyph" aria-hidden="true">&#9662;</span>
             </button>
+
+            <div class="bird-split-group" role="group" aria-label="Bird sightings controls">
+              <button id="birds-toggle-btn" class="pixel-btn bird-toggle-btn active" aria-pressed="true" title="Living iNaturalist birds ON — click to hide">
+                &#129413; <span class="btn-lbl-desk">Birds</span> <span id="birds-count-pill" class="count-pill">0</span>
+              </button>
+              <button id="bird-popover-btn" class="pixel-btn bird-caret-btn active" aria-expanded="false" aria-controls="bird-filter-bar" title="Filter bird groups, timeframe &amp; live sync">
+                <span id="bird-active-dot" class="filter-dot hidden"></span>&#9662;
+              </button>
+            </div>
 
             <button id="favorites-filter-btn" class="pixel-btn heart-filter-btn" title="Show only saved favorites">
               <span class="heart-glyph">&#9829;</span> <span id="fav-count">0</span>
             </button>
 
             <button id="directory-toggle-btn" class="pixel-btn" title="Toggle full spot list">
-              &#9776; List
+              &#9776; <span class="btn-lbl-desk">List</span>
             </button>
-          </div>
-
-          <div id="category-bar" class="category-bar" role="group" aria-label="Filter by category"></div>
-
-          <!-- Collapsible iNaturalist Bird Sightings Filter Bar (visible only when Birds layer is ON) -->
-          <div id="bird-filter-bar" class="bird-filter-bar hidden" role="group" aria-label="Filter bird sightings by group and timeframe">
-            <div id="bird-guild-chips" class="bird-guild-chips"></div>
-            <div class="bird-meta-controls">
-              <div class="bird-window-toggle" role="group" aria-label="Bird sighting timeframe">
-                <button class="bird-win-btn" data-days="7" type="button">7d</button>
-                <button class="bird-win-btn" data-days="30" type="button">30d</button>
-                <button class="bird-win-btn active" data-days="90" type="button">90d</button>
-              </div>
-              <span id="bird-updated-label" class="bird-updated-label">iNat</span>
-              <button id="bird-refresh-btn" class="bird-refresh-btn" type="button" title="Fetch latest live sightings from iNaturalist">&#8635; Live</button>
-            </div>
           </div>
         </div>
 
@@ -98,6 +91,40 @@
           <button id="sound-toggle-btn" class="time-btn sound-btn active" title="Toggle sound effects" aria-label="Toggle sound effects">&#128266;</button>
         </div>
       </header>
+
+      <!-- Click-to-Open Cuisine & Area Filter Popover (0px vertical clutter when closed!) -->
+      <div id="cuisine-popover" class="wood-panel hud-popover cuisine-popover hidden" role="dialog" aria-label="Filter by cuisine">
+        <div class="popover-head">
+          <span class="popover-title">&#127869; CUISINES &amp; AREAS</span>
+          <div class="popover-head-actions">
+            <button id="cuisine-reset-btn" class="popover-reset-btn hidden" type="button">Reset</button>
+            <button id="cuisine-close-btn" class="popover-close-btn" type="button" aria-label="Close cuisines">&times;</button>
+          </div>
+        </div>
+        <div id="category-bar" class="category-bar popover-chips-grid" role="group" aria-label="Filter by category"></div>
+      </div>
+
+      <!-- Click-to-Open iNaturalist Bird Groups & Live Sync Popover -->
+      <div id="bird-filter-bar" class="wood-panel hud-popover bird-popover hidden" role="dialog" aria-label="Filter bird sightings by group and timeframe">
+        <div class="popover-head">
+          <span class="popover-title">&#129413; iNATURALIST BIRD FILTERS</span>
+          <div class="popover-head-actions">
+            <span id="bird-updated-label" class="bird-updated-label">iNat</span>
+            <button id="bird-refresh-btn" class="bird-refresh-btn" type="button" title="Fetch latest live sightings from iNaturalist">&#8635; Live</button>
+            <button id="bird-popover-close-btn" class="popover-close-btn" type="button" aria-label="Close bird filters">&times;</button>
+          </div>
+        </div>
+        <div id="bird-guild-chips" class="bird-guild-chips"></div>
+        <div class="popover-footer">
+          <span class="popover-sub-lbl">Timeframe:</span>
+          <div class="bird-window-toggle" role="group" aria-label="Bird sighting timeframe">
+            <button class="bird-win-btn" data-days="7" type="button">7d</button>
+            <button class="bird-win-btn" data-days="30" type="button">30d</button>
+            <button class="bird-win-btn active" data-days="90" type="button">90d</button>
+          </div>
+          <span id="bird-visibility-hint" class="popover-vis-hint">Living birds visible on map</span>
+        </div>
+      </div>
 
       <!-- Collapsible Directory Drawer -->
       <aside id="directory-drawer" class="wood-panel directory-drawer collapsed" aria-label="Moab Directory">
@@ -271,21 +298,21 @@
 
   <!-- Modular App Scripts (works via HTTP server OR direct file:// open!) -->
   <script defer src="src/audio/sfx.js?v=36"></script>
-  <script defer src="src/data/landmarks.js?v=36"></script>
+  <script defer src="src/data/landmarks.js?v=43"></script>
   <script defer src="src/data/restaurants.js?v=36"></script>
   <script defer src="src/data/moreRestaurants.js?v=36"></script>
   <script defer src="src/data/civicBuildings.js?v=36"></script>
-  <script defer src="src/data/trailsAndParks.js?v=38"></script>
+  <script defer src="src/data/trailsAndParks.js?v=42"></script>
   <script defer src="src/data/archesPark.js?v=36"></script>
   <script defer src="src/data/visitorEssentials.js?v=36"></script>
   <script defer src="src/data/foodTrucks.js?v=39"></script>
   <script defer src="src/canvas/palette.js?v=36"></script>
-  <script defer src="src/canvas/sprites.js?v=36"></script>
-  <script defer src="src/canvas/terrain.js?v=38"></script>
-  <script defer src="src/canvas/mapEngine.js?v=39"></script>
+  <script defer src="src/canvas/sprites.js?v=45"></script>
+  <script defer src="src/canvas/terrain.js?v=43"></script>
+  <script defer src="src/canvas/mapEngine.js?v=45"></script>
   <script defer src="src/ui/spotModal.js?v=36"></script>
   <script defer src="src/ui/visitorGuide.js?v=36"></script>
-  <script defer src="src/ui/hud.js?v=36"></script>
-  <script defer src="src/app.js?v=36"></script>
+  <script defer src="src/ui/hud.js?v=41"></script>
+  <script defer src="src/app.js?v=42"></script>
 </body>
 </html>

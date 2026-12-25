@@ -37,9 +37,19 @@ window.MoabMap = window.MoabMap || {};
       this.drawerSummary = document.getElementById('directory-summary');
       this.soundToggleBtn = document.getElementById('sound-toggle-btn');
 
-      // iNaturalist Bird Sightings Layer controls
+      // Popover controls (Cuisines + iNaturalist Bird Sightings Filters)
+      this.cuisinePopoverBtn = document.getElementById('cuisine-popover-btn');
+      this.cuisinePopover = document.getElementById('cuisine-popover');
+      this.cuisineCloseBtn = document.getElementById('cuisine-close-btn');
+      this.cuisineResetBtn = document.getElementById('cuisine-reset-btn');
+      this.cuisineActiveDot = document.getElementById('cuisine-active-dot');
+
       this.birdsToggleBtn = document.getElementById('birds-toggle-btn');
       this.birdsCountPill = document.getElementById('birds-count-pill');
+      this.birdPopoverBtn = document.getElementById('bird-popover-btn');
+      this.birdActiveDot = document.getElementById('bird-active-dot');
+      this.birdPopoverCloseBtn = document.getElementById('bird-popover-close-btn');
+      this.birdVisibilityHint = document.getElementById('bird-visibility-hint');
       this.birdFilterBar = document.getElementById('bird-filter-bar');
       this.birdGuildChipsEl = document.getElementById('bird-guild-chips');
       this.birdWindowBtns = Array.from(document.querySelectorAll('.bird-win-btn'));
@@ -51,6 +61,7 @@ window.MoabMap = window.MoabMap || {};
       this._buildCategoryBar();
       this._bindEvents();
       this._bindBirdEvents();
+      this._bindPopoverEvents();
     }
 
     _initSoundButton() {
@@ -88,29 +99,23 @@ window.MoabMap = window.MoabMap || {};
 
     _buildCategoryBar() {
       this.categoryBar.innerHTML = '';
-      ns.CATEGORIES.forEach((cat) => {
+      // Deduplicate categories already represented directly by the top Type pills!
+      const redundant = new Set(['Food Trucks', 'Trails & Parks', 'Gear & Essentials', 'Government & Civic']);
+      const visibleCats = ns.CATEGORIES.filter((c) => !redundant.has(c));
+      visibleCats.forEach((cat) => {
         const btn = document.createElement('button');
         btn.className = `cat-chip${cat === 'All' ? ' active' : ''}`;
         btn.textContent = cat;
         btn.addEventListener('click', () => {
           if (ns.sfx) ns.sfx.playClick();
           this.state.category = cat;
-          if (cat === 'Food Trucks') {
-            this.state.type = 'food-truck';
-            this._syncTypeButtons();
-          } else if (cat === 'Government & Civic') {
-            this.state.type = 'civic';
-            this._syncTypeButtons();
-          } else if (cat === 'Trails & Parks' || cat === 'Arches National Park') {
+          if (cat === 'Arches National Park') {
             this.state.type = 'trail';
             this._syncTypeButtons();
-            if (cat === 'Arches National Park' && this.onQuickJump) {
+            if (this.onQuickJump) {
               this.jumpBtns.forEach((b) => b.classList.toggle('active', b.dataset.jump === 'arches'));
               this.onQuickJump('arches');
             }
-          } else if (cat === 'Gear & Essentials') {
-            this.state.type = 'essential';
-            this._syncTypeButtons();
           } else if (cat === 'All') {
             this.state.type = 'all';
             this._syncTypeButtons();
@@ -120,6 +125,7 @@ window.MoabMap = window.MoabMap || {};
           }
           this._syncCategoryButtons();
           this._emitFilter();
+          this.closePopovers();
         });
         this.categoryBar.appendChild(btn);
       });
@@ -135,6 +141,15 @@ window.MoabMap = window.MoabMap || {};
       Array.from(this.categoryBar.children).forEach((b) => {
         b.classList.toggle('active', b.textContent === this.state.category);
       });
+      const hasCuisine = this.state.category !== 'All';
+      if (this.cuisineActiveDot) this.cuisineActiveDot.classList.toggle('hidden', !hasCuisine);
+      if (this.cuisineResetBtn) this.cuisineResetBtn.classList.toggle('hidden', !hasCuisine);
+      if (this.cuisinePopoverBtn) {
+        this.cuisinePopoverBtn.classList.toggle('has-filter', hasCuisine);
+        this.cuisinePopoverBtn.title = hasCuisine
+          ? `Active filter: ${this.state.category} (click to change)`
+          : 'Filter by cuisine or Arches NP';
+      }
     }
 
     _bindEvents() {
@@ -220,7 +235,9 @@ window.MoabMap = window.MoabMap || {};
       });
 
       this.drawerToggleBtn.addEventListener('click', () => {
+        this.closePopovers();
         const isOpen = !this.drawer.classList.contains('collapsed');
+        if (!isOpen) this._positionBelowHud(this.drawer);
         this.drawer.classList.toggle('collapsed', isOpen);
         this.drawerToggleBtn.classList.toggle('active', !isOpen);
         if (ns.sfx) {
@@ -260,6 +277,96 @@ window.MoabMap = window.MoabMap || {};
       }
     }
 
+    _positionBelowHud(el) {
+      if (!el) return;
+      const topHud = document.querySelector('.top-hud');
+      if (!topHud) return;
+      const rect = topHud.getBoundingClientRect();
+      if (rect.bottom > 0) {
+        el.style.top = `${Math.ceil(rect.bottom + 6)}px`;
+      }
+    }
+
+    _bindPopoverEvents() {
+      const togglePopover = (targetEl, triggerBtn, otherEl, otherBtn) => {
+        if (!targetEl) return;
+        const willOpen = targetEl.classList.contains('hidden');
+        this.closePopovers();
+        if (willOpen) {
+          this.closeDirectory();
+          this._positionBelowHud(targetEl);
+          targetEl.classList.remove('hidden');
+          if (triggerBtn) {
+            triggerBtn.setAttribute('aria-expanded', 'true');
+            triggerBtn.classList.add('popover-open');
+          }
+          if (otherEl) otherEl.classList.add('hidden');
+          if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+        }
+        if (ns.sfx) ns.sfx.playClick();
+      };
+
+      if (this.cuisinePopoverBtn) {
+        this.cuisinePopoverBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          togglePopover(this.cuisinePopover, this.cuisinePopoverBtn, this.birdFilterBar, this.birdPopoverBtn);
+        });
+      }
+      if (this.birdPopoverBtn) {
+        this.birdPopoverBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          togglePopover(this.birdFilterBar, this.birdPopoverBtn, this.cuisinePopover, this.cuisinePopoverBtn);
+        });
+      }
+      if (this.cuisineCloseBtn) {
+        this.cuisineCloseBtn.addEventListener('click', () => {
+          if (ns.sfx) ns.sfx.playClose();
+          this.closePopovers();
+        });
+      }
+      if (this.birdPopoverCloseBtn) {
+        this.birdPopoverCloseBtn.addEventListener('click', () => {
+          if (ns.sfx) ns.sfx.playClose();
+          this.closePopovers();
+        });
+      }
+      if (this.cuisineResetBtn) {
+        this.cuisineResetBtn.addEventListener('click', () => {
+          if (ns.sfx) ns.sfx.playClick();
+          this.state.category = 'All';
+          this._syncCategoryButtons();
+          this._emitFilter();
+        });
+      }
+
+      // Close popovers when clicking outside (including panning/tapping the map canvas!) or pressing Escape
+      document.addEventListener('pointerdown', (e) => {
+        const insideCuisine = this.cuisinePopover && this.cuisinePopover.contains(e.target);
+        const insideBird = this.birdFilterBar && this.birdFilterBar.contains(e.target);
+        const onCuisineBtn = this.cuisinePopoverBtn && this.cuisinePopoverBtn.contains(e.target);
+        const onBirdBtn = this.birdPopoverBtn && this.birdPopoverBtn.contains(e.target);
+        if (!insideCuisine && !insideBird && !onCuisineBtn && !onBirdBtn) {
+          this.closePopovers();
+        }
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') this.closePopovers();
+      });
+    }
+
+    closePopovers() {
+      if (this.cuisinePopover) this.cuisinePopover.classList.add('hidden');
+      if (this.birdFilterBar) this.birdFilterBar.classList.add('hidden');
+      if (this.cuisinePopoverBtn) {
+        this.cuisinePopoverBtn.setAttribute('aria-expanded', 'false');
+        this.cuisinePopoverBtn.classList.remove('popover-open');
+      }
+      if (this.birdPopoverBtn) {
+        this.birdPopoverBtn.setAttribute('aria-expanded', 'false');
+        this.birdPopoverBtn.classList.remove('popover-open');
+      }
+    }
+
     updateBirdState(info) {
       const enabled = Boolean(info.enabled);
       if (this.birdsToggleBtn) {
@@ -269,11 +376,24 @@ window.MoabMap = window.MoabMap || {};
           ? 'Living iNaturalist birds ON — click to hide'
           : 'Living iNaturalist birds OFF — click to show';
       }
+      if (this.birdPopoverBtn) {
+        this.birdPopoverBtn.classList.toggle('active', enabled);
+      }
       if (this.birdsCountPill) {
         this.birdsCountPill.textContent = enabled ? info.totalMatching : info.totalLoaded;
       }
-      if (this.birdFilterBar) {
-        this.birdFilterBar.classList.toggle('hidden', !enabled);
+      const hasBirdFilter = info.activeGuild !== 'all' || info.windowDays !== 90;
+      if (this.birdActiveDot) {
+        this.birdActiveDot.classList.toggle('hidden', !hasBirdFilter);
+      }
+      if (this.birdVisibilityHint) {
+        this.birdVisibilityHint.textContent = enabled
+          ? `Showing ${info.totalMatching} living birds on map`
+          : 'Birds hidden — tap 🦅 Birds to show';
+      }
+      if (!enabled && this.birdFilterBar) {
+        this.birdFilterBar.classList.add('hidden');
+        if (this.birdPopoverBtn) this.birdPopoverBtn.setAttribute('aria-expanded', 'false');
       }
       if (this.birdWindowBtns.length) {
         this.birdWindowBtns.forEach((b) => {

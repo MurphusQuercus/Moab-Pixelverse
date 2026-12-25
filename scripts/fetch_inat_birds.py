@@ -102,9 +102,9 @@ def _interp_piecewise(val, knots):
 
 # Real GPS latitude -> Moab local Y (0..4540) calibrated from Arches Portal all the way south to Ken's Lake!
 MOAB_LAT_TO_Y = [
-    (38.4720, 4425.0),  # Ken's Lake South Rim / Foothills
-    (38.4818, 4345.0),  # Ken's Lake Reservoir & Faux Falls
-    (38.4980, 3960.0),  # South Spanish Valley
+    (38.4625, 4395.0),  # Ken's Lake Cutoff / US-191 South
+    (38.4750, 4235.0),  # Ken's Lake Reservoir & Faux Falls
+    (38.4875, 3960.0),  # Old Airport Rd / South Spanish Valley
     (38.5235, 3465.0),  # Old Spanish Trail Arena
     (38.5520, 2940.0),  # South Moab / Mill Creek Dr
     (38.5625, 2655.0),  # Kane Creek Blvd & S Main
@@ -116,9 +116,9 @@ MOAB_LAT_TO_Y = [
 
 # Real GPS latitude -> US-191 centerline lon & pixel X on Moab map (local Moab coords before +MOAB_OFFSET_X)
 MOAB_LAT_TO_MAIN_LON = [
-    (38.4720, -109.4620),
-    (38.4818, -109.4750),
-    (38.4980, -109.5000),
+    (38.4625, -109.4457),
+    (38.4750, -109.4570),
+    (38.4875, -109.4628),
     (38.5235, -109.5230),
     (38.5625, -109.5468),
     (38.5733, -109.5498),
@@ -128,9 +128,9 @@ MOAB_LAT_TO_MAIN_LON = [
 ]
 
 MOAB_LAT_TO_MAIN_X = [
-    (38.4720, 1435.0),
-    (38.4818, 1465.0),
-    (38.4980, 1525.0),
+    (38.4625, 1315.0),
+    (38.4750, 1365.0),
+    (38.4875, 1425.0),
     (38.5235, 1445.0),
     (38.5625, 1125.0),
     (38.5733,  960.0),
