@@ -27,19 +27,20 @@ OUT_JS = REPO_ROOT / "src" / "data" / "inatPlants.js"
 
 OX = 680
 OY = 1480
-WORLD_W = 2640
+WORLD_W = 3320
 WORLD_H = 6020
 
 # Stratified sub-boxes across our entire Moab Pixelverse map so EVERY region
 # (Arches NP, West Moab/Potash, Downtown/Wetlands/Mill Creek, Moab Rim/Hidden Valley,
-# Spanish Valley & Ken's Lake) gets authentic 10-year botanical representation!
+# Sand Flats/Hell's Revenge/Grandstaff, Spanish Valley & Ken's Lake) gets authentic 10-year botanical representation!
 QUERY_ZONES = [
-    ("Arches North (Devils Garden / Delicate Arch)", 38.710, -109.685, 38.808, -109.485, 2),
-    ("Arches South (Windows / Balanced Rock / Park Ave)", 38.608, -109.690, 38.715, -109.495, 2),
+    ("Arches North (Devils Garden / Delicate Arch)", 38.710, -109.685, 38.808, -109.435, 2),
+    ("Arches South (Windows / Balanced Rock / Park Ave)", 38.608, -109.690, 38.715, -109.435, 2),
     ("West Moab (Potash Rd / Portal / Amasa Back)", 38.535, -109.640, 38.608, -109.575, 2),
     ("Moab Valley & Matheson Wetlands & Slickrock", 38.555, -109.576, 38.610, -109.500, 2),
+    ("East Moab (Hell's Revenge / Sand Flats / Grandstaff / Mill Creek)", 38.545, -109.515, 38.622, -109.420, 2),
     ("Moab Rim, Pipe Dream, Hidden Valley & Behind-the-Rocks", 38.495, -109.585, 38.558, -109.490, 2),
-    ("South Spanish Valley & Ken's Lake / Faux Falls", 38.458, -109.520, 38.505, -109.420, 2),
+    ("South Spanish Valley & Ken's Lake / Faux Falls", 38.458, -109.520, 38.505, -109.380, 2),
 ]
 
 # Calibrated geodetic anchors matching scripts/build_dem_terrain.py!
@@ -58,6 +59,8 @@ ARCHES_ANCHORS = [
     ( 450,  960, 38.6520, -109.6720),
     (2520, 1260, 38.6360, -109.4960),
     (2520,  160, 38.7950, -109.4920),
+    (3240, 1260, 38.6380, -109.4360),
+    (3240,  160, 38.7950, -109.4280),
     (  80, 1360, 38.6150, -109.6950),
 ]
 
@@ -95,6 +98,16 @@ MOAB_ANCHORS = [
     (1772 + OX, 4035 + OY, 38.4795, -109.4465),
     (1315 + OX, 4395 + OY, 38.4625, -109.4457),
     (1930 + OX, 4380 + OY, 38.4660, -109.4220),
+    (2180 + OX,  118 + OY, 38.6110, -109.4940),
+    (2620 + OX,   88 + OY, 38.6225, -109.4520),
+    (2340 + OX,  540 + OY, 38.5905, -109.4720),
+    (2195 + OX, 1020 + OY, 38.5960, -109.4900),
+    (2340 + OX, 1480 + OY, 38.5835, -109.4720),
+    (2120 + OX, 2060 + OY, 38.5750, -109.5060),
+    (2460 + OX, 1980 + OY, 38.5715, -109.4520),
+    (2480 + OX, 2560 + OY, 38.5540, -109.4480),
+    (2580 + OX, 3450 + OY, 38.5240, -109.4050),
+    (2580 + OX, 4420 + OY, 38.4640, -109.3750),
 ]
 
 
@@ -256,13 +269,15 @@ def near_road_or_water(wx, wy):
     road_lines = [
         # US-191 through Moab & Spanish Valley
         ([(430, 80), (485, 175), (520, 230), (960, 560), (960, 2335), (1265, 2960), (1445, 3442), (1425, 3960), (1315, 4395)], 34, OY),
-        # UT-128 & UT-279 & Kane Creek Blvd
-        ([(522, 238), (855, 185), (1260, 152), (1650, 124), (1985, 102)], 24, OY),
+        # UT-128 & UT-279 & Kane Creek Blvd & Sand Flats Rd
+        ([(522, 238), (855, 185), (1260, 152), (1650, 124), (2175, 108), (2665, 84)], 24, OY),
         ([(434, 96), (175, 204), (40, 335), (-135, 745), (-395, 1465), (-605, 2110)], 24, OY),
         ([(1125, 2655), (760, 2475), (515, 2340), (145, 2225), (-115, 2350), (-365, 2770), (-515, 3255)], 22, OY),
-        # Colorado River, Mill Creek, Pack Creek & Kane Creek open water channels (keep flora on lush banks, never in water!)
-        ([(1975, 72), (1480, 92), (960, 114), (485, 175), (260, 290), (88, 620), (45, 1220), (35, 1890), (-155, 2295), (-445, 2645), (-680, 2955)], 58, OY),
-        ([(1975, 2515), (1675, 2425), (1410, 2285), (1145, 2108), (960, 2010), (645, 1968), (375, 1920), (72, 1875)], 24, OY),
+        ([(1812, 2436), (1922, 2312), (2018, 2145), (2115, 2114), (2465, 2112), (2665, 2092)], 22, OY),
+        # Colorado River, Mill Creek, Grandstaff Creek, Pack Creek & Kane Creek open water channels (keep flora on lush banks, never in water!)
+        ([(2670, 42), (2220, 66), (1860, 78), (1620, 86), (960, 114), (485, 175), (260, 290), (88, 620), (45, 1220), (35, 1890), (-155, 2295), (-445, 2645), (-680, 2955)], 58, OY),
+        ([(2670, 2610), (2340, 2548), (2045, 2498), (1845, 2472), (1675, 2425), (1410, 2285), (1145, 2108), (960, 2010), (645, 1968), (375, 1920), (72, 1875)], 24, OY),
+        ([(2430, 610), (2368, 542), (2255, 332), (2168, 112)], 16, OY),
         ([(1855, 3895), (1655, 3560), (1515, 3130), (1350, 2745), (1125, 2655), (865, 2565), (585, 2225), (375, 1920)], 20, OY),
         # Arches Scenic Drive & US-191 NW
         ([(432, 1480), (446, 1378), (225, 1140), (-75, 875), (-395, 635), (-710, 395)], 30, 0),
@@ -365,8 +380,8 @@ def main():
     candidates.sort(key=lambda c: (priority.get(c["g"], 9), (c["x"] * 73 + c["y"] * 137) % 997))
 
     min_dist_same = {
-        "cottonwood": 64, "juniper": 38, "cactus": 38, "yucca": 40,
-        "rabbitbrush": 32, "sagebrush": 32, "wildflower": 34, "wetland": 26, "grass": 30,
+        "cottonwood": 52, "juniper": 30, "cactus": 28, "yucca": 32,
+        "rabbitbrush": 26, "sagebrush": 24, "wildflower": 26, "wetland": 22, "grass": 24,
     }
     selected = []
     for cand in candidates:
@@ -374,13 +389,13 @@ def main():
         too_close = False
         for ex in selected:
             d = math.hypot(cx - ex["x"], cy - ex["y"])
-            req = min_dist_same.get(cg, 30) if ex["g"] == cg else 24
+            req = min_dist_same.get(cg, 26) if ex["g"] == cg else 19
             if d < req:
                 too_close = True
                 break
         if not too_close:
             selected.append(cand)
-        if len(selected) >= 440:
+        if len(selected) >= 560:
             break
 
     # Sort back-to-front by Y so tall trees/cacti layer properly in 2.5D perspective!

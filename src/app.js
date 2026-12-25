@@ -92,7 +92,7 @@ window.MoabMap = window.MoabMap || {};
   function projectBirdGps(lat, lon) {
     const OX = ns.MOAB_OFFSET_X || 680;
     const OY = ns.MOAB_OFFSET_Y || 1480;
-    const W = (ns.WORLD && ns.WORLD.width) || 2640;
+    const W = (ns.WORLD && ns.WORLD.width) || 3320;
     const H = (ns.WORLD && ns.WORLD.height) || 6020;
     if (lat >= 38.6075) {
       const x = OX + 140.0 + ((lon - -109.685) / (-109.495 - -109.685)) * 1670.0;
@@ -182,7 +182,7 @@ window.MoabMap = window.MoabMap || {};
     const data = await resp.json();
     const used = [];
     const out = [];
-    const W = (ns.WORLD && ns.WORLD.width) || 2640;
+    const W = (ns.WORLD && ns.WORLD.width) || 3320;
     const H = (ns.WORLD && ns.WORLD.height) || 6020;
 
     for (const obs of data.results || []) {

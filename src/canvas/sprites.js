@@ -360,6 +360,8 @@ window.MoabMap = window.MoabMap || {};
     'susies-branding-iron': { w: 68, h: 34, wall: '#b88354', roof: '#5e2f1b', accent: '#f0b429', arch: 'western_ranch', tex: 'logs', feature: 'corral_rail' },
     'proper-brewing': { w: 68, h: 36, wall: '#3e444a', roof: '#26292e', accent: '#d98a42', arch: 'modern_taproom', tex: 'metal_wood', feature: 'clerestory_glass' },
     'grand-county-courthouse': { w: 72, h: 42, wall: '#e3d0a8', roof: '#6b5c48', accent: '#c9973e', arch: 'art_deco_courthouse', tex: 'brick', feature: 'deco_pilasters' },
+    'star-hall': { w: 62, h: 38, wall: '#bf4f3d', roof: '#46324d', accent: '#f7ca54', arch: 'historic_star_hall', tex: 'brick', feature: 'star_hall_marquee' },
+    'center-street-gym': { w: 68, h: 38, wall: '#cf926e', roof: '#4a4358', accent: '#e06742', arch: 'civic_gym', tex: 'brick', feature: 'gym_clerestory' },
     'moab-city-hall': { w: 68, h: 36, wall: '#d9c5a7', roof: '#3d5a73', accent: '#d96b43', arch: 'civic_modern', tex: 'stone', feature: 'civic_flag' },
     'grand-county-library': { w: 68, h: 36, wall: '#e0c7a0', roof: '#6b4232', accent: '#3d8b8c', arch: 'library_wing', tex: 'stone', feature: 'reading_arch' },
     'moab-post-office': { w: 66, h: 34, wall: '#e8e2d5', roof: '#2b4f81', accent: '#c83e2b', arch: 'post_office', tex: 'brick', feature: 'usps_box' },
@@ -928,6 +930,56 @@ window.MoabMap = window.MoabMap || {};
       // Flagpole (flag animated live in mapEngine!)
       rect(ctx, fxR + dx + 3, fTop - 14, 2, fh + 14, '#cfd8de');
       iconY = fTop - 35;
+    } else if (arch === 'historic_star_hall') {
+      // HISTORIC STAR HALL (1906 Red-Brick Moab Performing Arts Theater!) — Steep pitched roof, golden 5-point star gable crest, arched entry & glowing brass theater sconces!
+      draw3DPitchedRoof(28, fTop + 2, 22);
+      // Warm sandstone pediment gable trim & iconic golden STAR crest!
+      outlineRect(ctx, fMid - 12, fTop - 16, 24, 15, '#e8cfa4', P.outline);
+      rect(ctx, fMid - 10, fTop - 14, 20, 11, '#b8483c');
+      // Crisp 16-bit golden Star Hall emblem!
+      rect(ctx, fMid - 2, fTop - 13, 4, 8, '#ffe066');
+      rect(ctx, fMid - 5, fTop - 10, 10, 3, '#ffe066');
+      rect(ctx, fMid - 1, fTop - 11, 2, 4, '#fffbe0');
+      // Classic arched sandstone entrance + vintage marquee beam & glowing theater sconces
+      outlineRect(ctx, fMid - 11, fBot - 19, 22, 17, '#e8d0a6', P.outline);
+      rect(ctx, fMid - 8, fBot - 16, 16, 14, '#3d2234');
+      rect(ctx, fMid - 6, fBot - 15, 5, 13, '#7a3b38');
+      rect(ctx, fMid + 1, fBot - 15, 5, 13, '#7a3b38');
+      // Glowing warm marquee lights flanking the stage doors
+      rect(ctx, fMid - 15, fBot - 15, 3, 4, lightsOn ? '#fff299' : '#f2c14e');
+      rect(ctx, fMid + 12, fBot - 15, 3, 4, lightsOn ? '#fff299' : '#f2c14e');
+      // Tall arched side theater windows
+      outlineRect(ctx, fxL + 5, fTop + 8, 9, 14, winColor, P.outline);
+      rect(ctx, fxL + 7, fTop + 10, 3, 5, winHot);
+      outlineRect(ctx, fxR - 14, fTop + 8, 9, 14, winColor, P.outline);
+      rect(ctx, fxR - 12, fTop + 10, 3, 5, winHot);
+      skipStandardDoorWindows = true;
+      iconY = fTop - 34;
+    } else if (arch === 'civic_gym') {
+      // CENTER STREET GYM — Historic Moab brick & sandstone community gymnasium with vaulted clerestory roof, arched gym windows & basketball emblem!
+      draw3DPitchedRoof(42, fTop + 2, 18);
+      // Raised clerestory daylight ridge along gym roofline
+      strokeOutlinePoly(ctx, [[16, fTop - 19], [22, fTop - 23], [22, fTop - 15], [16, fTop - 11]], shadeHex(roofCol, -28), P.outline);
+      outlineRect(ctx, fMid - 20, fTop - 19, 36, 9, roofCol, P.outline);
+      for (let gx = fMid - 16; gx <= fMid + 10; gx += 7) {
+        rect(ctx, gx, fTop - 16, 4, 4, lightsOn ? '#ffe073' : '#8fd4eb');
+      }
+      // Tall brick pilasters & arched high gym windows!
+      [-26, -12, 10, 24].forEach((px) => {
+        rect(ctx, fMid + px, fTop + 3, 3, fh - 10, '#ebd2ab');
+      });
+      [-21, 14].forEach((wx) => {
+        outlineRect(ctx, fMid + wx, fTop + 7, 9, 12, winColor, P.outline);
+        rect(ctx, fMid + wx + 2, fTop + 9, 3, 4, winHot);
+      });
+      // Double wooden rec center doors + mini orange basketball medallion over entry!
+      outlineRect(ctx, fMid - 8, fBot - 15, 16, 13, '#4e2b36', P.outline);
+      rect(ctx, fMid - 6, fBot - 13, 5, 11, '#9c583a');
+      rect(ctx, fMid + 1, fBot - 13, 5, 11, '#9c583a');
+      outlineRect(ctx, fMid - 4, fTop + 5, 8, 8, '#f07838', P.outline);
+      rect(ctx, fMid - 2, fTop + 7, 4, 2, '#ffc478');
+      skipStandardDoorWindows = true;
+      iconY = fTop - 32;
     } else if (arch === 'historic_church_marc') {
       // MOAB ARTS & REC CENTER (MARC — 1925 red-brick former church!) — Steep pitched gable, bell cupola & tall arched windows!
       draw3DPitchedRoof(26, fTop + 2, 24);

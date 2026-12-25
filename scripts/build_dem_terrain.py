@@ -36,10 +36,10 @@ OUT_DATA.mkdir(parents=True, exist_ok=True)
 
 OX = 680
 OY = 1480
-WORLD_W = 2640
+WORLD_W = 3320
 WORLD_H = 6020
 SCALE = 4  # 1 DEM pixel = crisp 4x4 16-bit pixel block!
-GW = WORLD_W // SCALE  # 660
+GW = WORLD_W // SCALE  # 830
 GH = WORLD_H // SCALE  # 1505
 
 
@@ -110,8 +110,8 @@ def eval_tps(model, xg, yg):
 
 
 def build_aligned_elevation_grid():
-    moab_tif = fetch_or_load_geotiff("moab_valley_dem_hq", -109.655, 38.445, -109.405, 38.625, 960, 960)
-    arches_tif = fetch_or_load_geotiff("arches_np_dem_hq", -109.710, 38.600, -109.475, 38.820, 760, 760)
+    moab_tif = fetch_or_load_geotiff("moab_valley_dem_east_hq", -109.655, 38.445, -109.365, 38.628, 1160, 960)
+    arches_tif = fetch_or_load_geotiff("arches_np_dem_east_hq", -109.710, 38.600, -109.420, 38.820, 740, 620)
 
     wx = (np.arange(GW, dtype=np.float64) + 0.5) * SCALE
     wy = (np.arange(GH, dtype=np.float64) + 0.5) * SCALE
@@ -132,6 +132,8 @@ def build_aligned_elevation_grid():
         ( 450,  960, 38.6520, -109.6720),
         (2520, 1260, 38.6360, -109.4960),
         (2520,  160, 38.7950, -109.4920),
+        (3240, 1260, 38.6380, -109.4360),
+        (3240,  160, 38.7950, -109.4280),
         (  80, 1360, 38.6150, -109.6950),
     ]
     a_xy = [(x, y) for x, y, _, _ in arches_anchors]
@@ -172,6 +174,17 @@ def build_aligned_elevation_grid():
         (1772 + OX, 4035 + OY, 38.4795, -109.4465),
         (1315 + OX, 4395 + OY, 38.4625, -109.4457),
         (1930 + OX, 4380 + OY, 38.4660, -109.4220),
+        # Eastern Sand Flats, Hell's Revenge, Grandstaff Canyon, Mill Creek Canyon & La Sal Foothills!
+        (2180 + OX,  118 + OY, 38.6110, -109.4940),
+        (2620 + OX,   88 + OY, 38.6225, -109.4520),
+        (2340 + OX,  540 + OY, 38.5905, -109.4720),
+        (2195 + OX, 1020 + OY, 38.5960, -109.4900),
+        (2340 + OX, 1480 + OY, 38.5835, -109.4720),
+        (2120 + OX, 2060 + OY, 38.5750, -109.5060),
+        (2460 + OX, 1980 + OY, 38.5715, -109.4520),
+        (2480 + OX, 2560 + OY, 38.5540, -109.4480),
+        (2580 + OX, 3450 + OY, 38.5240, -109.4050),
+        (2580 + OX, 4420 + OY, 38.4640, -109.3750),
     ]
     m_xy = [(x, y) for x, y, _, _ in moab_anchors]
     m_lat = fit_tps(m_xy, [la for _, _, la, _ in moab_anchors], reg=0.012)
@@ -286,9 +299,11 @@ def build_soft_protection_field(WX, WY):
     draw.ellipse(((745 + OX) / SCALE, (185 + OY) / SCALE, (995 + OX) / SCALE, (365 + OY) / SCALE), fill=0)
 
     poly_clear([(-710, 2315), (-495, 1815), (-295, 1165), (-135, 745), (40, 335), (175, 204), (434, 96)], 36, val=230)
-    poly_clear([(430, 80), (485, 175), (520, 230), (855, 185), (1260, 152), (1650, 124), (1985, 102)], 38, val=230)
+    poly_clear([(430, 80), (485, 175), (520, 230), (855, 185), (1260, 152), (1650, 124), (2180, 110), (2665, 86)], 38, val=230)
+    poly_clear([(2165, 112), (2235, 290), (2320, 480), (2375, 595)], 24, val=205)  # Grandstaff Canyon floor
     poly_clear([(515, 2340), (265, 2245), (10, 2270), (-115, 2350), (-255, 2535), (-365, 2770), (-450, 2995), (-515, 3255)], 34, val=220)
-    poly_clear([(1755, 2418), (1888, 2406), (1912, 2324), (1912, 2210), (1965, 2170)], 30, val=210)
+    poly_clear([(1755, 2418), (1888, 2406), (1912, 2324), (1945, 2220), (2065, 2110), (2320, 2115), (2665, 2120)], 30, val=195)
+    poly_clear([(1845, 2472), (2045, 2498), (2340, 2545), (2665, 2595)], 26, val=210)  # Mill Creek Canyon floor
     poly_clear([(1445, 3442), (1175, 3448), (1068, 3405)], 36, val=240)
     poly_clear([(1068, 3405), (995, 3205), (915, 2975), (805, 2755), (665, 2545), (515, 2365)], 20, val=200)
     poly_clear([(1665, 4235), (1665, 4236)], 125, val=250)

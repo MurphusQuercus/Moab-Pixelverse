@@ -806,8 +806,8 @@ html, body {
 }
 
 .quick-jump-panel .pixel-btn.sm {
-  padding: 4px 6px;
-  font-size: 8.5px;
+  padding: 4px 5px;
+  font-size: 8px;
   gap: 3px;
 }
 

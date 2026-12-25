@@ -774,8 +774,8 @@ window.MoabMap = window.MoabMap || {};
       summary:
         'A sprawling, family-friendly roadhouse on the west side of S Main Street (between Uranium Ave and Kane Creek Blvd) with over 2,600 reviews. Open early to late with an enormous all-American menu covering pancake stacks, sizzling skillets, burgers, trout, and ribeye dinners.',
       highlights: ['West Side of S Main St', '2,600+ Reviews', 'Huge All-Day Menu', 'Spacious Booths for Groups'],
-      x: 1022,
-      y: 2618,
+      x: 1002,
+      y: 2652,
       sprite: { kind: 'diner', wall: '#e8d9be', roof: '#8c3424', accent: '#f0b429', trim: '#3d2218', icon: 'steak' },
       menuNote: 'Breakfast served 7:00 – 11:30 AM; half-pound burgers freshly ground in-house daily (Beef, Bison, Chicken, or Garden Veggie)!',
       menu: [

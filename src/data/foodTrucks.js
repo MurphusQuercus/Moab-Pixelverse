@@ -551,7 +551,7 @@ window.MoabMap = window.MoabMap || {};
         'Stationed on the east side of South Main Street (US-191) just north of Jefferson Street, Smoked Bowls serves up generous, smoky post-adventure rice and grain bowls piled with wood-smoked meats, roasted veggies, and house sauces.',
       highlights: ['East Side of South Main St', 'Hearty Smoked Protein Bowls', 'Fast Trailhead Pull-Off', 'Filling Post-Ride Fuel'],
       x: 1304,
-      y: 2828,
+      y: 2844,
       sprite: { kind: 'truck', body: '#6b4226', roof: '#f5e2ba', awningA: '#d96b43', awningB: '#3b1f12', icon: 'bbq' },
       menuNote: 'Representative menu — daily smoked meats & bowls rotate seasonally.',
       menu: [

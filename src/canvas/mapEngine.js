@@ -192,21 +192,22 @@ window.MoabMap = window.MoabMap || {};
       ].map((p) => ({ ...p, x1: p.x1 + OX, x2: p.x2 + OX }));
       this.people = [...archesHikers, ...moabPeople];
 
-      // Animated 16-Bit Moab Mountain Bikers (Sand Flats -> Slickrock, Kane Creek -> Amasa Back, UT-128, Spanish Valley & Bar M Trails!)
+      // Animated 16-Bit Moab Mountain Bikers (Sand Flats -> Slickrock Loop, Kane Creek -> Amasa Back, UT-128, Spanish Valley & Bar M Trails!)
       this.cyclists = [
-        { path: [{ x: 1755, y: 2418 }, { x: 1812, y: 2436 }, { x: 1888, y: 2406 }, { x: 1912, y: 2324 }, { x: 1912, y: 2232 }, { x: 1938, y: 2195 }], speed: 0.085, phase: 0.1, shirt: '#e63946', helmet: '#ffd166', bike: '#f0b429' },
-        { path: [{ x: 1755, y: 2418 }, { x: 1812, y: 2436 }, { x: 1888, y: 2406 }, { x: 1912, y: 2324 }, { x: 1912, y: 2232 }, { x: 1938, y: 2195 }], speed: 0.075, phase: 0.55, shirt: '#2a9d8f', helmet: '#fffaf0', bike: '#e76f51' },
+        { path: [{ x: 1755, y: 2418 }, { x: 1812, y: 2436 }, { x: 1888, y: 2406 }, { x: 1922, y: 2312 }, { x: 1945, y: 2215 }, { x: 2018, y: 2145 }, { x: 2115, y: 2114 }], speed: 0.068, phase: 0.1, shirt: '#e63946', helmet: '#ffd166', bike: '#f0b429' },
+        { path: [{ x: 2195, y: 1970 }, { x: 2285, y: 1855 }, { x: 2415, y: 1740 }, { x: 2518, y: 1555 }, { x: 2545, y: 1335 }, { x: 2472, y: 1195 }, { x: 2368, y: 1415 }, { x: 2275, y: 1655 }, { x: 2195, y: 1970 }], speed: 0.042, phase: 0.25, shirt: '#2a9d8f', helmet: '#fffaf0', bike: '#e76f51' },
+        { path: [{ x: 2148, y: 2055 }, { x: 2195, y: 1970 }, { x: 2265, y: 1995 }, { x: 2225, y: 2065 }, { x: 2148, y: 2055 }], speed: 0.075, phase: 0.6, shirt: '#ffd166', helmet: '#264653', bike: '#4cc9f0' },
         { path: [{ x: 1085, y: 2635 }, { x: 760, y: 2475 }, { x: 265, y: 2245 }, { x: -115, y: 2350 }, { x: -255, y: 2535 }, { x: -450, y: 2995 }], speed: 0.055, phase: 0.25, shirt: '#f4a261', helmet: '#264653', bike: '#4cc9f0' },
-        { path: [{ x: 580, y: 236 }, { x: 860, y: 185 }, { x: 1260, y: 152 }, { x: 1620, y: 126 }], speed: 0.06, phase: 0.72, shirt: '#3b6ea5', helmet: '#f0b429', bike: '#e63946' },
+        { path: [{ x: 580, y: 236 }, { x: 860, y: 185 }, { x: 1260, y: 152 }, { x: 1650, y: 124 }, { x: 2175, y: 108 }], speed: 0.052, phase: 0.72, shirt: '#3b6ea5', helmet: '#f0b429', bike: '#e63946' },
         { path: [{ x: 1620, y: 2980 }, { x: 1640, y: 3175 }, { x: 1682, y: 3395 }, { x: 1712, y: 3615 }, { x: 1668, y: 3795 }, { x: 1575, y: 3960 }], speed: 0.058, phase: 0.4, shirt: '#e06a41', helmet: '#fffaf0', bike: '#2a9d8f' },
         // Pipe Dream Trail technical mountain bikers riding along the western Moab Rim cliff base!
         { path: [{ x: 1068, y: 3405 }, { x: 995, y: 3205 }, { x: 915, y: 2975 }, { x: 805, y: 2755 }, { x: 665, y: 2545 }, { x: 515, y: 2365 }], speed: 0.062, phase: 0.15, shirt: '#d93848', helmet: '#ffd166', bike: '#f0b429' },
         { path: [{ x: 515, y: 2365 }, { x: 665, y: 2545 }, { x: 805, y: 2755 }, { x: 915, y: 2975 }, { x: 995, y: 3205 }, { x: 1068, y: 3405 }], speed: 0.056, phase: 0.65, shirt: '#2a9d8f', helmet: '#fffaf0', bike: '#4cc9f0' },
       ].map((c) => ({ ...c, path: c.path.map((pt) => ({ x: pt.x + OX, y: pt.y + OY })) }));
-      // Bar M / Moab Brands Singletrack Mountain Bikers (Arches plateau y coordinates!)
+      // Bar M / Moab Brands Singletrack Mountain Bikers (cleanly on the east-side loops!)
       this.cyclists.push(
-        { path: [{ x: -365 + OX, y: 665 }, { x: -285 + OX, y: 615 }, { x: -225 + OX, y: 535 }, { x: -315 + OX, y: 485 }, { x: -385 + OX, y: 565 }, { x: -365 + OX, y: 665 }], speed: 0.072, phase: 0.2, shirt: '#e63946', helmet: '#fffaf0', bike: '#ffd166' },
-        { path: [{ x: -455 + OX, y: 745 }, { x: -365 + OX, y: 815 }, { x: -255 + OX, y: 865 }, { x: -325 + OX, y: 925 }, { x: -465 + OX, y: 855 }], speed: 0.064, phase: 0.7, shirt: '#3b9ab0', helmet: '#f0b429', bike: '#e76f51' }
+        { path: [{ x: -284 + OX, y: 594 }, { x: -232 + OX, y: 545 }, { x: -165 + OX, y: 492 }, { x: -252 + OX, y: 472 }, { x: -322 + OX, y: 522 }, { x: -284 + OX, y: 594 }], speed: 0.072, phase: 0.2, shirt: '#e63946', helmet: '#fffaf0', bike: '#ffd166' },
+        { path: [{ x: -284 + OX, y: 594 }, { x: -188 + OX, y: 614 }, { x: -102 + OX, y: 668 }, { x: -62 + OX, y: 745 }, { x: -145 + OX, y: 742 }, { x: -222 + OX, y: 678 }, { x: -284 + OX, y: 594 }], speed: 0.064, phase: 0.7, shirt: '#3b9ab0', helmet: '#f0b429', bike: '#e76f51' }
       );
 
       // Tiny 16-bit Moab Jeeps & camper vans cruising Main Street (US-191)!
@@ -227,6 +228,22 @@ window.MoabMap = window.MoabMap || {};
         { speed: 0.022, phase: 0.12, color: '#e63946' },
         { speed: 0.019, phase: 0.65, color: '#f4a261' },
         { speed: 0.021, phase: 1.32, color: '#2a9d8f' },
+      ];
+      // Animated 16-Bit 4x4 Moab Jeeps & UTVs crawling across Hell's Revenge & Fins & Things slickrock loops!
+      this.hellsRevengePath = [
+        { x: 2060, y: 2052 }, { x: 2005, y: 1935 }, { x: 2015, y: 1745 }, { x: 2052, y: 1525 },
+        { x: 2088, y: 1295 }, { x: 2125, y: 1075 }, { x: 2175, y: 972 }, { x: 2295, y: 992 },
+        { x: 2412, y: 1125 }, { x: 2368, y: 1320 }, { x: 2318, y: 1520 }, { x: 2232, y: 1735 },
+        { x: 2145, y: 1925 }, { x: 2060, y: 2052 },
+      ].map((pt) => ({ x: pt.x + OX, y: pt.y + OY }));
+      this.finsPath = [
+        { x: 2375, y: 2092 }, { x: 2425, y: 1975 }, { x: 2545, y: 1905 },
+        { x: 2595, y: 2015 }, { x: 2505, y: 2085 }, { x: 2375, y: 2092 },
+      ].map((pt) => ({ x: pt.x + OX, y: pt.y + OY }));
+      this.hellsRevengeJeeps = [
+        { path: this.hellsRevengePath, speed: 0.026, phase: 0.08, color: '#e63946' },
+        { path: this.hellsRevengePath, speed: 0.024, phase: 0.56, color: '#f0b429' },
+        { path: this.finsPath, speed: 0.036, phase: 0.25, color: '#2a9d8f' },
       ];
 
       // Stardew Valley-style fluttering butterflies across parks, gardens, wetlands, Moonflower, Ken's Lake & Arches!
@@ -956,6 +973,13 @@ window.MoabMap = window.MoabMap || {};
         const dir = isVert ? (dy >= 0 ? 1 : -1) : (dx >= 0 ? 1 : -1);
         S.drawPixelVehicle(ctx, pos.x, pos.y, tc.color, isVert, dir);
       }
+      for (const jeep of this.hellsRevengeJeeps || []) {
+        const u = ((t * jeep.speed + jeep.phase) % 1 + 1) % 1;
+        const pos = ns.Terrain.sampleSpline(jeep.path, Math.max(0.01, Math.min(0.99, u)));
+        const isVert = Math.abs(pos.ty) >= Math.abs(pos.tx);
+        const dir = isVert ? (pos.ty >= 0 ? 1 : -1) : (pos.tx >= 0 ? 1 : -1);
+        S.drawPixelVehicle(ctx, pos.x, pos.y, jeep.color, isVert, dir);
+      }
 
       // 2b2. Living 16-Bit Moab Townsfolk, Park Visitors, Ballplayers & Mountain Bikers!
       for (const p of this.people) {
@@ -1435,17 +1459,28 @@ window.MoabMap = window.MoabMap || {};
         });
       }
 
-      // 5. Sparkling Ken's Lake water glints, 2 drifting kayaks & animated Faux Falls waterfall!
+      // 5. Sparkling *Sea of Stars* Ken's Lake stepped wave ripples, 4-point water glints & 2 drifting kayaks!
       const kl = ns.KENS_LAKE;
       if (kl) {
-        ctx.fillStyle = this.timeOfDay === 'sunset' ? 'rgba(255, 232, 180, 0.72)' : 'rgba(235, 252, 255, 0.78)';
-        for (let i = 0; i < 16; i++) {
-          const ang = i * 1.9 + Math.sin(t * 0.7 + i) * 0.25;
-          const rFrac = 0.25 + ((i * 37) % 60) / 100;
-          const sx = Math.round(kl.cx + Math.cos(ang) * kl.rx * rFrac);
-          const sy = Math.round(kl.cy + Math.sin(ang) * kl.ry * rFrac);
-          const pulse = Math.sin(t * 4.5 + i * 2.1);
-          if (pulse > 0.2) ctx.fillRect(sx - 3, sy, pulse > 0.7 ? 7 : 4, 2);
+        const waveCol = this.timeOfDay === 'sunset' ? 'rgba(255, 224, 166, 0.52)' : 'rgba(128, 232, 240, 0.56)';
+        const glintCol = this.timeOfDay === 'sunset' ? 'rgba(255, 245, 204, 0.85)' : 'rgba(255, 252, 234, 0.88)';
+        for (let i = 0; i < 18; i++) {
+          const ang = i * 1.9 + Math.sin(t * 0.65 + i) * 0.22;
+          const rFrac = 0.20 + ((i * 37) % 62) / 100;
+          const sx = Math.round((kl.cx + Math.cos(ang) * kl.rx * rFrac) / 2) * 2;
+          const sy = Math.round((kl.cy + Math.sin(ang) * kl.ry * rFrac) / 2) * 2;
+          const pulse = Math.sin(t * 4.2 + i * 2.1);
+          if (pulse > 0.72) {
+            // Crisp 4-point pixel water star glint!
+            ctx.fillStyle = glintCol;
+            ctx.fillRect(sx - 3, sy - 1, 6, 2);
+            ctx.fillRect(sx - 1, sy - 3, 2, 6);
+          } else if (pulse > 0.15) {
+            ctx.fillStyle = waveCol;
+            ctx.fillRect(sx - 4, sy, 8, 2);
+            ctx.fillStyle = glintCol;
+            ctx.fillRect(sx - 2, sy, 4, 2);
+          }
         }
         // Two peaceful drifting 16-bit kayaks/paddleboards gliding across Ken's Lake!
         [
@@ -1692,6 +1727,8 @@ window.MoabMap = window.MoabMap || {};
           'Josie Wyatt’s Grille': 'Josie Wyatt’s',
           'Moab Coffee Roasters': 'Moab Coffee',
           'Grand County Courthouse': 'Courthouse',
+          'Historic Star Hall': 'Star Hall',
+          'Center Street Gym': 'Center St Gym',
           'Moab City Hall & Police Dept': 'City Hall',
           'Grand County Public Library': 'Public Library',
           'Moab Post Office (USPS)': 'Post Office',
