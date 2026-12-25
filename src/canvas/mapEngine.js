@@ -258,6 +258,30 @@ window.MoabMap = window.MoabMap || {};
         { path: this.finsPath, speed: 0.036, phase: 0.25, color: '#2a9d8f' },
       ];
 
+      // 2 Loud Neon Side-by-Side UTVs patrolling Sand Flats Rd & Kane Creek Blvd ("110dB!" UTV Noise Controversy!)
+      this.loudUtvs = [
+        {
+          path: [
+            { x: 1675 + OX, y: 2395 + OY }, { x: 1755 + OX, y: 2418 + OY },
+            { x: 1812 + OX, y: 2436 + OY }, { x: 1888 + OX, y: 2406 + OY },
+            { x: 1922 + OX, y: 2312 + OY }, { x: 1945 + OX, y: 2215 + OY },
+            { x: 2018 + OX, y: 2145 + OY }, { x: 2115 + OX, y: 2114 + OY },
+            { x: 2285 + OX, y: 2116 + OY },
+          ],
+          speed: 0.048, phase: 0.22, color: '#66ff33',
+        },
+        {
+          path: [
+            { x: 1125 + OX, y: 2655 + OY }, { x: 960 + OX, y: 2575 + OY },
+            { x: 760 + OX, y: 2475 + OY }, { x: 515 + OX, y: 2340 + OY },
+            { x: 265 + OX, y: 2245 + OY }, { x: 145 + OX, y: 2225 + OY },
+            { x: 10 + OX, y: 2270 + OY }, { x: -115 + OX, y: 2350 + OY },
+            { x: -255 + OX, y: 2535 + OY }, { x: -365 + OX, y: 2770 + OY },
+          ],
+          speed: 0.034, phase: 0.72, color: '#ff661a',
+        },
+      ];
+
       // Stardew Valley-style fluttering butterflies across parks, gardens, wetlands, Moonflower, Ken's Lake & Arches!
       this.butterflies = [
         { cx: 258 + OX, cy: 635 + OY, rx: 32, ry: 22, color: '#ffd166', phase: 0.2 },
@@ -1051,6 +1075,18 @@ window.MoabMap = window.MoabMap || {};
         const dir = isVert ? (pos.ty >= 0 ? 1 : -1) : (pos.tx >= 0 ? 1 : -1);
         S.drawMoabJeep4x4(ctx, pos.x, pos.y, jeep.color, isVert, dir);
       }
+      // Loud 110dB! Neon Side-by-Side UTVs buzzing along Sand Flats Rd & Kane Creek Blvd!
+      for (const utv of this.loudUtvs || []) {
+        const raw = ((t * utv.speed + utv.phase) % 2 + 2) % 2;
+        const forward = raw < 1;
+        const u = forward ? raw : 2 - raw;
+        const pos = ns.Terrain.sampleSpline(utv.path, Math.max(0.01, Math.min(0.99, u)));
+        const dx = forward ? pos.tx : -pos.tx;
+        const dy = forward ? pos.ty : -pos.ty;
+        const isVert = Math.abs(dy) >= Math.abs(dx);
+        const dir = isVert ? (dy >= 0 ? 1 : -1) : (dx >= 0 ? 1 : -1);
+        S.drawLoudUtvSprite(ctx, pos.x, pos.y, utv.color, isVert, dir, t);
+      }
 
       // 2b2. Living 16-Bit Moab Townsfolk, Park Visitors, Ballplayers & Mountain Bikers!
       for (const p of this.people) {
@@ -1130,10 +1166,11 @@ window.MoabMap = window.MoabMap || {};
         S.drawStreetlamp(ctx, lx, ly, lightsOn, variant);
       }
 
-      // 4. Twinkling Food Truck Park String Lights + Living Building Accents (waving flags, patio lights, pool shimmer & Arches Shuttle gags!)
+      // 4. Twinkling Food Truck Park String Lights + Living Building Accents + Arches Shuttle & Moab Controversy Gags!
       this._drawFoodTruckStringLights(ctx, t, lightsOn);
       this._drawLivingBuildingAccents(ctx, t, lightsOn);
       this._drawArchesShuttleGags(ctx, t, lightsOn);
+      this._drawMoabControversyVignettes(ctx, t, lightsOn);
 
       // 5. Chimney Woodsmoke & Cozy Café Steam Wisps
       this._drawChimneySmoke(ctx, t);
@@ -1731,7 +1768,7 @@ window.MoabMap = window.MoabMap || {};
       S.drawCommissionerSprite(ctx, 1326 + OX, 1384 + OY, {
         action: 'shovel', dir: 1, suit: '#2b3d59', tie: '#d93848', hair: '#cfd6de', phase: 0.0,
       }, t);
-      S.drawCommissionerSprite(ctx, 1376 + OX, 1372 + OY, {
+      S.drawCommissionerSprite(ctx, 1386 + OX, 1378 + OY, {
         action: 'shovel', dir: -1, suit: '#3a3b47', tie: '#f4be37', hair: '#8d99ae', bald: true, phase: 2.1,
       }, t);
       S.drawCommissionerSprite(ctx, 1382 + OX, 1392 + OY, {
@@ -1780,6 +1817,27 @@ window.MoabMap = window.MoabMap || {};
 
       // Shuttle #2 — Arches Visitor Center Roundabout Shoulder: Roaring rear-engine fire + shrugging tourist!
       S.drawArchesShuttleBus(ctx, 558 + OX, 1408, { mode: 'on-fire', phase: 1.7 }, t, lightsOn);
+    }
+
+    _drawMoabControversyVignettes(ctx, t, lightsOn) {
+      const OX = ns.MOAB_OFFSET_X || 680;
+      const OY = ns.MOAB_OFFSET_Y || 1480;
+
+      // 1. ECHO CANYON ON KANE CREEK (Floodplain Construction Site WEST of Kane Creek Blvd + Protesters ACROSS the street!)
+      S.drawEchoCanyonScene(ctx, -390 + OX, 2642 + OY, t, lightsOn);
+      S.drawEchoCanyonProtesters(ctx, -272 + OX, 2662 + OY, t);
+
+      // 2. MOAB UMTRA 16M-TON URANIUM TAILINGS PILE (Real US-191 & UT-279 NW Riverfront Gateway!)
+      S.drawUmtraPileScene(ctx, 326 + OX, 102 + OY, t, lightsOn);
+
+      // 3. LIONSBACK RESORT vs. ICONIC 4x4 TRAIL (Right on existing Lion's Back sandstone fin off Sand Flats Rd!)
+      S.drawLionsbackControversy(ctx, 1958 + OX, 2186 + OY, t);
+
+      // 4. SITLA SPANISH VALLEY LAND AUCTION & GIANT AQUIFER STRAW!
+      S.drawSitlaAquiferScene(ctx, 1526 + OX, 3888 + OY, t);
+
+      // 5. MOAB HOMEOWNER COVERING EARS BY "UTV NOISE! / QUIET ZONE?" SIGN (cleanly on yard south of E 300 S!)
+      S.drawNoiseResident(ctx, 1652 + OX, 2372 + OY, t);
     }
 
     _drawLivingBuildingAccents(ctx, t, lightsOn) {

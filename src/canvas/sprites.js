@@ -4575,13 +4575,34 @@ window.MoabMap = window.MoabMap || {};
       ctx.fill();
     }
 
-    // Mini wooden "4-3 $500K" signpost right behind pit rim
-    rect(ctx, -1, -18, 2, 10, '#59331c');
-    outlineRect(ctx, -19, -23, 38, 9, '#f5e6c4', '#2b1810');
-    ctx.fillStyle = '#a82323';
-    ctx.font = 'bold 6px monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('4-3 $500K', 0, -16);
+    // Crisp auto-sized 2-line 16-bit satire billboard helper (always legible, never clips!)
+    function drawSatireBoard(cx, cy, line1, line2, hdrBg, hdrFg, bodyFg, posts) {
+      ctx.save();
+      ctx.font = 'bold 6px monospace';
+      const w1 = ctx.measureText(line1).width;
+      const w2 = line2 ? ctx.measureText(line2).width : 0;
+      const bw = Math.max(36, Math.ceil(Math.max(w1, w2)) + 10);
+      const bh = line2 ? 17 : 10;
+      const bx = Math.round(cx - bw / 2);
+      const by = Math.round(cy - bh);
+      if (posts !== false) {
+        rect(ctx, bx + 4, by + bh - 1, 2, 7, '#59331c');
+        rect(ctx, bx + bw - 6, by + bh - 1, 2, 7, '#59331c');
+      }
+      outlineRect(ctx, bx, by, bw, bh, '#fff8e3', '#2b1810');
+      rect(ctx, bx + 1, by + 1, bw - 2, 8, hdrBg || '#2a8c8f');
+      ctx.textAlign = 'center';
+      ctx.fillStyle = hdrFg || '#ffffff';
+      ctx.fillText(line1, Math.round(cx), by + 7);
+      if (line2) {
+        ctx.fillStyle = bodyFg || '#a82323';
+        ctx.fillText(line2, Math.round(cx), by + 14.5);
+      }
+      ctx.restore();
+    }
+
+    // Bold two-line "ARCHES SHUTTLE / $500K (4-3)" wooden billboard right behind pit rim!
+    drawSatireBoard(-4, -15, 'ARCHES SHUTTLE', '$500K (4-3)', '#2a8c8f', '#fffdf5', '#a82323', true);
 
     // Outer excavated red-earth dirt berm + shadowed oval money crater
     ctx.fillStyle = '#a8693c';
@@ -4601,10 +4622,16 @@ window.MoabMap = window.MoabMap || {};
     ctx.ellipse(0, 2, 11, 4, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Piles of green pixel cash burning inside the pit!
-    rect(ctx, -8, 0, 5, 3, '#44b857');
-    rect(ctx, 2, 1, 6, 3, '#3ca34d');
-    rect(ctx, -3, 2, 5, 2, '#78e382');
+    // Piles of green pixel cash + half-sunk miniature Arches Shuttle bus nose burning inside the pit!
+    rect(ctx, -10, 0, 5, 3, '#44b857');
+    rect(ctx, 4, 1, 6, 3, '#3ca34d');
+    rect(ctx, -5, 2, 5, 2, '#78e382');
+    // Half-sunk mini teal-and-white Arches Shuttle bus nose sticking up out of the flames!
+    outlineRect(ctx, -4, -4, 9, 6, '#f5f2e9', '#2b1810');
+    rect(ctx, -3, -3, 7, 2, '#8ad2eb');
+    rect(ctx, -3, 0, 7, 1, '#2a8c8f');
+    rect(ctx, -3, -1, 2, 1, '#fff399');
+    rect(ctx, 2, -1, 2, 1, '#fff399');
 
     // Animated flickering 3-tongue pixel flames inside the pit
     const f1 = Math.round(Math.sin(t * 14) * 2);
@@ -4813,6 +4840,13 @@ window.MoabMap = window.MoabMap || {};
         ctx.fillStyle = '#9aa3b0';
         ctx.fillRect(sx - 2, sy - 2, 4 + Math.round(u * 2), 4 + Math.round(u * 2));
       }
+      // Crisp floating mini roof tag making it unmistakable as the empty Arches Shuttle!
+      ctx.globalAlpha = 1;
+      outlineRect(ctx, -22, -28, 44, 9, '#2a8c8f', '#2b1810');
+      ctx.fillStyle = '#fffdf5';
+      ctx.font = 'bold 5.5px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('SHUTTLE: 0', 0, -21.5);
       ctx.restore();
       return;
     }
@@ -4893,6 +4927,9 @@ window.MoabMap = window.MoabMap || {};
         ctx.fillStyle = u < 0.45 ? '#525866' : '#9aa3b2';
         ctx.fillRect(sx - Math.round(sz / 2), sy - Math.round(sz / 2), sz, sz);
       }
+      ctx.globalAlpha = 1;
+      // Bold clear "ARCHES SHUTTLE / TRANSIT PLAN · 0 RIDERS" plaque directly above Lions Park stop!
+      drawSatirePlaque(ctx, -2, -23, 'ARCHES SHUTTLE', 'TRANSIT PLAN · 0 RIDERS', '#2a8c8f', '#ffffff', '#a82323', false);
     } else if (mode === 'on-fire') {
       // ARCHES VISITOR CENTER ROUNDABOUT: Roaring rear-engine fire + thick smoke plume + shrugging tourist!
       const f1 = Math.round(Math.sin(t * 16) * 2);
@@ -4937,8 +4974,400 @@ window.MoabMap = window.MoabMap || {};
       ctx.font = 'bold 6px monospace';
       ctx.textAlign = 'center';
       ctx.fillText('?', tx + 0.5, ty - 14.5 + qBob);
+
+      // Bold clear "ARCHES SHUTTLE / TRANSIT PLAN" plaque cleanly below the burning turnout!
+      drawSatirePlaque(ctx, -4, 30, 'ARCHES SHUTTLE', 'TRANSIT PLAN · 0 RIDERS', '#2a8c8f', '#ffffff', '#a82323', false);
     }
 
+    ctx.restore();
+  }
+
+  // Reusable high-contrast 16-Bit Editorial-Cartoon Plaque / Billboard Helper
+  function drawSatirePlaque(ctx, cx, cy, line1, line2, hdrBg, hdrFg, bodyFg, posts) {
+    ctx.save();
+    ctx.font = 'bold 6px monospace';
+    const w1 = ctx.measureText(line1).width;
+    const w2 = line2 ? ctx.measureText(line2).width : 0;
+    const bw = Math.max(40, Math.ceil(Math.max(w1, w2)) + 10);
+    const bh = line2 ? 17 : 10;
+    const bx = Math.round(cx - bw / 2);
+    const by = Math.round(cy - bh);
+    if (posts !== false) {
+      rect(ctx, bx + 5, by + bh - 1, 2, 7, '#59331c');
+      rect(ctx, bx + bw - 7, by + bh - 1, 2, 7, '#59331c');
+    }
+    outlineRect(ctx, bx, by, bw, bh, '#fff8e3', '#2b1810');
+    rect(ctx, bx + 1, by + 1, bw - 2, 8, hdrBg || '#2a8c8f');
+    ctx.textAlign = 'center';
+    ctx.fillStyle = hdrFg || '#ffffff';
+    ctx.fillText(line1, Math.round(cx), by + 7);
+    if (line2) {
+      ctx.fillStyle = bodyFg || '#a82323';
+      ctx.fillText(line2, Math.round(cx), by + 14.5);
+    }
+    ctx.restore();
+  }
+
+  // CONTROVERSY #2: ECHO CANYON DEVELOPMENT ON KANE CREEK (Floodplain Construction Site — Crane, Excavator, Condo Frame & Capped "NO WATER!" Well!)
+  function drawEchoCanyonScene(ctx, x, y, t, lightsOn) {
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    ctx.save();
+    ctx.translate(rx, ry);
+
+    // 1. Half-Framed Timber "Luxury Floodplain Condo" Shell (south-west corner of pad)
+    ctx.fillStyle = 'rgba(38, 16, 52, 0.25)';
+    ctx.fillRect(-34, 18, 34, 10);
+    outlineRect(ctx, -34, -2, 32, 22, '#c9935b', '#2b1810');
+    rect(ctx, -31, 0, 26, 18, '#875731'); // open interior framing
+    // Stud framing beams & plywood floors
+    for (let sx = -29; sx <= -9; sx += 5) rect(ctx, sx, 0, 2, 18, '#e8be84');
+    rect(ctx, -32, 8, 28, 3, '#f2d39c');
+    rect(ctx, -32, -2, 28, 3, '#f2d39c');
+
+    // 2. Towering Animated Yellow Lattice Construction Crane swinging a luxury truss!
+    const swing = Math.round(Math.sin(t * 1.4) * 9);
+    // Concrete crane base
+    outlineRect(ctx, -2, 14, 12, 8, '#8d99ae', '#2b1810');
+    // Vertical yellow lattice tower (44px tall!)
+    outlineRect(ctx, 1, -28, 6, 44, '#f4be37', '#2b1810');
+    for (let ly = -24; ly < 12; ly += 6) {
+      rect(ctx, 2, ly, 4, 2, '#9e6b12');
+    }
+    // Operator cab + horizontal crane jib + counterweight
+    outlineRect(ctx, -2, -32, 10, 7, '#f4be37', '#2b1810');
+    rect(ctx, 3, -30, 4, 3, '#8ad2eb');
+    outlineRect(ctx, -26, -34, 46, 4, '#ffd166', '#2b1810');
+    outlineRect(ctx, 14, -35, 8, 6, '#596373', '#2b1810'); // rear counterweight
+    // Dangling cable + swinging timber roof truss over condo frame!
+    const cableX = -16 + Math.round(swing * 0.6);
+    rect(ctx, cableX, -30, 1, 18, '#2b1810');
+    outlineRect(ctx, cableX - 7, -12, 15, 4, '#e0a96d', '#2b1810');
+    if (lightsOn) {
+      // Blinking red aviation warning beacon atop crane!
+      if (Math.sin(t * 6) > 0) {
+        rect(ctx, 3, -38, 3, 3, '#ff3b30');
+      }
+    }
+
+    // 3. Animated Yellow Tracked Excavator scooping floodplain mud (east side of pad!)
+    const exX = 18;
+    const exY = 26;
+    const dig = Math.sin(t * 3.8);
+    ctx.fillStyle = 'rgba(35, 16, 8, 0.28)';
+    ctx.fillRect(exX - 11, exY + 3, 22, 5);
+    outlineRect(ctx, exX - 10, exY, 20, 5, '#2b2d38', '#14131a'); // caterpillar tracks
+    outlineRect(ctx, exX - 8, exY - 8, 15, 9, '#f4be37', '#2b1810'); // yellow cab
+    rect(ctx, exX - 6, exY - 6, 5, 4, '#8ad2eb'); // cab glass
+    // Articulated excavator arm & bucket scooping dirt mound
+    ctx.strokeStyle = '#d99a1c';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(exX + 4, exY - 5);
+    ctx.lineTo(exX + 12, exY - 12 + Math.round(dig * 3));
+    ctx.lineTo(exX + 17, exY - 2 + Math.round(dig * 5));
+    ctx.stroke();
+    outlineRect(ctx, exX + 14, exY - 3 + Math.round(dig * 5), 6, 5, '#4a4f5c', '#2b1810');
+    // Fresh red dirt mound + orange traffic cones
+    ctx.fillStyle = '#9e4c28';
+    ctx.beginPath();
+    ctx.ellipse(exX + 18, exY + 5, 8, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    fillPoly(ctx, [[32, -8], [34, -14], [36, -8]], '#ff6a1a');
+    fillPoly(ctx, [[32, 6], [34, 0], [36, 6]], '#ff6a1a');
+
+    // 4. Red-Capped Wellhead with bold "NO WATER!" Tag (Utah Div. of Water Rights shutdown!)
+    const wx = -24;
+    const wy = 34;
+    outlineRect(ctx, wx - 4, wy - 6, 8, 10, '#788496', '#2b1810');
+    outlineRect(ctx, wx - 5, wy - 9, 10, 4, '#d93848', '#2b1810'); // red shut-off cap!
+    outlineRect(ctx, wx - 16, wy - 18, 34, 8, '#fff7e1', '#2b1810');
+    ctx.fillStyle = '#c82333';
+    ctx.font = 'bold 5.5px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('NO WATER!', wx + 1, wy - 12);
+
+    // 5. Bold Developer Billboard crowning the Echo Canyon construction pad!
+    drawSatirePlaque(ctx, -2, -41, 'ECHO CANYON', 'SB258 FLOODPLAIN CONDOS', '#1d3557', '#ffd166', '#a82323', true);
+
+    ctx.restore();
+  }
+
+  // CONTROVERSY #2B: MOAB LOCALS PROTESTING ECHO CANYON DIRECTLY ACROSS KANE CREEK BLVD!
+  function drawEchoCanyonProtesters(ctx, x, y, t) {
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    ctx.save();
+    ctx.translate(rx, ry);
+
+    // Bold two-pole protest banner facing directly across Kane Creek Blvd cleanly above all waving picket signs!
+    drawSatirePlaque(ctx, 2, -37, 'STOP ECHO CANYON!', 'SAVE KANE CREEK', '#c82333', '#ffffff', '#2b1810', true);
+
+    // 4 Animated Protesters bouncing & waving colorful handmade cardboard picket signs!
+    const protesters = [
+      { ox: -4, oy: -12, shirt: '#2a9d8f', hat: '#d9b584', sign: 'NO WATER', bg: '#fff59d', ph: 0.0 },
+      { ox: 6, oy: 0, shirt: '#e76f51', hat: '#3d5a80', sign: 'FLOOD!', bg: '#ffd6d6', ph: 1.4 },
+      { ox: -5, oy: 12, shirt: '#457b9d', hat: '#e9c46a', sign: 'SAVE CRK', bg: '#d4f5d4', ph: 2.7 },
+      { ox: 5, oy: 24, shirt: '#8f4f8c', hat: '#f4a261', sign: 'NO SB258', bg: '#e3f2fd', ph: 4.1 },
+    ];
+
+    protesters.forEach((p) => {
+      const hop = Math.round(Math.abs(Math.sin(t * 5.2 + p.ph)) * 2.5);
+      const px = p.ox;
+      const py = p.oy - hop;
+      ctx.fillStyle = 'rgba(35, 16, 8, 0.25)';
+      ctx.fillRect(p.ox - 4, p.oy + 4, 8, 3);
+      rect(ctx, px - 2, py + 1, 2, 4, '#36495c');
+      rect(ctx, px + 1, py + 1, 2, 4, '#36495c');
+      outlineRect(ctx, px - 3, py - 5, 7, 7, p.shirt, '#2b1810');
+      outlineRect(ctx, px - 2, py - 10, 5, 5, '#f4c7a1', '#2b1810');
+      rect(ctx, px - 3, py - 11, 7, 2, p.hat);
+      // Raised animated picket sign held high!
+      const wave = Math.round(Math.sin(t * 6.5 + p.ph) * 2);
+      rect(ctx, px - 6, py - 14, 2, 12, '#6b3e22');
+      outlineRect(ctx, px - 14 + wave, py - 21, 18, 8, p.bg, '#2b1810');
+      rect(ctx, px - 12 + wave, py - 19, 14, 2, '#c82333');
+      rect(ctx, px - 11 + wave, py - 16, 11, 1, '#2b1810');
+    });
+
+    ctx.restore();
+  }
+
+  // CONTROVERSY #3: MOAB UMTRA 16M-TON URANIUM TAILINGS PILE (Real US-191 & UT-279 North Gateway!)
+  function drawUmtraPileScene(ctx, x, y, t, lightsOn) {
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    ctx.save();
+    ctx.translate(rx, ry);
+
+    // Subtle tongue-in-cheek Simpsons-style neon-green radioactive shimmer (brighter at Dusk/Night!)
+    const pulse = 0.55 + 0.45 * Math.sin(t * 3.4);
+    const glowAlpha = lightsOn ? 0.42 * pulse : 0.18 * pulse;
+    const grad = ctx.createRadialGradient(-4, -2, 6, -4, -2, 46);
+    grad.addColorStop(0, `rgba(116, 255, 64, ${glowAlpha.toFixed(2)})`);
+    grad.addColorStop(1, 'rgba(80, 220, 40, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(-4, -2, 46, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Floating cartoon neon-green shimmer particles rising gently off the 16M-ton pile
+    for (let i = 0; i < 5; i++) {
+      const u = ((t * 0.55 + i * 0.2) % 1 + 1) % 1;
+      const gx = -32 + i * 14 + Math.round(Math.sin(t * 3 + i) * 3);
+      const gy = -8 - Math.round(u * 14);
+      ctx.globalAlpha = Math.sin(u * Math.PI) * (lightsOn ? 0.95 : 0.65);
+      rect(ctx, gx, gy, 3, 3, '#7cff4f');
+    }
+    ctx.globalAlpha = 1;
+
+    // Animated yellow DOE excavator perched on the east edge scooping tailings into rail hopper cars!
+    const dig = Math.sin(t * 3.2);
+    outlineRect(ctx, 18, -10, 12, 7, '#f4be37', '#2b1810');
+    rect(ctx, 20, -8, 4, 3, '#8ad2eb');
+    rect(ctx, 17, -3, 14, 3, '#242936');
+    ctx.strokeStyle = '#d99a1c';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(22, -7);
+    ctx.lineTo(14, -14 + Math.round(dig * 3));
+    ctx.lineTo(10, 8 + Math.round(dig * 4));
+    ctx.stroke();
+
+    // 2 Miniature Black DOE Uranium Rail Hopper Cars sitting on the south spur!
+    [-22, 6].forEach((cx) => {
+      outlineRect(ctx, cx, 11, 22, 10, '#2a2e38', '#14141c');
+      rect(ctx, cx + 2, 13, 18, 4, '#596373'); // sealed containment lid
+      rect(ctx, cx + 8, 14, 6, 3, '#ffd166'); // yellow radioactive placard!
+      rect(ctx, cx + 3, 21, 4, 2, '#14141c');
+      rect(ctx, cx + 15, 21, 4, 2, '#14141c');
+    });
+
+    // Bold High-Visibility Hazard Billboard!
+    drawSatirePlaque(ctx, -4, -19, 'UMTRA URANIUM PILE', '16M TONS · SINCE 2009', '#f4be37', '#1c1a17', '#1f5e24', true);
+
+    ctx.restore();
+  }
+
+  // CONTROVERSY #4: LIONSBACK RESORT vs. ICONIC 4x4 TRAIL (Right on Existing Lion's Back Fin off Sand Flats Rd!)
+  function drawLionsbackControversy(ctx, x, y, t) {
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    ctx.save();
+    ctx.translate(rx, ry);
+
+    // Red-and-white striped "PRIVATE RESORT — NO 4x4" barricade fence across the front of Lion's Back fin!
+    for (let fx = -34; fx <= 26; fx += 12) {
+      outlineRect(ctx, fx, 10, 11, 5, '#ffffff', '#2b1810');
+      rect(ctx, fx + 2, 11, 3, 3, '#d93848');
+      rect(ctx, fx + 7, 11, 3, 3, '#d93848');
+      rect(ctx, fx + 1, 15, 2, 4, '#59331c');
+      rect(ctx, fx + 8, 15, 2, 4, '#59331c');
+    }
+
+    // Towering stack of white "LAWSUIT" legal file boxes + fluttering court briefs!
+    for (let k = 0; k < 3; k++) {
+      outlineRect(ctx, 20, 4 - k * 6, 14, 6, '#fffdf7', '#2b1810');
+      rect(ctx, 22, 6 - k * 6, 10, 2, '#c82333');
+    }
+    const briefU = ((t * 0.9) % 1 + 1) % 1;
+    ctx.globalAlpha = 1 - briefU;
+    rect(ctx, 26 + Math.round(briefU * 10), -14 - Math.round(briefU * 8), 4, 3, '#ffffff');
+    ctx.globalAlpha = 1;
+
+    // Waving Navy & Gold "SITLA $$" Real-Estate Flag on left edge of fin!
+    rect(ctx, -36, -18, 2, 32, '#cfd8e3');
+    const fw = Math.round(Math.sin(t * 5.4) * 1.5);
+    outlineRect(ctx, -34, -18 + fw, 18, 9, '#1d3557', '#2b1810');
+    ctx.fillStyle = '#ffd166';
+    ctx.font = 'bold 5px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('SITLA', -25, -12 + fw);
+
+    // Sad off-roader standing outside the barricade peering up at closed Lion's Back!
+    const ox = -14;
+    const oy = 25;
+    ctx.fillStyle = 'rgba(35, 16, 8, 0.25)';
+    ctx.fillRect(ox - 4, oy + 4, 8, 3);
+    rect(ctx, ox - 2, oy + 1, 2, 4, '#36495c');
+    rect(ctx, ox + 1, oy + 1, 2, 4, '#36495c');
+    outlineRect(ctx, ox - 3, oy - 5, 7, 7, '#df643a', '#2b1810');
+    outlineRect(ctx, ox - 2, oy - 10, 5, 5, '#f4c7a1', '#2b1810');
+    rect(ctx, ox - 3, oy - 11, 7, 2, '#2b4f81'); // ballcap
+
+    // Bold high-visibility signboard crowning Lion's Back!
+    drawSatirePlaque(ctx, 0, -24, 'LIONSBACK RESORT', 'NO 4x4 · 10+ YR LAWSUIT', '#b82c3d', '#ffffff', '#2b1810', true);
+
+    ctx.restore();
+  }
+
+  // CONTROVERSY #5: SITLA SPANISH VALLEY MEGADEVELOPMENT & GIANT AQUIFER STRAW!
+  function drawSitlaAquiferScene(ctx, x, y, t) {
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    ctx.save();
+    ctx.translate(rx, ry);
+
+    // Shrinking oval blue Spanish Valley Aquifer puddle!
+    const shrink = Math.sin(t * 2.4) * 1.5;
+    ctx.fillStyle = '#8c6239';
+    ctx.beginPath();
+    ctx.ellipse(16, 12, 18, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#2d82b5';
+    ctx.beginPath();
+    ctx.ellipse(16, 12, 14 - shrink, 6.5 - shrink * 0.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#73d2f3';
+    ctx.beginPath();
+    ctx.ellipse(14, 11, 8 - shrink * 0.6, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // "AQUIFER" micro-tag under puddle
+    outlineRect(ctx, -2, 20, 36, 8, '#e3f5ff', '#1b4965');
+    ctx.fillStyle = '#1b4965';
+    ctx.font = 'bold 5.5px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('AQUIFER', 16, 26);
+
+    // Comically Giant Red-and-White Striped Drinking Straw jammed straight into the Aquifer!
+    outlineRect(ctx, 13, -24, 6, 36, '#ffffff', '#2b1810');
+    for (let sy = -22; sy < 10; sy += 6) rect(ctx, 14, sy, 4, 3, '#e63946');
+    // Bent top straw elbow pointing toward the SITLA condo billboard
+    outlineRect(ctx, -4, -28, 22, 6, '#ffffff', '#2b1810');
+    rect(ctx, -1, -27, 4, 4, '#e63946');
+    rect(ctx, 7, -27, 4, 4, '#e63946');
+
+    // Animated cyan water droplets being slurped UP the straw!
+    for (let i = 0; i < 3; i++) {
+      const u = ((t * 1.3 + i * 0.33) % 1 + 1) % 1;
+      const by = Math.round(10 - u * 32);
+      rect(ctx, 15, by, 2, 3, '#73e2ff');
+    }
+
+    // Mini "FOR SALE" stakes dotting the desert parcel
+    [-26, -14].forEach((sx) => {
+      rect(ctx, sx, 6, 2, 9, '#59331c');
+      outlineRect(ctx, sx - 4, 2, 10, 6, '#ffd166', '#2b1810');
+      rect(ctx, sx - 2, 4, 6, 2, '#c82333');
+    });
+
+    // Bold SITLA Auction Billboard!
+    drawSatirePlaque(ctx, -8, -32, 'SITLA LAND AUCTION', '5,000 CONDOS · WATER?', '#1d3557', '#ffd166', '#a82323', true);
+
+    ctx.restore();
+  }
+
+  // CONTROVERSY #6A: LOUD NEON LIFTED UTV SIDE-BY-SIDE ("BRAAAP! 110dB")
+  function drawLoudUtvSprite(ctx, x, y, color, vertical, dir, t) {
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    ctx.save();
+    ctx.translate(rx, ry);
+
+    // Subtle vibration rattle from loud exhaust!
+    const rattle = Math.round(Math.sin(t * 36) * 0.8);
+    ctx.save();
+    ctx.translate(rattle, 0);
+    if (vertical) ctx.rotate(dir > 0 ? Math.PI / 2 : -Math.PI / 2);
+    else if (dir < 0) ctx.scale(-1, 1);
+
+    // Ground shadow + oversized black knobby UTV tires
+    ctx.fillStyle = 'rgba(35, 16, 8, 0.30)';
+    ctx.fillRect(-10, -6, 20, 14);
+    rect(ctx, -9, -8, 5, 3, '#1a1820');
+    rect(ctx, 4, -8, 5, 3, '#1a1820');
+    rect(ctx, -9, 5, 5, 3, '#1a1820');
+    rect(ctx, 4, 5, 5, 3, '#1a1820');
+    // Aggressive neon side-by-side roll-cage buggy body
+    outlineRect(ctx, -9, -6, 18, 12, color, '#2b1810');
+    rect(ctx, -5, -4, 9, 8, '#1e1f26'); // open black roll cage
+    rect(ctx, -3, -3, 5, 6, '#485263');
+    rect(ctx, 6, -5, 3, 3, '#fff7a8');
+    rect(ctx, 6, 2, 3, 3, '#fff7a8');
+    ctx.restore();
+
+    // Animated Pulsing Crimson Decibel Sound-Wave Arcs + "110dB!" Comic Pop!
+    const wave = ((t * 3.8) % 1 + 1) % 1;
+    ctx.strokeStyle = `rgba(235, 42, 42, ${(1 - wave * 0.75).toFixed(2)})`;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(0, 0, 10 + wave * 12, -0.8, 0.8);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 10 + wave * 12, Math.PI - 0.8, Math.PI + 0.8);
+    ctx.stroke();
+
+    // Crisp floating "110dB!" comic tag bobbing above the UTV!
+    const popY = -16 - Math.round(Math.sin(t * 10) * 1.5);
+    outlineRect(ctx, -16, popY - 7, 32, 8, '#fff49c', '#b82222');
+    ctx.fillStyle = '#c81d25';
+    ctx.font = 'bold 5.5px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('110dB!', 0, popY - 1);
+
+    ctx.restore();
+  }
+
+  // CONTROVERSY #6B: MOAB HOMEOWNER COVERING EARS BY A "UTV NOISE! / QUIET ZONE?" YARD SIGN!
+  function drawNoiseResident(ctx, x, y, t) {
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    ctx.save();
+    ctx.translate(rx, ry);
+    const shake = Math.round(Math.sin(t * 24) * 0.9);
+    // Homeowner shaking & clamping both hands over ears!
+    ctx.fillStyle = 'rgba(35, 16, 8, 0.28)';
+    ctx.fillRect(-5, 4, 10, 3);
+    rect(ctx, -3, 1, 2, 4, '#36495c');
+    rect(ctx, 1, 1, 2, 4, '#36495c');
+    outlineRect(ctx, -4 + shake, -5, 8, 7, '#6b8e4e', '#2b1810');
+    outlineRect(ctx, -3 + shake, -10, 6, 5, '#f4c7a1', '#2b1810');
+    rect(ctx, -3 + shake, -11, 6, 2, '#5e3c24');
+    // Both hands raised clamping ears!
+    rect(ctx, -5 + shake, -9, 2, 3, '#f4c7a1');
+    rect(ctx, 3 + shake, -9, 2, 3, '#f4c7a1');
+    // Bold yard sign right beside homeowner!
+    drawSatirePlaque(ctx, 2, -16, 'UTV NOISE!', 'QUIET ZONE?', '#c82333', '#fffdf5', '#2b1810', true);
     ctx.restore();
   }
 
@@ -4980,5 +5409,12 @@ window.MoabMap = window.MoabMap || {};
     drawGoldenConeMonument,
     drawOverworkedStaffSprite,
     drawArchesShuttleBus,
+    drawEchoCanyonScene,
+    drawEchoCanyonProtesters,
+    drawUmtraPileScene,
+    drawLionsbackControversy,
+    drawSitlaAquiferScene,
+    drawLoudUtvSprite,
+    drawNoiseResident,
   };
 })(window.MoabMap);

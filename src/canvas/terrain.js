@@ -1037,8 +1037,7 @@ window.MoabMap = window.MoabMap || {};
       S.rect(ctx, gx, gy, 3, 2, '#fff5d6');
     });
 
-    // Elevation signpost cleanly east of US-191 at the base of the climb!
-    drawWoodenSign(ctx, 948, 405, '↑ STEEP HILL (+250 FT)');
+    // (Steep hill road label removed per user preference)
   }
 
   // ELEVATED EASTERN FOOTHILL BENCH & STEEP E 100 N HILL CLIMB FOR GRAND COUNTY EMS (520 E 100 N!)
@@ -1139,8 +1138,7 @@ window.MoabMap = window.MoabMap || {};
       S.rect(ctx, gx, gy, 3, 2, '#fff5d6');
     });
 
-    // Steep hill grade signpost cleanly framed below the EMS bench embankment
-    drawWoodenSign(ctx, 1818, 1320, '↑ STEEP HILL (E 100 N)');
+    // (Steep hill road label removed per user preference)
   }
 
   // HELL'S REVENGE 4x4 SLICKROCK DOMES, LION'S BACK, SLICKROCK BIKE TRAIL, FINS & THINGS, SAND FLATS CAMPS & GRANDSTAFF CANYON!
@@ -3271,11 +3269,9 @@ window.MoabMap = window.MoabMap || {};
     }
     ctx.restore();
 
-    // PASS 7 (USGS 3DEP DEM Guardrails, Climbing Chevrons & UDOT Steep-Grade / Elevation Shoulder Signs!)
+    // PASS 7 (USGS 3DEP DEM Guardrails, Climbing Chevrons & Landmark Elevation Shoulder Plaques — steep grade signs removed!)
     drawDemRoadGuardrailsAndChevrons(ctx, roadSpecs, ox, oy);
-    drawDemGradeSign(ctx, 1864, 2292, '▲ 8% GRADE', 'grade');       // Sand Flats Rd steep climb!
     drawDemGradeSign(ctx, 2328, 2080, 'ELEV 4,860 FT', 'elev');     // Sand Flats Slickrock plateau!
-    drawDemGradeSign(ctx, 2320, 4496, '▲ 7% GRADE', 'grade');       // La Sal Loop Rd climbing east!
     drawDemGradeSign(ctx, 2530, 4374, 'ELEV 5,850 FT', 'elev');     // La Sal Foothills elevation!
     drawDemGradeSign(ctx, -328, 1045, 'ELEV 4,160 FT', 'elev');     // UT-279 Wall St cliff shelf!
 
@@ -3584,6 +3580,44 @@ window.MoabMap = window.MoabMap || {};
     ctx.lineWidth = 9;
     ctx.stroke();
 
+    // 0b. MOAB LOCAL CONTROVERSY GROUND PADS (Echo Canyon Kane Creek Pad, UMTRA Tailings Mound & Rail Spur, SITLA Spanish Valley Lot!)
+    // Echo Canyon Floodplain Construction Pad (WEST of Kane Creek Blvd, cleanly between Colorado River & Kane Creek Blvd!)
+    S.outlineRect(ctx, -434, 2594, 88, 98, '#b57b4a', '#59341d');
+    S.rect(ctx, -430, 2598, 80, 90, '#c99361');
+    // Graded dirt driveway connecting Echo Canyon pad to Kane Creek Blvd
+    S.rect(ctx, -348, 2652, 26, 16, '#b57b4a');
+    S.rect(ctx, -346, 2655, 22, 10, '#cfa074');
+    // Bright orange construction silt fence border along Echo Canyon site!
+    ctx.strokeStyle = '#ff6a1a';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 3]);
+    ctx.strokeRect(-432, 2596, 84, 94);
+    ctx.setLineDash([]);
+    // Dusty protest roadside gathering patch directly ACROSS Kane Creek Blvd (EAST bank, west of Kane Creek!)
+    S.outlineRect(ctx, -288, 2632, 28, 66, '#d9b584', '#7a5234');
+    S.rect(ctx, -286, 2634, 24, 62, '#e8ca9c');
+
+    // Moab UMTRA 16M-Ton Uranium Tailings Mound Base & Mini DOE Rail Spur (Real US-191 & UT-279 NW Riverfront Triangle!)
+    ctx.fillStyle = 'rgba(42, 18, 54, 0.25)';
+    ctx.fillRect(284, 92, 92, 34);
+    S.outlineRect(ctx, 282, 86, 86, 32, '#998972', '#3b2e26');
+    S.rect(ctx, 286, 89, 78, 18, '#b8a88e');
+    S.rect(ctx, 294, 92, 62, 10, '#cfc2aa'); // flat remediated tailings cap
+    // Short DOE rail spur running along south base of the pile!
+    S.rect(ctx, 276, 121, 102, 5, '#594b42');
+    for (let tx = 278; tx < 376; tx += 6) S.rect(ctx, tx, 120, 2, 7, '#3b2b20');
+    S.rect(ctx, 276, 122, 102, 1, '#cfd8e3');
+    S.rect(ctx, 276, 125, 102, 1, '#cfd8e3');
+
+    // SITLA Spanish Valley Auction Parcel (open flat desert between US-191 South & Spanish Valley Dr, north of Old Airport Rd!)
+    S.outlineRect(ctx, 1484, 3858, 84, 60, '#d4a674', '#7a4b2a');
+    S.rect(ctx, 1488, 3862, 76, 52, '#e6be8c');
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 4]);
+    ctx.strokeRect(1486, 3860, 80, 56);
+    ctx.setLineDash([]);
+
     const westAndLakeTrails = [
       { pts: [{ x: -495, y: 1815 }, { x: -540, y: 1765 }, { x: -575, y: 1720 }], col: '#80d47e' },
       { pts: [{ x: -135, y: 745 }, { x: -195, y: 690 }, { x: -245, y: 650 }], col: '#fff0c7' },
@@ -3882,7 +3916,7 @@ window.MoabMap = window.MoabMap || {};
       [1585, 4156], [1625, 4145], [1705, 4146], [1772, 4195], [1772, 4290], [1585, 4315], [1695, 4322],
       // West Moab riverfront cottonwoods at Jaycee Park, Potash Rd & Kane Creek!
       [-95, 720], [-145, 795], [-235, 1185], [-345, 1525], [-435, 1865],
-      [-315, 2415], [-395, 2685], [-475, 2945], [-515, 3185],
+      [-315, 2415], [-468, 2665], [-475, 2945], [-515, 3185],
     ];
     trees.forEach(([x, y]) => S.drawCottonwoodTree(ctx, x, y, 0.9));
 
@@ -4329,11 +4363,9 @@ window.MoabMap = window.MoabMap || {};
     S.outlineRect(ctx, 515, 1392, 12, 7, '#2a8c8f', '#2b1810');
     S.rect(ctx, 517, 1394, 8, 3, '#fff5d6');
 
-    // Automatic USGS 3DEP Cliffside Guardrails, Uphill Climbing Chevrons & Arches Elevation/Grade Signs!
+    // Automatic USGS 3DEP Cliffside Guardrails, Uphill Climbing Chevrons & Arches Elevation Plaques (steep grade signs removed!)
     drawDemRoadGuardrailsAndChevrons(ctx, pavedParkRoads, ox, 0);
-    drawDemGradeSign(ctx, 840, 1434, '▲ 8% GRADE', 'grade');        // Arches Moab Fault Switchbacks!
     drawDemGradeSign(ctx, 1002, 1280, 'ELEV 4,580 FT', 'elev');     // Park Ave Rim Top!
-    drawDemGradeSign(ctx, -618, 594, '▲ 7% GRADE', 'grade');        // UT-313 Canyon Rim Climb!
     drawDemGradeSign(ctx, 875, 224, 'ELEV 5,188 FT', 'elev');       // Devils Garden High Plateau!
 
     // Re-stamp Colorado River Bridge abutments & UT-279 junction patch cleanly on top of the seam so US-191 flows without any rounded-cap overlap!
