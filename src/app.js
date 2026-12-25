@@ -355,11 +355,79 @@ window.MoabMap = window.MoabMap || {};
     const engine = new ns.MoabMapEngine(canvas, {
       onHover: (spot, sx, sy) => hud.updateHoverTooltip(spot, sx, sy),
       onHoverBird: (cluster, sx, sy) => hud.updateBirdHoverTooltip(cluster, sx, sy),
+      onGeologyHover: (unit) => renderGeologyReadout(unit),
       onSelectSpot: (spot) => openSpotCard(spot, false),
       onSelectBird: (bird) => openBirdCard(bird, null, false),
       onSelectBirdCluster: (cluster) => openBirdClusterCard(cluster),
       onZoomChange: (z) => hud.updateZoom(z),
     });
+
+    // Real UGRC Open SGID / Utah Geological Survey Moab Geology Strata Explorer
+    let geologyEnabled = false;
+    let lastGeoCode = null;
+    const geoToggleBtn = document.getElementById('geology-toggle-btn');
+    const geoPanel = document.getElementById('geology-legend-panel');
+    const geoCloseBtn = document.getElementById('geology-close-btn');
+    const geoReadout = document.getElementById('geology-live-readout');
+    const geoSwatchList = document.getElementById('geology-swatch-list');
+
+    function renderGeologyReadout(unit, force) {
+      if (!geoReadout) return;
+      const nextCode = unit ? unit.code : null;
+      if (!force && nextCode === lastGeoCode) return;
+      lastGeoCode = nextCode;
+      if (!unit) {
+        geoReadout.innerHTML = '<span class="geo-live-hint">Move cursor over any cliff, arch, or valley...</span>';
+        if (geoSwatchList) {
+          geoSwatchList.querySelectorAll('.geo-swatch-item').forEach((el) => el.classList.remove('active'));
+        }
+        return;
+      }
+      geoReadout.innerHTML =
+        `<div class="geo-live-head"><span class="geo-swatch-box" style="background:${unit.color}"></span><span>${unit.name} (${unit.code})</span></div>` +
+        `<div class="geo-live-age">${unit.age}</div>` +
+        `<div class="geo-live-desc">${unit.desc}</div>`;
+      if (geoSwatchList) {
+        geoSwatchList.querySelectorAll('.geo-swatch-item').forEach((el) => {
+          el.classList.toggle('active', el.dataset.code === unit.code);
+        });
+      }
+    }
+
+    if (geoSwatchList && ns.UGRC_GEOLOGY && Array.isArray(ns.UGRC_GEOLOGY.units)) {
+      geoSwatchList.innerHTML = '';
+      ns.UGRC_GEOLOGY.units.forEach((u) => {
+        const item = document.createElement('div');
+        item.className = 'geo-swatch-item';
+        item.dataset.code = u.code;
+        item.innerHTML =
+          `<span class="geo-swatch-box" style="background:${u.color}"></span>` +
+          `<span class="geo-swatch-code">${u.code}</span>` +
+          `<span class="geo-swatch-name">${u.name}</span>`;
+        item.addEventListener('mouseenter', () => renderGeologyReadout(u, true));
+        item.addEventListener('click', () => renderGeologyReadout(u, true));
+        geoSwatchList.appendChild(item);
+      });
+    }
+
+    function setGeologyMode(next) {
+      geologyEnabled = Boolean(next);
+      engine.setShowGeology(geologyEnabled);
+      if (geoToggleBtn) {
+        geoToggleBtn.classList.toggle('active', geologyEnabled);
+        geoToggleBtn.setAttribute('aria-pressed', String(geologyEnabled));
+      }
+      if (geoPanel) geoPanel.classList.toggle('hidden', !geologyEnabled);
+      if (!geologyEnabled) renderGeologyReadout(null, true);
+      if (ns.sfx) ns.sfx.playClick();
+    }
+
+    if (geoToggleBtn) {
+      geoToggleBtn.addEventListener('click', () => setGeologyMode(!geologyEnabled));
+    }
+    if (geoCloseBtn) {
+      geoCloseBtn.addEventListener('click', () => setGeologyMode(false));
+    }
 
     function applyBirdFilters() {
       const q = (filterState.query || '').toLowerCase();

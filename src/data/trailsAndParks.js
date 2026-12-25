@@ -764,5 +764,35 @@ window.MoabMap = window.MoabMap || {};
         },
       ],
     },
+    {
+      id: 'take-out-beach-ramp',
+      name: 'Take Out Beach & River Boat Ramp',
+      type: 'trail',
+      category: 'Trails & Parks',
+      district: 'UT-128 Upper Colorado Scenic Byway',
+      address: 'Milepost 3.5, UT-128 River Rd (UGRC DNR Boat Ramp), Moab, UT 84532',
+      hours: 'Open Daily · Dawn to Dusk',
+      priceTier: 'Free',
+      tagline: 'Moab’s beloved Colorado River whitewater raft takeout, sandy beach & UGRC DNR boat launch',
+      summary:
+        'Listed in Utah’s official UGRC Boat Ramps database along the Upper Colorado River Scenic Byway (UT-128), Take Out Beach is the classic finish line for Moab’s famous "Moab Daily" rafting & paddleboarding stretch (Fisher Towers → Take Out Beach). Watch bright rafts pull ashore onto warm golden sand beneath towering crimson Wingate cliffs, or launch a kayak down toward Lions Park!',
+      highlights: ['Official Utah DNR Boat Ramp (UGRC Verified)', 'Finish Line of the "Moab Daily" Raft Run', 'Sandy River Beach & Shaded Pullout', 'Connected to Paved Colorado River Parkway'],
+      quickFacts: ['🛶 Official River Boat Ramp', '🏖 Sandy Swimming Beach', '🅿 Free DNR Access', '🛣 UT-128 Scenic Byway'],
+      localTip: 'Pack a cold drink from town and relax on the warm sand around 3–4 PM to watch afternoon rafting trips come off the Moab Daily—or launch a paddleboard here for a calm 4-mile float down to Lions Park!',
+      x: 1418,
+      y: 102,
+      sprite: { kind: 'boat_ramp', wall: '#d6a468', roof: '#2b95b3', accent: '#ffd166', trim: '#2d172b', icon: 'water' },
+      menuTitle: 'RIVER ACCESS & FLOAT RUNS',
+      menuNote: 'Managed by Utah Division of Forestry, Fire & State Lands; PFDs required for all river craft.',
+      menu: [
+        {
+          title: 'Popular Colorado River Runs',
+          items: [
+            { name: 'The "Moab Daily" (Fisher Towers → Take Out Beach · 13 mi)', description: 'Fun Class I–II rapids through red-rock monoliths ending right on this golden beach.', price: 'Half / Full Day', tags: ['Popular'] },
+            { name: 'Calm Sunset Float (Take Out Beach → Lions Park · 4 mi)', description: 'Gentle flatwater paddleboard & canoe float gliding beneath the UT-128 cliffs back to town.', price: '1.5–2 hrs', tags: ['Popular'] },
+          ],
+        },
+      ],
+    },
   ];
 })(window.MoabMap);

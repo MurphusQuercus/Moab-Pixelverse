@@ -58,6 +58,18 @@ window.MoabMap = window.MoabMap || {};
       this.dynamicFlockBirds = [];
       this.lastBirdClusterBucket = -1;
       this.hoveredBirdCluster = null;
+
+      // Real UGRC Open SGID / Utah Geological Survey Moab Geology Strata Layer (toggleable!)
+      this.showGeology = false;
+      this.geologyImg = null;
+      this.geologyReady = false;
+      this._lastGeoCode = null;
+      const gImg = new Image();
+      gImg.onload = () => {
+        this.geologyImg = gImg;
+        this.geologyReady = true;
+      };
+      gImg.src = 'src/data/ugrc_geology_overlay.png?v=68';
       this.selectedBirdId = null;
 
       // Ambient animated particles (fluffy 16-bit clouds, chimney smoke, stars, desert birds, butterflies & cruising Moab Jeeps!)
@@ -399,6 +411,14 @@ window.MoabMap = window.MoabMap || {};
       this.timeOfDay = time;
     }
 
+    setShowGeology(enabled) {
+      this.showGeology = Boolean(enabled);
+      if (!this.showGeology && this.callbacks.onGeologyHover) {
+        this._lastGeoCode = null;
+        this.callbacks.onGeologyHover(null, 0, 0);
+      }
+    }
+
     setSelectedSpot(id) {
       this.selectedSpotId = id;
     }
@@ -734,6 +754,16 @@ window.MoabMap = window.MoabMap || {};
             this.callbacks.onHover(null, 0, 0);
           }
         }
+        // Live UGRC Utah Geological Survey rock-formation hover lookup when Geology Mode is active!
+        if (this.callbacks.onGeologyHover) {
+          if (this.showGeology && !hit && ns.UGRC_GEOLOGY) {
+            const wp = this.screenToWorld(sx, sy);
+            const unit = ns.UGRC_GEOLOGY.lookup(wp.x, wp.y);
+            this.callbacks.onGeologyHover(unit, sx, sy);
+          } else if (this.showGeology && hit) {
+            this.callbacks.onGeologyHover(null, 0, 0);
+          }
+        }
       });
 
       const handlePointerEnd = (e, cancelled) => {
@@ -950,6 +980,15 @@ window.MoabMap = window.MoabMap || {};
         }
       }
 
+      // 1b. Optional Real UGRC Open SGID Moab Geologic Formations Overlay (Utah Geological Survey!)
+      if (this.showGeology && this.geologyReady && this.geologyImg) {
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.globalAlpha = 0.88;
+        ctx.drawImage(this.geologyImg, 0, 0, ns.WORLD.width, ns.WORLD.height);
+        ctx.restore();
+      }
+
       // 2. Animated Water Sparkles (Colorado River & Mill Creek — strictly clipped inside world bounds!)
       ctx.save();
       ctx.beginPath();
@@ -978,7 +1017,7 @@ window.MoabMap = window.MoabMap || {};
         const pos = ns.Terrain.sampleSpline(jeep.path, Math.max(0.01, Math.min(0.99, u)));
         const isVert = Math.abs(pos.ty) >= Math.abs(pos.tx);
         const dir = isVert ? (pos.ty >= 0 ? 1 : -1) : (pos.tx >= 0 ? 1 : -1);
-        S.drawPixelVehicle(ctx, pos.x, pos.y, jeep.color, isVert, dir);
+        S.drawMoabJeep4x4(ctx, pos.x, pos.y, jeep.color, isVert, dir);
       }
 
       // 2b2. Living 16-Bit Moab Townsfolk, Park Visitors, Ballplayers & Mountain Bikers!
@@ -1350,25 +1389,11 @@ window.MoabMap = window.MoabMap || {};
       const p = ns.Terrain.sampleSpline(pts, u);
       // Tuck cleanly underneath the US-191 Colorado River bridge deck!
       if (Math.abs(p.x - (485 + this.ox)) < 38 && Math.abs(p.y - (175 + this.oy)) < 44) return;
-      const bob = Math.sin(t * 4.5 + u * 20) * 1.5;
       const angle = Math.atan2(p.ty, p.tx);
       ctx.save();
-      ctx.translate(Math.round(p.x + p.nx * bob), Math.round(p.y + p.ny * bob));
+      ctx.translate(Math.round(p.x), Math.round(p.y));
       ctx.rotate(angle);
-      // Wake foam trail behind raft
-      ctx.fillStyle = 'rgba(230, 250, 255, 0.72)';
-      ctx.fillRect(-16, -3, 5, 2);
-      ctx.fillRect(-16, 1, 5, 2);
-      ctx.fillRect(-20, -1, 4, 2);
-      // 16-bit Moab river raft!
-      S.outlineRect(ctx, -9, -5, 18, 10, color, P.outline);
-      S.rect(ctx, -5, -3, 10, 6, '#3b2416');
-      // Tiny paddlers + oars
-      S.rect(ctx, -3, -2, 3, 4, '#ffe599');
-      S.rect(ctx, 2, -2, 3, 4, '#fff4d6');
-      const stroke = Math.sin(t * 6 + u * 10) * 2;
-      S.rect(ctx, -1 + stroke, -8, 2, 4, '#f2e0c4');
-      S.rect(ctx, -1 - stroke, 4, 2, 4, '#f2e0c4');
+      S.drawRiverRaft(ctx, 0, 0, color, t, u * 20);
       ctx.restore();
     }
 
@@ -1399,10 +1424,12 @@ window.MoabMap = window.MoabMap || {};
       });
 
       if (rPts.length > 1) {
-        const raft1U = (t * 0.0085 + 0.14) % 0.88 + 0.04;
-        const raft2U = (t * 0.0075 + 0.58) % 0.88 + 0.04;
-        this._drawRiverRaft(ctx, rPts, raft1U, '#e63946', t);
-        this._drawRiverRaft(ctx, rPts, raft2U, '#f4a236', t);
+        const raft1U = (t * 0.0085 + 0.10) % 0.88 + 0.04;
+        const raft2U = (t * 0.0075 + 0.44) % 0.88 + 0.04;
+        const raft3U = (t * 0.0080 + 0.76) % 0.88 + 0.04;
+        this._drawRiverRaft(ctx, rPts, raft1U, '#ffd166', t);
+        this._drawRiverRaft(ctx, rPts, raft2U, '#e63946', t);
+        this._drawRiverRaft(ctx, rPts, raft3U, '#38b6ff', t);
       }
 
       // 2. Mill Creek lively mountain-stream current

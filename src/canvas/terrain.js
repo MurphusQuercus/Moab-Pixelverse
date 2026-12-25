@@ -89,6 +89,7 @@ window.MoabMap = window.MoabMap || {};
       drawSunsetGrillBluff(ctx);
       drawEmsHillBench(ctx);
       drawHellsRevengeAndSandFlats(ctx);
+      drawUgrcPathwaysAndRamps(ctx);
       drawFoodTruckParkPlaza(ctx);
       drawValleyScenery(ctx, moabW, moabH, OX);
       ctx.restore();
@@ -1289,6 +1290,72 @@ window.MoabMap = window.MoabMap || {};
     [[2045, 1665], [2195, 1395], [2395, 1585], [2475, 1955], [2215, 2325], [2485, 2365], [2355, 3425]].forEach(([cx, cy]) => {
       S.drawCactus(ctx, cx, cy);
     });
+  }
+
+  // OFFICIAL UGRC OPEN SGID PAVED MOAB BIKE PATHWAYS (Mill Creek Parkway, Colorado River Parkway, Moab Canyon Pathway),
+  // UGRC BOAT RAMPS (Moab Bridge & Gold Bar) & UDOT UTAH SCENIC BYWAY SHIELDS!
+  function drawUgrcPathwaysAndRamps(ctx) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const pavedBikeways = [
+      // UGRC Mill Creek Parkway (beloved paved greenway hugging Mill Creek through downtown Moab!)
+      [
+        { x: 145, y: 1870 }, { x: 375, y: 1900 }, { x: 645, y: 1948 }, { x: 960, y: 1988 },
+        { x: 1145, y: 2088 }, { x: 1285, y: 2184 }, { x: 1488, y: 2314 }, { x: 1675, y: 2404 },
+      ],
+      // UGRC Colorado River Parkway (car-free paved river path hugging the north riverbank of UT-128!)
+      [
+        { x: 648, y: 184 }, { x: 855, y: 162 }, { x: 1260, y: 132 }, { x: 1650, y: 104 }, { x: 2114, y: 92 },
+      ],
+      // UGRC Moab Canyon Pathway (paved bike path from Lions Park north across pedestrian river bridge toward Arches NP!)
+      [
+        { x: 566, y: 170 }, { x: 516, y: 164 }, { x: 484, y: 106 }, { x: 454, y: 12 },
+      ],
+    ];
+
+    pavedBikeways.forEach((pts) => {
+      traceRoadPath(ctx, pts, true);
+      ctx.strokeStyle = '#2d6e4e'; // lush emerald parkway curb
+      ctx.lineWidth = 7.5;
+      ctx.stroke();
+      traceRoadPath(ctx, pts, true);
+      ctx.strokeStyle = '#efe0c0'; // smooth Moab concrete bike path
+      ctx.lineWidth = 4.5;
+      ctx.stroke();
+      traceRoadPath(ctx, pts, true);
+      ctx.strokeStyle = '#52b788'; // green bike-lane center dashes
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([5, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    // UGRC BoatRamps: Moab Bridge Boat Ramp (beside Lions Park!) & Gold Bar Boat Ramp (Potash Rd!)
+    [[542, 160], [-368, 2248]].forEach(([rx, ry]) => {
+      S.outlineRect(ctx, rx - 10, ry - 6, 20, 12, '#bfb8ac', '#473e37');
+      S.rect(ctx, rx - 8, ry - 4, 16, 2, '#ede6da');
+      S.rect(ctx, rx - 8, ry + 1, 16, 2, '#857d72');
+      // Tiny moored yellow kayak waiting at the boat launch!
+      S.outlineRect(ctx, rx - 4, ry - 10, 9, 4, '#ffd166', P.outline);
+    });
+
+    // Official UDOT / UGRC Utah Scenic Byway Mini Highway Shields (cleanly beside UT-128, UT-279 & US-191!)
+    const drawBywayShield = (bx, by, label, col) => {
+      S.outlineRect(ctx, bx - 21, by - 9, 42, 18, '#fffaf0', '#2b162d');
+      S.rect(ctx, bx - 19, by - 7, 38, 5, col);
+      ctx.font = 'bold 7px "Silkscreen", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#2b162d';
+      ctx.fillText(label, bx, by + 3);
+    };
+    drawBywayShield(1058, 198, 'UT-128', '#2a9d8f');
+    drawBywayShield(-248, 1225, 'UT-279', '#d96b43');
+    drawBywayShield(1018, 2815, 'US-191', '#3b6ea5');
+
+    ctx.restore();
   }
 
   function drawRedRockCliffs(ctx, W, H) {

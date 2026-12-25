@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/stardew.css?v=67" />
+  <link rel="stylesheet" href="styles/stardew.css?v=68" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -88,9 +88,23 @@
           <button class="time-btn" data-time="sunset" title="Moab Sunset">&#127749;</button>
           <button class="time-btn" data-time="night" title="Starry Night">&#9790;</button>
           <span class="time-divider" aria-hidden="true"></span>
+          <button id="geology-toggle-btn" class="time-btn geo-toggle-btn" aria-pressed="false" title="Toggle Real UGRC Utah Geological Survey Rock Strata Map">&#129704;</button>
           <button id="sound-toggle-btn" class="time-btn sound-btn active" title="Toggle sound effects" aria-label="Toggle sound effects">&#128266;</button>
         </div>
       </header>
+
+      <!-- Real UGRC Open SGID / Utah Geological Survey Moab Rock Strata Legend (visible only when Geology Mode is ON!) -->
+      <aside id="geology-legend-panel" class="wood-panel geology-legend-panel hidden" aria-label="UGRC Moab Geology Legend">
+        <div class="popover-head">
+          <span class="popover-title">&#129704; UGRC MOAB GEOLOGY</span>
+          <button id="geology-close-btn" class="popover-close-btn" type="button" aria-label="Close geology overlay">&times;</button>
+        </div>
+        <p class="geo-source-note">Utah Geological Survey &middot; Hover map to inspect formations</p>
+        <div id="geology-live-readout" class="geo-live-readout">
+          <span class="geo-live-hint">Move cursor over any cliff, arch, or valley...</span>
+        </div>
+        <div id="geology-swatch-list" class="geo-swatch-list"></div>
+      </aside>
 
       <!-- Click-to-Open Cuisine & Area Filter Popover (0px vertical clutter when closed!) -->
       <div id="cuisine-popover" class="wood-panel hud-popover cuisine-popover hidden" role="dialog" aria-label="Filter by cuisine">
@@ -303,18 +317,19 @@
   <script defer src="src/data/restaurants.js?v=36"></script>
   <script defer src="src/data/moreRestaurants.js?v=63"></script>
   <script defer src="src/data/civicBuildings.js?v=61"></script>
-  <script defer src="src/data/trailsAndParks.js?v=67"></script>
+  <script defer src="src/data/trailsAndParks.js?v=69"></script>
   <script defer src="src/data/archesPark.js?v=63"></script>
   <script defer src="src/data/visitorEssentials.js?v=36"></script>
   <script defer src="src/data/foodTrucks.js?v=63"></script>
   <script defer src="src/data/inatPlants.js?v=66"></script>
+  <script defer src="src/data/ugrcGeology.js?v=68"></script>
   <script defer src="src/canvas/palette.js?v=53"></script>
-  <script defer src="src/canvas/sprites.js?v=57"></script>
-  <script defer src="src/canvas/terrain.js?v=66"></script>
-  <script defer src="src/canvas/mapEngine.js?v=66"></script>
+  <script defer src="src/canvas/sprites.js?v=68"></script>
+  <script defer src="src/canvas/terrain.js?v=69"></script>
+  <script defer src="src/canvas/mapEngine.js?v=68"></script>
   <script defer src="src/ui/spotModal.js?v=36"></script>
   <script defer src="src/ui/visitorGuide.js?v=36"></script>
   <script defer src="src/ui/hud.js?v=41"></script>
-  <script defer src="src/app.js?v=66"></script>
+  <script defer src="src/app.js?v=68"></script>
 </body>
 </html>

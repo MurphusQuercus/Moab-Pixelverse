@@ -1938,16 +1938,127 @@ window.MoabMap = window.MoabMap || {};
       rect(ctx, -4, 8, 8, 4, '#5c311b');
       rect(ctx, -2, 3, 4, 6, '#f28b30');
       rect(ctx, -1, 5, 2, 3, '#ffe57a');
+    } else if (id === 'hells-revenge-trail') {
+      // HELL'S REVENGE 4x4 TRAIL — Sculpted curved Navajo sandstone fin + painted golden trail dashes + lifted crimson Moab Jeep Wrangler!
+      ctx.fillStyle = 'rgba(42, 18, 54, 0.30)';
+      ctx.fillRect(-34, 11, 70, 8);
+      strokeOutlinePoly(ctx, [[-36, 14], [-24, -14], [2, -26], [28, -10], [34, 14]], '#c9522e', P.outline);
+      fillPoly(ctx, [[-26, -11], [2, -23], [22, -10], [8, 4], [-22, 6]], '#f29e68');
+      fillPoly(ctx, [[-22, -10], [2, -22], [14, -14], [-10, -4]], '#ffdba0');
+      fillPoly(ctx, [[12, -10], [28, -10], [32, 12], [8, 12]], '#7d2838');
+      // Painted Moab golden-amber 4x4 slickrock dashes scaling the fin!
+      for (let i = 0; i < 4; i++) {
+        rect(ctx, -24 + i * 11, 6 - i * 5, 6, 2, '#ffd166');
+      }
+      // Lifted 16-bit crimson Moab 4x4 Jeep Wrangler crawling right up the slickrock crest!
+      outlineRect(ctx, -14, -14, 24, 11, '#d93848', P.outline);
+      rect(ctx, -12, -12, 20, 3, '#ff737d');
+      rect(ctx, -10, -20, 14, 7, '#2d1c30'); // black roll cage!
+      rect(ctx, -8, -18, 10, 5, '#8ad2eb');  // windshield glint
+      rect(ctx, 10, -13, 3, 7, '#241e26');   // rear spare tire!
+      rect(ctx, -14, -11, 2, 3, '#fff5a8');  // glowing KC headlights!
+      outlineRect(ctx, -13, -5, 8, 8, '#241e26', P.outline);
+      rect(ctx, -11, -3, 4, 4, '#8c949e');
+      outlineRect(ctx, 3, -5, 8, 8, '#241e26', P.outline);
+      rect(ctx, 5, -3, 4, 4, '#8c949e');
+    } else if (id === 'hells-gate-hot-tub') {
+      // HELL'S GATE & DEVIL'S HOT TUB — Towering crimson V-notch sandstone chute + twin black tire stripes + concave Hot Tub bowl!
+      ctx.fillStyle = 'rgba(42, 18, 54, 0.30)';
+      ctx.fillRect(-38, 11, 78, 8);
+      // Left & Right sheer V-notch fins of Hell's Gate!
+      strokeOutlinePoly(ctx, [[-38, 14], [-34, -30], [-14, -36], [-6, 14]], '#c94c2c', P.outline);
+      rect(ctx, -32, -28, 7, 38, '#f5a874');
+      strokeOutlinePoly(ctx, [[4, 14], [12, -34], [32, -28], [36, 14]], '#a8392c', P.outline);
+      rect(ctx, 13, -28, 6, 36, '#e67d4c');
+      // Steep central V-notch chute + twin dark rubber tire tracks!
+      strokeOutlinePoly(ctx, [[-10, 14], [-5, -18], [7, -18], [10, 14]], '#d97648', P.outline);
+      rect(ctx, -3, -15, 2, 27, '#3a2234');
+      rect(ctx, 2, -15, 2, 27, '#3a2234');
+      // Sculpted Devil's Hot Tub concave slickrock bowl in foreground!
+      ctx.fillStyle = '#ffe0a8';
+      ctx.beginPath();
+      ctx.ellipse(-20, 10, 14, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#542138';
+      ctx.beginPath();
+      ctx.ellipse(-19, 11, 9, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (id === 'abyss-overlook-hells-revenge') {
+      // ABYSS & COLORADO RIVER OVERLOOK — Dramatic sheer sandstone promontory overhanging cool plum canyon abyss!
+      ctx.fillStyle = 'rgba(42, 18, 54, 0.36)';
+      ctx.fillRect(-34, 6, 70, 12);
+      strokeOutlinePoly(ctx, [[-34, 14], [-32, -12], [28, -14], [34, 14]], '#8f3038', P.outline);
+      strokeOutlinePoly(ctx, [[-36, -12], [-24, -22], [24, -22], [32, -12]], '#e88b56', P.outline);
+      fillPoly(ctx, [[-30, -14], [-22, -20], [18, -20], [24, -14]], '#ffe0a8');
+      // Overlook wooden safety rail, stacked cairn & brass binoculars!
+      for (let rx = -22; rx <= 18; rx += 10) rect(ctx, rx, -28, 2, 9, '#5c311b');
+      rect(ctx, -23, -28, 44, 2, '#9c6234');
+      rect(ctx, -2, -33, 3, 12, '#473e37');
+      rect(ctx, -6, -35, 11, 4, '#f0b429');
+      rect(ctx, 20, -24, 6, 3, '#7a301a');
+      rect(ctx, 21, -27, 4, 3, '#d96b38');
+    } else if (id === 'fins-and-things-trail') {
+      // FINS & THINGS 4x4 & SAND FLATS CAMP — Staggered dinosaur-back Navajo fins + teal 4x4 + cozy sandstone camper tent!
+      ctx.fillStyle = 'rgba(42, 18, 54, 0.28)';
+      ctx.fillRect(-36, 11, 74, 8);
+      // Staggered rolling Navajo dinosaur-back fins
+      strokeOutlinePoly(ctx, [[-36, 14], [-24, -22], [-6, -12], [-2, 14]], '#cc5632', P.outline);
+      fillPoly(ctx, [[-26, -18], [-22, -20], [-10, -10], [-14, 8]], '#f7b27a');
+      strokeOutlinePoly(ctx, [[-6, 14], [8, -28], [28, -14], [34, 14]], '#d96638', P.outline);
+      fillPoly(ctx, [[4, -24], [10, -26], [22, -12], [10, 8]], '#ffe0a8');
+      // Cozy red-rock camper tent tucked beneath fin + teal 4x4 crawler!
+      outlineRect(ctx, -32, 2, 16, 11, '#e63946', P.outline);
+      rect(ctx, -26, 6, 5, 7, '#3b1f12');
+      outlineRect(ctx, 2, 0, 20, 9, '#2a9d8f', P.outline);
+      rect(ctx, 5, -5, 11, 5, '#8ad2eb');
+      outlineRect(ctx, 3, 6, 6, 6, '#241e26', P.outline);
+      outlineRect(ctx, 15, 6, 6, 6, '#241e26', P.outline);
+    } else if (s.kind === 'boat_ramp') {
+      // UGRC COLORADO RIVER BOAT RAMP (Take Out Beach / Moab Bridge) — Concrete launch ramp, crystal turquoise water & bright yellow raft!
+      ctx.fillStyle = 'rgba(42, 18, 54, 0.24)';
+      ctx.fillRect(-32, 10, 66, 7);
+      // Sparkling crystal *Sea of Stars* river cove
+      outlineRect(ctx, -32, -2, 64, 16, '#2b95b3', P.outline);
+      rect(ctx, -28, 0, 56, 8, '#53d1d9');
+      rect(ctx, -20, 3, 24, 2, '#f5feff');
+      // Warm sandy beach & beveled concrete boat ramp sloping into water!
+      strokeOutlinePoly(ctx, [[-32, -2], [-24, -18], [26, -18], [32, -2]], '#ebd09e', P.outline);
+      strokeOutlinePoly(ctx, [[-12, 6], [-8, -18], [10, -18], [14, 6]], '#b8b2a8', P.outline);
+      for (let ry = -14; ry <= 2; ry += 5) rect(ctx, -7, ry, 16, 1, '#7a736c');
+      // Vibrant yellow 16-bit Colorado River whitewater raft + crossed blue oars!
+      outlineRect(ctx, -26, -12, 18, 11, '#ffd166', P.outline);
+      rect(ctx, -23, -9, 12, 5, '#3b5875');
+      rect(ctx, -24, -14, 14, 2, '#2d7fb8'); // oar!
+      // Timber river-access signboard
+      outlineRect(ctx, 16, -24, 14, 10, '#8f542e', P.outline);
+      rect(ctx, 18, -22, 10, 6, '#f6e6c2');
+      rect(ctx, 22, -14, 3, 8, '#4d2b16');
     } else if (s.kind === 'waterfall') {
-      strokeOutlinePoly(ctx, [[22, -22], [29, -27], [29, 2], [22, 7]], '#852f1a', P.outline);
-      outlineRect(ctx, -24, -22, 46, 26, '#c85a32', P.outline);
-      rect(ctx, -21, -20, 40, 4, '#f09c69');
-      rect(ctx, -22, -10, 42, 3, '#96341a');
-      rect(ctx, -8, -18, 16, 22, '#4cb5c9');
-      rect(ctx, -4, -18, 8, 20, '#d4f7ff');
-      outlineRect(ctx, -26, 2, 52, 12, '#318ea6', P.outline);
-      rect(ctx, -20, 4, 40, 6, '#59bdd1');
-      rect(ctx, -12, 5, 24, 2, '#e6fbff');
+      // SCULPTED 3-TIER *SEA OF STARS* DESERT WATERFALL AMPHITHEATER (Mill Creek Falls & Moonflower Canyon!)
+      ctx.fillStyle = 'rgba(42, 18, 54, 0.28)';
+      ctx.fillRect(-32, 10, 66, 8);
+      // Layered red-rock canyon walls framing the cascade
+      strokeOutlinePoly(ctx, [[22, -26], [30, -31], [30, 2], [22, 8]], '#6e2636', P.outline);
+      strokeOutlinePoly(ctx, [[-30, 6], [-28, -26], [24, -26], [26, 6]], '#c95334', P.outline);
+      rect(ctx, -26, -24, 48, 5, '#f7b27a'); // sunlit golden caprock lip!
+      rect(ctx, -26, -14, 48, 3, '#7d2838'); // strata fracture
+      // Cool royal-plum shadowed wet cavern behind the waterfall!
+      rect(ctx, -12, -22, 24, 26, '#401c38');
+      // Gleaming crystal aqua-mint waterfall curtain + pure white foam streaks!
+      rect(ctx, -9, -22, 18, 26, '#39b8c9');
+      rect(ctx, -6, -22, 12, 25, '#82f0eb');
+      rect(ctx, -3, -22, 5, 24, '#f5feff');
+      rect(ctx, 4, -18, 2, 18, '#e3fbff');
+      // Sparkling emerald-turquoise swimming hole + foamy white splash cloud!
+      outlineRect(ctx, -30, 1, 60, 14, '#247da1', P.outline);
+      rect(ctx, -26, 3, 52, 8, '#47c9d4');
+      rect(ctx, -16, 2, 32, 4, '#f5feff'); // frothy splash plume!
+      rect(ctx, -22, 8, 16, 2, '#99f7f2');
+      // Lush canyon ferns flanking the pool
+      rect(ctx, -29, -4, 7, 5, '#3b8c52');
+      rect(ctx, -27, -6, 4, 3, '#8be06c');
+      rect(ctx, 21, -4, 7, 5, '#2b6e4c');
+      rect(ctx, 22, -6, 4, 3, '#74cf63');
     } else if (s.kind === 'wetlands') {
       strokeOutlinePoly(ctx, [[19, -14], [26, -19], [26, 5], [19, 10]], '#633a1d', P.outline);
       strokeOutlinePoly(ctx, [[22, -22], [29, -27], [29, -18], [22, -13]], '#3b1c0e', P.outline);
@@ -1970,18 +2081,29 @@ window.MoabMap = window.MoabMap || {};
       rect(ctx, -18, -17, 34, 2, '#6db34f');
       rect(ctx, 16, -24, 2, 32, '#ffffff');
     } else {
-      strokeOutlinePoly(ctx, [[17, -14], [24, -19], [24, 5], [17, 10]], '#63371b', P.outline);
-      strokeOutlinePoly(ctx, [[22, -23], [29, -28], [29, -18], [22, -13]], shadeHex(s.roof, -38), P.outline);
+      // UPGRADED MOAB BLM / NPS TIMBER TRAILHEAD KIOSK — Gabled shingled cedar roof, beveled topo map glass & stacked trail cairn!
+      strokeOutlinePoly(ctx, [[17, -14], [24, -19], [24, 5], [17, 10]], '#592e28', P.outline);
+      strokeOutlinePoly(ctx, [[22, -21], [29, -26], [23, -34], [16, -29]], shadeHex(s.roof, -36), P.outline);
       outlineRect(ctx, -20, -14, 38, 24, '#8f542e', P.outline);
-      rect(ctx, -16, -10, 30, 14, '#f6e6c2');
-      rect(ctx, -16, -10, 30, 2, 'rgba(35, 14, 7, 0.22)');
-      rect(ctx, -13, -7, 13, 8, '#6ca64b');
+      rect(ctx, -16, -10, 30, 15, '#f6e6c2');
+      rect(ctx, -16, -10, 30, 2, 'rgba(42, 18, 54, 0.22)');
+      // Detailed miniature Moab topo map inside kiosk glass!
+      rect(ctx, -13, -7, 13, 9, '#73b358');
+      rect(ctx, -10, -5, 7, 3, '#e07a47');
+      rect(ctx, -12, -2, 11, 2, '#53d1d9');
       rect(ctx, 2, -7, 10, 3, '#c85232');
-      rect(ctx, 2, -2, 10, 3, '#5c311b');
-      outlineRect(ctx, -24, -23, 46, 10, s.roof, P.outline);
-      rect(ctx, -21, -21, 40, 3, shadeHex(s.roof, 22));
+      rect(ctx, 2, -2, 10, 2, '#5c311b');
+      rect(ctx, 2, 1, 7, 2, '#8c6244');
+      // Gabled shingled cedar canopy roof
+      strokeOutlinePoly(ctx, [[-25, -14], [23, -14], [17, -26], [-19, -26]], s.roof, P.outline);
+      rect(ctx, -17, -24, 32, 3, shadeHex(s.roof, 26));
+      for (let sx = -18; sx <= 12; sx += 10) rect(ctx, sx, -18, 6, 2, shadeHex(s.roof, -20));
+      // Sturdy timber posts + stacked sandstone trail cairn right beside the kiosk!
       rect(ctx, -18, 10, 4, 6, '#4d2b16');
       rect(ctx, 12, 10, 4, 6, '#4d2b16');
+      rect(ctx, 19, 10, 7, 3, '#8a342a');
+      rect(ctx, 20, 7, 5, 3, '#d96b38');
+      rect(ctx, 21, 5, 3, 2, '#ffe0a8');
     }
 
     if (lightsOn && !isOpenArch) {
@@ -1992,13 +2114,14 @@ window.MoabMap = window.MoabMap || {};
     // Crisp Centered Rooftop Badge (omit on pure sculptural sandstone landmarks so silhouettes shine unobstructed!)
     const sculpturalKinds = new Set([
       'delicate_arch', 'balanced_rock', 'windows_arch', 'double_arch',
-      'landscape_arch', 'double_o_arch', 'fin_maze', 'sand_arch', 'campground',
+      'landscape_arch', 'double_o_arch', 'fin_maze', 'sand_arch', 'campground', 'boat_ramp',
     ]);
     const sculpturalIds = new Set([
       'corona-arch-potash-rd', 'grandstaff-canyon-trail', 'wall-street-climbing',
       'poison-spider-dino-tracks', 'birthing-rock-panel', 'slickrock-bike-trail',
       'moab-brands-bar-m', 'kane-creek-amasa-back', 'courthouse-towers-viewpoint',
       'petrified-dunes-viewpoint', 'panorama-point-arches', 'pipe-dream-trail', 'hidden-valley-trail',
+      'hells-revenge-trail', 'hells-gate-hot-tub', 'abyss-overlook-hells-revenge', 'fins-and-things-trail',
     ]);
     if (!sculpturalKinds.has(s.kind) && !sculpturalIds.has(id)) {
       drawPixelIcon(ctx, s.icon, 0, -34);
@@ -3574,6 +3697,66 @@ window.MoabMap = window.MoabMap || {};
     ctx.restore();
   }
 
+  // Bespoke 16-Bit Lifted Moab 4x4 Jeep Wrangler Rock-Crawler (chunky mud tires, roll-cage, spare tire & KC roof lights!)
+  function drawMoabJeep4x4(ctx, x, y, color, isVertical, dir) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    if (isVertical) ctx.rotate(dir >= 0 ? Math.PI / 2 : -Math.PI / 2);
+    else if (dir < 0) ctx.scale(-1, 1);
+
+    // Subtle sandstone dust puff trailing behind the rock-crawler!
+    ctx.fillStyle = 'rgba(247, 212, 168, 0.45)';
+    ctx.fillRect(-17, -4, 5, 7);
+    ctx.fillStyle = 'rgba(42, 18, 54, 0.34)';
+    ctx.fillRect(-10, -6, 22, 15);
+    // 4 Oversized chunky black Moab off-road tires jutting past fenders!
+    [[-8, -9], [4, -9], [-8, 5], [4, 5]].forEach(([tx, ty]) => {
+      rect(ctx, tx, ty, 6, 4, '#1c1824');
+      rect(ctx, tx + 2, ty + 1, 2, 2, '#5e6472');
+    });
+    // Jeep chassis body
+    outlineRect(ctx, -10, -7, 21, 14, color, '#261426');
+    rect(ctx, -8, -5, 17, 3, shadeHex(color, 26));
+    // Open black roll-cage & windshield
+    rect(ctx, -6, -5, 11, 10, '#2a2233');
+    rect(ctx, 2, -4, 4, 8, '#9ce0f5');
+    // Rear-mounted full-size spare tire!
+    outlineRect(ctx, -13, -4, 4, 8, '#241e26', '#140f17');
+    // Glowing golden KC off-road headlights & roof lightbar!
+    rect(ctx, 10, -6, 2, 3, '#fff7a8');
+    rect(ctx, 10, 3, 2, 3, '#fff7a8');
+    rect(ctx, 3, -5, 2, 10, '#ffe066');
+    ctx.restore();
+  }
+
+  // Vibrant Animated 16-Bit Colorado River Whitewater Raft with crew helmets, paddles & frothy wake!
+  function drawRiverRaft(ctx, x, y, color, t, phase) {
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    const bob = Math.sin(t * 4.5 + (phase || 0)) * 1.1;
+    const stroke = Math.sin(t * 7 + (phase || 0)) > 0 ? 1 : -1;
+    ctx.save();
+    ctx.translate(rx, Math.round(ry + bob));
+    // Frothy whitewater V-wake trailing behind raft
+    ctx.fillStyle = 'rgba(245, 254, 255, 0.65)';
+    ctx.fillRect(10, -3, 6, 2);
+    ctx.fillRect(10, 2, 6, 2);
+    ctx.fillRect(15, -1, 4, 2);
+    // Soft river shadow
+    ctx.fillStyle = 'rgba(22, 62, 84, 0.36)';
+    ctx.fillRect(-9, -4, 20, 11);
+    // Inflatable pontoon hull
+    outlineRect(ctx, -10, -6, 20, 11, color || '#ffd166', '#2a1830');
+    rect(ctx, -7, -3, 14, 5, '#3b5875'); // inner raft floor
+    rect(ctx, -8, -5, 16, 2, shadeHex(color || '#ffd166', 28));
+    // Two tiny colorful rafter helmets + animated dipping oars!
+    rect(ctx, -4, -3, 3, 3, '#e63946');
+    rect(ctx, 3, -2, 3, 3, '#2ec4b6');
+    rect(ctx, -4 + stroke, -9, 2, 5, '#f7e6c4');
+    rect(ctx, 3 - stroke, 4, 2, 5, '#f7e6c4');
+    ctx.restore();
+  }
+
   // Tiny Animated Stardew-Style Pixel Butterfly fluttering near parks, gardens & wetlands!
   function drawPixelButterfly(ctx, x, y, color, t, phase) {
     const bx = Math.round(x);
@@ -3617,5 +3800,7 @@ window.MoabMap = window.MoabMap || {};
     drawPixelButterfly,
     drawStreetlamp,
     drawPixelVehicle,
+    drawMoabJeep4x4,
+    drawRiverRaft,
   };
 })(window.MoabMap);
