@@ -20,18 +20,19 @@ import urllib.request
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT_PATH = REPO_ROOT / "src" / "data" / "inatBirds.json"
 
+MOAB_OFFSET_X = 680
 MOAB_OFFSET_Y = 1480
-WORLD_W = 1960
-WORLD_H = 5240
+WORLD_W = 2640
+WORLD_H = 6020
 WINDOW_DAYS = 90
-MAX_OBSERVATIONS = 140
+MAX_OBSERVATIONS = 160
 
-# Arches + Moab + Spanish Valley geographic bounding box
+# Arches + West Moab (Potash Rd / Amasa Back) + Moab Valley + Spanish Valley -> Ken's Lake geographic bounding box
 BBOX = {
-    "swlat": 38.490,
+    "swlat": 38.466,
     "swlng": -109.685,
     "nelat": 38.808,
-    "nelng": -109.465,
+    "nelng": -109.410,
 }
 
 # 8-group biological taxonomy classifier using iNaturalist ancestor_ids
@@ -99,9 +100,11 @@ def _interp_piecewise(val, knots):
     return knots[0][1]
 
 
-# Real GPS latitude -> Moab local Y (0..3760) calibrated to exact Moab map landmarks
+# Real GPS latitude -> Moab local Y (0..4540) calibrated from Arches Portal all the way south to Ken's Lake!
 MOAB_LAT_TO_Y = [
-    (38.4950, 3690.0),  # South Spanish Valley
+    (38.4720, 4425.0),  # Ken's Lake South Rim / Foothills
+    (38.4818, 4345.0),  # Ken's Lake Reservoir & Faux Falls
+    (38.4980, 3960.0),  # South Spanish Valley
     (38.5235, 3465.0),  # Old Spanish Trail Arena
     (38.5520, 2940.0),  # South Moab / Mill Creek Dr
     (38.5625, 2655.0),  # Kane Creek Blvd & S Main
@@ -111,9 +114,11 @@ MOAB_LAT_TO_Y = [
     (38.6080,   45.0),  # North canyon portal
 ]
 
-# Real GPS latitude -> US-191 centerline lon & pixel X on Moab map
+# Real GPS latitude -> US-191 centerline lon & pixel X on Moab map (local Moab coords before +MOAB_OFFSET_X)
 MOAB_LAT_TO_MAIN_LON = [
-    (38.4950, -109.5000),
+    (38.4720, -109.4620),
+    (38.4818, -109.4750),
+    (38.4980, -109.5000),
     (38.5235, -109.5230),
     (38.5625, -109.5468),
     (38.5733, -109.5498),
@@ -123,7 +128,9 @@ MOAB_LAT_TO_MAIN_LON = [
 ]
 
 MOAB_LAT_TO_MAIN_X = [
-    (38.4950, 1540.0),
+    (38.4720, 1435.0),
+    (38.4818, 1465.0),
+    (38.4980, 1525.0),
     (38.5235, 1445.0),
     (38.5625, 1125.0),
     (38.5733,  960.0),
@@ -134,32 +141,29 @@ MOAB_LAT_TO_MAIN_X = [
 
 
 def project_gps_to_canvas(lat, lon):
-    """Project real GPS (lat, lon) onto the 2-zone Moab Pixelverse canvas (1960 x 5240)."""
+    """Project real GPS (lat, lon) onto the expanded 2-zone Moab Pixelverse canvas (2640 x 6020)."""
     if lat >= 38.6075:
-        # Zone A: Arches National Park High Plateau (exact UGRC GIS projection!)
+        # Zone A: Arches National Park & West US-191 NW / Moab Brands Plateau
         lon_min, lon_max = -109.685, -109.495
         lat_min, lat_max = 38.610, 38.806
-        x = 140.0 + ((lon - lon_min) / (lon_max - lon_min)) * 1670.0
+        x = MOAB_OFFSET_X + 140.0 + ((lon - lon_min) / (lon_max - lon_min)) * 1670.0
         y = 1410.0 - ((lat - lat_min) / (lat_max - lat_min)) * 1320.0
         if x < 55 or x > WORLD_W - 55 or y < 65 or y > MOAB_OFFSET_Y - 35:
             return None
         return (round(x), round(y))
 
-    # Zone B: Moab Valley & Spanish Valley (shifted by +MOAB_OFFSET_Y)
-    if lat < 38.485:
+    # Zone B: West Moab, Moab Valley, Spanish Valley & Ken's Lake (shifted by +MOAB_OFFSET_X, +MOAB_OFFSET_Y)
+    if lat < 38.464:
         return None
     local_y = _interp_piecewise(lat, MOAB_LAT_TO_Y)
     ref_lon = _interp_piecewise(lat, MOAB_LAT_TO_MAIN_LON)
-    ref_x = _interp_piecewise(lat, MOAB_LAT_TO_MAIN_X)
-    # Exact linear block scale inside the central corridor, with smooth asymptotic
-    # compression toward the east/west canyon rims so Potash Rd, Matheson Wetlands,
-    # Mill Creek Canyon & East Spanish Valley foothill sightings stay accurately framed!
+    ref_x = _interp_piecewise(lat, MOAB_LAT_TO_MAIN_X) + MOAB_OFFSET_X
     dlon = lon - ref_lon
     if dlon >= 0:
-        avail = max(80.0, (WORLD_W - 68.0) - ref_x)
+        avail = max(90.0, (WORLD_W - 68.0) - ref_x)
     else:
-        avail = max(80.0, ref_x - 68.0)
-    core_span = min(avail * 0.62, 520.0)
+        avail = max(120.0, ref_x - 68.0)
+    core_span = min(avail * 0.56, 520.0)
     core_deg = core_span / 66000.0
     if abs(dlon) <= core_deg:
         dx = dlon * 66000.0
@@ -167,7 +171,7 @@ def project_gps_to_canvas(lat, lon):
         sign = 1.0 if dlon >= 0 else -1.0
         extra = abs(dlon) - core_deg
         rem = avail - core_span
-        dx = sign * (core_span + rem * (extra / (extra + 0.024)))
+        dx = sign * (core_span + rem * (extra / (extra + 0.036)))
     x = ref_x + dx
     y = local_y + MOAB_OFFSET_Y
 
@@ -178,29 +182,38 @@ def project_gps_to_canvas(lat, lon):
 
 
 def describe_zone(x, y):
+    lx = x - MOAB_OFFSET_X
     if y < MOAB_OFFSET_Y:
-        if y < 380 and x > 560:
+        if lx < 0:
+            return "West US-191 & Moab Brands"
+        if y < 380 and lx > 560:
             return "Arches — Devils Garden"
-        if x < 560 and y < 520:
+        if lx < 560 and y < 520:
             return "Arches — Klondike Bluffs"
-        if x > 1440 and y < 700:
+        if lx > 1440 and y < 700:
             return "Arches — Delicate Arch"
-        if x > 1140 and 680 <= y <= 1040:
+        if lx > 1140 and 680 <= y <= 1040:
             return "Arches — Balanced Rock & Windows"
         if y > 1140:
             return "Arches — Park Ave & Entrance"
         return "Arches National Park"
 
     ly = y - MOAB_OFFSET_Y
+    if ly >= 4080:
+        return "Ken’s Lake & Faux Falls"
+    if lx < 45 and ly >= 2150:
+        return "Kane Creek & Amasa Back"
+    if lx < 45:
+        return "Potash Rd & Colorado Portal"
     if ly < 320:
         return "Colorado River & Lions Park"
-    if x < 340 and 260 <= ly <= 1860:
+    if lx < 340 and 260 <= ly <= 1860:
         return "Matheson Wetlands Preserve"
     if ly > 2820:
         return "Spanish Valley"
-    if x > 1320 and 1950 <= ly <= 2750:
+    if lx > 1320 and 1950 <= ly <= 2750:
         return "Mill Creek & East Moab"
-    if 650 <= ly <= 2280 and 340 <= x <= 1450:
+    if 650 <= ly <= 2280 and 340 <= lx <= 1450:
         return "Downtown Moab"
     if ly < 900:
         return "North Moab"

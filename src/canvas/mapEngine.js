@@ -10,7 +10,7 @@ window.MoabMap = window.MoabMap || {};
       this.ctx = canvas.getContext('2d');
       this.callbacks = callbacks || {};
 
-      this.terrainCanvas = ns.Terrain.buildMoabTerrain();
+      this.terrain = ns.Terrain.buildMoabTerrain();
       this.spots = ns.ALL_SPOTS;
       this.matchingIds = new Set(this.spots.map((s) => s.id));
       this.hasActiveFilter = false;
@@ -18,11 +18,13 @@ window.MoabMap = window.MoabMap || {};
       this.timeOfDay = 'noon';
 
       // Camera state (world coords at viewport center + zoom)
+      const OX = ns.MOAB_OFFSET_X || 0;
       const OY = ns.MOAB_OFFSET_Y || 0;
+      this.ox = OX;
       this.oy = OY;
-      this.cam = { x: 780, y: 1120 + OY, zoom: 0.78 };
-      this.targetCam = { x: 780, y: 1120 + OY, zoom: 0.78 };
-      this.minZoom = 0.24;
+      this.cam = { x: 780 + OX, y: 1120 + OY, zoom: 0.78 };
+      this.targetCam = { x: 780 + OX, y: 1120 + OY, zoom: 0.78 };
+      this.minZoom = 0.19;
       this.maxZoom = 2.4;
 
       // Pointer / multi-touch drag, pinch-to-zoom & kinetic inertia state
@@ -55,12 +57,14 @@ window.MoabMap = window.MoabMap || {};
 
       // Ambient animated particles (fluffy 16-bit clouds, chimney smoke, stars, desert birds, butterflies & cruising Moab Jeeps!)
       this.clouds = [
-        { x: 260, y: 340, w: 155, speed: 5.8 },
-        { x: 1140, y: 890, w: 145, speed: 5.0 },
-        { x: 180, y: 310 + OY, w: 140, speed: 6.5 },
-        { x: 950, y: 690 + OY, w: 165, speed: 4.8 },
-        { x: 420, y: 1580 + OY, w: 150, speed: 5.4 },
-        { x: 1320, y: 2250 + OY, w: 130, speed: 4.2 },
+        { x: 260 + OX, y: 340, w: 155, speed: 5.8 },
+        { x: 1140 + OX, y: 890, w: 145, speed: 5.0 },
+        { x: 180 + OX, y: 310 + OY, w: 140, speed: 6.5 },
+        { x: 950 + OX, y: 690 + OY, w: 165, speed: 4.8 },
+        { x: 420 + OX, y: 1580 + OY, w: 150, speed: 5.4 },
+        { x: 1320 + OX, y: 2250 + OY, w: 130, speed: 4.2 },
+        { x: 240, y: 1850 + OY, w: 150, speed: 5.2 },
+        { x: 1480 + OX, y: 4120 + OY, w: 155, speed: 4.6 },
       ];
       // Multi-species Moab & Arches birds (soaring canyon hawks, wetlands waterfowl, fluttering desert songbirds!)
       const moabBirds = [
@@ -89,14 +93,14 @@ window.MoabMap = window.MoabMap || {};
         { kind: 'songbird', mode: 'drift', x: 1180, y: 2140, speed: 21, phase: 5.5, color: '#3d85b8' },
         { kind: 'songbird', mode: 'drift', x: 520, y: 2010, speed: 23, phase: 1.3, color: '#e8a24a' },
         { kind: 'songbird', mode: 'drift', x: 1410, y: 2460, speed: 19, phase: 2.9, color: '#5fa3d4' },
-      ].map((b) => (b.mode === 'circle' ? { ...b, cy: b.cy + OY } : { ...b, y: b.y + OY }));
+      ].map((b) => (b.mode === 'circle' ? { ...b, cx: b.cx + OX, cy: b.cy + OY } : { ...b, x: b.x + OX, y: b.y + OY }));
 
       const archesBirds = [
-        { kind: 'hawk', mode: 'circle', cx: 1720, cy: 505, rx: 115, ry: 72, speed: 0.30, phase: 0.6 },
-        { kind: 'hawk', mode: 'circle', cx: 830, cy: 195, rx: 125, ry: 68, speed: -0.26, phase: 2.3 },
-        { kind: 'hawk', mode: 'circle', cx: 1205, cy: 760, rx: 110, ry: 75, speed: 0.28, phase: 4.1 },
-        { kind: 'hawk', mode: 'circle', cx: 880, cy: 1245, rx: 95, ry: 65, speed: -0.32, phase: 1.2 },
-        { kind: 'songbird', mode: 'drift', x: 520, y: 610, speed: 21, phase: 1.1, color: '#5fa3d4' },
+        { kind: 'hawk', mode: 'circle', cx: 1720 + OX, cy: 505, rx: 115, ry: 72, speed: 0.30, phase: 0.6 },
+        { kind: 'hawk', mode: 'circle', cx: 830 + OX, cy: 195, rx: 125, ry: 68, speed: -0.26, phase: 2.3 },
+        { kind: 'hawk', mode: 'circle', cx: 1205 + OX, cy: 760, rx: 110, ry: 75, speed: 0.28, phase: 4.1 },
+        { kind: 'hawk', mode: 'circle', cx: 880 + OX, cy: 1245, rx: 95, ry: 65, speed: -0.32, phase: 1.2 },
+        { kind: 'songbird', mode: 'drift', x: 520 + OX, y: 610, speed: 21, phase: 1.1, color: '#5fa3d4' },
       ];
       this.birds = [...archesBirds, ...moabBirds];
 
@@ -149,11 +153,14 @@ window.MoabMap = window.MoabMap || {};
         { x1: 1320, y1: 2318, x2: 1620, y2: 2318, speed: 13, phase: 2.0, shirt: '#2a9d8f', hair: '#4a2c18' },
         { x1: 1658, y1: 1260, x2: 1658, y2: 1960, speed: 14, phase: 0.5, shirt: '#e76f51', backpack: '#354f6b' },
         { x1: 1140, y1: 2572, x2: 1280, y2: 2572, speed: 11, phase: 3.0, shirt: '#f0b429', hair: '#3b2416' },
-        // Hospital Care Campus & Spanish Valley ranchers / arena visitors!
+        // Hospital Care Campus, Spanish Valley, West Moab hikers & Ken's Lake / Faux Falls visitors!
         { x1: 165, y1: 1264, x2: 278, y2: 1264, speed: 10, phase: 1.1, shirt: '#2d689c', hair: '#3b2416' },
         { x1: 1465, y1: 3382, x2: 1665, y2: 3382, speed: 12, phase: 0.4, shirt: '#b84222', hat: '#d9b478' },
         { x1: 1625, y1: 3120, x2: 1625, y2: 3340, speed: 13, phase: 2.2, shirt: '#4d8a4b', dog: '#a86b3e' },
-      ].map((p) => ({ ...p, y1: p.y1 + OY, y2: p.y2 + OY }));
+        { x1: -260, y1: 2545, x2: -210, y2: 2565, speed: 8, phase: 0.6, shirt: '#2a9d8f', hat: '#f5e2ba', backpack: '#e06a41' },
+        { x1: -500, y1: 1810, x2: -565, y2: 1732, speed: 9, phase: 1.8, shirt: '#d9483b', hat: '#e9c46a', backpack: '#3b6ea5' },
+        { x1: 1590, y1: 4175, x2: 1730, y2: 4148, speed: 10, phase: 0.9, shirt: '#f0b429', hat: '#5c311b', backpack: '#4d8a4b' },
+      ].map((p) => ({ ...p, x1: p.x1 + OX, x2: p.x2 + OX, y1: p.y1 + OY, y2: p.y2 + OY }));
 
       // Arches National Park backpackers & hikers along real NPS trails!
       const archesHikers = [
@@ -165,28 +172,24 @@ window.MoabMap = window.MoabMap || {};
         { x1: 942, y1: 254, x2: 868, y2: 214, speed: 10, phase: 0.9, shirt: '#f0b429', hat: '#5c311b', backpack: '#4d8a4b' },
         { x1: 854, y1: 208, x2: 726, y2: 150, speed: 9, phase: 2.1, shirt: '#6a4c93', hat: '#f2e0c4', backpack: '#e76f51' },
         { x1: 1052, y1: 364, x2: 1078, y2: 312, speed: 9, phase: 1.7, shirt: '#e76f51', hat: '#e9c46a', backpack: '#3b9ab0' },
-      ];
+      ].map((p) => ({ ...p, x1: p.x1 + OX, x2: p.x2 + OX }));
       this.people = [...archesHikers, ...moabPeople];
 
-      // Animated 16-Bit Moab Mountain Bikers (pedaling Sand Flats Rd -> Slickrock Trail, Kane Creek, UT-128 & Spanish Valley Dr!)
+      // Animated 16-Bit Moab Mountain Bikers (Sand Flats -> Slickrock, Kane Creek -> Amasa Back, UT-128 & Spanish Valley Dr!)
       this.cyclists = [
-        // Climbing Sand Flats Rd straight to Slickrock Trailhead!
         { path: [{ x: 1755, y: 2418 }, { x: 1812, y: 2436 }, { x: 1888, y: 2406 }, { x: 1912, y: 2324 }, { x: 1912, y: 2232 }, { x: 1938, y: 2195 }], speed: 0.085, phase: 0.1, shirt: '#e63946', helmet: '#ffd166', bike: '#f0b429' },
         { path: [{ x: 1755, y: 2418 }, { x: 1812, y: 2436 }, { x: 1888, y: 2406 }, { x: 1912, y: 2324 }, { x: 1912, y: 2232 }, { x: 1938, y: 2195 }], speed: 0.075, phase: 0.55, shirt: '#2a9d8f', helmet: '#fffaf0', bike: '#e76f51' },
-        // Pedaling Kane Creek Blvd toward Kane Creek Canyon
-        { path: [{ x: 1085, y: 2635 }, { x: 860, y: 2525 }, { x: 540, y: 2350 }, { x: 240, y: 2240 }], speed: 0.065, phase: 0.25, shirt: '#f4a261', helmet: '#264653', bike: '#4cc9f0' },
-        // Cycling along UT-128 River Road past Lions Park
+        { path: [{ x: 1085, y: 2635 }, { x: 760, y: 2475 }, { x: 265, y: 2245 }, { x: -115, y: 2350 }, { x: -255, y: 2535 }, { x: -450, y: 2995 }], speed: 0.055, phase: 0.25, shirt: '#f4a261', helmet: '#264653', bike: '#4cc9f0' },
         { path: [{ x: 580, y: 236 }, { x: 860, y: 185 }, { x: 1260, y: 152 }, { x: 1620, y: 126 }], speed: 0.06, phase: 0.72, shirt: '#3b6ea5', helmet: '#f0b429', bike: '#e63946' },
-        // Cycling down Spanish Valley Drive past Moab Golf Club!
-        { path: [{ x: 1620, y: 2980 }, { x: 1640, y: 3175 }, { x: 1682, y: 3395 }, { x: 1732, y: 3615 }], speed: 0.065, phase: 0.4, shirt: '#e06a41', helmet: '#fffaf0', bike: '#2a9d8f' },
-      ].map((c) => ({ ...c, path: c.path.map((pt) => ({ x: pt.x, y: pt.y + OY })) }));
+        { path: [{ x: 1620, y: 2980 }, { x: 1640, y: 3175 }, { x: 1682, y: 3395 }, { x: 1732, y: 3615 }, { x: 1745, y: 4035 }], speed: 0.058, phase: 0.4, shirt: '#e06a41', helmet: '#fffaf0', bike: '#2a9d8f' },
+      ].map((c) => ({ ...c, path: c.path.map((pt) => ({ x: pt.x + OX, y: pt.y + OY })) }));
 
       // Tiny 16-bit Moab Jeeps & camper vans cruising Main Street (US-191)!
       this.cruisers = [
-        { y: 740 + OY, dir: 1, speed: 34, laneX: 948, color: '#d9483b' },
-        { y: 1640 + OY, dir: -1, speed: 30, laneX: 972, color: '#f0b429' },
-        { y: 2140 + OY, dir: 1, speed: 28, laneX: 948, color: '#3b9ab0' },
-        { y: 1180 + OY, dir: -1, speed: 32, laneX: 972, color: '#58a346' },
+        { y: 740 + OY, dir: 1, speed: 34, laneX: 948 + OX, color: '#d9483b' },
+        { y: 1640 + OY, dir: -1, speed: 30, laneX: 972 + OX, color: '#f0b429' },
+        { y: 2140 + OY, dir: 1, speed: 28, laneX: 948 + OX, color: '#3b9ab0' },
+        { y: 1180 + OY, dir: -1, speed: 32, laneX: 972 + OX, color: '#58a346' },
       ];
       // Scenic park tour Jeeps & camper vans gliding along Arches Scenic Drive!
       this.archesScenicPath = [
@@ -194,35 +197,36 @@ window.MoabMap = window.MoabMap || {};
         { x: 785, y: 1335 }, { x: 890, y: 1314 }, { x: 886, y: 1228 }, { x: 955, y: 1105 },
         { x: 1035, y: 965 }, { x: 1191, y: 794 }, { x: 1288, y: 679 }, { x: 1416, y: 614 },
         { x: 1168, y: 516 }, { x: 1052, y: 368 }, { x: 942, y: 318 }, { x: 946, y: 258 },
-      ];
+      ].map((pt) => ({ x: pt.x + OX, y: pt.y }));
       this.archesTourCars = [
         { speed: 0.022, phase: 0.12, color: '#e63946' },
         { speed: 0.019, phase: 0.65, color: '#f4a261' },
         { speed: 0.021, phase: 1.32, color: '#2a9d8f' },
       ];
 
-      // Stardew Valley-style fluttering butterflies across parks, gardens, wetlands & Arches wildflowers!
+      // Stardew Valley-style fluttering butterflies across parks, gardens, wetlands, Moonflower, Ken's Lake & Arches!
       this.butterflies = [
-        { cx: 258, cy: 635 + OY, rx: 32, ry: 22, color: '#ffd166', phase: 0.2 },
-        { cx: 292, cy: 665 + OY, rx: 28, ry: 18, color: '#ff8fab', phase: 1.8 },
-        { cx: 655, cy: 1365 + OY, rx: 40, ry: 26, color: '#72efdd', phase: 3.1 },
-        { cx: 182, cy: 485 + OY, rx: 38, ry: 24, color: '#ffd166', phase: 0.9 },
-        { cx: 1725, cy: 2580 + OY, rx: 28, ry: 20, color: '#ff9f1c', phase: 2.4 },
-        { cx: 1445, cy: 2545 + OY, rx: 34, ry: 22, color: '#72efdd', phase: 4.0 },
-        { cx: 1205, cy: 3380 + OY, rx: 42, ry: 26, color: '#ffd166', phase: 1.5 },
-        { cx: 1455, cy: 705 + OY, rx: 30, ry: 20, color: '#ff8fab', phase: 3.7 },
-        { cx: 635, cy: 185 + OY, rx: 34, ry: 18, color: '#72efdd', phase: 2.9 },
-        // Arches desert wildflower butterflies
-        { cx: 1035, cy: 350, rx: 34, ry: 22, color: '#ffd166', phase: 0.7 },
-        { cx: 1555, cy: 585, rx: 32, ry: 22, color: '#ff9f1c', phase: 2.1 },
+        { cx: 258 + OX, cy: 635 + OY, rx: 32, ry: 22, color: '#ffd166', phase: 0.2 },
+        { cx: 292 + OX, cy: 665 + OY, rx: 28, ry: 18, color: '#ff8fab', phase: 1.8 },
+        { cx: 655 + OX, cy: 1365 + OY, rx: 40, ry: 26, color: '#72efdd', phase: 3.1 },
+        { cx: 182 + OX, cy: 485 + OY, rx: 38, ry: 24, color: '#ffd166', phase: 0.9 },
+        { cx: 1725 + OX, cy: 2580 + OY, rx: 28, ry: 20, color: '#ff9f1c', phase: 2.4 },
+        { cx: 1445 + OX, cy: 2545 + OY, rx: 34, ry: 22, color: '#72efdd', phase: 4.0 },
+        { cx: 1205 + OX, cy: 3380 + OY, rx: 42, ry: 26, color: '#ffd166', phase: 1.5 },
+        { cx: 1455 + OX, cy: 705 + OY, rx: 30, ry: 20, color: '#ff8fab', phase: 3.7 },
+        { cx: 635 + OX, cy: 185 + OY, rx: 34, ry: 18, color: '#72efdd', phase: 2.9 },
+        { cx: -225 + OX, cy: 2560 + OY, rx: 26, ry: 18, color: '#72efdd', phase: 1.1 },
+        { cx: 1620 + OX, cy: 4265 + OY, rx: 44, ry: 24, color: '#ffd166', phase: 2.2 },
+        { cx: 1035 + OX, cy: 350, rx: 34, ry: 22, color: '#ffd166', phase: 0.7 },
+        { cx: 1555 + OX, cy: 585, rx: 32, ry: 22, color: '#ff9f1c', phase: 2.1 },
       ];
 
       this.smokeSources = [
-        { x: 307, y: 1592 + OY },  // Spitfire Smokehouse (2 S 100 W)
-        { x: 1290, y: 2708 + OY }, // The Blu Pig (811 S Main)
-        { x: 535, y: 1408 + OY },  // Desert Smoke BBQ truck
-        { x: 896, y: 749 + OY },   // Antica Forma wood-fired oven
-        { x: 682, y: 588 + OY },   // The Broken Oar smokehouse
+        { x: 307 + OX, y: 1592 + OY },
+        { x: 1290 + OX, y: 2708 + OY },
+        { x: 535 + OX, y: 1326 + OY }, // Desert Smoke BBQ truck (west side of Food Truck Park)
+        { x: 896 + OX, y: 749 + OY },
+        { x: 682 + OX, y: 588 + OY },
       ];
       this.stars = Array.from({ length: 85 }, (_, i) => ({
         x: Math.floor(S.hash2(i, 11) * ns.WORLD.width),
@@ -850,8 +854,14 @@ window.MoabMap = window.MoabMap || {};
       ctx.scale(this.cam.zoom, this.cam.zoom);
       ctx.translate(-this.cam.x, -this.cam.y);
 
-      // 1. Pre-rendered Moab Valley Pixel Terrain
-      ctx.drawImage(this.terrainCanvas, 0, 0);
+      // 1. Pre-rendered Mobile-Safe 2-Tile Moab Valley + West Moab + Arches + Ken's Lake Pixel Terrain!
+      const visTop = this.cam.y - this.viewH / (2 * this.cam.zoom) - 120;
+      const visBot = this.cam.y + this.viewH / (2 * this.cam.zoom) + 120;
+      for (const tile of this.terrain.tiles) {
+        if (tile.y + tile.h >= visTop && tile.y <= visBot) {
+          ctx.drawImage(tile.canvas, 0, tile.y);
+        }
+      }
 
       // 2. Animated Water Sparkles (Colorado River & Mill Creek — strictly clipped inside world bounds!)
       ctx.save();
@@ -1184,7 +1194,7 @@ window.MoabMap = window.MoabMap || {};
     _drawRiverRaft(ctx, pts, u, color, t) {
       const p = ns.Terrain.sampleSpline(pts, u);
       // Tuck cleanly underneath the US-191 Colorado River bridge deck!
-      if (Math.abs(p.x - 485) < 38 && Math.abs(p.y - (175 + this.oy)) < 44) return;
+      if (Math.abs(p.x - (485 + this.ox)) < 38 && Math.abs(p.y - (175 + this.oy)) < 44) return;
       const bob = Math.sin(t * 4.5 + u * 20) * 1.5;
       const angle = Math.atan2(p.ty, p.tx);
       ctx.save();
@@ -1208,22 +1218,22 @@ window.MoabMap = window.MoabMap || {};
     }
 
     _drawWaterSparkles(ctx, t) {
+      const ox = this.ox;
       const oy = this.oy;
       // 1. Colorado River flowing current ribbons + eddies around river boulders + tiny Moab river rafts!
       const rPts = ns.RIVER_POINTS || [];
-      const riverBridges = [[485, 174 + oy, 48, 56]];
+      const riverBridges = [[485 + ox, 174 + oy, 48, 56]];
       this._drawFlowingCurrent(ctx, rPts, t, {
         lanes: 3,
-        streaks: 22,
-        streakLen: 0.024,
-        speed: 0.015,
+        streaks: 26,
+        streakLen: 0.022,
+        speed: 0.014,
         spread: 14,
         lineW: 2.6,
-        sparkles: 34,
+        sparkles: 38,
         bridges: riverBridges,
       });
 
-      // Bubbling white-water eddy foam around river boulders!
       const boulders = ns.RIVER_BOULDERS || [];
       ctx.fillStyle = 'rgba(235, 252, 255, 0.78)';
       boulders.forEach((rb, idx) => {
@@ -1233,7 +1243,6 @@ window.MoabMap = window.MoabMap || {};
         ctx.fillRect(rb.x + 6, rb.y - 2 + pulse, 4, 2);
       });
 
-      // Two cute 16-bit Moab river rafts drifting smoothly down the Colorado River!
       if (rPts.length > 1) {
         const raft1U = (t * 0.0085 + 0.14) % 0.88 + 0.04;
         const raft2U = (t * 0.0075 + 0.58) % 0.88 + 0.04;
@@ -1241,13 +1250,13 @@ window.MoabMap = window.MoabMap || {};
         this._drawRiverRaft(ctx, rPts, raft2U, '#f4a236', t);
       }
 
-      // 2. Mill Creek lively mountain-stream current + downstream bridge ripples!
+      // 2. Mill Creek lively mountain-stream current
       const cPts = ns.CREEK_POINTS || [];
       const creekBridges = [
-        [960, 2010 + oy, 44, 30],
-        [1285, 2205 + oy, 28, 18],
-        [1488, 2335 + oy, 42, 30],
-        [1675, 2425 + oy, 28, 30],
+        [960 + ox, 2010 + oy, 44, 30],
+        [1285 + ox, 2205 + oy, 28, 18],
+        [1488 + ox, 2335 + oy, 42, 30],
+        [1675 + ox, 2425 + oy, 28, 30],
       ];
       this._drawFlowingCurrent(ctx, cPts, t, {
         lanes: 2,
@@ -1271,20 +1280,75 @@ window.MoabMap = window.MoabMap || {};
         lineW: 2,
         sparkles: 12,
         bridges: [
-          [1125, 2655 + oy, 62, 48], // US-191 / Kane Creek Blvd crossing
-          [855, 2530 + oy, 44, 34],  // Kane Creek Blvd crossing
-          [572, 2205 + oy, 36, 26],  // W 200 S crossing
-          [525, 2345 + oy, 36, 30],
-          [1495, 3060 + oy, 38, 28], // S Mill Creek Dr south crossing
-          [1595, 3395 + oy, 36, 26], // Spanish Trail Rd crossing
+          [1125 + ox, 2655 + oy, 62, 48],
+          [855 + ox, 2530 + oy, 44, 34],
+          [572 + ox, 2205 + oy, 36, 26],
+          [525 + ox, 2345 + oy, 36, 30],
+          [1495 + ox, 3060 + oy, 38, 28],
+          [1595 + ox, 3395 + oy, 36, 26],
         ],
       });
+
+      // 4. West Moab Kane Creek tributary flowing into the Colorado River!
+      const kcPts = ns.KANE_CREEK_POINTS || [];
+      if (kcPts.length > 1) {
+        this._drawFlowingCurrent(ctx, kcPts, t, {
+          lanes: 1,
+          streaks: 10,
+          streakLen: 0.04,
+          speed: 0.022,
+          spread: 2.2,
+          lineW: 2,
+          sparkles: 10,
+          bridges: [],
+        });
+      }
+
+      // 5. Sparkling Ken's Lake water glints, 2 drifting kayaks & animated Faux Falls waterfall!
+      const kl = ns.KENS_LAKE;
+      if (kl) {
+        ctx.fillStyle = this.timeOfDay === 'sunset' ? 'rgba(255, 232, 180, 0.72)' : 'rgba(235, 252, 255, 0.78)';
+        for (let i = 0; i < 16; i++) {
+          const ang = i * 1.9 + Math.sin(t * 0.7 + i) * 0.25;
+          const rFrac = 0.25 + ((i * 37) % 60) / 100;
+          const sx = Math.round(kl.cx + Math.cos(ang) * kl.rx * rFrac);
+          const sy = Math.round(kl.cy + Math.sin(ang) * kl.ry * rFrac);
+          const pulse = Math.sin(t * 4.5 + i * 2.1);
+          if (pulse > 0.2) ctx.fillRect(sx - 3, sy, pulse > 0.7 ? 7 : 4, 2);
+        }
+        // Two peaceful drifting 16-bit kayaks/paddleboards gliding across Ken's Lake!
+        [
+          { rx: 58, ry: 28, speed: 0.24, phase: 0.4, col: '#f0b429' },
+          { rx: 42, ry: 34, speed: -0.20, phase: 3.1, col: '#e63946' },
+        ].forEach((ky) => {
+          const a = t * ky.speed + ky.phase;
+          const kx = Math.round(kl.cx + Math.cos(a) * ky.rx);
+          const kyY = Math.round(kl.cy + Math.sin(a) * ky.ry);
+          S.outlineRect(ctx, kx - 7, kyY - 3, 14, 6, ky.col, P.outline);
+          S.rect(ctx, kx - 2, kyY - 2, 4, 4, '#fff4d6');
+          ctx.fillStyle = 'rgba(235, 252, 255, 0.65)';
+          ctx.fillRect(kx - 10, kyY, 3, 2);
+        });
+      }
+
+      const ff = ns.FAUX_FALLS;
+      if (ff) {
+        // Animated rushing whitewater stripes tumbling down Faux Falls + misty splash bubbles!
+        ctx.fillStyle = 'rgba(240, 253, 255, 0.88)';
+        for (let s = 0; s < 4; s++) {
+          const drop = ((t * 32 + s * 8) % 28);
+          ctx.fillRect(Math.round(ff.x - 4 + (s % 2) * 5), Math.round(ff.y - 10 + drop), 3, 5);
+        }
+        const mistR = 5 + Math.sin(t * 7) * 2;
+        ctx.fillStyle = 'rgba(235, 252, 255, 0.72)';
+        ctx.fillRect(Math.round(ff.x - mistR), Math.round(ff.y + 18), Math.round(mistR * 2), 4);
+      }
     }
 
     _drawFoodTruckStringLights(ctx, t, lightsOn) {
       const fp = ns.LANDMARKS.foodTruckPark;
-      const xL = fp.x + 94;
-      const xR = fp.x + 264;
+      const xL = fp.x + 94 + this.ox;
+      const xR = fp.x + 264 + this.ox;
       const yT = fp.y + 100 + this.oy;
       const yB = fp.y + 198 + this.oy;
       const posts = [
@@ -1406,6 +1470,10 @@ window.MoabMap = window.MoabMap || {};
           'Red Rock Bakery & Cafe': 'Red Rock Bakery',
           'Red Wok Chinese Express': 'Red Wok',
           'Big Don’s Pizza & Pasta': 'Big Don’s Pizza',
+          'Wrap It Up Mediterranean': 'Wrap It Up',
+          'Hokulia Shave Ice Moab': 'Hokulia Shave Ice',
+          'Little Asian Kitchen': 'Little Asian',
+          'Smoked Bowls': 'Smoked Bowls',
           'Proper Brewing & Burger Co.': 'Proper Brewing',
           'The Broken Oar Restaurant': 'The Broken Oar',
           'Sweet Cravings Bakery + Bistro': 'Sweet Cravings',
@@ -1447,7 +1515,17 @@ window.MoabMap = window.MoabMap || {};
           'Center Street Ballparks (4-Plex)': 'Center St Ballparks',
           'Slickrock Bike Trail & Sand Flats': 'Slickrock Trail',
           'Mill Creek Waterfall & Swimming Hole': 'Mill Creek Falls',
-          'Kane Creek & Amasa Back Trailhead': 'Kane Creek Trail',
+          'Kane Creek & Amasa Back Trailhead': 'Amasa Back TH',
+          'Portal Overlook & Jaycee Park': 'Portal Overlook',
+          'Wall Street Rock Climbing': 'Wall Street Crag',
+          'Poison Spider Dino Tracks & Rock Art': 'Poison Spider Tracks',
+          'Moab Rim Trailhead & Overlook': 'Moab Rim Trail',
+          'Moonflower Canyon & Petroglyphs': 'Moonflower Canyon',
+          'Birthing Rock Petroglyphs': 'Birthing Rock',
+          'Moab Brands (Bar M) & Gemini Bridges': 'Moab Brands MTB',
+          'Ken’s Lake Reservoir & Beach': 'Ken’s Lake',
+          'Faux Falls (Sheley Tunnel)': 'Faux Falls',
+          'Ken’s Lake BLM Campground': 'Ken’s Lake Camp',
           'Moab Golf Club': 'Moab Golf Club',
           'Canyonlands Jeep & Car Rentals': 'Canyonlands Jeep',
           'Poison Spider Bicycles': 'Poison Spider Bikes',

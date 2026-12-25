@@ -33,7 +33,9 @@ window.MoabMap = window.MoabMap || {};
 
   // ===== iNaturalist Live Fetcher & Exact 2-Zone GPS -> Canvas Projector (mirrors scripts/fetch_inat_birds.py) =====
   const INAT_MOAB_LAT_Y = [
-    [38.4950, 3690.0],
+    [38.4720, 4425.0],
+    [38.4818, 4345.0],
+    [38.4980, 3960.0],
     [38.5235, 3465.0],
     [38.5520, 2940.0],
     [38.5625, 2655.0],
@@ -43,7 +45,9 @@ window.MoabMap = window.MoabMap || {};
     [38.6080, 45.0],
   ];
   const INAT_MOAB_LAT_LON = [
-    [38.4950, -109.5000],
+    [38.4720, -109.4620],
+    [38.4818, -109.4750],
+    [38.4980, -109.5000],
     [38.5235, -109.5230],
     [38.5625, -109.5468],
     [38.5733, -109.5498],
@@ -52,7 +56,9 @@ window.MoabMap = window.MoabMap || {};
     [38.6080, -109.5800],
   ];
   const INAT_MOAB_LAT_X = [
-    [38.4950, 1540.0],
+    [38.4720, 1435.0],
+    [38.4818, 1465.0],
+    [38.4980, 1525.0],
     [38.5235, 1445.0],
     [38.5625, 1125.0],
     [38.5733, 960.0],
@@ -84,22 +90,23 @@ window.MoabMap = window.MoabMap || {};
   }
 
   function projectBirdGps(lat, lon) {
+    const OX = ns.MOAB_OFFSET_X || 680;
     const OY = ns.MOAB_OFFSET_Y || 1480;
-    const W = (ns.WORLD && ns.WORLD.width) || 1960;
-    const H = (ns.WORLD && ns.WORLD.height) || 5240;
+    const W = (ns.WORLD && ns.WORLD.width) || 2640;
+    const H = (ns.WORLD && ns.WORLD.height) || 6020;
     if (lat >= 38.6075) {
-      const x = 140.0 + ((lon - -109.685) / (-109.495 - -109.685)) * 1670.0;
+      const x = OX + 140.0 + ((lon - -109.685) / (-109.495 - -109.685)) * 1670.0;
       const y = 1410.0 - ((lat - 38.610) / (38.806 - 38.610)) * 1320.0;
       if (x < 55 || x > W - 55 || y < 65 || y > OY - 35) return null;
       return { x: Math.round(x), y: Math.round(y) };
     }
-    if (lat < 38.485) return null;
+    if (lat < 38.464) return null;
     const localY = interpPiecewise(lat, INAT_MOAB_LAT_Y);
     const refLon = interpPiecewise(lat, INAT_MOAB_LAT_LON);
-    const refX = interpPiecewise(lat, INAT_MOAB_LAT_X);
+    const refX = interpPiecewise(lat, INAT_MOAB_LAT_X) + OX;
     const dlon = lon - refLon;
-    const avail = dlon >= 0 ? Math.max(80, (W - 68) - refX) : Math.max(80, refX - 68);
-    const coreSpan = Math.min(avail * 0.62, 520);
+    const avail = dlon >= 0 ? Math.max(90, (W - 68) - refX) : Math.max(120, refX - 68);
+    const coreSpan = Math.min(avail * 0.56, 520);
     const coreDeg = coreSpan / 66000;
     let dx;
     if (Math.abs(dlon) <= coreDeg) {
@@ -107,7 +114,7 @@ window.MoabMap = window.MoabMap || {};
     } else {
       const sign = dlon >= 0 ? 1 : -1;
       const extra = Math.abs(dlon) - coreDeg;
-      dx = sign * (coreSpan + (avail - coreSpan) * (extra / (extra + 0.024)));
+      dx = sign * (coreSpan + (avail - coreSpan) * (extra / (extra + 0.036)));
     }
     const x = Math.max(58, Math.min(W - 58, refX + dx));
     const y = localY + OY;
@@ -129,21 +136,27 @@ window.MoabMap = window.MoabMap || {};
   }
 
   function describeBirdZone(x, y) {
+    const OX = ns.MOAB_OFFSET_X || 680;
     const OY = ns.MOAB_OFFSET_Y || 1480;
+    const lx = x - OX;
     if (y < OY) {
-      if (y < 380 && x > 560) return 'Arches — Devils Garden';
-      if (x < 560 && y < 520) return 'Arches — Klondike Bluffs';
-      if (x > 1440 && y < 700) return 'Arches — Delicate Arch';
-      if (x > 1140 && y >= 680 && y <= 1040) return 'Arches — Balanced Rock & Windows';
+      if (lx < 0) return 'West US-191 & Moab Brands';
+      if (y < 380 && lx > 560) return 'Arches — Devils Garden';
+      if (lx < 560 && y < 520) return 'Arches — Klondike Bluffs';
+      if (lx > 1440 && y < 700) return 'Arches — Delicate Arch';
+      if (lx > 1140 && y >= 680 && y <= 1040) return 'Arches — Balanced Rock & Windows';
       if (y > 1140) return 'Arches — Park Ave & Entrance';
       return 'Arches National Park';
     }
     const ly = y - OY;
+    if (ly >= 4080) return 'Ken’s Lake & Faux Falls';
+    if (lx < 45 && ly >= 2150) return 'Kane Creek & Amasa Back';
+    if (lx < 45) return 'Potash Rd & Colorado Portal';
     if (ly < 320) return 'Colorado River & Lions Park';
-    if (x < 340 && ly >= 260 && ly <= 1860) return 'Matheson Wetlands Preserve';
+    if (lx < 340 && ly >= 260 && ly <= 1860) return 'Matheson Wetlands Preserve';
     if (ly > 2820) return 'Spanish Valley';
-    if (x > 1320 && ly >= 1950 && ly <= 2750) return 'Mill Creek & East Moab';
-    if (ly >= 650 && ly <= 2280 && x >= 340 && x <= 1450) return 'Downtown Moab';
+    if (lx > 1320 && ly >= 1950 && ly <= 2750) return 'Mill Creek & East Moab';
+    if (ly >= 650 && ly <= 2280 && lx >= 340 && lx <= 1450) return 'Downtown Moab';
     if (ly < 900) return 'North Moab';
     return 'South Moab';
   }
@@ -152,10 +165,10 @@ window.MoabMap = window.MoabMap || {};
     const d1Date = new Date(Date.now() - 90 * 86400 * 1000).toISOString().slice(0, 10);
     const params = new URLSearchParams({
       taxon_id: '3',
-      swlat: '38.490',
+      swlat: '38.466',
       swlng: '-109.685',
       nelat: '38.808',
-      nelng: '-109.465',
+      nelng: '-109.410',
       d1: d1Date,
       photos: 'true',
       geoprivacy: 'open',
@@ -169,11 +182,11 @@ window.MoabMap = window.MoabMap || {};
     const data = await resp.json();
     const used = [];
     const out = [];
-    const W = (ns.WORLD && ns.WORLD.width) || 1960;
-    const H = (ns.WORLD && ns.WORLD.height) || 5240;
+    const W = (ns.WORLD && ns.WORLD.width) || 2640;
+    const H = (ns.WORLD && ns.WORLD.height) || 6020;
 
     for (const obs of data.results || []) {
-      if (out.length >= 140) break;
+      if (out.length >= 160) break;
       if (obs.obscured || obs.geoprivacy === 'obscured' || obs.geoprivacy === 'private') continue;
       if (!obs.location || !String(obs.location).includes(',')) continue;
       const [latS, lonS] = String(obs.location).split(',');

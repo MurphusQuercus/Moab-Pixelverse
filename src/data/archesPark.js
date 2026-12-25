@@ -527,5 +527,37 @@ window.MoabMap = window.MoabMap || {};
         },
       ],
     },
+    {
+      id: 'moab-brands-bar-m',
+      name: 'Moab Brands (Bar M) & Gemini Bridges',
+      region: 'arches',
+      type: 'trail',
+      category: 'Trails & Parks',
+      district: 'US-191 North & UT-313 Junction',
+      address: 'US-191 North (9 mi N of Moab, near UT-313), Moab, UT 84532',
+      hours: 'Open Daily · Dawn to Dusk',
+      priceTier: 'Free',
+      tagline: 'Moab’s favorite flowing desert singletrack MTB network & gateway to Canyonlands',
+      summary:
+        'Located right off US-191 North near the UT-313 junction toward Dead Horse Point and Canyonlands (Island in the Sky), the Moab Brands (Bar M) Trail System features 30+ miles of flowing, well-signed desert singletrack for every skill level—from smooth family loops like Lazy/EZ to playful slickrock classics like Deadman’s Ridge and Circle O.',
+      highlights: ['30+ Miles of Signed Desert Singletrack', 'Best Beginner–Intermediate MTB in Moab', 'Direct Paved Moab Canyon Pathway Link', 'Gateway to Gemini Bridges & UT-313'],
+      quickFacts: ['🚵 Beginner–Adv MTB', '🅿 Free Paved Lot', '🚻 Vault Toilets', '🏜 Near Canyonlands Rd'],
+      localTip: 'Link the Bar M Loop → Lazy → EZ → North 40 for a super fun, scenic desert ride with Arches’ red-rock walls towering right across the highway!',
+      x: -365,
+      y: 665,
+      sprite: { kind: 'trailhead', wall: '#c96f40', roof: '#4a7a44', accent: '#f0b429', trim: '#3b1f12', icon: 'bike' },
+      menuTitle: 'POPULAR LOOPS & ACCESS',
+      menuNote: 'Free BLM trailhead accessible by any 2WD car or via the paved Moab Canyon Pathway.',
+      menu: [
+        {
+          title: 'Top Moab Brands Trails',
+          items: [
+            { name: 'Bar M → Lazy → EZ → Rusty Spur (6–9 mi · Easy–Int)', description: 'Smooth, flowy desert singletrack with gentle slickrock rollers and epic Arches vistas.', price: '1–1.5 hrs', tags: ['Popular'] },
+            { name: 'Deadman’s Ridge & Circle O (8 mi · Int–Adv)', description: 'Playful red-rock ledges, sweeping slickrock bowls & panoramic views of Klondike Bluffs.', price: '1.5–2 hrs', tags: ['Popular'] },
+            { name: 'UT-313 → Dead Horse Point & Canyonlands (Island in the Sky)', description: 'Paved scenic highway branching west right past Bar M up onto the grand Colorado Plateau mesa.', price: 'Scenic Byway' },
+          ],
+        },
+      ],
+    },
   ];
 })(window.MoabMap);

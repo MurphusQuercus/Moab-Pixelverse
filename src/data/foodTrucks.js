@@ -1,8 +1,8 @@
 window.MoabMap = window.MoabMap || {};
 
 (function (ns) {
-  // 11 iconic trucks stationed around the Moab Food Truck Park courtyard (39 W 100 N)
-  // + 5 Google-Maps-verified standalone food trucks around Moab!
+  // 11 active trucks arranged around the Moab Food Truck Park courtyard (39 W 100 N)
+  // matching live Google Maps pin sides + 7 Google-Maps-verified standalone food trucks around Moab!
   ns.FOOD_TRUCKS = [
     // ================= MOAB FOOD TRUCK PARK COURTYARD (39 W 100 N) =================
     {
@@ -11,14 +11,14 @@ window.MoabMap = window.MoabMap || {};
       type: 'food-truck',
       category: 'Mexican & Southwestern',
       district: 'Moab Food Truck Park',
-      address: '35–39 W 100 N (Food Truck Park), Moab, UT 84532',
+      address: '35 W 100 N (Food Truck Park NE), Moab, UT 84532',
       hours: 'Daily 11:00 AM – 7:00 PM (Seasonal Mar – Nov)',
       priceTier: '$',
       tagline: 'Moab’s original gourmet food truck — legendary stuffed grilled quesadillas',
       summary:
-        'A true Moab icon and the truck that put local street food on the map! Quesadilla Mobilla grills giant flour tortillas packed to the brim with slow-cooked New Mexico green chile chicken, red chile shredded pork, roasted sweet potatoes, and melted cheddar-jack cheese.',
+        'A true Moab icon and the truck that put local street food on the map! Stationed at 35 W 100 N on the northeast corner of the Food Truck Park closest to Main Street, Quesadilla Mobilla grills giant flour tortillas packed with slow-cooked New Mexico green chile chicken, red chile shredded pork, roasted sweet potatoes, and melted cheddar-jack cheese.',
       highlights: ['Moab’s Original Iconic Truck', 'Huge Gourmet Quesadillas', 'Great Vegetarian Creations', 'Fast Trail-Side Lunch'],
-      x: 518,
+      x: 792,
       y: 1266,
       sprite: { kind: 'truck', body: '#f4a236', roof: '#fff4d6', awningA: '#d94826', awningB: '#ffe699', icon: 'quesadilla' },
       menuNote: 'Representative truck menu. Seasonal hours typically run March through November.',
@@ -57,7 +57,7 @@ window.MoabMap = window.MoabMap || {};
       summary:
         'Follow the aroma of sizzling carne asada and citrus-marinated al pastor on the flattop grill. Tacos El Gordo serves generous street tacos on warm double corn tortillas with fresh cilantro, diced onion, lime wedges, and fiery house salsas.',
       highlights: ['Authentic Street Tacos', 'Fresh Salsas & Horchata', 'Late-Afternoon Post-Hike Hit', 'Shaded Courtyard Seating'],
-      x: 610,
+      x: 518,
       y: 1266,
       sprite: { kind: 'truck', body: '#d9483b', roof: '#f7efd8', awningA: '#2f8a4b', awningB: '#ffffff', icon: 'taco' },
       menuNote: 'Food Truck Park vendor — hours and daily specials rotate seasonally.',
@@ -93,7 +93,7 @@ window.MoabMap = window.MoabMap || {};
       summary:
         'Bringing fiery high-heat wok cooking to the Moab Food Truck Park, Red Wok Express dishes out crisp orange chicken, garlicky broccoli beef, savory chow mein noodles, and crunchy potstickers fast enough to satisfy the hungriest trail crew.',
       highlights: ['High-Heat Wok Cooking', 'Big Filling Combo Bowls', 'Crispy Potstickers & Rolls', 'Great Evening Option'],
-      x: 702,
+      x: 610,
       y: 1266,
       sprite: { kind: 'truck', body: '#b82925', roof: '#ffe3a3', awningA: '#e8a838', awningB: '#7a1916', icon: 'noodle' },
       menuNote: 'Food Truck Park vendor — combos come with steamed jasmine rice, fried rice, or chow mein.',
@@ -129,7 +129,7 @@ window.MoabMap = window.MoabMap || {};
       summary:
         'A refreshing change of pace on a hot desert day! AK Roll & Bowl crafts vibrant Hawaiian-inspired poke bowls with sushi-grade ahi tuna and salmon, crisp veggie rolls, and savory teriyaki bowls right inside the Food Truck Park.',
       highlights: ['Fresh Poke & Sushi Bowls', 'Light & Refreshing Meal', 'Customizable Toppings', 'Gluten-Free Options'],
-      x: 792,
+      x: 702,
       y: 1266,
       sprite: { kind: 'truck', body: '#2b8a9e', roof: '#f0f7f4', awningA: '#e76f51', awningB: '#fff6e0', icon: 'sushi' },
       menuNote: 'Food Truck Park vendor — choose sushi rice, brown rice, or crisp greens base.',
@@ -166,7 +166,7 @@ window.MoabMap = window.MoabMap || {};
         'Not your average ballpark dog! Moab Street Dogs grills snappy all-beef franks and artisanal bratwursts, piling them high with caramelized onions, Hatch green chiles, crispy bacon, mac & cheese, or classic Chicago-style garden fixings.',
       highlights: ['Gourmet Loaded Hot Dogs', 'Fast & Kid-Friendly', 'Local Elk & Beef Sausages', 'Budget-Friendly Fuel'],
       x: 518,
-      y: 1350,
+      y: 1432,
       sprite: { kind: 'truck', body: '#e9b93b', roof: '#fff8e0', awningA: '#c9382b', awningB: '#ffffff', icon: 'hotdog' },
       menuNote: 'Food Truck Park vendor — veggie dogs & gluten-free buns available on request.',
       menu: [
@@ -201,8 +201,8 @@ window.MoabMap = window.MoabMap || {};
       summary:
         'When only hot, bubbly cheese and crispy crust will do, Big Don’s delivers oversized New York–style pizza slices, garlicky baked knots, and steaming pasta bowls straight from the truck window—perfect for sharing around a Food Truck Park picnic table.',
       highlights: ['Oversized Foldable Slices', 'Hot Garlic Knots', 'Whole Pies for Sharing', 'Great for Kids & Groups'],
-      x: 792,
-      y: 1350,
+      x: 572,
+      y: 1484,
       sprite: { kind: 'truck', body: '#c84b31', roof: '#f8edd6', awningA: '#3d8247', awningB: '#fff6e5', icon: 'pizza' },
       menuNote: 'Food Truck Park vendor — slices served hot all day; whole 16" pies baked to order.',
       menu: [
@@ -238,7 +238,7 @@ window.MoabMap = window.MoabMap || {};
         'Bringing real pitmaster aroma straight into the Food Truck Park courtyard, Desert Smoke BBQ piles plates high with tender oak-smoked brisket, juicy pulled pork sandwiches, smoky baked beans, and creamy potato salad.',
       highlights: ['Slow-Smoked Brisket & Pork', 'Hearty Post-Adventure Plates', 'House-Made BBQ Sauces', 'Courtyard Picnic Vibe'],
       x: 518,
-      y: 1432,
+      y: 1350,
       sprite: { kind: 'truck', body: '#5a3d31', roof: '#d6a468', awningA: '#c85232', awningB: '#38221a', icon: 'bbq' },
       menuNote: 'Food Truck Park vendor — smoked daily until sold out.',
       menu: [
@@ -295,35 +295,37 @@ window.MoabMap = window.MoabMap || {};
       ],
     },
     {
-      id: 'moab-rainbowls',
-      name: 'Moab Rainbowls',
+      id: 'wrap-it-up-mediterranean',
+      name: 'Wrap It Up Mediterranean',
       type: 'food-truck',
-      category: 'Cafes & Breakfast',
+      category: 'Mediterranean',
       district: 'Moab Food Truck Park',
       address: '39 W 100 N (Food Truck Park), Moab, UT 84532',
-      hours: 'Daily 10:00 AM – 7:00 PM',
+      hours: 'Daily 11:00 AM – 8:30 PM (Seasonal)',
       priceTier: '$$',
-      tagline: 'Vibrant plant-based acai bowls, smoothie bowls & wholesome nourish bowls',
+      tagline: 'Fresh Santorini gyros, spicy chicken shawarma, crispy falafel & loaded gyro fries',
       summary:
-        'A burst of bright color and fresh nutrition in the desert heat! Moab Rainbowls blends thick organic acai and pitaya smoothie bowls topped with crunchy granola, fresh berries, and nut butter alongside savory plant-based quinoa nourish bowls.',
-      highlights: ['100% Plant-Based Options', 'Organic Acai & Pitaya Bowls', 'Gluten-Free Granola', 'Refreshing Desert Fuel'],
-      x: 572,
-      y: 1484,
-      sprite: { kind: 'truck', body: '#8e5bb5', roof: '#fff5e6', awningA: '#f28482', awningB: '#f6bd60', icon: 'bowl' },
-      menuNote: 'Food Truck Park vendor — dairy-free, vegan & refined-sugar-free friendly.',
+        'A crowd favorite right inside the Moab Food Truck Park! Wrap It Up Mediterranean serves warm lavash and pita wraps stuffed with tender carved gyro meat, spiced chicken shawarma, or scratch-made crispy vegan falafel—most served with golden fries and creamy house tzatziki.',
+      highlights: ['Carved Gyro & Chicken Shawarma', 'Crispy Vegan Falafel Wraps', 'Loaded Ultimate Gyro Fries', 'Sweet Honey-Nut Baklava'],
+      x: 792,
+      y: 1350,
+      sprite: { kind: 'truck', body: '#2c7da0', roof: '#fff8e8', awningA: '#f2b84b', awningB: '#ffffff', icon: 'bowl' },
+      menuNote: 'Food Truck Park vendor — wraps served with fries; vegan & gluten-free bowls available.',
       menu: [
         {
-          title: 'Smoothie & Acai Bowls',
+          title: 'Signature Mediterranean Wraps',
           items: [
-            { name: 'Red Rock Acai Bowl', description: 'Organic acai blended with banana & berries, topped with GF granola, strawberries, coconut & peanut butter.', price: '$13.50', tags: ['Popular', 'VG', 'GF'] },
-            { name: 'Desert Sunset Pitaya Bowl', description: 'Vibrant pink dragon fruit, mango & pineapple topped with kiwi, hemp hearts & chia.', price: '$13.50', tags: ['Popular', 'VG', 'GF'] },
-            { name: 'Green Trail Power Bowl', description: 'Spinach, kale, mango, banana & spirulina topped with toasted almonds & cacao nibs.', price: '$14.00', tags: ['VG', 'GF'] },
+            { name: 'Santorini / Athens Gyro Wrap', description: 'Seasoned beef & lamb gyro carved warm into pita with fresh veggies, creamy tzatziki & fries.', price: '$14.50', tags: ['Popular'] },
+            { name: 'Spicy Chicken Shawarma Wrap', description: 'Boldly spiced marinated chicken, herbs, crisp veggies & zesty signature sauce with fries.', price: '$14.50', tags: ['Popular', 'Spicy'] },
+            { name: 'Vegan Falafel Wrap', description: 'Crispy herb falafel, creamy hummus, lettuce, tomato, pickles, red cabbage & tahini drizzle.', price: '$13.50', tags: ['Popular', 'VG'] },
           ],
         },
         {
-          title: 'Savory Plant Bowls',
+          title: 'Bowls, Loaded Fries & Sweets',
           items: [
-            { name: 'Moab Rainbow Quinoa Bowl', description: 'Warm tricolor quinoa, roasted sweet potato, avocado, pickled cabbage & lemon-tahini sauce.', price: '$14.50', tags: ['VG', 'GF'] },
+            { name: 'Ultimate Gyro Fries', description: 'Crisp French fries piled high with carved gyro meat, feta & house garlic-tzatziki sauce.', price: '$14.00', tags: ['Popular'] },
+            { name: 'Chicken or Falafel Rice Bowl', description: 'Basmati rice topped with your choice of protein, hummus, grape leaves & pickled veggies.', price: '$15.00', tags: ['GF'] },
+            { name: 'Honey Walnut Baklava (2 pcs)', description: 'Flaky phyllo pastry layered with toasted nuts and sweet desert honey.', price: '$5.50', tags: ['V'] },
           ],
         },
       ],
@@ -357,30 +359,30 @@ window.MoabMap = window.MoabMap || {};
       ],
     },
     {
-      id: 'moab-icy-treats',
-      name: 'Moab Icy Treats',
+      id: 'hokulia-shave-ice',
+      name: 'Hokulia Shave Ice Moab',
       type: 'food-truck',
       category: 'Sweets & Treats',
       district: 'Moab Food Truck Park',
       address: '39 W 100 N (Food Truck Park), Moab, UT 84532',
       hours: 'Daily 12:00 PM – 9:00 PM (Seasonal)',
       priceTier: '$',
-      tagline: 'Fluffy Hawaiian-style shaved ice, snow cones & desert coolers',
+      tagline: 'Snow-fine Hawaiian shave ice with 50+ island flavors & Farr’s ice cream cores',
       summary:
-        'When the Moab sun hits 95 degrees, nothing rescues the afternoon like a towering cup of snow-soft Hawaiian shaved ice! Pick from dozens of tropical syrups, add a scoop of vanilla ice cream in the center, and drizzle with sweet snow-cap cream.',
-      highlights: ['Fluffy Hawaiian Shaved Ice', '30+ Tropical Syrups', 'Sweet Cream Snow-Cap', 'Instant Desert Heat Relief'],
+        'When the Moab sun hits 95 degrees, nothing rescues the afternoon like Hokulia’s snow-soft Hawaiian shave ice at the Moab Food Truck Park! Choose from Boogie Board, Short Board, or Long Board sizes, 50+ authentic island syrups, and a scoop of Farr’s Ice Cream tucked inside.',
+      highlights: ['Authentic Snow-Fine Hawaiian Ice', '50+ Tropical Island Flavors', 'Add Farr’s Ice Cream Core', 'Real Fruit Smoothies'],
       x: 744,
       y: 1484,
       sprite: { kind: 'truck', body: '#4fa3d1', roof: '#ffffff', awningA: '#f4a261', awningB: '#a8e6cf', icon: 'shaveice' },
-      menuNote: 'Food Truck Park vendor — sugar-free & natural fruit syrups also available!',
+      menuNote: 'Food Truck Park vendor — Boogie Board (Kids), Short Board (Small), Long Board (Large).',
       menu: [
         {
-          title: 'Hawaiian Shaved Ice',
+          title: 'Authentic Hawaiian Shave Ice',
           items: [
-            { name: 'Tiger’s Blood Shaved Ice', description: 'Snow-fine shaved ice drenched in watermelon, strawberry & sweet coconut syrup.', price: '$6.00', tags: ['Popular', 'VG', 'GF'] },
-            { name: 'Moab Sunset Rainbow', description: 'Layered mango, passionfruit & prickly pear with optional sweet cream snow-cap (+$1).', price: '$6.50', tags: ['Popular', 'V', 'GF'] },
-            { name: 'Blue Raspberry & Pina Colada', description: 'Cool electric blue raspberry paired with creamy pineapple-coconut.', price: '$6.00', tags: ['VG', 'GF'] },
-            { name: 'Add Vanilla Ice Cream Core', description: 'Tuck a generous scoop of creamy vanilla ice cream beneath your shaved ice.', price: '+$2.00', tags: ['V', 'GF'] },
+            { name: 'Tiger’s Blood (Short / Long Board)', description: 'Snow-fine Hawaiian shave ice drenched in watermelon, strawberry & sweet coconut syrup.', price: '$5.50 / $7.00', tags: ['Popular', 'VG', 'GF'] },
+            { name: 'Hawaiian Rainbow', description: 'Classic layered mango, passionfruit & blue vanilla—add sweet snow-cap cream (+$1).', price: '$6.00', tags: ['Popular', 'V', 'GF'] },
+            { name: 'Island Style (Add Farr’s Ice Cream Core)', description: 'Tuck a scoop of Lava Flow, Hula Pie, or vanilla Farr’s ice cream right inside your shave ice.', price: '+$2.00', tags: ['Popular', 'V', 'GF'] },
+            { name: 'Real Fruit Island Smoothie', description: 'Smoothly blended tropical fruit & shaved ice desert refresher.', price: '$6.50', tags: ['VG', 'GF'] },
           ],
         },
       ],
@@ -520,8 +522,8 @@ window.MoabMap = window.MoabMap || {};
       summary:
         'Stationed on the east side of South US-191 on the southern approach into town, El Charro Loco serves authentic, generously portioned street tacos, cheesy mulitas, loaded tortas, and crisp quesadillas fresh off the grill.',
       highlights: ['East Side of South US-191', '4.8★ Authentic Street Tacos', 'Cheesy Mulitas & Tortas', 'Easy South-Town Pull-Off'],
-      x: 1320,
-      y: 2862,
+      x: 1352,
+      y: 2918,
       sprite: { kind: 'truck', body: '#c84b31', roof: '#f7efd8', awningA: '#f2b84b', awningB: '#3d8247', icon: 'taco' },
       menuNote: 'Representative food truck menu. Seasonal hours may vary.',
       menu: [
@@ -535,16 +537,74 @@ window.MoabMap = window.MoabMap || {};
         },
       ],
     },
+    {
+      id: 'smoked-bowls',
+      name: 'Smoked Bowls',
+      type: 'food-truck',
+      category: 'BBQ & Smokehouse',
+      district: 'South Main',
+      address: '1076 S Main St, Moab, UT 84532',
+      hours: 'Mon – Sat 11:00 AM – 7:00 PM',
+      priceTier: '$$',
+      tagline: 'Hearty ember-roasted & smoked protein bowls right along South Main Street',
+      summary:
+        'Stationed on the east side of South Main Street (US-191) just north of Jefferson Street, Smoked Bowls serves up generous, smoky post-adventure rice and grain bowls piled with wood-smoked meats, roasted veggies, and house sauces.',
+      highlights: ['East Side of South Main St', 'Hearty Smoked Protein Bowls', 'Fast Trailhead Pull-Off', 'Filling Post-Ride Fuel'],
+      x: 1304,
+      y: 2828,
+      sprite: { kind: 'truck', body: '#6b4226', roof: '#f5e2ba', awningA: '#d96b43', awningB: '#3b1f12', icon: 'bbq' },
+      menuNote: 'Representative menu — daily smoked meats & bowls rotate seasonally.',
+      menu: [
+        {
+          title: 'Signature Smoked Bowls',
+          items: [
+            { name: 'Smokehouse Brisket Bowl', description: 'Slow-smoked brisket over warm seasoned rice with charred corn, pickled onions & tangy BBQ glaze.', price: '$16.00', tags: ['Popular', 'GF'] },
+            { name: 'Ember-Roasted Chicken Bowl', description: 'Wood-roasted chicken, slaw, black beans, crispy shallots & smoky chipotle drizzle.', price: '$14.50', tags: ['Popular', 'GF'] },
+            { name: 'Pulled Pork Comfort Bowl', description: 'Tender smoked pork shoulder over rice or creamy mac with sweet-heat house sauce.', price: '$15.00' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'little-asian-kitchen',
+      name: 'Little Asian Kitchen',
+      type: 'food-truck',
+      category: 'Asian & Sushi',
+      district: 'South Main',
+      address: '1269 S Hwy 191, Moab, UT 84532',
+      hours: 'Mon – Sat 11:00 AM – 7:30 PM',
+      priceTier: '$$',
+      tagline: 'Beloved South Highway 191 food truck serving fresh Korean & Asian fusion bowls',
+      summary:
+        'Sharing the lively 1269 S Highway 191 food-truck lot on the northeast side of South US-191 right alongside El Charro Loco, Little Asian Kitchen earns rave reviews from locals and travelers for freshly cooked Korean bulgogi bowls, spicy stir-fries, and crispy dumplings.',
+      highlights: ['1269 S Hwy 191 Food Lot', 'Fresh Korean & Asian Fusion', 'Made-to-Order Hot Bowls', 'Easy South Moab Parking'],
+      x: 1392,
+      y: 2992,
+      sprite: { kind: 'truck', body: '#c9382b', roof: '#fff8e6', awningA: '#2b8a9e', awningB: '#f5e2ba', icon: 'noodle' },
+      menuNote: 'Representative food truck menu — seasonal specials rotate on the truck board.',
+      menu: [
+        {
+          title: 'Korean & Asian Fusion Favorites',
+          items: [
+            { name: 'Korean Bulgogi Beef Bowl', description: 'Sweet-savory marinated seared beef over steamed rice with crisp veggies & toasted sesame.', price: '$15.50', tags: ['Popular'] },
+            { name: 'Spicy Teriyaki Chicken Bowl', description: 'Chargrilled glazed chicken with house chili sauce, broccoli & jasmine rice.', price: '$14.50', tags: ['Popular', 'Spicy'] },
+            { name: 'Crispy Potstickers & Spring Rolls', description: 'Golden pan-seared dumplings and crunchy veggie rolls with savory dipping sauce.', price: '$8.50', tags: ['V'] },
+          ],
+        },
+      ],
+    },
   ];
 
-  const moabOffset = ns.MOAB_OFFSET_Y || 0;
+  const ox = ns.MOAB_OFFSET_X || 0;
+  const oy = ns.MOAB_OFFSET_Y || 0;
+  const archesSpots = (ns.ARCHES_SPOTS || []).map((s) => ({ ...s, x: s.x + ox }));
   const moabSpots = [
     ...(ns.RESTAURANTS || []),
     ...(ns.FOOD_TRUCKS || []),
     ...(ns.CIVIC_BUILDINGS || []),
     ...(ns.TRAILS_AND_PARKS || []),
     ...(ns.VISITOR_ESSENTIALS || []),
-  ].map((s) => ({ ...s, y: s.y + moabOffset }));
+  ].map((s) => ({ ...s, x: s.x + ox, y: s.y + oy }));
 
-  ns.ALL_SPOTS = [...(ns.ARCHES_SPOTS || []), ...moabSpots];
+  ns.ALL_SPOTS = [...archesSpots, ...moabSpots];
 })(window.MoabMap);

@@ -1,22 +1,26 @@
 window.MoabMap = window.MoabMap || {};
 
 (function (ns) {
+  const OX = 680;
   const OY = 1480;
+  ns.MOAB_OFFSET_X = OX;
   ns.MOAB_OFFSET_Y = OY;
 
   ns.WORLD = {
-    width: 1960,
-    height: 3760 + OY,
+    width: 1960 + OX,
+    height: 4540 + OY,
   };
 
   ns.QUICK_JUMPS = {
-    overview: { x: 980, y: 1580 + OY, zoom: 0.34, label: 'Full Valley' },
-    arches: { x: 1060, y: 710, zoom: 0.33, label: 'Arches Nat\'l Park' },
-    'food-truck-park': { x: 660, y: 1365 + OY, zoom: 1.02, label: 'Moab Food Truck Park' },
-    downtown: { x: 930, y: 1580 + OY, zoom: 0.78, label: 'Downtown Main & Center' },
-    north: { x: 780, y: 340 + OY, zoom: 0.76, label: 'North Moab & Cliffs' },
-    south: { x: 1180, y: 2480 + OY, zoom: 0.72, label: 'Mill Creek & South Main' },
-    'spanish-valley': { x: 1460, y: 3290 + OY, zoom: 0.72, label: 'Spanish Valley' },
+    overview: { x: 860 + OX, y: 1780 + OY, zoom: 0.28, label: 'Full Valley' },
+    arches: { x: 980 + OX, y: 710, zoom: 0.32, label: 'Arches Nat\'l Park' },
+    'west-moab': { x: -245 + OX, y: 1980 + OY, zoom: 0.52, label: 'West Moab & Potash' },
+    'food-truck-park': { x: 660 + OX, y: 1365 + OY, zoom: 1.02, label: 'Moab Food Truck Park' },
+    downtown: { x: 930 + OX, y: 1580 + OY, zoom: 0.78, label: 'Downtown Main & Center' },
+    north: { x: 760 + OX, y: 340 + OY, zoom: 0.72, label: 'North Moab & Cliffs' },
+    south: { x: 1180 + OX, y: 2480 + OY, zoom: 0.72, label: 'Mill Creek & South Main' },
+    'spanish-valley': { x: 1460 + OX, y: 3340 + OY, zoom: 0.68, label: 'Spanish Valley' },
+    'kens-lake': { x: 1590 + OX, y: 4255 + OY, zoom: 0.78, label: 'Ken’s Lake & Faux Falls' },
   };
 
   ns.CATEGORIES = [
@@ -123,21 +127,30 @@ window.MoabMap = window.MoabMap || {};
       { text: 'KANE CREEK BLVD', x: 685, y: 2430, angle: 0.44 },
       { text: 'S MILL CREEK DR', x: 1765, y: 2422, angle: 0.30 },
       { text: 'SAND FLATS RD', x: 1898, y: 2305, angle: -1.25 },
+      { text: 'UT-279 (POTASH RD)', x: -165, y: 895, angle: -1.16 },
+      { text: 'POTASH RD SCENIC BYWAY', x: -455, y: 1645, angle: -1.12 },
+      { text: 'KANE CREEK CANYON RD', x: -335, y: 2665, angle: -1.04 },
       { text: 'US-191 (SPANISH VALLEY)', x: 1365, y: 3175, angle: 1.24 },
+      { text: 'US-191 SOUTH', x: 1515, y: 4045, angle: 1.48 },
       { text: 'SPANISH VALLEY DR', x: 1712, y: 3530, angle: 1.38 },
+      { text: 'KEN’S LAKE CUTOFF', x: 1630, y: 4165, angle: -0.06 },
       { text: 'MURPHY LN', x: 1785, y: 3060, angle: 1.46 },
       { text: 'SPANISH TRAIL RD', x: 1595, y: 3395, angle: 0.02 },
     ],
     signposts: [
       { text: '↑ ARCHES NAT\'L PARK (5 MI)', x: 295, y: 68 },
       { text: 'COLORADO RIVER', x: 1110, y: 92 },
+      { text: 'THE MOAB PORTAL', x: -82, y: 1995 },
+      { text: 'WALL STREET CLIMBING', x: -355, y: 1030 },
+      { text: 'AMASA BACK PENINSULA', x: -495, y: 3175 },
       { text: 'MATHESON WETLANDS', x: 205, y: 458 },
       { text: 'KANE CREEK CANYON ←', x: 245, y: 2265 },
       { text: 'SLICKROCK TRAIL →', x: 1876, y: 2142 },
       { text: 'MILL CREEK', x: 1510, y: 2395 },
       { text: 'MOAB GOLF CLUB', x: 1720, y: 3268 },
       { text: 'SPANISH VALLEY', x: 1165, y: 3290 },
-      { text: '↓ MONTICELLO / NEEDLES', x: 1485, y: 3715 },
+      { text: 'KEN’S LAKE RESERVOIR', x: 1605, y: 4445 },
+      { text: '↓ MONTICELLO / NEEDLES', x: 1410, y: 4495 },
     ],
   };
 })(window.MoabMap);

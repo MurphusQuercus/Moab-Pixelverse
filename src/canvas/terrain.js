@@ -4,41 +4,65 @@ window.MoabMap = window.MoabMap || {};
   const P = ns.PALETTE;
   const S = ns.Sprites;
 
-  // Build the entire 1960x5240 richly detailed 16-bit pixel-art Arches NP + Moab & Spanish Valley terrain canvas once
+  // Build the entire 2640x6020 richly detailed 16-bit pixel-art Arches NP + West Moab + Moab Valley + Ken's Lake terrain
+  // Split cleanly into 2 mobile-safe offscreen canvas tiles (~7.95M px each, half of iOS Safari's 16.77M px ceiling!)
   function buildMoabTerrain() {
     const W = ns.WORLD.width;
     const H = ns.WORLD.height;
+    const OX = ns.MOAB_OFFSET_X || 0;
     const OY = ns.MOAB_OFFSET_Y || 0;
+    const moabW = W - OX;
     const moabH = H - OY;
-    const c = document.createElement('canvas');
-    c.width = W;
-    c.height = H;
-    const ctx = c.getContext('2d');
-    ctx.imageSmoothingEnabled = false;
 
-    // 1. Rich Multi-Tone Stippled 16-Bit Desert Floor across full Arches Plateau + Moab Valley
-    drawDesertFloor(ctx, W, H, OY);
+    // Generate the 2x-scaled 16-bit dithered desert floor once (1320x3010) and stamp cleanly onto both tiles!
+    const floorOff = buildDesertFloorBuffer(W, H, OX, OY);
 
-    // 2. Moab Valley & Spanish Valley (rendered in native Moab coordinates shifted by +OY!)
-    ctx.save();
-    ctx.translate(0, OY);
-    drawCanyonWallEdge(ctx, W, moabH);
-    drawColoradoRiver(ctx, W, moabH, OY);
-    drawMillCreek(ctx, OY);
-    drawParks(ctx);
-    drawRoadNetwork(ctx, W, moabH, OY);
-    drawLionsPark(ctx);
-    drawSunsetGrillBluff(ctx);
-    drawFoodTruckParkPlaza(ctx);
-    drawValleyScenery(ctx, W, moabH);
-    ctx.restore();
+    const tileH = Math.ceil(H / 2);
+    const tiles = [
+      { y: 0, h: tileH },
+      { y: tileH, h: H - tileH },
+    ].map((t) => {
+      const c = document.createElement('canvas');
+      c.width = W;
+      c.height = t.h;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
 
-    // 3. Arches National Park High Desert Plateau (y = 0..OY, real UGRC/NPS GIS roads, trails & formations!)
-    if (OY > 0) {
-      drawArchesNationalPark(ctx, W, OY);
-    }
+      ctx.save();
+      ctx.translate(0, -t.y);
 
-    return c;
+      // 1. Pre-rendered 16-bit Bayer-dithered Desert Floor + micro-details across full expanded world
+      ctx.drawImage(floorOff, 0, 0, W, H);
+      drawDesertMicroDetails(ctx, W, H, OX, OY);
+
+      // 2. Moab Valley, West Moab Frontier & South Spanish Valley -> Ken's Lake (native Moab coords shifted by +OX, +OY!)
+      ctx.save();
+      ctx.translate(OX, OY);
+      drawCanyonWallEdge(ctx, moabW, moabH, OX);
+      drawColoradoRiver(ctx, moabW, moabH, OX, OY);
+      drawMillCreek(ctx, OX, OY);
+      drawKensLakeAndFauxFalls(ctx, OX, OY);
+      drawParks(ctx);
+      drawRoadNetwork(ctx, moabW, moabH, OX, OY);
+      drawLionsPark(ctx);
+      drawSunsetGrillBluff(ctx);
+      drawFoodTruckParkPlaza(ctx);
+      drawValleyScenery(ctx, moabW, moabH, OX);
+      ctx.restore();
+
+      // 3. Arches National Park High Desert Plateau + West US-191 NW / Moab Brands (y = 0..OY, shifted by +OX!)
+      if (OY > 0) {
+        ctx.save();
+        ctx.translate(OX, 0);
+        drawArchesNationalPark(ctx, moabW, OY, OX);
+        ctx.restore();
+      }
+
+      ctx.restore();
+      return { y: t.y, h: t.h, canvas: c };
+    });
+
+    return { tiles, width: W, height: H };
   }
 
   // Fast deterministic 2D smooth value noise + fBm for organic 16-bit terrain biomes
@@ -86,9 +110,11 @@ window.MoabMap = window.MoabMap || {};
     return (255 << 24) | (b << 16) | (g << 8) | r;
   }
 
-  function drawDesertFloor(ctx, W, H, OY) {
+  function buildDesertFloorBuffer(W, H, OX, OY) {
     // Render crisp true 16-bit ground at 2px pixel scale -> scaled 2x with nearest-neighbor!
+    const ox = OX || 0;
     const oy = OY || 0;
+    const oxHalf = Math.round(ox / 2);
     const oyHalf = Math.round(oy / 2);
     const sw = Math.ceil(W / 2);
     const sh = Math.ceil(H / 2);
@@ -119,18 +145,20 @@ window.MoabMap = window.MoabMap || {};
       const localY = y - oyHalf;
       for (let x = 0; x < sw; x++) {
         const nx = x * 0.011;
+        const localX = x - oxHalf;
 
         // Large organic desert biome drift + subtle wind-swept sandstone ripples
         let val = fbm(nx, ny);
         const ripple = Math.sin(x * 0.075 + y * 0.032 + smoothNoise(nx * 2.2, ny * 2.2) * 4.5) * 0.055;
         val += ripple;
 
-        // Gently warm into richer red-rock dirt near canyon cliffs & across the high Arches Entrada Sandstone plateau!
-        const eastProx = Math.max(0, (x - 740) / 220);
+        // Gently warm into richer red-rock dirt near canyon cliffs, West Moab red-rock rims & Arches plateau!
+        const eastProx = Math.max(0, (localX - 740) / 220);
+        const westProx = Math.max(0, (220 - x) / 220);
         const northProx = isArches ? Math.max(0, (160 - y) / 160) : Math.max(0, (240 - localY) / 240);
-        const swProx = !isArches ? Math.max(0, (220 - x) / 220) * Math.max(0, (localY - 1100) / 300) : 0;
-        const archesWarmth = isArches ? 0.16 + Math.max(0, (x - 420) / 560) * 0.14 : 0;
-        const cliffWarmth = Math.min(0.46, (eastProx * 0.32 + northProx * 0.24 + swProx * 0.32 + archesWarmth));
+        const swProx = !isArches ? Math.max(0, (360 - x) / 360) * Math.max(0, (localY - 980) / 360) : 0;
+        const archesWarmth = isArches ? 0.16 + Math.max(0, (localX - 420) / 560) * 0.14 : 0;
+        const cliffWarmth = Math.min(0.46, (eastProx * 0.32 + westProx * 0.24 + northProx * 0.24 + swProx * 0.30 + archesWarmth));
         val = Math.max(0, Math.min(0.999, val * 0.70 + cliffWarmth + 0.08));
 
         // 4x4 Bayer ordered pixel dithering across the 7-tone ramp (smooth, zero blocky squares!)
@@ -153,19 +181,26 @@ window.MoabMap = window.MoabMap || {};
     }
 
     octx.putImageData(img, 0, 0);
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(off, 0, 0, W, H);
+    return off;
+  }
 
-    // Fine-grained 16-bit ground micro-details: exposed flat slickrock slabs, sandstone cracks, fine grass tufts & wildflowers!
+  function drawDesertMicroDetails(ctx, W, H, OX, OY) {
+    const ox = OX || 0;
+    const oy = OY || 0;
     const slickrockSlabs = [
-      // Arches National Park slickrock benches
-      [480, 620, 84, 36], [640, 990, 74, 32], [1220, 1080, 92, 38], [1560, 1140, 86, 36],
-      [1580, 730, 82, 34], [1420, 390, 90, 36], [560, 440, 76, 32], [290, 640, 80, 34],
-      // Moab Valley & Spanish Valley outcrops (shifted by +oy)
-      [1130, 420 + oy, 66, 30], [1410, 490 + oy, 78, 34], [1600, 660 + oy, 62, 28],
-      [480, 480 + oy, 58, 26], [620, 415 + oy, 52, 24], [1710, 1080 + oy, 64, 30],
-      [1720, 1490 + oy, 60, 28], [260, 1810 + oy, 56, 26], [380, 2460 + oy, 74, 32],
-      [660, 2640 + oy, 72, 30], [1480, 2720 + oy, 76, 34], [1660, 2120 + oy, 62, 28],
+      // West US-191 / Moab Brands & West Moab Potash/Kane Creek slickrock benches
+      [190, 440, 82, 34], [380, 910, 78, 32], [220, 1220, 86, 36],
+      [285, 880 + oy, 76, 32], [175, 1340 + oy, 84, 34], [390, 1980 + oy, 74, 30], [210, 2680 + oy, 82, 34],
+      // Arches National Park slickrock benches (shifted by +ox)
+      [480 + ox, 620, 84, 36], [640 + ox, 990, 74, 32], [1220 + ox, 1080, 92, 38], [1560 + ox, 1140, 86, 36],
+      [1580 + ox, 730, 82, 34], [1420 + ox, 390, 90, 36], [560 + ox, 440, 76, 32], [290 + ox, 640, 80, 34],
+      // Moab Valley & Spanish Valley outcrops (shifted by +ox, +oy)
+      [1130 + ox, 420 + oy, 66, 30], [1410 + ox, 490 + oy, 78, 34], [1600 + ox, 660 + oy, 62, 28],
+      [480 + ox, 480 + oy, 58, 26], [620 + ox, 415 + oy, 52, 24], [1710 + ox, 1080 + oy, 64, 30],
+      [1720 + ox, 1490 + oy, 60, 28], [260 + ox, 1810 + oy, 56, 26], [380 + ox, 2460 + oy, 74, 32],
+      [660 + ox, 2640 + oy, 72, 30], [1480 + ox, 2720 + oy, 76, 34], [1660 + ox, 2120 + oy, 62, 28],
+      // South Spanish Valley & Ken's Lake foothills
+      [1350 + ox, 3920 + oy, 76, 32], [1780 + ox, 3960 + oy, 72, 30],
     ];
     slickrockSlabs.forEach(([sx, sy, sw2, sh2]) => {
       S.rect(ctx, sx + 4, sy, sw2 - 8, sh2, '#cc7d52');
@@ -176,8 +211,7 @@ window.MoabMap = window.MoabMap || {};
       S.rect(ctx, sx + Math.floor(sw2 * 0.35) + 8, sy + 10, 8, 2, '#9e5432');
     });
 
-    // 2. Fine scattered 2px Stardew desert bunchgrass blades, tiny gravel clusters & Moab wildflowers across full world!
-    for (let i = 0; i < 640; i++) {
+    for (let i = 0; i < 880; i++) {
       const gx = Math.round(hashInt(i, 91) * (W - 60) + 30);
       const gy = Math.round(hashInt(i, 173) * (H - 160) + 110);
       const kind = hashInt(i, 257);
@@ -334,8 +368,9 @@ window.MoabMap = window.MoabMap || {};
   }
 
   // Continuous Sculpted Vertical Side Canyon Wall (for towering East Slickrock Rim & West Moab Rim!)
-  function drawSideCanyonWall(ctx, side, yStart, yEnd, getEdgeX, W, tier) {
+  function drawSideCanyonWall(ctx, side, yStart, yEnd, getEdgeX, W, tier, westMinX) {
     const isEast = side === 'east';
+    const wMin = typeof westMinX === 'number' ? westMinX : -20;
     const step = 4;
     const cliffFaceH = tier === 2 ? 26 : 36;
     const pts = [];
@@ -377,8 +412,8 @@ window.MoabMap = window.MoabMap || {};
       const prev = pts[Math.max(0, i - 1)];
       const next = pts[Math.min(pts.length - 1, i + 1)];
       const dySlope = next.ex - prev.ex; // detects jutting headlands & recessed canyon alcoves!
-      const wallW = isEast ? (W + 24 - p.ex) : (p.ex + 20);
-      const wallX = isEast ? p.ex : -20;
+      const wallW = isEast ? (W + 24 - p.ex) : Math.max(0, p.ex - wMin);
+      const wallX = isEast ? p.ex : wMin;
 
       // Base caprock plateau
       S.rect(ctx, wallX, p.y, wallW, step, tier === 2 ? '#e37b4b' : P.mesaTop);
@@ -389,7 +424,7 @@ window.MoabMap = window.MoabMap || {};
         S.rect(ctx, p.ex + 28 + swirl, p.y, 18, step, P.mesaHighlight);
         S.rect(ctx, p.ex + 56 - swirl, p.y, 12, step, '#c4522e');
       } else {
-        S.rect(ctx, Math.max(-10, p.ex - 42 + swirl), p.y, 16, step, P.mesaHighlight);
+        S.rect(ctx, Math.max(wMin, p.ex - 42 + swirl), p.y, 16, step, P.mesaHighlight);
       }
 
       // Dramatic angled 3/4 sheer Wingate cliff wall along the inward canyon edge!
@@ -435,11 +470,15 @@ window.MoabMap = window.MoabMap || {};
     }
   }
 
-  // Sculpted Organic 360° Moab Canyon Amphitheater Surrounding All 4 Sides of the Valley!
-  function drawCanyonWallEdge(ctx, W, H) {
+  // Sculpted Organic 360° Moab Canyon Amphitheater Surrounding West Moab, Downtown, Spanish Valley & Ken's Lake!
+  function drawCanyonWallEdge(ctx, W, H, OX) {
+    const ox = OX || 0;
+    const westEdge = -ox - 24;
+
     // ===== A. NORTHERN COLORADO RIVER GORGE & MOAB FAULT PORTAL (Connecting straight north into Arches NP!) =====
-    // Sculpted jagged sandstone promontories flanking the US-191 River Portal (wide clean canyon pass at x = 365..495!)
     const northButtes = [
+      [-695, -16, 360, 56, 44],
+      [-340, -14, 330, 54, 44],
       [-18, -14, 368, 58, 44],
       [505, -16, 265, 52, 44],
       [765, -18, 295, 54, 44],
@@ -451,38 +490,57 @@ window.MoabMap = window.MoabMap || {};
       drawSculptedMesa(ctx, bx, by, bw, bh, ch, { shadowX: 8, shadowY: 14 });
     });
 
-    // ===== B. WESTERN MOAB RIM CLIFFS (Continuous Towering Canyon Wall + Behind-the-Rocks Mesas!) =====
-    // Upper-west portal cliffs (north of Matheson Wetlands, framing UT-279 & the Colorado River!)
-    drawSculptedMesa(ctx, -20, 96, 138, 56, 42, { shadowX: 14, shadowY: 16 });
-    drawSculptedMesa(ctx, -18, 212, 82, 88, 42, { shadowX: 12, shadowY: 14 });
-    // Continuous organic sheer Western Moab Rim wall rising along the far west side of the Colorado River!
-    drawSideCanyonWall(
-      ctx,
-      'west',
-      420,
-      2185,
-      (y) => 30 + Math.sin(y * 0.011) * 14 + Math.cos(y * 0.029) * 8,
-      W,
-      1
-    );
-    // Massive Southwest Moab Rim / Behind-the-Rocks 2-Tier Sculpted Mesas (south of Kane Creek Blvd all the way down Spanish Valley!)
+    // ===== B. WESTERN MOAB CANYONLANDS (Poison Spider Mesa, Wall Street Cliffs, The Moab Portal & Amasa Back!) =====
+    drawSideCanyonWall(ctx, 'west', 50, 1980, (y) => -620 + Math.sin(y * 0.011) * 18 + Math.cos(y * 0.025) * 8, W, 1, westEdge);
+    drawSideCanyonWall(ctx, 'west', 2680, H - 110, (y) => -615 + Math.sin(y * 0.012) * 16 + Math.cos(y * 0.028) * 8, W, 1, westEdge);
+
+    // Poison Spider Mesa & Towering Wall Street Climbing Cliffs (directly north/west of UT-279 Potash Rd!)
+    [
+      [-610, 145, 420, 110, 48],
+      [-595, 315, 365, 118, 52],
+      [-605, 495, 325, 124, 52],
+      [-600, 685, 290, 128, 54],
+      [-605, 895, 255, 140, 56],
+      [-610, 1110, 235, 136, 56],
+      [-615, 1330, 185, 126, 52],
+      [-625, 1545, 140, 118, 48],
+    ].forEach(([mx, my, mw, mh, ch]) => {
+      drawSculptedMesa(ctx, mx, my, mw, mh, ch, { shadowX: 14, shadowY: 14 });
+    });
+
+    // Dramatic Twin Cliffs of THE MOAB PORTAL (framing the Colorado River exit between Matheson Wetlands & Kane Creek!)
+    drawSculptedMesa(ctx, -185, 165, 145, 76, 44, { shadowX: 12, shadowY: 14 });
+    drawSculptedMesa(ctx, -145, 910, 120, 115, 46, { shadowX: 12, shadowY: 14 });
+    drawSculptedMesa(ctx, -235, 1345, 155, 110, 48, { shadowX: 12, shadowY: 14 });
+    drawSculptedMesa(ctx, -255, 1695, 185, 122, 50, { shadowX: 12, shadowY: 14 });
+    drawSculptedMesa(ctx, -95, 2085, 155, 72, 40, { shadowX: 10, shadowY: 12 });
+
+    // Amasa Back Peninsula & Behind-the-Rocks 2-Tier Sculpted Red-Rock Mesas (south of Kane Creek Blvd all the way down to Ken's Lake!)
     const swMesas = [
-      [-18, 2308, 245, 118, 52],
-      [-18, 2458, 315, 132, 56],
-      [-18, 2618, 395, 142, 60],
-      [-18, 2785, 510, 148, 62],
-      [-18, 2960, 680, 160, 64],
-      [-18, 3155, 815, 165, 64],
-      [-18, 3355, 920, 165, 66],
-      [-18, 3555, 1020, 170, 66],
+      [-610, 3165, 385, 148, 56],
+      [-610, 3365, 495, 156, 58],
+      [-610, 3580, 610, 162, 60],
+      [-610, 3810, 740, 168, 62],
+      [-610, 4050, 880, 172, 64],
+      [-610, 4290, 1080, 178, 64],
+      [-185, 2505, 380, 112, 50],
+      [-235, 2675, 470, 126, 54],
+      [-255, 2860, 560, 138, 58],
+      [-210, 3055, 690, 146, 60],
+      [-120, 3260, 860, 155, 62],
+      [-60, 3475, 960, 160, 64],
+      [60, 3695, 1040, 165, 64],
+      [180, 3925, 1060, 168, 66],
+      [310, 4160, 1020, 172, 66],
     ];
     swMesas.forEach(([mx, my, mw, mh, ch]) => {
-      drawSculptedMesa(ctx, mx, my, mw, mh, ch, { shadowX: 16, shadowY: 16 });
-      drawSculptedMesa(ctx, mx + 12, my + 10, mw - 64, mh - 46, 30, { shadowX: 10, shadowY: 10 });
+      drawSculptedMesa(ctx, mx, my, mw, mh, ch, { shadowX: 14, shadowY: 14 });
+      if (mw > 340) {
+        drawSculptedMesa(ctx, mx + 14, my + 10, mw - 72, Math.max(46, mh - 52), 28, { shadowX: 8, shadowY: 8 });
+      }
     });
 
     // ===== C. EASTERN SLICKROCK & SAND FLATS ESCARPMENT (Towering 2-Tier Canyon Wall!) =====
-    // Lower sandstone escarpment bench running down the entire East Side (cleanly clear of houses at x <= 1720 and opening for Sand Flats Rd at y=2135!)
     drawSideCanyonWall(
       ctx,
       'east',
@@ -492,7 +550,6 @@ window.MoabMap = window.MoabMap || {};
       W,
       1
     );
-    // Towering Upper Canyon Rim Tier rising high behind the lower escarpment!
     drawSideCanyonWall(
       ctx,
       'east',
@@ -502,13 +559,13 @@ window.MoabMap = window.MoabMap || {};
       W,
       2
     );
-    // Southeastern Spanish Valley Rim (continuous dramatic red-rock wall framing Murphy Ln, Golf Club & Spanish Valley!)
+    // Southeastern Spanish Valley & La Sal Foothills Rim (continues cleanly down past Ken's Lake & Faux Falls!)
     drawSideCanyonWall(
       ctx,
       'east',
       2575,
-      3695,
-      (y) => 1838 - Math.sin(y * 0.010 + 0.7) * 18 - Math.cos(y * 0.026) * 8,
+      H - 75,
+      (y) => 1848 - Math.sin(y * 0.010 + 0.7) * 18 - Math.cos(y * 0.026) * 8,
       W,
       1
     );
@@ -516,16 +573,15 @@ window.MoabMap = window.MoabMap || {};
       ctx,
       'east',
       2590,
-      3680,
-      (y) => 1898 - Math.sin(y * 0.012 + 1.4) * 14,
+      H - 80,
+      (y) => 1906 - Math.sin(y * 0.012 + 1.4) * 14,
       W,
       2
     );
 
-    // ===== D. SOUTHERN SPANISH VALLEY RIM (Completes the 360° Red-Rock Canyon Amphitheater!) =====
-    // Flanking both sides of the US-191 South Highway Pass toward Monticello & Canyonlands Needles!
-    drawSculptedMesa(ctx, 845, 3672, 495, 76, 38, { shadowX: 10, shadowY: -10 });
-    drawSculptedMesa(ctx, 1655, 3672, 330, 76, 38, { shadowX: -10, shadowY: -10 });
+    // ===== D. SOUTHERN KEN'S LAKE & LA SAL FOOTHILLS TERMINUS RIM (Cleanly Closes Map Below Ken's Lake!) =====
+    drawSculptedMesa(ctx, 410, H - 88, 920, 76, 38, { shadowX: 10, shadowY: -10 });
+    drawSculptedMesa(ctx, 1525, H - 72, 465, 68, 36, { shadowX: -10, shadowY: -10 });
   }
 
   // HEROIC 3-TIER TOWERING RED-ROCK PROMONTORY FOR MOAB SUNSET GRILL (Charlie Steen Hilltop!)
@@ -740,9 +796,10 @@ window.MoabMap = window.MoabMap || {};
     }
   }
 
-  function drawColoradoRiver(ctx, W, H, OY) {
+  function drawColoradoRiver(ctx, W, H, OX, OY) {
+    const ox = OX || 0;
     const oy = OY || 0;
-    // Graceful sinuous Colorado River curving NE -> SW under US-191 bridge -> South through Matheson Wetlands!
+    // Graceful sinuous Colorado River curving NE -> SW under US-191 bridge -> Matheson Wetlands -> dramatically SW through THE MOAB PORTAL!
     const riverPts = [
       { x: W + 30, y: 54 },
       { x: 1620, y: 86 },
@@ -756,12 +813,14 @@ window.MoabMap = window.MoabMap || {};
       { x: 74, y: 740 },
       { x: 54, y: 1120 },
       { x: 76, y: 1510 },
-      { x: 56, y: 1900 },
-      { x: 74, y: 2290 },
-      { x: 44, y: 2660 },
-      { x: 28, y: H + 30 },
+      { x: 56, y: 1900 },  // Mill Creek confluence
+      { x: -20, y: 2045 }, // Enters The Moab Portal Gorge!
+      { x: -165, y: 2155 },
+      { x: -345, y: 2295 }, // Flowing SW between Potash Rd (north) & Kane Creek / Amasa Back (south)!
+      { x: -515, y: 2450 },
+      { x: -710, y: 2635 },
     ];
-    ns.RIVER_POINTS = riverPts.map((p) => ({ x: p.x, y: p.y + oy }));
+    ns.RIVER_POINTS = riverPts.map((p) => ({ x: p.x + ox, y: p.y + oy }));
 
     // Scott M. Matheson Wetlands Preserve — TRUE Google Maps location:
     // Broad lush desert wetland sloughs in the NW (south of the Colorado River bend, west of N 500 W / US-191)
@@ -810,12 +869,14 @@ window.MoabMap = window.MoabMap || {};
       { x: 255, y: 230 },
       { x: 66, y: 920 },
       { x: 68, y: 1680 },
+      { x: -125, y: 2130 },
+      { x: -385, y: 2335 },
     ];
     localBoulders.forEach((rb) => {
       S.outlineRect(ctx, rb.x - 6, rb.y - 4, 12, 8, P.mesaFace, P.outline);
       S.rect(ctx, rb.x - 4, rb.y - 3, 6, 3, P.mesaTop);
     });
-    ns.RIVER_BOULDERS = localBoulders.map((rb) => ({ x: rb.x, y: rb.y + oy }));
+    ns.RIVER_BOULDERS = localBoulders.map((rb) => ({ x: rb.x + ox, y: rb.y + oy }));
 
     // Marsh cattails & reeds along Matheson Wetlands (strictly NORTH of Mill Creek!)
     for (let y = 340; y < 1820; y += 52) {
@@ -838,9 +899,9 @@ window.MoabMap = window.MoabMap || {};
     S.drawCottonwoodTree(ctx, lp.x + lp.w - 28, lp.y + 30, 0.85);
   }
 
-  function drawMillCreek(ctx, OY) {
+  function drawMillCreek(ctx, OX, OY) {
+    const ox = OX || 0;
     const oy = OY || 0;
-    // Organic winding Mill Creek passing cleanly under all 5 bridges!
     const creekPts = [
       { x: 1975, y: 2515 },
       { x: 1845, y: 2472 },
@@ -860,11 +921,12 @@ window.MoabMap = window.MoabMap || {};
       { x: 145, y: 1890 },
       { x: 72, y: 1875 },
     ];
-    ns.CREEK_POINTS = creekPts.map((p) => ({ x: p.x, y: p.y + oy }));
+    ns.CREEK_POINTS = creekPts.map((p) => ({ x: p.x + ox, y: p.y + oy }));
 
-    // Organic winding Pack Creek meandering north from Spanish Valley -> crossing US-191 cleanly at Kane Creek Blvd -> joining Mill Creek!
     const packPts = [
-      { x: 1680, y: 3780 },
+      { x: 1840, y: 4010 },
+      { x: 1745, y: 3885 },
+      { x: 1680, y: 3755 },
       { x: 1645, y: 3560 },
       { x: 1585, y: 3340 },
       { x: 1515, y: 3130 },
@@ -872,17 +934,37 @@ window.MoabMap = window.MoabMap || {};
       { x: 1410, y: 2855 },
       { x: 1350, y: 2745 },
       { x: 1235, y: 2690 },
-      { x: 1125, y: 2655 }, // crosses US-191 cleanly at Kane Creek Blvd!
-      { x: 865, y: 2565 },  // south of Moab Grill & Canyon Pizza Co.
+      { x: 1125, y: 2655 },
+      { x: 865, y: 2565 },
       { x: 705, y: 2405 },
       { x: 585, y: 2225 },
       { x: 485, y: 2055 },
       { x: 375, y: 1920 },
     ];
-    ns.PACK_POINTS = packPts.map((p) => ({ x: p.x, y: p.y + oy }));
+    ns.PACK_POINTS = packPts.map((p) => ({ x: p.x + ox, y: p.y + oy }));
+
+    const kaneCreekPts = [
+      { x: -535, y: 3420 },
+      { x: -490, y: 3155 },
+      { x: -430, y: 2925 },
+      { x: -370, y: 2715 },
+      { x: -320, y: 2515 },
+      { x: -290, y: 2335 },
+    ];
+    ns.KANE_CREEK_POINTS = kaneCreekPts.map((p) => ({ x: p.x + ox, y: p.y + oy }));
+
+    drawFlowyWaterway(ctx, kaneCreekPts, {
+      steps: 180,
+      baseRadius: 7,
+      widthVar: 0.16,
+      meanderFreq: 6,
+      grassRadius: 20,
+      bankExtra: 3,
+      stoneStep: 20,
+    });
 
     drawFlowyWaterway(ctx, packPts, {
-      steps: 260,
+      steps: 300,
       baseRadius: 9,
       widthVar: 0.16,
       meanderFreq: 7,
@@ -900,6 +982,89 @@ window.MoabMap = window.MoabMap || {};
       bankExtra: 5,
       stoneStep: 18,
     });
+  }
+
+  // Sparkling 16-Bit Ken's Lake Reservoir, Faux Falls (Sheley Tunnel Waterfall) & BLM Campground at South End of Map!
+  function drawKensLakeAndFauxFalls(ctx, OX, OY) {
+    const ox = OX || 0;
+    const oy = OY || 0;
+    const cx = 1615;
+    const cy = 4345;
+
+    const meadowDiscs = [
+      [1525, 4315, 76], [1605, 4295, 86], [1695, 4315, 84],
+      [1540, 4385, 78], [1625, 4395, 88], [1705, 4380, 76],
+    ];
+    meadowDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r + 18, P.grassMid));
+    meadowDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r + 8, P.grassBase));
+    meadowDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r, P.waterBank));
+
+    const waterDiscs = [
+      [1535, 4322, 60], [1612, 4308, 68], [1692, 4324, 64],
+      [1548, 4378, 58], [1624, 4384, 68], [1696, 4372, 56],
+    ];
+    waterDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r + 3, '#8f623d'));
+    waterDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r, P.waterLight));
+    waterDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r * 0.80, P.waterMid));
+    waterDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r * 0.50, P.waterDeep));
+
+    S.outlineRect(ctx, 1468, 4275, 16, 148, '#b58d58', '#6e4e2d');
+    for (let dy = 4282; dy < 4418; dy += 10) {
+      S.rect(ctx, 1471, dy, 10, 4, '#d9b478');
+    }
+    S.rect(ctx, 1525, 4244, 126, 16, '#f2daab');
+    S.rect(ctx, 1532, 4247, 110, 9, '#f7e6c4');
+    // Tiny Stardew wooden kayak & fishing launch dock jutting off the north beach into Ken's Lake!
+    S.outlineRect(ctx, 1612, 4254, 20, 24, '#96592d', P.outline);
+    for (let dy = 4258; dy < 4276; dy += 5) S.rect(ctx, 1614, dy, 16, 2, '#5c3218');
+    S.rect(ctx, 1611, 4274, 4, 4, '#4a2514');
+    S.rect(ctx, 1629, 4274, 4, 4, '#4a2514');
+
+    [
+      [1510, 4410], [1545, 4428], [1665, 4425], [1732, 4395],
+      [1744, 4355], [1740, 4310], [1685, 4252],
+    ].forEach(([rx, ry]) => {
+      S.rect(ctx, rx, ry, 2, 10, P.grassDark);
+      S.rect(ctx, rx + 4, ry + 2, 2, 8, P.grassDark);
+      S.rect(ctx, rx, ry - 2, 2, 3, '#6b3f22');
+    });
+
+    const fx = 1748;
+    const fy = 4135;
+    drawSculptedMesa(ctx, fx - 26, fy - 42, 92, 36, 30, { shadowX: -6, shadowY: 10, noTrees: true });
+    S.outlineRect(ctx, fx - 8, fy - 18, 18, 12, '#2b160c', P.outline);
+    S.rect(ctx, fx - 7, fy - 10, 16, 30, P.waterLight);
+    S.rect(ctx, fx - 4, fy - 10, 10, 30, '#e3fbff');
+    stampPixelDisc(ctx, fx, fy + 26, 20, P.grassBase);
+    stampPixelDisc(ctx, fx, fy + 26, 14, P.waterLight);
+    stampPixelDisc(ctx, fx, fy + 26, 9, P.waterMid);
+    const fauxStream = [
+      { x: fx, y: fy + 34 },
+      { x: fx - 14, y: fy + 76 },
+      { x: fx - 32, y: fy + 118 },
+      { x: 1702, y: 4282 },
+    ];
+    drawFlowyWaterway(ctx, fauxStream, {
+      steps: 80,
+      baseRadius: 7,
+      widthVar: 0.14,
+      meanderFreq: 5,
+      grassRadius: 18,
+      bankExtra: 3,
+      stoneStep: 18,
+    });
+
+    S.outlineRect(ctx, 1482, 4192, 110, 44, '#d9ba86', '#8f623d');
+    S.rect(ctx, 1488, 4198, 98, 32, '#e8cfa0');
+    S.drawPicnicTable(ctx, 1512, 4214, '#2a9d8f');
+    S.drawPicnicTable(ctx, 1564, 4214, '#e06a41');
+    [[1494, 4200, '#e63946'], [1538, 4200, '#3b9ab0'], [1578, 4202, '#f0b429']].forEach(([tx, ty, col]) => {
+      S.outlineRect(ctx, tx, ty, 12, 9, col, P.outline);
+      S.rect(ctx, tx + 4, ty + 3, 4, 6, '#3b1f12');
+    });
+
+    ns.KENS_LAKE = { cx: cx + ox, cy: cy + oy, rx: 112, ry: 74 };
+    ns.FAUX_FALLS = { x: fx + ox, y: fy + oy };
   }
 
   // Fine 16-bit pixel grass texture filler (delicate grass blades, clover & tiny flowers — no giant blocky squares!)
@@ -1343,34 +1508,37 @@ window.MoabMap = window.MoabMap || {};
     ctx.restore();
   }
 
-  function drawRoadNetwork(ctx, W, H, OY) {
+  function drawRoadNetwork(ctx, W, H, OX, OY) {
+    const ox = OX || 0;
     const oy = OY || 0;
     const r = ns.LANDMARKS.roads;
 
-    // Define the entire Moab road network cleanly by hierarchy (primary US-191, secondary arteries, local streets)
-    // Using smooth curves on all diagonal corridors and unified multi-pass rendering so intersections have ZERO seams!
     const us191Smooth = [
-      { x: 422, y: 12 },   // Seamless handoff north straight into Arches US-191 (no overlapping seam!)
+      { x: 422, y: 12 },
       { x: 432, y: 74 },
       { x: 454, y: 122 },
-      { x: 485, y: 175 }, // exact Colorado River Bridge center!
-      { x: 522, y: 235 }, // UT-128 junction
+      { x: 485, y: 175 },
+      { x: 522, y: 235 },
       { x: 650, y: 332 },
       { x: 830, y: 458 },
       { x: 928, y: 528 },
-      { x: 958, y: 575 }, // smooth bend into straight N-S Main St!
+      { x: 958, y: 575 },
       { x: 960, y: 640 },
       { x: 960, y: 1480 },
       { x: 960, y: 2295 },
-      { x: 965, y: 2365 }, // smooth bend into SE South Main!
+      { x: 965, y: 2365 },
       { x: 1020, y: 2475 },
-      { x: 1125, y: 2655 }, // Kane Creek Blvd junction
+      { x: 1125, y: 2655 },
       { x: 1205, y: 2815 },
       { x: 1285, y: 2990 },
-      { x: 1350, y: 3145 }, // S Mill Creek Dr south junction
-      { x: 1418, y: 3365 }, // Spanish Trail Rd junction
+      { x: 1350, y: 3145 },
+      { x: 1418, y: 3365 },
       { x: 1492, y: 3585 },
-      { x: 1555, y: 3785 }, // South toward Monticello / Needles
+      { x: 1532, y: 3825 },
+      { x: 1515, y: 4035 },
+      { x: 1475, y: 4185 }, // Old Airport Rd / Ken's Lake Cutoff junction!
+      { x: 1442, y: 4385 },
+      { x: 1418, y: H + 30 },
     ];
 
     const roadSpecs = [
@@ -1412,14 +1580,20 @@ window.MoabMap = window.MoabMap || {};
 
       // Smooth curved Valley Arteries & State Highways (UGRC CARTOCODE 5 & 10)
       {
-        // UT-279 (Potash Rd Scenic Byway) branching SW off US-191 just north of the Colorado River Bridge!
+        // UT-279 (Potash Rd Scenic Byway) sweeping SW along north/west bank of Colorado River past Jaycee Park, Wall Street, Poison Spider & Corona Arch!
         pts: [
           { x: 434, y: 96 },
           { x: 315, y: 134 },
-          { x: 190, y: 198 },
-          { x: 84, y: 288 },
-          { x: 16, y: 405 },
-          { x: -25, y: 515 },
+          { x: 175, y: 204 },
+          { x: 40, y: 335 },
+          { x: -65, y: 520 },
+          { x: -135, y: 745 },
+          { x: -235, y: 985 },
+          { x: -295, y: 1165 },
+          { x: -395, y: 1465 },
+          { x: -495, y: 1815 },
+          { x: -605, y: 2110 },
+          { x: -710, y: 2315 },
         ],
         w: 22, walk: 4, smooth: true, dash: true,
       },
@@ -1459,6 +1633,7 @@ window.MoabMap = window.MoabMap || {};
         w: 24, walk: 4, smooth: true, dash: true,
       },
       {
+        // Kane Creek Blvd sweeping west along south bank of Colorado River past Moab Rim, Moonflower Canyon, Birthing Rock & Amasa Back!
         pts: [
           { x: 1125, y: 2655 },
           { x: 960, y: 2575 },
@@ -1466,12 +1641,16 @@ window.MoabMap = window.MoabMap || {};
           { x: 515, y: 2340 },
           { x: 265, y: 2245 },
           { x: 145, y: 2225 },
-          { x: -25, y: 2235 },
+          { x: 10, y: 2270 },
+          { x: -115, y: 2350 },
+          { x: -255, y: 2535 },
+          { x: -365, y: 2770 },
+          { x: -450, y: 2995 },
+          { x: -515, y: 3255 },
         ],
         w: 22, walk: 4, smooth: true, dash: true,
       },
       {
-        // S Mill Creek Dr: connects S 400 E -> past Milt's & Sand Flats Rd -> curves south through foothills to rejoin US-191 in Spanish Valley!
         pts: [
           { x: r.east400X, y: r.millcreekY },
           { x: 1755, y: 2418 },
@@ -1485,15 +1664,26 @@ window.MoabMap = window.MoabMap || {};
         w: 20, walk: 4, smooth: true, dash: true,
       },
       {
-        // Spanish Valley Dr (UGRC CARTOCODE=10): parallel eastern spine of Spanish Valley past Moab Golf Club & ranches!
         pts: [
           { x: 1618, y: 2968 },
           { x: 1638, y: 3165 },
           { x: 1682, y: 3395 },
           { x: 1732, y: 3615 },
-          { x: 1762, y: 3775 },
+          { x: 1758, y: 3845 },
+          { x: 1745, y: 4035 },
+          { x: 1695, y: 4160 },
         ],
         w: 20, walk: 4, smooth: true, dash: true,
+      },
+      {
+        // Old Airport Rd / Ken's Lake Cutoff connecting US-191 South -> Ken's Lake BLM Campground -> Faux Falls Trailhead!
+        pts: [
+          { x: 1475, y: 4185 },
+          { x: 1585, y: 4176 },
+          { x: 1695, y: 4160 },
+          { x: 1732, y: 4155 },
+        ],
+        w: 18, walk: 3, smooth: true, dash: true,
       },
       {
         // Murphy Ln (UGRC CARTOCODE=10): upper Spanish Valley bench road east of Moab Golf Club!
@@ -1636,7 +1826,7 @@ window.MoabMap = window.MoabMap || {};
       [929, 1850], [991, 1850], [929, 2115], [991, 2115],
       [1085, 1545], [1220, 1545], [530, 1178], [760, 1178],
     ];
-    ns.STREETLAMP_POINTS = localLamps.map(([lx, ly]) => [lx, ly + oy]);
+    ns.STREETLAMP_POINTS = localLamps.map(([lx, ly]) => [lx + ox, ly + oy]);
   }
 
   function drawFoodTruckParkPlaza(ctx) {
@@ -1706,9 +1896,56 @@ window.MoabMap = window.MoabMap || {};
     ctx.restore();
   }
 
-  function drawValleyScenery(ctx, W, H) {
+  function drawValleyScenery(ctx, W, H, OX) {
     // 0. Iconic Slickrock Bike Trailhead right at the top of Sand Flats Rd!
     S.drawSlickrockTrailhead(ctx, 1906, 2195);
+
+    // 0b. West Moab Scenic Details: Corona Arch slickrock trail, Moonflower shaded emerald alcove, Birthing Rock & Hurrah Pass dirt road!
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const hurrahPts = [{ x: -515, y: 3255 }, { x: -545, y: 3440 }, { x: -575, y: 3640 }];
+    traceRoadPath(ctx, hurrahPts, true);
+    ctx.strokeStyle = '#9e5d38';
+    ctx.lineWidth = 14;
+    ctx.stroke();
+    traceRoadPath(ctx, hurrahPts, true);
+    ctx.strokeStyle = '#cfa074';
+    ctx.lineWidth = 9;
+    ctx.stroke();
+
+    const westAndLakeTrails = [
+      { pts: [{ x: -495, y: 1815 }, { x: -540, y: 1765 }, { x: -575, y: 1720 }], col: '#80d47e' },
+      { pts: [{ x: -135, y: 745 }, { x: -195, y: 690 }, { x: -245, y: 650 }], col: '#fff0c7' },
+      { pts: [{ x: -115, y: 2350 }, { x: -85, y: 2425 }, { x: -45, y: 2475 }], col: '#fff0c7' },
+      { pts: [{ x: -450, y: 2995 }, { x: -515, y: 2955 }, { x: -555, y: 2880 }], col: '#fff0c7' },
+      { pts: [{ x: 1585, y: 4176 }, { x: 1665, y: 4160 }, { x: 1735, y: 4148 }], col: '#fff0c7' },
+    ];
+    westAndLakeTrails.forEach(({ pts, col }) => {
+      traceRoadPath(ctx, pts, true);
+      ctx.strokeStyle = '#5c311b';
+      ctx.lineWidth = 5.5;
+      ctx.setLineDash([5, 5]);
+      ctx.stroke();
+      traceRoadPath(ctx, pts, true);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 5]);
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    S.outlineRect(ctx, -595, 1692, 46, 28, '#c95c32', P.outline);
+    S.rect(ctx, -591, 1695, 38, 10, '#eb9765');
+    S.rect(ctx, -583, 1706, 22, 14, '#7ec4e6');
+    S.outlineRect(ctx, -238, 2555, 42, 24, P.grassBase, P.grassDark);
+    S.rect(ctx, -226, 2562, 18, 10, P.waterLight);
+    S.drawCottonwoodTree(ctx, -232, 2552, 0.85);
+    S.drawCottonwoodTree(ctx, -200, 2562, 0.85);
+    S.drawRedBoulder(ctx, -352, 2762, 24, 18);
+    S.rect(ctx, -346, 2768, 4, 2, '#f5e2ba');
+    S.rect(ctx, -338, 2770, 5, 2, '#f5e2ba');
 
     // 1. Rich Lived-In Moab Neighborhoods & Satellite-Guided Town Fill (170+ Stardew cottages, adobes, parking lots, gas stations, churches, hotel pools & gardens!)
     const townProps = [
@@ -1768,6 +2005,10 @@ window.MoabMap = window.MoabMap || {};
       [1355, 3445, 'cottage'], [1395, 3605, 'ranch'], [1265, 3425, 'adobe'],
       [1765, 3505, 'ranch'], [1765, 3585, 'cottage'], [1765, 3665, 'garden'],
       [1235, 3625, 'garden'], [1415, 3665, 'cottage'], [1585, 3655, 'adobe'], [1665, 3665, 'ranch'],
+      // South Spanish Valley ranches & homesteads leading down to Ken's Lake!
+      [1385, 3810, 'ranch'], [1615, 3825, 'adobe'], [1795, 3865, 'cottage'],
+      [1415, 3965, 'garden'], [1635, 3965, 'ranch'], [1795, 4015, 'adobe'],
+      [1395, 4095, 'cottage'], [1615, 4085, 'ranch'],
     ];
     townProps.forEach(([x, y, style], idx) => S.drawTownPropHouse(ctx, x, y, style, idx));
 
@@ -1823,9 +2064,14 @@ window.MoabMap = window.MoabMap || {};
       [1285, 560], [1495, 665], [1295, 745], [265, 860], [265, 1075],
       [520, 800], [635, 990], [1465, 995], [1465, 1385], [520, 1725],
       [740, 1725], [375, 2085], [1455, 2075], [1175, 2310], [670, 2525],
-      // Spanish Valley cottonwood groves along Pack Creek banks, ranches & Arena!
+      // Spanish Valley cottonwood groves along Pack Creek banks, ranches, Arena & Ken's Lake shoreline!
       [1468, 3095], [1515, 3335], [1592, 3465], [1695, 3585],
       [1245, 3125], [1295, 3345], [1345, 3545], [1745, 3455],
+      [1685, 3785], [1725, 3925], [1785, 4055],
+      [1495, 4265], [1545, 4245], [1675, 4248], [1755, 4295], [1755, 4405], [1515, 4435], [1635, 4445],
+      // West Moab riverfront cottonwoods at Jaycee Park, Potash Rd & Kane Creek!
+      [-95, 720], [-145, 795], [-235, 1185], [-345, 1525], [-435, 1865],
+      [-315, 2415], [-395, 2685], [-475, 2945], [-515, 3185],
     ];
     trees.forEach(([x, y]) => S.drawCottonwoodTree(ctx, x, y, 0.9));
 
@@ -1855,12 +2101,17 @@ window.MoabMap = window.MoabMap || {};
   }
 
   // ===================================================================================================
-  // ARCHES NATIONAL PARK HIGH DESERT PLATEAU (y: 0..1480) — REAL UGRC / NPS GIS ROADS, TRAILS & MONOLITHS!
+  // ARCHES NATIONAL PARK HIGH DESERT PLATEAU + WEST US-191 NW / MOAB BRANDS (y: 0..1480)
   // ===================================================================================================
-  function drawArchesNationalPark(ctx, W, OY) {
+  function drawArchesNationalPark(ctx, W, OY, OX) {
+    const ox = OX || 0;
+    const westEdge = -ox - 24;
+
     // 1. Towering Northern Arches Rim Mesas & Snow-Capped LA SAL MOUNTAINS on NE Horizon!
-    drawSculptedMesa(ctx, -20, -22, W + 40, 56, 30, { shadowX: 0, shadowY: 14, noTrees: true });
+    drawSculptedMesa(ctx, -ox - 20, -22, W + ox + 40, 56, 30, { shadowX: 0, shadowY: 14, noTrees: true });
     [
+      [-690, 10, 355, 50, 40],
+      [-345, 12, 335, 52, 42],
       [-18, 12, 340, 52, 42],
       [320, 8, 290, 48, 40],
       [608, 4, 340, 46, 38],
@@ -1889,10 +2140,16 @@ window.MoabMap = window.MoabMap || {};
     drawSculptedMesa(ctx, 1435, 76, 265, 36, 28, { shadowX: 6, shadowY: 10 });
     drawSculptedMesa(ctx, 1695, 74, 280, 38, 30, { shadowX: 6, shadowY: 10 });
 
-    // Western & Eastern Framing Arches Canyon Escarpments (leaving clean openings for US-191 NW & Willow Springs Rd!)
-    drawSideCanyonWall(ctx, 'west', 85, 815, (y) => 42 + Math.sin(y * 0.012) * 18 + Math.cos(y * 0.025) * 10, W, 1);
-    drawSideCanyonWall(ctx, 'west', 1005, OY - 20, (y) => 56 + Math.sin(y * 0.014) * 16, W, 1);
+    // Far-Western (West of US-191 NW / Moab Brands) & Eastern Framing Canyon Escarpments!
+    drawSideCanyonWall(ctx, 'west', 85, 340, (y) => -620 + Math.sin(y * 0.012) * 16, W, 1, westEdge);
+    drawSideCanyonWall(ctx, 'west', 640, OY - 20, (y) => -610 + Math.sin(y * 0.014) * 16, W, 1, westEdge);
     drawSideCanyonWall(ctx, 'east', 105, OY - 20, (y) => 1855 - Math.sin(y * 0.011 + 0.4) * 24 - Math.cos(y * 0.027) * 12, W, 1);
+
+    // West US-191 NW / Moab Brands & Gemini Bridges Red-Rock Mesas!
+    drawSculptedMesa(ctx, -565, 145, 255, 78, 40, { shadowX: 10, shadowY: 12 });
+    drawSculptedMesa(ctx, -235, 245, 195, 72, 38, { shadowX: 8, shadowY: 12 });
+    drawSculptedMesa(ctx, -575, 965, 265, 86, 42, { shadowX: 10, shadowY: 14 });
+    drawSculptedMesa(ctx, -255, 1145, 235, 78, 40, { shadowX: 10, shadowY: 14 });
 
     // 2. Iconic Sculpted Arches Geological Formations (GIS-positioned!)
     // 2a. Moab Fault Cliff Face along the southern rim (the Entrance Switchbacks climb right up this sheer wall!)
@@ -1997,17 +2254,20 @@ window.MoabMap = window.MoabMap || {};
     });
     ctx.restore();
 
-    // 3. REAL UGRC GIS ROAD NETWORK INSIDE ARCHES NATIONAL PARK!
-    // Continuous smooth US-191 climbing NW straight off the Moab Colorado River Bridge (same 42px width & white edge lines!)
+    // 3. REAL UGRC GIS ROAD NETWORK INSIDE ARCHES NATIONAL PARK + WEST US-191 NW & UT-313!
     const archesUs191 = [
-      { x: 432, y: OY + 74 },   // Anchored straight into north bridge approach for zero seam!
+      { x: 432, y: OY + 74 },
       { x: 422, y: OY + 12 },
       { x: 424, y: 1432 },
-      { x: 446, y: 1378 },      // Clean T-Junction eastward into Arches National Park!
+      { x: 446, y: 1378 },
       { x: 365, y: 1288 },
       { x: 225, y: 1140 },
       { x: 85, y: 1005 },
-      { x: -25, y: 915 },       // NW toward Canyonlands & I-70!
+      { x: -75, y: 875 },
+      { x: -245, y: 745 },
+      { x: -395, y: 635 },
+      { x: -535, y: 530 },
+      { x: -710, y: 395 },
     ];
 
     const archesScenicDrive = [
@@ -2037,19 +2297,17 @@ window.MoabMap = window.MoabMap || {};
 
     const pavedParkRoads = [
       { pts: archesUs191, w: 42, walk: 7, smooth: true, doubleYellow: true },
+      { pts: [{ x: -535, y: 530 }, { x: -620, y: 552 }, { x: -710, y: 565 }], w: 22, walk: 4, smooth: true, dash: true },
       { pts: archesScenicDrive, w: 22, walk: 4, smooth: true, dash: true },
-      // The Windows Spur Rd
       { pts: [{ x: 1210, y: 778 }, { x: 1352, y: 844 }, { x: 1388, y: 816 }, { x: 1478, y: 904 }], w: 18, walk: 3, smooth: true, dash: true },
-      // Delicate Arch Rd (to Wolfe Ranch & Lower/Upper Viewpoints)
       { pts: [{ x: 1416, y: 614 }, { x: 1582, y: 564 }, { x: 1748, y: 578 }], w: 18, walk: 3, smooth: true, dash: true },
-      // Devils Garden Campground Spur
       { pts: [{ x: 965, y: 274 }, { x: 1038, y: 274 }], w: 15, walk: 3, smooth: false },
     ];
 
-    // Graded Dirt Backcountry Roads (Salt Valley Rd -> Klondike Bluffs & Willow Springs Rd!)
     const dirtParkRoads = [
-      [{ x: 1055, y: 455 }, { x: 780, y: 385 }, { x: 515, y: 310 }, { x: 315, y: 235 }], // Salt Valley Rd -> Tower Arch
-      [{ x: 1155, y: 818 }, { x: 765, y: 845 }, { x: 310, y: 865 }, { x: -25, y: 880 }],  // Willow Springs Dirt Rd
+      [{ x: 1055, y: 455 }, { x: 780, y: 385 }, { x: 515, y: 310 }, { x: 315, y: 235 }],
+      [{ x: 1155, y: 818 }, { x: 765, y: 845 }, { x: 310, y: 865 }, { x: -75, y: 875 }],
+      [{ x: -395, y: 635 }, { x: -455, y: 745 }, { x: -545, y: 855 }],
     ];
 
     ctx.save();
@@ -2165,6 +2423,8 @@ window.MoabMap = window.MoabMap || {};
       [{ x: 718, y: 146 }, { x: 845, y: 112 }, { x: 955, y: 155 }, { x: 980, y: 235 }, { x: 946, y: 258 }],
       // Tower Arch Backcountry Trail (Klondike Bluffs)
       [{ x: 315, y: 235 }, { x: 265, y: 206 }, { x: 235, y: 188 }],
+      // Moab Brands (Bar M) Flowing Singletrack Loops!
+      [{ x: -365, y: 665 }, { x: -285, y: 615 }, { x: -235, y: 535 }, { x: -315, y: 495 }, { x: -375, y: 565 }, { x: -365, y: 665 }],
     ];
 
     for (const tPts of hikingTrails) {
@@ -2228,7 +2488,8 @@ window.MoabMap = window.MoabMap || {};
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const archesLabels = [
-      { text: 'US-191 N → CANYONLANDS / I-70', x: 265, y: 1110, angle: 0.62 },
+      { text: 'US-191 N → I-70', x: -165, y: 805, angle: 0.62 },
+      { text: 'UT-313 → CANYONLANDS / DEAD HORSE PT', x: -555, y: 580, angle: -0.18 },
       { text: 'MOAB FAULT SWITCHBACKS', x: 805, y: 1412, angle: 0 },
       { text: 'ARCHES SCENIC DRIVE (18 MI)', x: 965, y: 1095, angle: -1.04 },
       { text: 'THE WINDOWS RD', x: 1320, y: 856, angle: 0.42 },
