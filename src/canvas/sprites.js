@@ -1342,13 +1342,129 @@ window.MoabMap = window.MoabMap || {};
     drawPixelIcon(ctx, s.icon, -6, -35);
   }
 
+  // Helper: Draw a TRUE 3/4 Sculptural Curved Open-Air Sandstone Arch (ZERO fake blue sky rectangles!)
+  // Uses smooth outer & inner Bezier curves so the opening is 100% TRANSPARENT OPEN AIR showing real terrain behind it!
+  function drawCurvedArch(ctx, cfg) {
+    const {
+      xL, xR, baseY, peakY,
+      legL, legR, crownThick,
+      skewX = 0, depthX = 8, depthY = -5,
+      colFront = '#d96436', colTop = '#f7b27a', colMid = '#c24e26', colDeep = '#7d2615',
+      shadowOffX = 11, shadowOffY = 7,
+    } = cfg;
+    const midX = (xL + xR) / 2 + skewX;
+    const innerL = xL + legL;
+    const innerR = xR - legR;
+    const innerPeakY = peakY + crownThick;
+    const spanW = xR - xL;
+
+    const traceArch = (ox, oy) => {
+      ctx.beginPath();
+      // Left foot outer base -> curves up over crown -> right foot outer base
+      ctx.moveTo(xL + ox, baseY + oy);
+      ctx.bezierCurveTo(
+        xL - spanW * 0.04 + ox, peakY + (baseY - peakY) * 0.34 + oy,
+        midX - spanW * 0.30 + ox, peakY + oy,
+        midX + ox, peakY + oy
+      );
+      ctx.bezierCurveTo(
+        midX + spanW * 0.30 + ox, peakY + oy,
+        xR + spanW * 0.04 + ox, peakY + (baseY - peakY) * 0.34 + oy,
+        xR + ox, baseY + oy
+      );
+      // Right foot bottom -> inner right leg curving cleanly underneath crown -> inner left leg -> close!
+      ctx.lineTo(innerR + ox, baseY + oy);
+      ctx.bezierCurveTo(
+        innerR + ox, innerPeakY + (baseY - innerPeakY) * 0.38 + oy,
+        midX + (innerR - innerL) * 0.30 + ox, innerPeakY + oy,
+        midX + ox, innerPeakY + oy
+      );
+      ctx.bezierCurveTo(
+        midX - (innerR - innerL) * 0.30 + ox, innerPeakY + oy,
+        innerL + ox, innerPeakY + (baseY - innerPeakY) * 0.38 + oy,
+        innerL + ox, baseY + oy
+      );
+      ctx.closePath();
+    };
+
+    // 1. Dramatic Curved Cast Ground Shadow onto desert slickrock (proves the arch stands tall in open air!)
+    ctx.save();
+    ctx.fillStyle = 'rgba(46, 16, 10, 0.30)';
+    ctx.beginPath();
+    ctx.ellipse(xL + legL * 0.5 + 4, baseY + 3, legL * 0.85, 5, 0, 0, Math.PI * 2);
+    ctx.ellipse(xR - legR * 0.5 + 4, baseY + 3, legR * 0.85, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Sweeping cast shadow of the arch bridge curving across the ground behind/right!
+    ctx.strokeStyle = 'rgba(46, 16, 10, 0.24)';
+    ctx.lineWidth = Math.max(5, crownThick * 0.72);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(xL + legL * 0.5 + 3, baseY + 2);
+    ctx.quadraticCurveTo(midX + shadowOffX, baseY + shadowOffY + 7, xR - legR * 0.5 + shadowOffX * 0.5, baseY + 3);
+    ctx.stroke();
+    ctx.restore();
+
+    // 2. 3/4 Shaded Rear Sandstone Depth (naturally reveals thick inner arch soffit ceiling & right rock side!)
+    ctx.save();
+    traceArch(depthX, depthY);
+    ctx.fillStyle = colDeep;
+    ctx.fill();
+    ctx.strokeStyle = '#3b160c';
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    ctx.restore();
+
+    // 3. Front Sculpted Sandstone Arch Body + Clipped Geological Strata & Sunlit NW Rim!
+    ctx.save();
+    traceArch(0, 0);
+    ctx.fillStyle = colFront;
+    ctx.fill();
+    ctx.save();
+    ctx.clip();
+    // Sunlit upper-NW sandstone crown highlight
+    ctx.fillStyle = colTop;
+    ctx.fillRect(xL - 4, peakY - 2, spanW + 8, Math.max(5, Math.round(crownThick * 0.52)));
+    // Left sunlit vertical highlight strip on legs
+    ctx.fillStyle = colTop;
+    ctx.fillRect(xL, peakY, Math.max(4, Math.round(legL * 0.36)), baseY - peakY);
+    ctx.fillRect(innerR, peakY, Math.max(3, Math.round(legR * 0.32)), baseY - peakY);
+    // Horizontal sedimentary Navajo / Entrada sandstone strata bands!
+    for (let sy = peakY + 6; sy < baseY; sy += 7) {
+      ctx.fillStyle = (sy % 14 === 0) ? colMid : 'rgba(130, 38, 18, 0.36)';
+      ctx.fillRect(xL - 4, sy, spanW + 8, 2);
+    }
+    // Warm golden lower-leg sandstone erosion highlight & dark ground-contact shadow
+    ctx.fillStyle = 'rgba(59, 22, 12, 0.32)';
+    ctx.fillRect(xL - 4, baseY - 3, spanW + 8, 4);
+    ctx.restore();
+
+    // Crisp 16-bit dark umber outline tracing BOTH outer silhouette and open inner arch!
+    traceArch(0, 0);
+    ctx.strokeStyle = '#3b160c';
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    ctx.restore();
+  }
+
   // Handcrafted 3/4 16-Bit Sculptural Moab & Arches National Park Landmarks!
   function drawTrailLandmark(ctx, spot, lightsOn) {
     const s = spot.sprite;
     const id = spot.id || '';
 
-    // Soft angled SE ground shadow beneath every landmark!
-    fillPoly(ctx, [[-26, 10], [26, 10], [34, 16], [-18, 17]], 'rgba(38, 16, 8, 0.26)');
+    const isOpenArch = new Set([
+      'delicate_arch', 'balanced_rock', 'windows_arch', 'double_arch',
+      'landscape_arch', 'double_o_arch', 'fin_maze', 'sand_arch',
+    ]).has(s.kind) || new Set([
+      'corona-arch-potash-rd', 'grandstaff-canyon-trail', 'courthouse-towers-viewpoint',
+      'petrified-dunes-viewpoint', 'panorama-point-arches',
+    ]).has(id);
+
+    // Base ground shadow for non-open-arch structures (open arches draw their own custom curved cast shadows!)
+    if (!isOpenArch) {
+      fillPoly(ctx, [[-26, 10], [26, 10], [34, 16], [-18, 17]], 'rgba(38, 16, 8, 0.26)');
+    }
 
     if (id === 'arches-visitor-center' || s.kind === 'archgate' || s.kind === 'visitor_center') {
       // ARCHES VISITOR CENTER (2005 sandstone & glass NPS pavilion + bronze bighorn sheep sculpture!)
@@ -1360,133 +1476,320 @@ window.MoabMap = window.MoabMap || {};
       rect(ctx, -29, -11, 56, 3, 'rgba(35, 14, 7, 0.24)');
       outlineRect(ctx, -34, -22, 67, 9, '#6e3a24', P.outline);
       rect(ctx, -32, -20, 63, 3, '#9c5233');
-      // Sweeping panoramic canyon-view glass wall
       outlineRect(ctx, -18, -7, 38, 15, lightsOn ? P.windowGlow : '#7ac4db', P.outline);
       rect(ctx, -16, -5, 12, 4, lightsOn ? P.windowGlowHot : '#d9f5ff');
       rect(ctx, -4, -7, 2, 15, P.outline);
       rect(ctx, 8, -7, 2, 15, P.outline);
-      // Brown NPS Arrowhead entrance sign + tiny bronze bighorn sheep statue!
       outlineRect(ctx, -32, 4, 14, 10, '#5c311b', P.outline);
       rect(ctx, -29, 7, 8, 4, '#ffe599');
       rect(ctx, 21, 5, 7, 5, '#7a5838'); // bronze bighorn sheep!
       rect(ctx, 26, 2, 3, 4, '#9c734b');
     } else if (s.kind === 'delicate_arch') {
-      // DELICATE ARCH — Sculpted 3/4 asymmetrical Navajo sandstone arch perched on its sloping slickrock rim!
-      // Sloping slickrock dome amphitheater base
-      fillPoly(ctx, [[-34, 12], [-24, 5], [28, 7], [34, 14], [-30, 16]], '#c96234');
-      fillPoly(ctx, [[-28, 9], [-18, 6], [22, 8], [26, 12], [-24, 12]], '#eb9866');
-      // 3/4 Shaded rear sandstone inner-arch depth (makes the arch genuinely sculptural!)
-      fillPoly(ctx, [[-17, -23], [22, -23], [26, -15], [24, 10], [16, 10], [16, -14], [-8, -14], [-8, 10], [-20, 10]], '#8c2c18');
-      // Crisp blue desert sky peeking cleanly through the arch opening!
-      fillPoly(ctx, [[-9, -15], [10, -15], [11, 8], [-10, 8]], '#7ec4e6');
-      rect(ctx, -10, 1, 21, 7, '#f0be88'); // distant La Sal desert horizon inside arch!
-      // Stout left sandstone leg + slender sculpted right leg + arched crown catching sunset light!
-      outlineRect(ctx, -24, -18, 14, 28, '#c9542b', P.outline);
-      rect(ctx, -22, -16, 5, 24, '#f0945e');
-      rect(ctx, -14, -14, 3, 22, '#96341a');
-      outlineRect(ctx, 10, -16, 11, 26, '#c44d27', P.outline);
-      rect(ctx, 12, -14, 4, 22, '#eb8854');
-      // Iconic curving upper arch span with bright sunlit rim & deep burnt-umber soffit underside!
-      strokeOutlinePoly(ctx, [[-24, -18], [-15, -28], [15, -27], [22, -16], [11, -14], [6, -19], [-6, -19], [-10, -14]], '#db683b', P.outline);
-      fillPoly(ctx, [[-14, -26], [13, -25], [16, -21], [-17, -21]], '#f7b27c');
-      rect(ctx, -8, -19, 16, 3, '#7a2414'); // deep shadow soffit under the arch!
-    } else if (s.kind === 'balanced_rock') {
-      // BALANCED ROCK — Towering 128-ft stratified boulder balanced precariously on its narrow eroded pedestal!
-      fillPoly(ctx, [[-28, 11], [28, 11], [20, 2], [-20, 2]], '#a63e1e');
-      fillPoly(ctx, [[-22, 6], [22, 6], [14, -1], [-14, -1]], '#c9582e');
-      // Narrow eroded Dewey Bridge mudstone neck
-      outlineRect(ctx, -10, -10, 20, 14, '#bf4d28', P.outline);
-      rect(ctx, -8, -8, 6, 10, '#e67d4c');
-      rect(ctx, 3, -8, 5, 10, '#7d2815');
-      // Colossal overhanging stratified Slick Rock cap boulder!
-      strokeOutlinePoly(ctx, [[-21, -10], [-23, -24], [-10, -33], [14, -31], [22, -20], [18, -9]], '#d96738', P.outline);
-      fillPoly(ctx, [[-19, -23], [-9, -31], [12, -29], [14, -23]], '#f7b07c');
-      // Geological red-rock strata bands across the cap boulder
-      rect(ctx, -18, -21, 34, 3, '#b84824');
-      rect(ctx, -16, -14, 30, 2, '#913018');
-      fillPoly(ctx, [[10, -29], [20, -20], [16, -10], [6, -10]], '#8c2c18'); // shaded SE rock face!
-    } else if (s.kind === 'windows_arch') {
-      // THE WINDOWS & TURRET ARCH — Twin oval arches pierced through crimson fin + Turret Arch spire on right!
-      strokeOutlinePoly(ctx, [[26, -22], [33, -27], [33, 6], [26, 12]], '#852917', P.outline);
-      outlineRect(ctx, -32, -23, 58, 35, '#c9572e', P.outline);
-      rect(ctx, -30, -21, 54, 5, '#f29e6b');
-      rect(ctx, -30, 6, 54, 4, '#8c2f1b');
-      // North & South oval sky windows with shaded stone rims!
-      outlineRect(ctx, -24, -12, 17, 15, '#7ec4e6', '#702114');
-      rect(ctx, -22, -10, 13, 3, '#5c1a10'); // deep arch soffit shadow
-      rect(ctx, -22, -1, 13, 4, '#f0be88');
-      outlineRect(ctx, 2, -12, 17, 15, '#7ec4e6', '#702114');
-      rect(ctx, 4, -10, 13, 3, '#5c1a10');
-      rect(ctx, 4, -1, 13, 4, '#f0be88');
-      // Mini sculpted Turret Arch spire rising on the right!
-      outlineRect(ctx, 23, -31, 9, 14, '#d96c3f', P.outline);
-      rect(ctx, 25, -29, 3, 10, '#f5aa76');
-    } else if (s.kind === 'double_arch') {
-      // DOUBLE ARCH — Soaring intersecting twin cathedral spans with deep alcove shadow!
-      strokeOutlinePoly(ctx, [[26, -24], [33, -29], [33, 6], [26, 12]], '#802716', P.outline);
-      outlineRect(ctx, -30, -25, 56, 37, '#cc5a30', P.outline);
-      rect(ctx, -28, -23, 52, 5, '#f5a572');
-      outlineRect(ctx, -21, -15, 22, 25, '#7ec4e6', '#631d12');
-      rect(ctx, -19, -13, 18, 4, '#591a10');
-      outlineRect(ctx, -1, -11, 20, 21, '#6bb8d6', '#631d12');
-      rect(ctx, 1, -9, 16, 3, '#591a10');
-      rect(ctx, -5, -19, 8, 29, '#de7142'); // crossing stone rib catching sunlight
-      rect(ctx, 0, -19, 3, 29, '#96341a');
-    } else if (s.kind === 'landscape_arch') {
-      // LANDSCAPE ARCH — Ultra-slender 306-ft sandstone ribbon span over desert sagebrush!
-      outlineRect(ctx, -35, -14, 13, 26, '#b84824', P.outline);
-      rect(ctx, -33, -12, 5, 22, '#e37748');
-      outlineRect(ctx, 22, -14, 13, 26, '#a63c1c', P.outline);
-      rect(ctx, 24, -12, 4, 22, '#cf6135');
-      // Delicate ultra-thin curving sandstone span
-      strokeOutlinePoly(ctx, [[-33, -14], [-12, -24], [12, -24], [33, -14], [24, -11], [8, -18], [-8, -18], [-24, -11]], '#de7040', P.outline);
-      fillPoly(ctx, [[-12, -22], [12, -22], [22, -17], [-22, -17]], '#f7b683');
-      rect(ctx, -22, -14, 44, 24, '#7ec4e6');
-      rect(ctx, -22, 2, 44, 8, '#e8c494');
-      rect(ctx, -10, 6, 8, 4, '#6a8251'); // desert sagebrush beneath arch
-      rect(ctx, 8, 7, 7, 3, '#8aa668');
-    } else if (s.kind === 'double_o_arch') {
-      strokeOutlinePoly(ctx, [[22, -24], [29, -29], [29, 6], [22, 12]], '#7d2616', P.outline);
-      outlineRect(ctx, -26, -25, 48, 37, '#c8542c', P.outline);
-      rect(ctx, -24, -23, 44, 5, '#f5a572');
-      outlineRect(ctx, -14, -17, 24, 11, '#7ec4e6', '#5e1a10');
-      rect(ctx, -12, -15, 20, 2, '#4a140c');
-      outlineRect(ctx, -10, -2, 16, 10, '#7ec4e6', '#5e1a10');
-    } else if (s.kind === 'fin_maze') {
-      // PARK AVENUE & FIERY FURNACE — Staggered 3/4 Wingate sandstone monoliths with deep shadowed canyon slots!
-      [[-30, -22, 14, 34, '#b84624', '#e88250'], [-11, -30, 18, 42, '#cc562e', '#f5a472'], [12, -21, 16, 33, '#a83c1e', '#de7040']].forEach(([fx, fy, fw, fh, col, hi]) => {
-        strokeOutlinePoly(ctx, [[fx + fw, fy], [fx + fw + 6, fy - 4], [fx + fw + 6, fy + fh - 4], [fx + fw, fy + fh]], shadeHex(col, -36), P.outline);
-        outlineRect(ctx, fx, fy, fw, fh, col, P.outline);
-        rect(ctx, fx + 2, fy + 2, Math.round(fw * 0.42), fh - 4, hi);
+      // DELICATE ARCH — Utah's Iconic 52-ft Freestanding Asymmetrical Navajo Sandstone Arch on Sloping Slickrock!
+      // Subtle sloping slickrock sandstone shelf right under the two legs
+      fillPoly(ctx, [[-40, 18], [-22, 10], [32, 11], [42, 19], [-34, 21]], '#d47442');
+      fillPoly(ctx, [[-32, 15], [-18, 11], [26, 12], [32, 17], [-26, 18]], '#f0a672');
+      // True open-air asymmetrical curved Navajo arch (stout left leg, graceful slender right leg, high sweeping crown!)
+      drawCurvedArch(ctx, {
+        xL: -32, xR: 28, baseY: 14, peakY: -42,
+        legL: 15, legR: 10, crownThick: 12,
+        skewX: 2, depthX: 8, depthY: -4,
+        colFront: '#e06c3a', colTop: '#fab882', colMid: '#c44d24', colDeep: '#7d2414',
+        shadowOffX: 13, shadowOffY: 7,
       });
-    } else if (id === 'corona-arch-potash-rd' || id === 'grandstaff-canyon-trail' || s.kind === 'sand_arch') {
-      // CORONA ARCH, MORNING GLORY ARCH & ARCHES SANDSTONE SPANS — Sculpted 3/4 red-rock bridge!
-      strokeOutlinePoly(ctx, [[24, -21], [31, -26], [31, 6], [24, 12]], '#852b18', P.outline);
-      outlineRect(ctx, -28, -22, 52, 34, '#d46638', P.outline);
-      rect(ctx, -26, -20, 48, 5, '#f5aa76');
-      outlineRect(ctx, -15, -11, 26, 20, '#7ec4e6', '#631d12');
-      rect(ctx, -13, -9, 22, 3, '#54180e'); // deep arch soffit shadow
-      rect(ctx, -13, 3, 22, 6, id === 'grandstaff-canyon-trail' ? '#4d8a4b' : '#f0d4a4');
-      if (id === 'grandstaff-canyon-trail') rect(ctx, -9, 5, 14, 4, '#4cb5c9'); // Morning Glory creek below arch!
+      // Characteristic flared sandstone foot pedestal on left leg
+      strokeOutlinePoly(ctx, [[-37, 15], [-32, 4], [-22, 6], [-20, 16]], '#cf5c2e', '#3b160c');
+      rect(ctx, -33, 9, 5, 5, '#f2a46f');
+    } else if (s.kind === 'landscape_arch') {
+      // LANDSCAPE ARCH — North America's Longest 306-ft Ultra-Slender Ribbon Arch!
+      // Massive eroded red fin abutments on far left & far right
+      strokeOutlinePoly(ctx, [[-52, 15], [-49, -16], [-35, -24], [-31, 15]], '#b84924', '#3b160c');
+      strokeOutlinePoly(ctx, [[31, 15], [35, -22], [49, -14], [52, 15]], '#9e391b', '#3b160c');
+      // Dramatic 100px-wide razor-thin curved ribbon span with HUGE transparent open air underneath!
+      drawCurvedArch(ctx, {
+        xL: -48, xR: 48, baseY: 14, peakY: -34,
+        legL: 13, legR: 13, crownThick: 6,
+        skewX: 0, depthX: 6, depthY: -4,
+        colFront: '#e07240', colTop: '#fac08c', colMid: '#c25128', colDeep: '#782515',
+        shadowOffX: 10, shadowOffY: 8,
+      });
+      // Tiny desert sagebrush & boulders resting far below in the open wash!
+      rect(ctx, -14, 13, 8, 4, '#6a8251');
+      rect(ctx, -12, 11, 5, 2, '#8aa668');
+      rect(ctx, 10, 14, 7, 3, '#6a8251');
+    } else if (s.kind === 'double_arch') {
+      // DOUBLE ARCH — Twin Soaring 112-ft Intersecting Cathedral Arches (Open Air Under BOTH Spans!)
+      // Back secondary soaring sandstone arch angling to the right
+      drawCurvedArch(ctx, {
+        xL: -24, xR: 46, baseY: 13, peakY: -38,
+        legL: 12, legR: 11, crownThick: 11,
+        skewX: 4, depthX: 7, depthY: -5,
+        colFront: '#bf4c26', colTop: '#e88b5a', colMid: '#9c351a', colDeep: '#631b10',
+        shadowOffX: 10, shadowOffY: 6,
+      });
+      // Front colossal main cathedral arch rising even higher (50px tall!)
+      drawCurvedArch(ctx, {
+        xL: -42, xR: 22, baseY: 16, peakY: -46,
+        legL: 15, legR: 11, crownThick: 12,
+        skewX: -2, depthX: 8, depthY: -5,
+        colFront: '#db6436', colTop: '#fab47d', colMid: '#ba4822', colDeep: '#7a2213',
+        shadowOffX: 12, shadowOffY: 8,
+      });
+    } else if (s.kind === 'windows_arch') {
+      // THE WINDOWS (North & South Window) + Freestanding TURRET ARCH!
+      // Curved cast ground shadow under the twin window ridge
+      ctx.fillStyle = 'rgba(46, 16, 10, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(-6, 17, 42, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const traceTwinFin = (ox, oy) => {
+        ctx.beginPath();
+        // Outer organic curving red sandstone fin ridge
+        ctx.moveTo(-48 + ox, 14 + oy);
+        ctx.bezierCurveTo(-48 + ox, -20 + oy, -30 + ox, -34 + oy, -12 + ox, -30 + oy);
+        ctx.bezierCurveTo(4 + ox, -36 + oy, 26 + ox, -26 + oy, 28 + ox, 14 + oy);
+        ctx.closePath();
+        // Punch North Window (TRUE transparent curved arch opening!)
+        ctx.moveTo(-36 + ox, 8 + oy);
+        ctx.bezierCurveTo(-36 + ox, -14 + oy, -18 + ox, -14 + oy, -18 + ox, 8 + oy);
+        ctx.closePath();
+        // Punch South Window (TRUE transparent curved arch opening!)
+        ctx.moveTo(-4 + ox, 8 + oy);
+        ctx.bezierCurveTo(-4 + ox, -14 + oy, 14 + ox, -14 + oy, 14 + ox, 8 + oy);
+        ctx.closePath();
+      };
+      // 3/4 Shaded rear rock depth
+      ctx.save();
+      traceTwinFin(7, -5);
+      ctx.fillStyle = '#7a2414';
+      ctx.fill('evenodd');
+      ctx.strokeStyle = '#3b160c';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+      // Front sunlit Entrada sandstone fin with TWO transparent open windows!
+      ctx.save();
+      traceTwinFin(0, 0);
+      ctx.fillStyle = '#d45e32';
+      ctx.fill('evenodd');
+      ctx.save();
+      ctx.clip('evenodd');
+      rect(ctx, -50, -36, 80, 10, '#f5aa76');
+      for (let sy = -22; sy < 14; sy += 7) rect(ctx, -50, sy, 80, 2, 'rgba(122, 34, 16, 0.36)');
+      ctx.restore();
+      traceTwinFin(0, 0);
+      ctx.strokeStyle = '#3b160c';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      // Freestanding sculpted TURRET ARCH (tall spire + cute miniature open arch!) right beside the Windows!
+      drawCurvedArch(ctx, {
+        xL: 26, xR: 50, baseY: 16, peakY: -12,
+        legL: 7, legR: 6, crownThick: 6,
+        depthX: 5, depthY: -3,
+        colFront: '#de6b3c', colTop: '#f7b27a', colDeep: '#7d2414',
+      });
+      // Tall iconic turret spire crowning Turret Arch!
+      strokeOutlinePoly(ctx, [[30, -10], [34, -36], [42, -34], [43, -10]], '#d45f32', '#3b160c');
+      rect(ctx, 34, -32, 3, 20, '#f7b27a');
+    } else if (s.kind === 'balanced_rock') {
+      // BALANCED ROCK — Dramatic 128-ft Overhanging Stratified Boulder on Pinched Pedestal!
+      ctx.fillStyle = 'rgba(46, 16, 10, 0.30)';
+      ctx.beginPath();
+      ctx.ellipse(6, 16, 36, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Eroded conical red talus base mound
+      strokeOutlinePoly(ctx, [[-34, 15], [-16, -2], [16, -2], [34, 15]], '#b54624', '#3b160c');
+      fillPoly(ctx, [[-26, 12], [-12, 0], [8, 0], [18, 12]], '#d96b3d');
+      // Dramatically NARROW pinched Dewey Bridge mudstone neck!
+      strokeOutlinePoly(ctx, [[-9, 1], [-7, -14], [7, -14], [9, 1]], '#c44f28', '#3b160c');
+      rect(ctx, -6, -12, 4, 11, '#eb8c5b');
+      // Colossal organic overhanging 3,600-ton Slick Rock cap boulder!
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(-12, -12);
+      ctx.bezierCurveTo(-28, -14, -30, -36, -12, -46);
+      ctx.bezierCurveTo(6, -52, 28, -42, 26, -24);
+      ctx.bezierCurveTo(25, -14, 14, -10, 10, -12);
+      ctx.closePath();
+      ctx.fillStyle = '#d96638';
+      ctx.fill();
+      ctx.save();
+      ctx.clip();
+      // Sunlit NW boulder crown + shaded SE under-overhang + sedimentary rock stripes!
+      fillPoly(ctx, [[-28, -48], [16, -52], [12, -34], [-28, -28]], '#f7b37e');
+      fillPoly(ctx, [[10, -44], [30, -34], [28, -8], [4, -10]], '#8c2b17');
+      rect(ctx, -28, -32, 56, 3, 'rgba(130, 38, 18, 0.42)');
+      rect(ctx, -28, -22, 56, 3, 'rgba(110, 30, 14, 0.45)');
+      rect(ctx, -26, -15, 52, 4, 'rgba(59, 20, 10, 0.40)');
+      ctx.restore();
+      ctx.strokeStyle = '#3b160c';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    } else if (s.kind === 'double_o_arch') {
+      // DOUBLE O ARCH (Stacked Figure-8 Transparent Twin Arches) + DARK ANGEL Spire!
+      ctx.fillStyle = 'rgba(46, 16, 10, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(2, 16, 32, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      const traceDoubleO = (ox, oy) => {
+        ctx.beginPath();
+        ctx.moveTo(-34 + ox, 14 + oy);
+        ctx.bezierCurveTo(-36 + ox, -22 + oy, -18 + ox, -42 + oy, 0 + ox, -42 + oy);
+        ctx.bezierCurveTo(20 + ox, -42 + oy, 32 + ox, -20 + oy, 30 + ox, 14 + oy);
+        ctx.closePath();
+        // Upper giant O opening (transparent!)
+        ctx.moveTo(16 + ox, -20 + oy);
+        ctx.ellipse(0 + ox, -20 + oy, 16, 11, 0, 0, Math.PI * 2);
+        // Lower smaller O opening (transparent!)
+        ctx.moveTo(10 + ox, 3 + oy);
+        ctx.ellipse(0 + ox, 3 + oy, 10, 7, 0, 0, Math.PI * 2);
+      };
+      ctx.save();
+      traceDoubleO(7, -5);
+      ctx.fillStyle = '#752214';
+      ctx.fill('evenodd');
+      ctx.strokeStyle = '#3b160c';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+      ctx.save();
+      traceDoubleO(0, 0);
+      ctx.fillStyle = '#d45d32';
+      ctx.fill('evenodd');
+      ctx.save();
+      ctx.clip('evenodd');
+      rect(ctx, -36, -44, 70, 10, '#f7b27a');
+      for (let sy = -30; sy < 14; sy += 7) rect(ctx, -36, sy, 70, 2, 'rgba(115, 32, 15, 0.36)');
+      ctx.restore();
+      traceDoubleO(0, 0);
+      ctx.strokeStyle = '#3b160c';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+      // Iconic tall dark sandstone Dark Angel pinnacle rising sentinel on left!
+      strokeOutlinePoly(ctx, [[-44, 14], [-40, -34], [-34, -36], [-32, 14]], '#6e281a', '#2b1008');
+      rect(ctx, -40, -32, 3, 42, '#a8472a');
+    } else if (s.kind === 'fin_maze') {
+      // PARK AVENUE & FIERY FURNACE — Dramatic Staggered Jagged 3/4 Sandstone Monoliths & Narrow Slot Canyons!
+      const fins = id === 'fiery-furnace-trail'
+        ? [[-42, -26, 12, 40, '#c43e1e', '#f5955d'], [-26, -38, 13, 52, '#db5428', '#fab27a'], [-8, -32, 14, 46, '#ba391c', '#eb844e'], [11, -40, 13, 54, '#d94f26', '#f7a66d'], [29, -24, 12, 38, '#a63318', '#de7040']]
+        : [[-40, -32, 18, 46, '#c7522b', '#f29e68'], [-14, -44, 22, 58, '#d96336', '#fab882'], [18, -30, 20, 44, '#b84624', '#e88250']];
+      ctx.fillStyle = 'rgba(46, 16, 10, 0.28)';
+      ctx.fillRect(-40, 12, 86, 8);
+      fins.forEach(([fx, fy, fw, fh, col, hi]) => {
+        strokeOutlinePoly(ctx, [[fx + fw, fy + 3], [fx + fw + 6, fy - 2], [fx + fw + 6, fy + fh - 3], [fx + fw, fy + fh]], shadeHex(col, -38), '#3b160c');
+        strokeOutlinePoly(ctx, [[fx, fy + fh], [fx + 2, fy + 4], [fx + fw * 0.5, fy], [fx + fw, fy + 3], [fx + fw, fy + fh]], col, '#3b160c');
+        rect(ctx, fx + 3, fy + 4, Math.max(3, Math.round(fw * 0.36)), fh - 6, hi);
+        for (let sy = fy + 10; sy < fy + fh - 4; sy += 8) rect(ctx, fx + 2, sy, fw - 4, 2, 'rgba(92, 24, 12, 0.32)');
+      });
+    } else if (id === 'courthouse-towers-viewpoint') {
+      // COURTHOUSE TOWERS — Sculpted THREE GOSSIPS (3 leaning sandstone heads) + THE ORGAN monolith!
+      ctx.fillStyle = 'rgba(46, 16, 10, 0.26)';
+      ctx.fillRect(-38, 12, 78, 7);
+      // Three Gossips leaning together on left
+      [[-34, -26, 10, 40], [-22, -32, 11, 46], [-10, -24, 10, 38]].forEach(([gx, gy, gw, gh]) => {
+        strokeOutlinePoly(ctx, [[gx, gy + gh], [gx + 1, gy + 6], [gx + gw * 0.5, gy], [gx + gw, gy + 5], [gx + gw - 1, gy + gh]], '#d45e32', '#3b160c');
+        rect(ctx, gx + 2, gy + 5, 3, gh - 8, '#f7b27a');
+      });
+      // Towering Organ monolith on right
+      strokeOutlinePoly(ctx, [[28, -38], [35, -43], [35, 9], [28, 14]], '#7a2515', '#3b160c');
+      outlineRect(ctx, 8, -38, 21, 52, '#c9542b', '#3b160c');
+      rect(ctx, 10, -36, 7, 48, '#f5a874');
+      for (let sy = -28; sy < 10; sy += 8) rect(ctx, 10, sy, 17, 2, 'rgba(110, 30, 14, 0.35)');
+    } else if (id === 'petrified-dunes-viewpoint') {
+      // PETRIFIED DUNES — Sweeping Undulating Frozen Golden-Orange Jurassic Sandstone Dune Waves!
+      ctx.fillStyle = 'rgba(46, 16, 10, 0.22)';
+      ctx.fillRect(-40, 11, 82, 7);
+      strokeOutlinePoly(ctx, [[-42, 14], [-26, -14], [-4, -4], [18, -22], [42, 14]], '#d97642', '#3b160c');
+      fillPoly(ctx, [[-34, 10], [-24, -11], [-8, -2], [16, -19], [30, 10]], '#f2aa72');
+      strokeOutlinePoly(ctx, [[-34, 14], [-14, -6], [6, 2], [28, -10], [40, 14]], '#cc6234', '#3b160c');
+      fillPoly(ctx, [[-24, 11], [-12, -3], [4, 4], [24, -7], [30, 11]], '#eb9560');
+    } else if (id === 'panorama-point-arches') {
+      // PANORAMA POINT — High Red-Rock Overlook Rim + Wooden Rail + Brass Telescope!
+      ctx.fillStyle = 'rgba(46, 16, 10, 0.26)';
+      ctx.fillRect(-30, 12, 64, 7);
+      strokeOutlinePoly(ctx, [[-32, 14], [-26, -4], [26, -4], [32, 14]], '#cc5d32', '#3b160c');
+      fillPoly(ctx, [[-26, -4], [26, -4], [22, 4], [-22, 4]], '#f0a672');
+      // Wooden overlook railing & brass viewfinder telescope
+      for (let rx = -22; rx <= 22; rx += 11) rect(ctx, rx, -13, 2, 10, '#5c311b');
+      rect(ctx, -23, -13, 48, 2, '#9c6234');
+      rect(ctx, -2, -20, 3, 12, '#473e37');
+      rect(ctx, -6, -22, 12, 4, '#f0b429');
+    } else if (id === 'corona-arch-potash-rd') {
+      // CORONA ARCH — Massive 140-ft Sweeping Freestanding Crimson Rainbow Arch!
+      drawCurvedArch(ctx, {
+        xL: -42, xR: 42, baseY: 14, peakY: -40,
+        legL: 13, legR: 12, crownThick: 11,
+        depthX: 8, depthY: -5,
+        colFront: '#d95b2e', colTop: '#fab07a', colMid: '#b5431e', colDeep: '#752214',
+        shadowOffX: 12, shadowOffY: 7,
+      });
+    } else if (id === 'grandstaff-canyon-trail') {
+      // MORNING GLORY NATURAL BRIDGE — Graceful Sandstone Arch Spanning Over Sparkling Creek & Cottonwoods!
+      rect(ctx, -24, 9, 48, 8, '#3b9ab0');
+      rect(ctx, -18, 11, 32, 3, '#c4f4ff');
+      drawCurvedArch(ctx, {
+        xL: -40, xR: 40, baseY: 14, peakY: -34,
+        legL: 13, legR: 13, crownThick: 10,
+        depthX: 7, depthY: -4,
+        colFront: '#d6693a', colTop: '#f5b27e', colMid: '#b84c24', colDeep: '#782616',
+        shadowOffX: 10, shadowOffY: 6,
+      });
+      drawCottonwoodTree(ctx, -34, 10, 0.55);
+      drawCottonwoodTree(ctx, 34, 10, 0.55);
+    } else if (id === 'tower-arch-klondike-bluffs') {
+      // TOWER ARCH — Remote Curved Sandstone Arch Flanked by Its Iconic Tall Vertical Tower Spire!
+      strokeOutlinePoly(ctx, [[-44, 15], [-40, -40], [-30, -38], [-28, 15]], '#c44d27', '#3b160c');
+      rect(ctx, -39, -36, 4, 48, '#f5a874');
+      drawCurvedArch(ctx, {
+        xL: -26, xR: 40, baseY: 15, peakY: -32,
+        legL: 12, legR: 12, crownThick: 10,
+        depthX: 7, depthY: -4,
+        colFront: '#d96336', colTop: '#f7b27a', colMid: '#b84824', colDeep: '#752314',
+        shadowOffX: 10, shadowOffY: 7,
+      });
+    } else if (id === 'skyline-arch-trail') {
+      // SKYLINE ARCH — High Sweeping Sky-Ridge Arch Above Its Famous 1940 Fallen Talus Slabs!
+      drawCurvedArch(ctx, {
+        xL: -38, xR: 38, baseY: 14, peakY: -38,
+        legL: 13, legR: 13, crownThick: 10,
+        depthX: 7, depthY: -5,
+        colFront: '#d45e32', colTop: '#f7b07c', colMid: '#b54520', colDeep: '#752214',
+        shadowOffX: 11, shadowOffY: 7,
+      });
+      // Famous 1940 fallen sandstone boulders resting right below the arch!
+      strokeOutlinePoly(ctx, [[-12, 15], [-6, 7], [6, 9], [10, 15]], '#b84824', '#3b160c');
+      rect(ctx, -6, 9, 8, 3, '#eb8e5c');
+    } else if (s.kind === 'sand_arch') {
+      // SAND DUNE ARCH & BROKEN ARCH — Cool Shaded Sandstone Slot Fins Arching Over Bright Soft Sand!
+      fillPoly(ctx, [[-28, 15], [-18, 8], [22, 8], [30, 15]], '#f5dfb3'); // bright beach-like desert sand floor!
+      drawCurvedArch(ctx, {
+        xL: -36, xR: 36, baseY: 14, peakY: -32,
+        legL: 13, legR: 13, crownThick: 10,
+        depthX: 7, depthY: -4,
+        colFront: '#de6f3e', colTop: '#fab884', colMid: '#bf5028', colDeep: '#7d2816',
+        shadowOffX: 10, shadowOffY: 6,
+      });
     } else if (id === 'wall-street-climbing') {
       // WALL STREET ROCK CLIMBING — Sheer 3/4 Wingate sandstone crag with vertical cracks + 2 tiny colorful climbers!
       strokeOutlinePoly(ctx, [[20, -28], [28, -33], [28, 6], [20, 12]], '#7a2515', P.outline);
       outlineRect(ctx, -26, -28, 46, 40, '#c7522c', P.outline);
       rect(ctx, -24, -26, 18, 36, '#e88250');
-      rect(ctx, -6, -24, 2, 32, '#54180e'); // famous climbing crack!
+      rect(ctx, -6, -24, 2, 32, '#54180e');
       rect(ctx, 7, -22, 2, 30, '#54180e');
-      // Climbing rope & two tiny colorful climbers ascending!
       rect(ctx, -5, -16, 1, 24, '#f7e58c');
-      rect(ctx, -8, -14, 5, 5, '#2f8f9d'); // climber 1 (teal jacket)
-      rect(ctx, -7, -17, 3, 3, '#f0b429'); // helmet
-      rect(ctx, 5, -4, 5, 5, '#e63946');   // climber 2 (red shirt)
+      rect(ctx, -8, -14, 5, 5, '#2f8f9d');
+      rect(ctx, -7, -17, 3, 3, '#f0b429');
+      rect(ctx, 5, -4, 5, 5, '#e63946');
       rect(ctx, 6, -7, 3, 3, '#ffffff');
     } else if (id === 'poison-spider-dino-tracks' || id === 'birthing-rock-panel') {
-      // BIRTHING ROCK & DINO TRACKS — Sculpted dark desert-varnish boulder etched with ancient petroglyphs & dino track!
       strokeOutlinePoly(ctx, [[-24, 12], [-22, -16], [0, -24], [22, -14], [26, 12]], '#8c3920', P.outline);
-      fillPoly(ctx, [[-20, -14], [0, -21], [16, -14], [14, 8], [-18, 8]], '#592518'); // dark desert varnish face
-      fillPoly(ctx, [[-18, -17], [0, -22], [18, -15], [14, -12], [-14, -12]], '#d97848'); // sunlit boulder top
-      // Tiny cream carved petroglyph spiral, bighorn sheep & 3-toed dinosaur footprint!
+      fillPoly(ctx, [[-20, -14], [0, -21], [16, -14], [14, 8], [-18, 8]], '#592518');
+      fillPoly(ctx, [[-18, -17], [0, -22], [18, -15], [14, -12], [-14, -12]], '#d97848');
       rect(ctx, -12, -8, 6, 2, '#f5e2ba');
       rect(ctx, -10, -6, 2, 5, '#f5e2ba');
       rect(ctx, -6, -6, 2, 5, '#f5e2ba');
@@ -1502,48 +1805,38 @@ window.MoabMap = window.MoabMap || {};
       for (let ly = -7; ly < 9; ly += 4) rect(ctx, -20, ly, 36, 1, '#5c311b');
       strokeOutlinePoly(ctx, [[-25, -9], [21, -9], [14, -20], [-18, -20]], '#633a1d', P.outline);
       outlineRect(ctx, -6, -2, 10, 12, '#3b1f12', P.outline);
-      rect(ctx, -24, 11, 48, 2, '#9c6234'); // split-rail fence
+      rect(ctx, -24, 11, 48, 2, '#9c6234');
     } else if (id === 'slickrock-bike-trail' || id === 'moab-brands-bar-m' || id === 'kane-creek-amasa-back') {
-      // SLICKROCK / MOAB BRANDS / AMASA BACK — Sculpted orange slickrock wave + painted white bike dashes + MTB!
       strokeOutlinePoly(ctx, [[-30, 12], [-18, -10], [8, -18], [30, -4], [28, 12]], '#d96c3a', P.outline);
       fillPoly(ctx, [[-18, -8], [8, -16], [24, -4], [-10, 4]], '#f29f68');
-      // White painted Slickrock bike dashes!
       for (let dx = -16; dx <= 16; dx += 8) rect(ctx, dx, -3 - Math.round(Math.sin(dx * 0.1) * 4), 5, 2, '#fffaf0');
-      // Parked trail mountain bike!
       outlineRect(ctx, -10, 1, 6, 6, '#26272b', P.outline);
       outlineRect(ctx, 4, 1, 6, 6, '#26272b', P.outline);
       rect(ctx, -7, -1, 14, 2, '#f0b429');
       rect(ctx, 2, -5, 2, 6, '#e63946');
     } else if (id === 'kens-lake-reservoir') {
-      // KEN'S LAKE RESERVOIR — Timber beach shade shelter + TWO COLORFUL DOCKED KAYAKS on sandy shore!
       strokeOutlinePoly(ctx, [[16, -12], [23, -17], [23, 5], [16, 10]], '#63371b', P.outline);
       outlineRect(ctx, -22, -12, 38, 22, '#8f5932', P.outline);
       rect(ctx, -19, -9, 32, 16, '#c48f5a');
       outlineRect(ctx, -25, -20, 45, 9, '#3d7a47', P.outline);
       rect(ctx, -22, -18, 39, 3, '#68b35e');
-      // Two bright kayaks resting on the beach!
-      outlineRect(ctx, -24, 6, 18, 6, '#f2c14e', P.outline); // yellow kayak
-      outlineRect(ctx, 2, 7, 18, 6, '#e63946', P.outline);   // crimson kayak
+      outlineRect(ctx, -24, 6, 18, 6, '#f2c14e', P.outline);
+      outlineRect(ctx, 2, 7, 18, 6, '#e63946', P.outline);
     } else if (id === 'swanny-city-park') {
-      // SWANNY CITY PARK — Octagonal wooden gazebo + mini skatepark quarter-pipe!
       strokeOutlinePoly(ctx, [[16, -12], [23, -17], [23, 6], [16, 11]], '#63371b', P.outline);
       outlineRect(ctx, -20, -12, 36, 23, '#cfa06e', P.outline);
       outlineRect(ctx, -24, -22, 44, 11, '#8c3c27', P.outline);
       rect(ctx, -21, -20, 38, 3, '#c45b3e');
       rect(ctx, -14, -8, 24, 12, '#78ab4e');
-      // Concrete skatepark ramp on right
       strokeOutlinePoly(ctx, [[15, 11], [28, 11], [28, -2], [22, 6]], '#cfd8de', P.outline);
     } else if (id === 'lions-park-riverway') {
-      // LIONS PARK — Red-stone Colorado River pavilion + river raft launch ramp!
       strokeOutlinePoly(ctx, [[18, -12], [25, -17], [25, 5], [18, 10]], '#8c4c2e', P.outline);
       outlineRect(ctx, -22, -12, 40, 22, '#c97b52', P.outline);
       outlineRect(ctx, -25, -21, 46, 10, '#3d7a47', P.outline);
       rect(ctx, -22, -19, 40, 3, '#68b35e');
-      // River boat launch slip & turquoise water edge
       rect(ctx, -16, 4, 28, 7, '#3b9ab0');
       rect(ctx, -12, 6, 14, 2, '#d4f7ff');
     } else if (s.kind === 'campground') {
-      // DEVILS GARDEN & KEN'S LAKE CAMPGROUNDS — 3/4 twin canvas tents + glowing campfire!
       outlineRect(ctx, -28, -6, 22, 16, '#e89d3c', P.outline);
       fillPoly(ctx, [[-6, -6], [-1, -10], [-1, 6], [-6, 10]], '#b57122');
       rect(ctx, -20, 1, 6, 9, '#4b2718');
@@ -1554,18 +1847,16 @@ window.MoabMap = window.MoabMap || {};
       rect(ctx, -2, 3, 4, 6, '#f28b30');
       rect(ctx, -1, 5, 2, 3, '#ffe57a');
     } else if (s.kind === 'waterfall') {
-      // MILL CREEK WATERFALL, MOONFLOWER CANYON & FAUX FALLS — 3/4 tiered red-rock ledges + foaming cascade + turquoise pool!
       strokeOutlinePoly(ctx, [[22, -22], [29, -27], [29, 2], [22, 7]], '#852f1a', P.outline);
       outlineRect(ctx, -24, -22, 46, 26, '#c85a32', P.outline);
       rect(ctx, -21, -20, 40, 4, '#f09c69');
-      rect(ctx, -22, -10, 42, 3, '#96341a'); // stepped sandstone ledge
+      rect(ctx, -22, -10, 42, 3, '#96341a');
       rect(ctx, -8, -18, 16, 22, '#4cb5c9');
       rect(ctx, -4, -18, 8, 20, '#d4f7ff');
       outlineRect(ctx, -26, 2, 52, 12, '#318ea6', P.outline);
       rect(ctx, -20, 4, 40, 6, '#59bdd1');
       rect(ctx, -12, 5, 24, 2, '#e6fbff');
     } else if (s.kind === 'wetlands') {
-      // MATHESON WETLANDS — 3/4 Timber Wildlife Blind + cattails + tiny perched white heron!
       strokeOutlinePoly(ctx, [[19, -14], [26, -19], [26, 5], [19, 10]], '#633a1d', P.outline);
       strokeOutlinePoly(ctx, [[22, -22], [29, -27], [29, -18], [22, -13]], '#3b1c0e', P.outline);
       outlineRect(ctx, -22, -14, 42, 24, '#8f5932', P.outline);
@@ -1575,7 +1866,6 @@ window.MoabMap = window.MoabMap || {};
       rect(ctx, -21, -20, 40, 2, '#8a4c2a');
       rect(ctx, -14, -8, 26, 10, '#4cb5c9');
       rect(ctx, -10, -5, 18, 3, '#c4eff5');
-      // Perched white egret/heron on the dock!
       rect(ctx, 13, 3, 4, 6, '#f7f9fc');
       rect(ctx, 15, 0, 3, 4, '#f7f9fc');
       rect(ctx, 18, 1, 3, 1, '#f0b429');
@@ -1588,7 +1878,6 @@ window.MoabMap = window.MoabMap || {};
       rect(ctx, -18, -17, 34, 2, '#6db34f');
       rect(ctx, 16, -24, 2, 32, '#ffffff');
     } else {
-      // 3/4 Classic Timber Moab Trailhead Kiosk / Park Pavilion
       strokeOutlinePoly(ctx, [[17, -14], [24, -19], [24, 5], [17, 10]], '#63371b', P.outline);
       strokeOutlinePoly(ctx, [[22, -23], [29, -28], [29, -18], [22, -13]], shadeHex(s.roof, -38), P.outline);
       outlineRect(ctx, -20, -14, 38, 24, '#8f542e', P.outline);
@@ -1603,7 +1892,7 @@ window.MoabMap = window.MoabMap || {};
       rect(ctx, 12, 10, 4, 6, '#4d2b16');
     }
 
-    if (lightsOn) {
+    if (lightsOn && !isOpenArch) {
       ctx.fillStyle = 'rgba(255, 228, 130, 0.22)';
       ctx.fillRect(-16, -12, 32, 22);
     }
@@ -1616,7 +1905,8 @@ window.MoabMap = window.MoabMap || {};
     const sculpturalIds = new Set([
       'corona-arch-potash-rd', 'grandstaff-canyon-trail', 'wall-street-climbing',
       'poison-spider-dino-tracks', 'birthing-rock-panel', 'slickrock-bike-trail',
-      'moab-brands-bar-m', 'kane-creek-amasa-back',
+      'moab-brands-bar-m', 'kane-creek-amasa-back', 'courthouse-towers-viewpoint',
+      'petrified-dunes-viewpoint', 'panorama-point-arches',
     ]);
     if (!sculpturalKinds.has(s.kind) && !sculpturalIds.has(id)) {
       drawPixelIcon(ctx, s.icon, 0, -34);

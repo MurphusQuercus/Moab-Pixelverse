@@ -167,20 +167,24 @@ window.MoabMap = window.MoabMap || {};
         { x1: 585, y1: 1390, x2: 735, y2: 1390, speed: 8, phase: 0.8, shirt: '#f0b429', hair: '#3b2416' },
       ].map((p) => ({ ...p, x1: p.x1 + OX, x2: p.x2 + OX, y1: p.y1 + OY, y2: p.y2 + OY }));
 
-      // Arches National Park backpackers & hikers along real NPS trails!
+      // Arches National Park backpackers & hikers along EVERY iconic NPS trail!
       const archesHikers = [
         { x1: 888, y1: 1300, x2: 868, y2: 1226, speed: 10, phase: 0.4, shirt: '#2a9d8f', hat: '#e9c46a', backpack: '#d9483b' },
+        { x1: 1166, y1: 794, x2: 1218, y2: 794, speed: 8, phase: 1.5, shirt: '#f4a261', hat: '#fff0c2', backpack: '#264653' },
         { x1: 1595, y1: 560, x2: 1742, y2: 526, speed: 11, phase: 0.2, shirt: '#e06a41', hat: '#f5e2ba', backpack: '#3b6ea5' },
-        { x1: 1625, y1: 554, x2: 1728, y2: 530, speed: 9, phase: 2.6, shirt: '#4d8a4b', hat: '#c99b5b', backpack: '#f0b429' },
-        { x1: 1458, y1: 916, x2: 1518, y2: 892, speed: 9, phase: 1.1, shirt: '#3b6ea5', hat: '#fff0c2', backpack: '#e06a41' },
-        { x1: 1356, y1: 842, x2: 1384, y2: 818, speed: 8, phase: 3.2, shirt: '#d9483b', hat: '#d9b478', backpack: '#2a9d8f' },
+        { x1: 1625, y1: 564, x2: 1722, y2: 522, speed: 9, phase: 2.6, shirt: '#4d8a4b', hat: '#c99b5b', backpack: '#f0b429' },
+        { x1: 1452, y1: 932, x2: 1538, y2: 902, speed: 9, phase: 1.1, shirt: '#3b6ea5', hat: '#fff0c2', backpack: '#e06a41' },
+        { x1: 1356, y1: 842, x2: 1392, y2: 808, speed: 8, phase: 3.2, shirt: '#d9483b', hat: '#d9b478', backpack: '#2a9d8f' },
+        { x1: 1146, y1: 476, x2: 1222, y2: 478, speed: 7, phase: 0.8, shirt: '#b84222', hat: '#f5e2ba', backpack: '#4d8a4b' },
         { x1: 942, y1: 254, x2: 868, y2: 214, speed: 10, phase: 0.9, shirt: '#f0b429', hat: '#5c311b', backpack: '#4d8a4b' },
         { x1: 854, y1: 208, x2: 726, y2: 150, speed: 9, phase: 2.1, shirt: '#6a4c93', hat: '#f2e0c4', backpack: '#e76f51' },
-        { x1: 1052, y1: 364, x2: 1078, y2: 312, speed: 9, phase: 1.7, shirt: '#e76f51', hat: '#e9c46a', backpack: '#3b9ab0' },
+        { x1: 842, y1: 112, x2: 968, y2: 218, speed: 9, phase: 3.7, shirt: '#3b9ab0', hat: '#e9c46a', backpack: '#d9483b' },
+        { x1: 1052, y1: 364, x2: 1078, y2: 292, speed: 9, phase: 1.7, shirt: '#e76f51', hat: '#e9c46a', backpack: '#3b9ab0' },
+        { x1: 312, y1: 232, x2: 242, y2: 190, speed: 8, phase: 2.4, shirt: '#2f8f9d', hat: '#f5e2ba', backpack: '#e06a41' },
       ].map((p) => ({ ...p, x1: p.x1 + OX, x2: p.x2 + OX }));
       this.people = [...archesHikers, ...moabPeople];
 
-      // Animated 16-Bit Moab Mountain Bikers (Sand Flats -> Slickrock, Kane Creek -> Amasa Back, UT-128 & Spanish Valley Dr!)
+      // Animated 16-Bit Moab Mountain Bikers (Sand Flats -> Slickrock, Kane Creek -> Amasa Back, UT-128, Spanish Valley & Bar M Trails!)
       this.cyclists = [
         { path: [{ x: 1755, y: 2418 }, { x: 1812, y: 2436 }, { x: 1888, y: 2406 }, { x: 1912, y: 2324 }, { x: 1912, y: 2232 }, { x: 1938, y: 2195 }], speed: 0.085, phase: 0.1, shirt: '#e63946', helmet: '#ffd166', bike: '#f0b429' },
         { path: [{ x: 1755, y: 2418 }, { x: 1812, y: 2436 }, { x: 1888, y: 2406 }, { x: 1912, y: 2324 }, { x: 1912, y: 2232 }, { x: 1938, y: 2195 }], speed: 0.075, phase: 0.55, shirt: '#2a9d8f', helmet: '#fffaf0', bike: '#e76f51' },
@@ -188,6 +192,11 @@ window.MoabMap = window.MoabMap || {};
         { path: [{ x: 580, y: 236 }, { x: 860, y: 185 }, { x: 1260, y: 152 }, { x: 1620, y: 126 }], speed: 0.06, phase: 0.72, shirt: '#3b6ea5', helmet: '#f0b429', bike: '#e63946' },
         { path: [{ x: 1620, y: 2980 }, { x: 1640, y: 3175 }, { x: 1682, y: 3395 }, { x: 1712, y: 3615 }, { x: 1668, y: 3795 }, { x: 1575, y: 3960 }], speed: 0.058, phase: 0.4, shirt: '#e06a41', helmet: '#fffaf0', bike: '#2a9d8f' },
       ].map((c) => ({ ...c, path: c.path.map((pt) => ({ x: pt.x + OX, y: pt.y + OY })) }));
+      // Bar M / Moab Brands Singletrack Mountain Bikers (Arches plateau y coordinates!)
+      this.cyclists.push(
+        { path: [{ x: -365 + OX, y: 665 }, { x: -285 + OX, y: 615 }, { x: -225 + OX, y: 535 }, { x: -315 + OX, y: 485 }, { x: -385 + OX, y: 565 }, { x: -365 + OX, y: 665 }], speed: 0.072, phase: 0.2, shirt: '#e63946', helmet: '#fffaf0', bike: '#ffd166' },
+        { path: [{ x: -455 + OX, y: 745 }, { x: -365 + OX, y: 815 }, { x: -255 + OX, y: 865 }, { x: -325 + OX, y: 925 }, { x: -465 + OX, y: 855 }], speed: 0.064, phase: 0.7, shirt: '#3b9ab0', helmet: '#f0b429', bike: '#e76f51' }
+      );
 
       // Tiny 16-bit Moab Jeeps & camper vans cruising Main Street (US-191)!
       this.cruisers = [

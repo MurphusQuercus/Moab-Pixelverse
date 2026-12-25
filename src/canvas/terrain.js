@@ -2176,6 +2176,43 @@ window.MoabMap = window.MoabMap || {};
     drawSculptedMesa(ctx, -235, 245, 195, 72, 38, { shadowX: 8, shadowY: 12 });
     drawSculptedMesa(ctx, -575, 965, 265, 86, 42, { shadowX: 10, shadowY: 14 });
     drawSculptedMesa(ctx, -255, 1145, 235, 78, 40, { shadowX: 10, shadowY: 14 });
+    drawSculptedMesa(ctx, -180, 415, 155, 58, 30, { shadowX: 8, shadowY: 10 });
+    drawSculptedMesa(ctx, -45, 655, 138, 52, 28, { shadowX: 8, shadowY: 10 });
+
+    // 1b. Salt Valley, Herdina Park, Willow Springs & Courthouse Pasture Red-Rock Geology (fills western Arches richly!)
+    const westArchesMesas = [
+      [155, 435, 168, 62, 32],   // Klondike south ridge
+      [425, 425, 178, 66, 34],   // Salt Valley west rim
+      [715, 465, 142, 54, 28],   // Salt Valley bench
+      [255, 615, 195, 68, 36],   // Herdina Park / Eye of the Whale mesa!
+      [545, 635, 172, 60, 32],   // Mid Salt Valley dome
+      [815, 665, 145, 56, 30],   // Panorama West butte
+      [115, 955, 185, 64, 34],   // Willow Springs south rim
+      [415, 975, 192, 68, 36],   // Courthouse Pasture mesa
+      [665, 1025, 155, 58, 30],  // Great Wall west escarpment!
+      [835, 915, 96, 76, 34],    // The Great Wall sandstone cliff flanking Petrified Dunes!
+      [1265, 1065, 195, 66, 34], // South Windows / Garden of Eden lower rim
+      [1555, 1115, 215, 72, 36], // East canyon rim bench
+    ];
+    westArchesMesas.forEach(([mx, my, mw, mh, ch]) => {
+      drawSculptedMesa(ctx, mx, my, mw, mh, ch, { shadowX: 9, shadowY: 12 });
+    });
+
+    // Organic Warm Navajo Slickrock Sandstone Benches across Arches Plateau (breaks up flat desert sand!)
+    const slickrockSlabs = [
+      [1085, 760, 210, 95],  // Balanced Rock slickrock apron
+      [1315, 775, 265, 185], // Windows & Double Arch slickrock shelf
+      [965, 240, 175, 155],  // Sand Dune & Devils Garden slickrock meadow
+      [665, 130, 285, 115],  // Landscape Arch & Double O slickrock bench
+      [215, 175, 185, 95],   // Tower Arch slickrock apron
+      [515, 765, 225, 85],   // Willow Springs dino-track slickrock
+      [-375, 515, 195, 145], // Moab Brands (Bar M) slickrock bench
+    ];
+    slickrockSlabs.forEach(([sx, sy, sw, sh]) => {
+      S.rect(ctx, sx, sy, sw, sh, 'rgba(214, 128, 76, 0.30)');
+      S.rect(ctx, sx + 14, sy + 10, sw - 28, sh - 20, 'rgba(235, 160, 104, 0.34)');
+      S.rect(ctx, sx + 28, sy + 18, sw - 56, Math.max(12, sh - 44), 'rgba(247, 192, 140, 0.28)');
+    });
 
     // 2. Iconic Sculpted Arches Geological Formations (GIS-positioned!)
     // 2a. Moab Fault Cliff Face along the southern rim (the Entrance Switchbacks climb right up this sheer wall!)
@@ -2190,22 +2227,29 @@ window.MoabMap = window.MoabMap || {};
     drawSculptedMesa(ctx, 1105, 1140, 145, 74, 38, { shadowX: 10, shadowY: 12 });
 
     // 2c. Petrified Dunes — Sweeping Undulating Golden-Orange Frozen Jurassic Sand Dune Waves!
-    for (let i = 0; i < 6; i++) {
-      const dx = 975 + (i % 3) * 86 + (i >= 3 ? 34 : 0);
-      const dy = 965 + Math.floor(i / 3) * 58 + (i % 2) * 14;
-      S.rect(ctx, dx - 38, dy - 12, 76, 26, '#cf7646');
-      S.rect(ctx, dx - 30, dy - 18, 60, 20, '#df8a56');
+    for (let i = 0; i < 9; i++) {
+      const dx = 945 + (i % 3) * 88 + (Math.floor(i / 3) % 2) * 32;
+      const dy = 915 + Math.floor(i / 3) * 56 + (i % 2) * 12;
+      S.rect(ctx, dx - 40, dy - 12, 80, 26, '#cf7646');
+      S.rect(ctx, dx - 32, dy - 18, 64, 20, '#df8a56');
       S.rect(ctx, dx - 22, dy - 22, 44, 10, '#eda472');
       S.rect(ctx, dx - 14, dy - 22, 24, 4, '#f7c192');
-      // Subtle cross-bedded sandstone ripple stripes
       S.rect(ctx, dx - 26, dy - 4, 52, 2, '#b05630');
       S.rect(ctx, dx - 18, dy + 4, 38, 2, '#9c4724');
     }
 
-    // 2d. The Windows & Garden of Eden Sandstone Fin Ridges (backing Windows & Double Arch!)
+    // 2d. The Windows, Parade of Elephants & Garden of Eden Sandstone Fin Ridges!
     drawSculptedMesa(ctx, 1545, 815, 155, 92, 42, { shadowX: 10, shadowY: 12 });
     drawSculptedMesa(ctx, 1292, 735, 96, 46, 26, { shadowX: 8, shadowY: 10, noTrees: true });
     drawSculptedMesa(ctx, 1495, 975, 195, 78, 38, { shadowX: 10, shadowY: 12 });
+    // Parade of Elephants sandstone monolith row along Windows Rd!
+    for (let e = 0; e < 4; e++) {
+      const ex = 1280 + e * 28;
+      const ey = 895 + (e % 2) * 8;
+      S.outlineRect(ctx, ex, ey, 18, 28, '#c9542b', P.outline);
+      S.rect(ctx, ex + 2, ey + 2, 7, 24, '#f09864');
+      S.rect(ctx, ex + 13, ey + 4, 3, 22, '#7d2414');
+    }
 
     // 2e. Delicate Arch Slickrock Dome & Amphitheater Bowl (sweeping smooth Navajo sandstone dome!)
     const daX = 1652;
@@ -2265,8 +2309,12 @@ window.MoabMap = window.MoabMap || {};
     const dryWashes = [
       // Courthouse Wash winding from Park Ave down toward Colorado River
       [{ x: 878, y: 1225 }, { x: 815, y: 1295 }, { x: 745, y: 1320 }, { x: 655, y: 1340 }, { x: 565, y: 1395 }],
-      // Salt Wash running east past Wolfe Ranch (stops cleanly inside the valley west of east rim!)
+      // Salt Wash running east past Wolfe Ranch
       [{ x: 1418, y: 552 }, { x: 1525, y: 562 }, { x: 1625, y: 595 }, { x: 1735, y: 632 }, { x: 1795, y: 646 }],
+      // Salt Valley Wash meandering NW -> SE across the central basin!
+      [{ x: 545, y: 265 }, { x: 635, y: 395 }, { x: 735, y: 555 }, { x: 855, y: 695 }, { x: 965, y: 815 }],
+      // Winter Camp / Willow Springs Wash curving southwest toward US-191!
+      [{ x: 465, y: 745 }, { x: 325, y: 825 }, { x: 185, y: 925 }, { x: 45, y: 1045 }],
     ];
     dryWashes.forEach((wPts) => {
       traceRoadPath(ctx, wPts, true);
@@ -2426,57 +2474,93 @@ window.MoabMap = window.MoabMap || {};
     drawColoradoRiverBridge(ctx, { x: 454, y: 122 }, { x: 516, y: 226 });
     ctx.restore();
 
-    // 4. REAL UGRC / NPS HIKING TRAILS (Stardew cream dashed dirt footpaths with stacked stone cairns!)
+    // 4. COMPLETE REAL NPS / UGRC HIKING & MTB TRAIL NETWORK INSIDE ARCHES NP & MOAB BRANDS!
     const hikingTrails = [
-      // Park Avenue Canyon Trail
-      [{ x: 892, y: 1308 }, { x: 866, y: 1265 }, { x: 882, y: 1218 }],
-      // Balanced Rock 360° Loop
-      [{ x: 1191, y: 806 }, { x: 1216, y: 794 }, { x: 1191, y: 774 }, { x: 1166, y: 794 }, { x: 1191, y: 806 }],
-      // The Windows Loop & Turret Arch + Primitive Backside Loop
-      [{ x: 1478, y: 904 }, { x: 1518, y: 884 }, { x: 1528, y: 916 }, { x: 1492, y: 942 }, { x: 1450, y: 924 }, { x: 1478, y: 904 }],
-      // Double Arch Cove Trail
-      [{ x: 1352, y: 844 }, { x: 1372, y: 828 }, { x: 1388, y: 816 }],
-      // Delicate Arch Slickrock Trail (Wolfe Ranch -> Summit Bowl) + Viewpoints Spur
-      [{ x: 1582, y: 564 }, { x: 1648, y: 552 }, { x: 1704, y: 536 }, { x: 1756, y: 522 }],
-      [{ x: 1748, y: 578 }, { x: 1756, y: 548 }],
-      // Sand Dune Arch, Broken Arch & Tapestry Arch Meadow Loop
-      [{ x: 1052, y: 368 }, { x: 1088, y: 326 }, { x: 1038, y: 274 }, { x: 1004, y: 322 }, { x: 1052, y: 368 }],
+      // Park Avenue Canyon Trail (Park Ave Overlook -> Canyon Floor -> Courthouse Towers!)
+      [{ x: 892, y: 1308 }, { x: 866, y: 1272 }, { x: 864, y: 1245 }, { x: 882, y: 1218 }],
+      // Courthouse Wash Rock Art Trail
+      [{ x: 882, y: 1218 }, { x: 822, y: 1252 }, { x: 755, y: 1278 }, { x: 685, y: 1298 }],
+      // Balanced Rock 360° Loop + Viewing Spur
+      [{ x: 1191, y: 812 }, { x: 1224, y: 794 }, { x: 1191, y: 766 }, { x: 1158, y: 794 }, { x: 1191, y: 812 }],
+      // The Windows Loop (North Window, South Window, Turret Arch) + Primitive Backside Loop!
+      [{ x: 1478, y: 904 }, { x: 1526, y: 876 }, { x: 1546, y: 912 }, { x: 1512, y: 952 }, { x: 1446, y: 938 }, { x: 1435, y: 906 }, { x: 1478, y: 904 }],
+      // Garden of Eden & Turret Arch Side Spur
+      [{ x: 1352, y: 844 }, { x: 1395, y: 868 }, { x: 1446, y: 894 }],
+      // Double Arch Cathedral Cove Trail
+      [{ x: 1352, y: 844 }, { x: 1372, y: 828 }, { x: 1396, y: 806 }],
+      // Delicate Arch Trail (Wolfe Ranch -> Salt Wash Bridge -> Slickrock Climb -> Rim Ledge -> Delicate Arch Bowl!)
+      [{ x: 1582, y: 564 }, { x: 1618, y: 558 }, { x: 1662, y: 572 }, { x: 1702, y: 548 }, { x: 1724, y: 518 }, { x: 1756, y: 522 }],
+      // Ute Petroglyphs Side Spur off Wolfe Ranch
+      [{ x: 1605, y: 560 }, { x: 1618, y: 530 }, { x: 1642, y: 518 }],
+      // Lower & Upper Delicate Arch Viewpoints Trail
+      [{ x: 1748, y: 578 }, { x: 1765, y: 562 }, { x: 1756, y: 544 }],
+      // Fiery Furnace Guided Labyrinth Loop
+      [{ x: 1168, y: 516 }, { x: 1142, y: 472 }, { x: 1185, y: 446 }, { x: 1226, y: 478 }, { x: 1205, y: 522 }, { x: 1168, y: 516 }],
+      // Sand Dune Arch Slot + Broken Arch + Tapestry Arch + Campground Meadow Loop!
+      [{ x: 1052, y: 368 }, { x: 1094, y: 332 }, { x: 1078, y: 282 }, { x: 1036, y: 268 }, { x: 996, y: 318 }, { x: 1052, y: 368 }],
+      [{ x: 1052, y: 368 }, { x: 1084, y: 378 }], // Sand Dune slot spur
       // Skyline Arch Out-and-Back
-      [{ x: 942, y: 318 }, { x: 912, y: 304 }],
-      // Devils Garden Main Trail (TH -> Pine Tree/Tunnel -> Landscape Arch -> Partition/Navajo -> Double O -> Dark Angel!)
+      [{ x: 942, y: 318 }, { x: 904, y: 298 }],
+      // Devils Garden Main Trail (TH -> Pine Tree/Tunnel Spur -> Landscape Arch -> Partition/Navajo -> Double O -> Dark Angel!)
       [{ x: 946, y: 258 }, { x: 908, y: 224 }, { x: 862, y: 212 }, { x: 794, y: 175 }, { x: 718, y: 146 }, { x: 647, y: 122 }],
-      // Devils Garden Primitive Return Loop!
-      [{ x: 718, y: 146 }, { x: 845, y: 112 }, { x: 955, y: 155 }, { x: 980, y: 235 }, { x: 946, y: 258 }],
-      // Tower Arch Backcountry Trail (Klondike Bluffs)
-      [{ x: 315, y: 235 }, { x: 265, y: 206 }, { x: 235, y: 188 }],
-      // Moab Brands (Bar M) Flowing Singletrack Loops!
-      [{ x: -365, y: 665 }, { x: -285, y: 615 }, { x: -235, y: 535 }, { x: -315, y: 495 }, { x: -375, y: 565 }, { x: -365, y: 665 }],
+      [{ x: 908, y: 224 }, { x: 932, y: 198 }], // Pine Tree & Tunnel Arch spur!
+      [{ x: 794, y: 175 }, { x: 765, y: 196 }], // Partition & Navajo Arch spur!
+      // Devils Garden Primitive Return Loop through Fin Canyon!
+      [{ x: 718, y: 146 }, { x: 845, y: 108 }, { x: 958, y: 152 }, { x: 984, y: 235 }, { x: 946, y: 258 }],
+      // Tower Arch & Marching Men Backcountry Trail (Klondike Bluffs)
+      [{ x: 315, y: 235 }, { x: 292, y: 204 }, { x: 262, y: 192 }, { x: 235, y: 188 }],
+      // Eye of the Whale Arch / Herdina Park Backcountry Trail (off Willow Springs Rd!)
+      [{ x: 525, y: 852 }, { x: 475, y: 765 }, { x: 425, y: 695 }, { x: 365, y: 655 }],
+      // Panorama Point Rim Walk
+      [{ x: 1288, y: 679 }, { x: 1326, y: 662 }, { x: 1352, y: 684 }],
     ];
 
     for (const tPts of hikingTrails) {
       traceRoadPath(ctx, tPts, true);
       ctx.strokeStyle = '#5c311b';
-      ctx.lineWidth = 6;
-      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 6.5;
+      ctx.setLineDash([7, 6]);
       ctx.stroke();
       traceRoadPath(ctx, tPts, true);
-      ctx.strokeStyle = '#fff0c7';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#fff3cf';
+      ctx.lineWidth = 3.2;
+      ctx.setLineDash([7, 6]);
+      ctx.stroke();
+    }
+
+    // Moab Brands (Bar M) & Klonzo Flowing MTB Singletrack Loops (lush sage-green dashed mountain bike trails!)
+    const mtbTrails = [
+      [{ x: -365, y: 665 }, { x: -285, y: 615 }, { x: -225, y: 535 }, { x: -315, y: 485 }, { x: -385, y: 565 }, { x: -365, y: 665 }], // Bar M & Lazy EZ
+      [{ x: -225, y: 535 }, { x: -135, y: 495 }, { x: -95, y: 575 }, { x: -175, y: 635 }, { x: -285, y: 615 }], // Circle O / North 40
+      [{ x: -455, y: 745 }, { x: -365, y: 815 }, { x: -255, y: 865 }, { x: -325, y: 925 }, { x: -465, y: 855 }], // Klonzo Singletrack
+    ];
+    for (const mPts of mtbTrails) {
+      traceRoadPath(ctx, mPts, true);
+      ctx.strokeStyle = '#264d24';
+      ctx.lineWidth = 5.5;
+      ctx.setLineDash([6, 6]);
+      ctx.stroke();
+      traceRoadPath(ctx, mPts, true);
+      ctx.strokeStyle = '#9be884';
+      ctx.lineWidth = 2.6;
       ctx.setLineDash([6, 6]);
       ctx.stroke();
     }
     ctx.setLineDash([]);
     ctx.restore();
 
-    // 5. Historic 1898 Wolfe Ranch Pioneer Cabin & Split-Rail Corral beside Delicate Arch Trailhead!
+    // 5. Historic 1898 Wolfe Ranch Pioneer Cabin, Split-Rail Corral & Salt Wash Wooden Footbridge!
     S.outlineRect(ctx, 1528, 578, 30, 20, '#8c532b', P.outline);
     S.outlineRect(ctx, 1525, 570, 36, 10, '#593018', P.outline);
     S.rect(ctx, 1538, 586, 8, 12, '#3b1f12');
     ctx.strokeStyle = '#9c6234';
     ctx.lineWidth = 2;
     ctx.strokeRect(1514, 598, 44, 18);
+    // Wooden pedestrian footbridge crossing Salt Wash on the Delicate Arch Trail!
+    S.outlineRect(ctx, 1610, 558, 22, 10, '#96592d', P.outline);
+    for (let bx = 1614; bx < 1630; bx += 4) S.rect(ctx, bx, 560, 2, 6, '#5c3218');
 
-    // 6. High-Desert Pinyon-Juniper Trees, Red-Rock Boulders, Cacti, Rabbitbrush & Stone Trail Cairns!
+    // 6. Lush High-Desert Pinyon-Juniper Groves, Red-Rock Boulders, Cacti, Rabbitbrush, Yucca & Stacked Stone Cairns!
     const archesJunipers = [
       [755, 1285], [975, 1265], [1075, 1185], [1165, 925], [1265, 865],
       [1345, 725], [1465, 655], [1515, 515], [1635, 625], [1285, 485],
@@ -2484,6 +2568,13 @@ window.MoabMap = window.MoabMap || {};
       [425, 265], [245, 275], [345, 585], [545, 725], [785, 695],
       [885, 525], [645, 965], [465, 1085], [1345, 1045], [1625, 1125],
       [1725, 765], [1745, 395], [1425, 255], [1245, 285], [1085, 235],
+      // Extra rich pinyon-juniper clusters filling Salt Valley, Willow Springs, Klondike & Moab Brands!
+      [65, 485], [125, 565], [215, 745], [345, 785], [485, 565], [645, 415],
+      [745, 355], [875, 425], [695, 765], [595, 895], [345, 1095], [185, 1125],
+      [615, 1175], [825, 1115], [1165, 1055], [1415, 995], [1685, 915], [1695, 685],
+      [1485, 465], [1315, 345], [1185, 195], [515, 195], [375, 355], [115, 345],
+      [-85, 325], [-215, 435], [-345, 445], [-465, 495], [-415, 695], [-245, 765],
+      [-125, 895], [-325, 965], [-165, 1045], [25, 835], [195, 865], [35, 685],
     ];
     archesJunipers.forEach(([jx, jy]) => drawRimJuniper(ctx, jx, jy));
 
@@ -2491,24 +2582,47 @@ window.MoabMap = window.MoabMap || {};
       [515, 1155, 42, 24], [745, 1055, 46, 26], [1245, 965, 48, 28],
       [1585, 715, 44, 24], [1365, 475, 42, 24], [885, 415, 48, 26],
       [585, 515, 44, 24], [415, 735, 46, 26], [1685, 1045, 48, 28],
+      [145, 695, 46, 26], [285, 915, 44, 24], [645, 585, 42, 24],
+      [795, 815, 46, 26], [1085, 655, 44, 24], [1445, 745, 42, 24],
+      [1395, 225, 48, 26], [495, 295, 44, 24], [85, 235, 46, 26],
+      [-285, 555, 44, 24], [-445, 615, 42, 24], [-185, 845, 46, 26],
+      [1145, 1235, 44, 24], [1645, 1185, 46, 26], [855, 1085, 42, 24],
     ];
     archesBoulders.forEach(([bx, by, bw, bh]) => S.drawRedBoulder(ctx, bx, by, bw, bh));
 
     const archesCacti = [
       [625, 1195], [845, 1025], [1185, 1025], [1415, 745], [1545, 635],
       [1015, 545], [765, 475], [485, 385], [365, 675], [695, 795],
-      [1655, 695], [1465, 425], [835, 345], [555, 235],
+      [1655, 695], [1465, 425], [835, 345], [555, 235], [225, 515],
+      [345, 845], [585, 985], [1265, 1145], [1565, 1045], [1745, 845],
+      [1315, 415], [965, 465], [625, 365], [145, 795], [-165, 565],
+      [-315, 745], [-485, 785], [-85, 975], [285, 1165], [985, 1115],
     ];
     archesCacti.forEach(([cx, cy]) => S.drawCactus(ctx, cx, cy));
 
-    // Tiny stacked stone trail cairns along Delicate Arch & Devils Garden slickrock!
-    [[1652, 546], [1706, 530], [824, 188], [768, 160], [842, 118], [944, 165]].forEach(([cx, cy]) => {
+    // Flowering golden desert rabbitbrush & sagebrush clumps scattered across Salt Valley, Windows & Devils Garden!
+    const archesShrubs = [
+      [215, 365], [385, 315], [595, 335], [765, 295], [925, 465], [1085, 495],
+      [1295, 595], [1495, 685], [1665, 785], [1425, 1065], [1195, 985], [945, 865],
+      [735, 895], [515, 925], [295, 1025], [115, 895], [265, 745], [445, 615],
+      [645, 695], [835, 615], [1045, 695], [1225, 745], [1365, 915], [1585, 945],
+      [-145, 485], [-295, 645], [-425, 815], [-215, 945], [45, 745], [185, 615],
+      [1485, 335], [1265, 225], [1095, 165], [545, 145], [365, 195], [745, 1145],
+    ];
+    archesShrubs.forEach(([sx, sy]) => S.drawDesertShrub(ctx, sx, sy));
+
+    // Tiny stacked stone trail cairns guiding hikers across Delicate Arch, Windows, Devils Garden & Tower Arch slickrock!
+    [
+      [1652, 566], [1696, 548], [1726, 524], [824, 188], [768, 160],
+      [842, 112], [944, 165], [1522, 882], [1452, 932], [1086, 332],
+      [1042, 274], [288, 204], [472, 765], [866, 1265],
+    ].forEach(([cx, cy]) => {
       S.rect(ctx, cx - 3, cy, 6, 3, '#7a301a');
       S.rect(ctx, cx - 2, cy - 3, 4, 3, '#c7572e');
       S.rect(ctx, cx - 1, cy - 5, 2, 2, '#f0a672');
     });
 
-    // 7. Crisp Arches Park Road & Region Labels + Grand National Park Entrance Sign!
+    // 7. Crisp Arches Park Road & Trail Labels + Grand National Park Signboards!
     ctx.save();
     ctx.font = 'bold 10px "Silkscreen", monospace';
     ctx.textAlign = 'center';
@@ -2520,9 +2634,11 @@ window.MoabMap = window.MoabMap || {};
       { text: 'ARCHES SCENIC DRIVE (18 MI)', x: 965, y: 1095, angle: -1.04 },
       { text: 'THE WINDOWS RD', x: 1320, y: 856, angle: 0.42 },
       { text: 'DELICATE ARCH RD', x: 1502, y: 586, angle: -0.28 },
+      { text: 'DELICATE ARCH TRAIL (3 MI)', x: 1672, y: 604, angle: 0.12 },
       { text: 'SALT VALLEY RD (DIRT)', x: 645, y: 348, angle: 0.27 },
       { text: 'WILLOW SPRINGS RD (DIRT)', x: 545, y: 856, angle: -0.05 },
-      { text: 'DEVILS GARDEN PRIMITIVE LOOP', x: 858, y: 98, angle: 0 },
+      { text: 'DEVILS GARDEN PRIMITIVE LOOP', x: 858, y: 96, angle: 0 },
+      { text: 'BAR M / MOAB BRANDS MTB TRAILS', x: -285, y: 468, angle: 0 },
     ];
     archesLabels.forEach((lbl) => {
       ctx.save();
