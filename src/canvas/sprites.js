@@ -5008,58 +5008,112 @@ window.MoabMap = window.MoabMap || {};
     ctx.restore();
   }
 
-  // CONTROVERSY #2: ECHO CANYON DEVELOPMENT ON KANE CREEK (Floodplain Construction Site — Crane, Excavator, Condo Frame & Capped "NO WATER!" Well!)
+  // CONTROVERSY #2: MASSIVE RIVERFRONT ECHO CANYON FLOODPLAIN CONSTRUCTION SITE (2 Cranes, Bulldozer, Dump Truck, Excavator, 2 Framed Condos & Capped "NO WATER!" Well!)
   function drawEchoCanyonScene(ctx, x, y, t, lightsOn) {
     const rx = Math.round(x);
     const ry = Math.round(y);
     ctx.save();
     ctx.translate(rx, ry);
 
-    // 1. Half-Framed Timber "Luxury Floodplain Condo" Shell (south-west corner of pad)
-    ctx.fillStyle = 'rgba(38, 16, 52, 0.25)';
-    ctx.fillRect(-34, 18, 34, 10);
-    outlineRect(ctx, -34, -2, 32, 22, '#c9935b', '#2b1810');
-    rect(ctx, -31, 0, 26, 18, '#875731'); // open interior framing
-    // Stud framing beams & plywood floors
-    for (let sx = -29; sx <= -9; sx += 5) rect(ctx, sx, 0, 2, 18, '#e8be84');
-    rect(ctx, -32, 8, 28, 3, '#f2d39c');
-    rect(ctx, -32, -2, 28, 3, '#f2d39c');
+    // Helper: Animated Yellow Lattice Construction Crane + Half-Framed Luxury Condo Shell!
+    function drawCraneAndCondo(cx, cy, phase, flipJib) {
+      const swing = Math.round(Math.sin(t * 1.45 + phase) * 8);
+      // Half-framed Phase 1 Luxury Condo timber shell
+      const fx = cx + (flipJib ? 8 : -36);
+      const fy = cy - 4;
+      ctx.fillStyle = 'rgba(38, 16, 52, 0.25)';
+      ctx.fillRect(fx, fy + 20, 34, 8);
+      outlineRect(ctx, fx, fy, 32, 22, '#c9935b', '#2b1810');
+      rect(ctx, fx + 3, fy + 2, 26, 18, '#875731');
+      for (let sx = fx + 5; sx <= fx + 25; sx += 5) rect(ctx, sx, fy + 2, 2, 18, '#e8be84');
+      rect(ctx, fx + 2, fy + 10, 28, 3, '#f2d39c');
+      rect(ctx, fx + 2, fy, 28, 3, '#f2d39c');
 
-    // 2. Towering Animated Yellow Lattice Construction Crane swinging a luxury truss!
-    const swing = Math.round(Math.sin(t * 1.4) * 9);
-    // Concrete crane base
-    outlineRect(ctx, -2, 14, 12, 8, '#8d99ae', '#2b1810');
-    // Vertical yellow lattice tower (44px tall!)
-    outlineRect(ctx, 1, -28, 6, 44, '#f4be37', '#2b1810');
-    for (let ly = -24; ly < 12; ly += 6) {
-      rect(ctx, 2, ly, 4, 2, '#9e6b12');
-    }
-    // Operator cab + horizontal crane jib + counterweight
-    outlineRect(ctx, -2, -32, 10, 7, '#f4be37', '#2b1810');
-    rect(ctx, 3, -30, 4, 3, '#8ad2eb');
-    outlineRect(ctx, -26, -34, 46, 4, '#ffd166', '#2b1810');
-    outlineRect(ctx, 14, -35, 8, 6, '#596373', '#2b1810'); // rear counterweight
-    // Dangling cable + swinging timber roof truss over condo frame!
-    const cableX = -16 + Math.round(swing * 0.6);
-    rect(ctx, cableX, -30, 1, 18, '#2b1810');
-    outlineRect(ctx, cableX - 7, -12, 15, 4, '#e0a96d', '#2b1810');
-    if (lightsOn) {
-      // Blinking red aviation warning beacon atop crane!
-      if (Math.sin(t * 6) > 0) {
-        rect(ctx, 3, -38, 3, 3, '#ff3b30');
+      // Concrete crane base + towering 44px yellow lattice mast
+      outlineRect(ctx, cx - 4, cy + 12, 12, 8, '#8d99ae', '#2b1810');
+      outlineRect(ctx, cx - 1, cy - 30, 6, 44, '#f4be37', '#2b1810');
+      for (let ly = cy - 26; ly < cy + 10; ly += 6) rect(ctx, cx, ly, 4, 2, '#9e6b12');
+      outlineRect(ctx, cx - 4, cy - 34, 10, 7, '#f4be37', '#2b1810');
+      rect(ctx, cx + 1, cy - 32, 4, 3, '#8ad2eb');
+      // Horizontal crane jib & counterweight
+      const jibX = flipJib ? cx - 18 : cx - 28;
+      outlineRect(ctx, jibX, cy - 36, 48, 4, '#ffd166', '#2b1810');
+      outlineRect(ctx, flipJib ? cx - 20 : cx + 14, cy - 37, 8, 6, '#596373', '#2b1810');
+      // Swinging cable & roof truss over condo frame!
+      const cableX = (flipJib ? cx + 22 : cx - 18) + Math.round(swing * 0.55);
+      rect(ctx, cableX, cy - 32, 1, 18, '#2b1810');
+      outlineRect(ctx, cableX - 7, cy - 14, 15, 4, '#e0a96d', '#2b1810');
+      if (lightsOn && Math.sin(t * 6 + phase) > 0) {
+        rect(ctx, cx + 1, cy - 40, 3, 3, '#ff3b30');
       }
     }
 
-    // 3. Animated Yellow Tracked Excavator scooping floodplain mud (east side of pad!)
-    const exX = 18;
-    const exY = 26;
+    // 1. NW RIVERBANK BULLDOZER shoving structural red fill dirt right toward the Colorado River shoreline!
+    const bx = -58 + Math.round(Math.sin(t * 1.8) * 5);
+    const by = -48;
+    // Huge red-dirt levee fill berm pushed up against the riverbank
+    ctx.fillStyle = '#994b28';
+    ctx.beginPath();
+    ctx.ellipse(bx - 16, by + 2, 14, 7, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#c46a3b';
+    ctx.beginPath();
+    ctx.ellipse(bx - 17, by, 9, 4, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+    // Yellow tracked bulldozer + angled steel pusher blade
+    ctx.fillStyle = 'rgba(35, 16, 8, 0.28)';
+    ctx.fillRect(bx - 10, by + 4, 22, 5);
+    outlineRect(ctx, bx - 9, by + 1, 19, 5, '#2b2d38', '#14131a');
+    outlineRect(ctx, bx - 6, by - 7, 15, 9, '#f4be37', '#2b1810');
+    rect(ctx, bx - 3, by - 5, 5, 4, '#8ad2eb');
+    outlineRect(ctx, bx - 13, by - 5, 4, 11, '#596373', '#2b1810'); // front dozer blade!
+    // Animated dusty red-earth cloud puffing from dozer tracks!
+    const du = ((t * 1.1) % 1 + 1) % 1;
+    ctx.globalAlpha = (1 - du) * 0.72;
+    ctx.fillStyle = '#e0b384';
+    ctx.fillRect(bx + 12 + Math.round(du * 8), by - 2 - Math.round(du * 6), 5, 5);
+    ctx.globalAlpha = 1;
+
+    // 2. NORTH DUMP TRUCK tipping loads of structural fill dirt onto a huge floodplain pile!
+    const tx = 20;
+    const ty = -54;
+    const tilt = Math.sin(t * 2.2) > 0.25 ? 1 : 0;
+    ctx.fillStyle = '#8f4424';
+    ctx.beginPath();
+    ctx.ellipse(tx - 16, ty + 6, 15, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#b85f34';
+    ctx.beginPath();
+    ctx.ellipse(tx - 15, ty + 4, 10, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Yellow haul truck cab + tilting dump bed
+    outlineRect(ctx, tx + 6, ty - 6, 11, 10, '#f4be37', '#2b1810');
+    rect(ctx, tx + 11, ty - 4, 4, 4, '#8ad2eb');
+    if (tilt) {
+      fillPoly(ctx, [[tx - 12, ty - 2], [tx + 5, ty - 11], [tx + 6, ty - 1], [tx - 10, ty + 4]], '#d99a1c');
+      ctx.strokeStyle = '#2b1810';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    } else {
+      outlineRect(ctx, tx - 11, ty - 8, 17, 10, '#d99a1c', '#2b1810');
+      rect(ctx, tx - 9, ty - 10, 12, 3, '#a85228'); // heaped fill load
+    }
+    rect(ctx, tx - 8, ty + 3, 5, 4, '#1c1a22');
+    rect(ctx, tx + 9, ty + 3, 5, 4, '#1c1a22');
+
+    // 3. TWO TOWERING LATTICE CRANES + TWO PHASE-1 FRAMED CONDO SHELLS!
+    drawCraneAndCondo(-36, 36, 0.0, false);
+    drawCraneAndCondo(42, 4, 2.3, true);
+
+    // 4. SE TRACKED YELLOW EXCAVATOR digging utility trenches beside the gravel haul road!
+    const exX = 40;
+    const exY = 92;
     const dig = Math.sin(t * 3.8);
     ctx.fillStyle = 'rgba(35, 16, 8, 0.28)';
     ctx.fillRect(exX - 11, exY + 3, 22, 5);
-    outlineRect(ctx, exX - 10, exY, 20, 5, '#2b2d38', '#14131a'); // caterpillar tracks
-    outlineRect(ctx, exX - 8, exY - 8, 15, 9, '#f4be37', '#2b1810'); // yellow cab
-    rect(ctx, exX - 6, exY - 6, 5, 4, '#8ad2eb'); // cab glass
-    // Articulated excavator arm & bucket scooping dirt mound
+    outlineRect(ctx, exX - 10, exY, 20, 5, '#2b2d38', '#14131a');
+    outlineRect(ctx, exX - 8, exY - 8, 15, 9, '#f4be37', '#2b1810');
+    rect(ctx, exX - 6, exY - 6, 5, 4, '#8ad2eb');
     ctx.strokeStyle = '#d99a1c';
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -5068,66 +5122,67 @@ window.MoabMap = window.MoabMap || {};
     ctx.lineTo(exX + 17, exY - 2 + Math.round(dig * 5));
     ctx.stroke();
     outlineRect(ctx, exX + 14, exY - 3 + Math.round(dig * 5), 6, 5, '#4a4f5c', '#2b1810');
-    // Fresh red dirt mound + orange traffic cones
     ctx.fillStyle = '#9e4c28';
     ctx.beginPath();
     ctx.ellipse(exX + 18, exY + 5, 8, 4, 0, 0, Math.PI * 2);
     ctx.fill();
-    fillPoly(ctx, [[32, -8], [34, -14], [36, -8]], '#ff6a1a');
-    fillPoly(ctx, [[32, 6], [34, 0], [36, 6]], '#ff6a1a');
 
-    // 4. Red-Capped Wellhead with bold "NO WATER!" Tag (Utah Div. of Water Rights shutdown!)
-    const wx = -24;
-    const wy = 34;
+    // 5. Red-Capped Wellhead with bold "NO WATER!" Tag (Utah Div. of Water Rights shutdown!)
+    const wx = -74;
+    const wy = 98;
     outlineRect(ctx, wx - 4, wy - 6, 8, 10, '#788496', '#2b1810');
-    outlineRect(ctx, wx - 5, wy - 9, 10, 4, '#d93848', '#2b1810'); // red shut-off cap!
+    outlineRect(ctx, wx - 5, wy - 9, 10, 4, '#d93848', '#2b1810');
     outlineRect(ctx, wx - 16, wy - 18, 34, 8, '#fff7e1', '#2b1810');
     ctx.fillStyle = '#c82333';
     ctx.font = 'bold 5.5px monospace';
     ctx.textAlign = 'center';
     ctx.fillText('NO WATER!', wx + 1, wy - 12);
 
-    // 5. Bold Developer Billboard crowning the Echo Canyon construction pad!
-    drawSatirePlaque(ctx, -2, -41, 'ECHO CANYON', 'SB258 FLOODPLAIN CONDOS', '#1d3557', '#ffd166', '#a82323', true);
+    // 6. Bold Giant Riverfront Developer Billboard crowning the raised floodplain levee!
+    drawSatirePlaque(ctx, 18, -86, 'ECHO CANYON', '10FT RIVERBANK FILL · SB258', '#1d3557', '#ffd166', '#a82323', true);
 
     ctx.restore();
   }
 
-  // CONTROVERSY #2B: MOAB LOCALS PROTESTING ECHO CANYON DIRECTLY ACROSS KANE CREEK BLVD!
+  // CONTROVERSY #2B: 5 MOAB LOCALS PROTESTING ECHO CANYON DIRECTLY ON NATURAL SANDY TERRAIN ACROSS KANE CREEK BLVD (NO PAD, ZERO ROAD OVERLAP!)
   function drawEchoCanyonProtesters(ctx, x, y, t) {
     const rx = Math.round(x);
     const ry = Math.round(y);
     ctx.save();
     ctx.translate(rx, ry);
 
-    // Bold two-pole protest banner facing directly across Kane Creek Blvd cleanly above all waving picket signs!
-    drawSatirePlaque(ctx, 2, -37, 'STOP ECHO CANYON!', 'SAVE KANE CREEK', '#c82333', '#ffffff', '#2b1810', true);
+    // Crisp high-contrast protest banner cleanly on the wide sunlit Kane Creek bench (+60px clear of road & clear of creek!)
+    drawSatirePlaque(ctx, 0, -28, 'NO ECHO CANYON!', 'SAVE KANE CREEK', '#c82333', '#ffffff', '#2b1810', true);
 
-    // 4 Animated Protesters bouncing & waving colorful handmade cardboard picket signs!
+    // 5 Organically Staggered Protesters standing directly on natural sandy canyon terrain with soft ground shadows (zero pad!)
     const protesters = [
-      { ox: -4, oy: -12, shirt: '#2a9d8f', hat: '#d9b584', sign: 'NO WATER', bg: '#fff59d', ph: 0.0 },
-      { ox: 6, oy: 0, shirt: '#e76f51', hat: '#3d5a80', sign: 'FLOOD!', bg: '#ffd6d6', ph: 1.4 },
-      { ox: -5, oy: 12, shirt: '#457b9d', hat: '#e9c46a', sign: 'SAVE CRK', bg: '#d4f5d4', ph: 2.7 },
-      { ox: 5, oy: 24, shirt: '#8f4f8c', hat: '#f4a261', sign: 'NO SB258', bg: '#e3f2fd', ph: 4.1 },
+      { ox: -18, oy: -4, shirt: '#2a9d8f', hat: '#d9b584', bg: '#fff59d', ph: 0.0 },
+      { ox: 6, oy: 0, shirt: '#e76f51', hat: '#3d5a80', bg: '#ffd6d6', ph: 1.2 },
+      { ox: -8, oy: 14, shirt: '#457b9d', hat: '#e9c46a', bg: '#d4f5d4', ph: 2.5 },
+      { ox: 14, oy: 18, shirt: '#8f4f8c', hat: '#f4a261', bg: '#e3f2fd', ph: 3.8 },
+      { ox: -2, oy: 32, shirt: '#d96b43', hat: '#52796f', bg: '#ffe8b8', ph: 5.0 },
     ];
 
     protesters.forEach((p) => {
       const hop = Math.round(Math.abs(Math.sin(t * 5.2 + p.ph)) * 2.5);
       const px = p.ox;
       const py = p.oy - hop;
-      ctx.fillStyle = 'rgba(35, 16, 8, 0.25)';
-      ctx.fillRect(p.ox - 4, p.oy + 4, 8, 3);
+      // Soft natural oval shadow directly on sandy riverbank (zero pad!)
+      ctx.fillStyle = 'rgba(42, 18, 54, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(p.ox, p.oy + 4, 5, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
       rect(ctx, px - 2, py + 1, 2, 4, '#36495c');
       rect(ctx, px + 1, py + 1, 2, 4, '#36495c');
       outlineRect(ctx, px - 3, py - 5, 7, 7, p.shirt, '#2b1810');
       outlineRect(ctx, px - 2, py - 10, 5, 5, '#f4c7a1', '#2b1810');
       rect(ctx, px - 3, py - 11, 7, 2, p.hat);
-      // Raised animated picket sign held high!
+      // Raised animated picket sign held cleanly to the east/center (away from road edge!)
       const wave = Math.round(Math.sin(t * 6.5 + p.ph) * 2);
-      rect(ctx, px - 6, py - 14, 2, 12, '#6b3e22');
-      outlineRect(ctx, px - 14 + wave, py - 21, 18, 8, p.bg, '#2b1810');
-      rect(ctx, px - 12 + wave, py - 19, 14, 2, '#c82333');
-      rect(ctx, px - 11 + wave, py - 16, 11, 1, '#2b1810');
+      rect(ctx, px + 4, py - 14, 2, 12, '#6b3e22');
+      outlineRect(ctx, px - 3 + wave, py - 21, 16, 8, p.bg, '#2b1810');
+      rect(ctx, px - 1 + wave, py - 19, 12, 2, '#c82333');
+      rect(ctx, px + wave, py - 16, 9, 1, '#2b1810');
     });
 
     ctx.restore();
@@ -5189,54 +5244,256 @@ window.MoabMap = window.MoabMap || {};
     ctx.restore();
   }
 
-  // CONTROVERSY #4: LIONSBACK RESORT vs. ICONIC 4x4 TRAIL (Right on Existing Lion's Back Fin off Sand Flats Rd!)
-  function drawLionsbackControversy(ctx, x, y, t) {
+  // CONTROVERSY #4A: ORGANIC BUILT LIONSBACK RESORT (WEST/NW OF SAND FLATS RD — 5 Modern Casitas, Real-Estate FOR SALE Signs, Occupied vs. Vacant Night Lights, Real-Estate Tour & Champagne Vacationers!)
+  function drawLionsbackResortBuilt(ctx, x, y, t, lightsOn) {
     const rx = Math.round(x);
     const ry = Math.round(y);
     ctx.save();
     ctx.translate(rx, ry);
 
-    // Red-and-white striped "PRIVATE RESORT — NO 4x4" barricade fence across the front of Lion's Back fin!
-    for (let fx = -34; fx <= 26; fx += 12) {
-      outlineRect(ctx, fx, 10, 11, 5, '#ffffff', '#2b1810');
-      rect(ctx, fx + 2, 11, 3, 3, '#d93848');
-      rect(ctx, fx + 7, 11, 3, 3, '#d93848');
-      rect(ctx, fx + 1, 15, 2, 4, '#59331c');
-      rect(ctx, fx + 8, 15, 2, 4, '#59331c');
+    // Helper: Organic Desert-Modern Lionsback Casita woven directly onto the natural red rock (occupied casitas glow warm gold at night; FOR SALE ones stay dark & vacant!)
+    function drawModernCasita(cx, cy, w, h, hasHotTub, isOccupied) {
+      const lx = Math.round(cx - w / 2);
+      const ty = Math.round(cy - h / 2);
+      ctx.fillStyle = 'rgba(42, 18, 54, 0.28)';
+      ctx.fillRect(lx + 4, ty + 4, w + 3, h + 3);
+      outlineRect(ctx, lx, ty + 4, w, h - 4, '#d9b58c', '#2b1810');
+      // Expansive panoramic glass: warm architectural gold at night ONLY on occupied casitas; dark vacant glass on FOR SALE casitas!
+      const glassCol = lightsOn ? (isOccupied ? '#ffd978' : '#1b2636') : '#7ec8e3';
+      const glassHi = lightsOn ? (isOccupied ? '#fff6bd' : '#2d3f57') : '#c7f0ff';
+      outlineRect(ctx, lx + 4, ty + 8, w - 8, h - 10, glassCol, '#2b1810');
+      rect(ctx, lx + 6, ty + 9, Math.floor((w - 12) * 0.45), 3, glassHi);
+      rect(ctx, lx + Math.floor(w / 2), ty + 8, 2, h - 10, '#3a3538');
+      if (lightsOn && isOccupied) {
+        ctx.fillStyle = 'rgba(255, 224, 128, 0.24)';
+        ctx.fillRect(lx - 2, ty + h, w + 4, 8);
+      }
+      // Cantilevered dark-steel flat roof + warm cedar soffit
+      outlineRect(ctx, lx - 3, ty, w + 6, 5, '#3b363a', '#1c181d');
+      rect(ctx, lx - 1, ty + 1, w + 2, 2, '#5c555c');
+      rect(ctx, lx - 2, ty + 5, w + 4, 2, '#a6633c');
+      if (hasHotTub) {
+        outlineRect(ctx, lx + w - 9, ty + h - 4, 9, 6, '#6e4c36', '#2b1810');
+        rect(ctx, lx + w - 7, ty + h - 3, 5, 3, '#5ee0f5');
+        if (isOccupied) {
+          const su = ((t * 0.8 + cx * 0.1) % 1 + 1) % 1;
+          ctx.globalAlpha = (1 - su) * 0.72;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(lx + w - 6, ty + h - 6 - Math.round(su * 6), 3, 2);
+          ctx.globalAlpha = 1;
+        }
+      }
     }
 
-    // Towering stack of white "LAWSUIT" legal file boxes + fluttering court briefs!
-    for (let k = 0; k < 3; k++) {
-      outlineRect(ctx, 20, 4 - k * 6, 14, 6, '#fffdf7', '#2b1810');
-      rect(ctx, 22, 6 - k * 6, 10, 2, '#c82333');
+    // Helper: Crisp Miniature Red-and-White Real-Estate "FOR SALE" Yard Sign with tiny gold "$3M" top rider!
+    function drawForSaleYardSign(sx, sy, priceText) {
+      rect(ctx, sx - 1, sy, 2, 7, '#59331c');
+      // Tiny golden "$3M" top price rider!
+      outlineRect(ctx, sx - 8, sy - 15, 16, 6, '#ffd166', '#2b1810');
+      ctx.fillStyle = '#2b1810';
+      ctx.font = 'bold 5px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(priceText || '$3M', sx, sy - 10.5);
+      // Red-and-white classic real-estate yard sign
+      outlineRect(ctx, sx - 12, sy - 10, 24, 10, '#fffdf7', '#2b1810');
+      rect(ctx, sx - 11, sy - 9, 22, 5, '#c82333');
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 4.5px monospace';
+      ctx.fillText('FOR SALE', sx, sy - 5);
+      rect(ctx, sx - 7, sy - 2, 14, 1, '#4a4f59');
     }
-    const briefU = ((t * 0.9) % 1 + 1) % 1;
-    ctx.globalAlpha = 1 - briefU;
-    rect(ctx, 26 + Math.round(briefU * 10), -14 - Math.round(briefU * 8), 4, 3, '#ffffff');
+
+    // Helper: Glossy White "$200K Sprinter Adventure Van" or Black Luxury G-Wagen SUV!
+    function drawLuxuryRig(vx, vy, kind) {
+      ctx.fillStyle = 'rgba(35, 16, 8, 0.28)';
+      ctx.fillRect(vx - 8, vy - 3, 18, 9);
+      if (kind === 'sprinter') {
+        outlineRect(ctx, vx - 9, vy - 4, 18, 9, '#f7f5f0', '#2b1810');
+        rect(ctx, vx - 7, vy - 3, 10, 2, '#2b2d38');
+        rect(ctx, vx + 4, vy - 3, 3, 6, '#8ad2eb');
+      } else {
+        outlineRect(ctx, vx - 8, vy - 4, 16, 8, '#242730', '#121318');
+        rect(ctx, vx - 6, vy - 3, 7, 6, '#3c4252');
+        rect(ctx, vx + 2, vy - 3, 3, 6, '#8ad2eb');
+        rect(ctx, vx + 7, vy - 3, 2, 2, '#fff7a8');
+        rect(ctx, vx + 7, vy + 1, 2, 2, '#fff7a8');
+      }
+    }
+
+    // 1. FIVE ORGANIC DESERT-MODERN CASITAS ON NATURAL RED ROCK (2 occupied lit at night; 3 FOR SALE dark at night!)
+    drawModernCasita(-62, -52, 42, 22, true, false);  // NW Rim Spire (FOR SALE — dark at night!)
+    drawModernCasita(6, -58, 44, 22, true, true);     // North Mesa (Occupied — warm golden glow!)
+    drawModernCasita(66, -42, 40, 22, true, false);   // NE Slickrock Casita (FOR SALE — dark at night!)
+    drawModernCasita(-64, 20, 38, 20, false, true);   // West Strata Casita (Occupied — warm golden glow!)
+    drawModernCasita(-2, 58, 42, 22, true, false);    // South Casita (FOR SALE — dark at night!)
+
+    // 2. THREE CRISP REAL-ESTATE "FOR SALE" YARD SIGNS WITH "$3M" / "$4.5M" PRICE RIDERS!
+    drawForSaleYardSign(-82, -36, '$3.2M');
+    drawForSaleYardSign(84, -26, '$4.5M');
+    drawForSaleYardSign(-24, 72, '$2.8M');
+
+    // 3. LUXURY SECOND-HOME VEHICLES (White "$200K" Sprinter Vans & Black Luxury SUVs!)
+    drawLuxuryRig(-38, -22, 'sprinter');
+    drawLuxuryRig(48, 2, 'suv');
+    drawLuxuryRig(-34, 42, 'sprinter');
+
+    // 4. MINIATURE VIP GATE ARM CLEANLY INSIDE THE CURVED RESORT LANE THROAT (WELL NW OF SAND FLATS RD!)
+    outlineRect(ctx, 52, 44, 5, 7, '#c99c70', '#2b1810');
+    outlineRect(ctx, 41, 57, 5, 7, '#c99c70', '#2b1810');
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(54, 49);
+    ctx.lineTo(44, 59);
+    ctx.stroke();
+    ctx.strokeStyle = '#d93848';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(54, 49);
+    ctx.lineTo(44, 59);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 5. ANIMATED WEALTHY VACATIONERS & REAL-ESTATE AGENT TOUR!
+    // (a) Poolside Champagne Couple in oversized designer sunglasses clinking golden flutes!
+    const clink = Math.sin(t * 3.2) > 0.35 ? 1 : 0;
+    [[-12, 16, '#f28482', 1], [0, 16, '#4ea8de', -1]].forEach(([gx, gy, outfit, side]) => {
+      ctx.fillStyle = 'rgba(35, 16, 8, 0.25)';
+      ctx.fillRect(gx - 3, gy + 4, 7, 2);
+      rect(ctx, gx - 2, gy + 1, 2, 3, '#fff8e8');
+      rect(ctx, gx + 1, gy + 1, 2, 3, '#fff8e8');
+      outlineRect(ctx, gx - 3, gy - 5, 6, 6, outfit, '#2b1810');
+      outlineRect(ctx, gx - 2, gy - 10, 5, 5, '#f4c7a1', '#2b1810');
+      rect(ctx, gx - 2, gy - 9, 5, 2, '#1c1a22'); // designer sunglasses!
+      rect(ctx, gx + side * (3 - clink), gy - 9 - clink, 2, 4, '#ffd166');
+    });
+    if (clink) {
+      rect(ctx, -6, 3, 1, 5, '#fffdf0');
+      rect(ctx, -8, 5, 5, 1, '#ffd166');
+    }
+
+    // (b) Steaming Hot-Tub Lounger relaxing inside the circular resort spa!
+    const hx = 26;
+    const hy = 0;
+    outlineRect(ctx, hx - 2, hy - 5, 5, 4, '#f4c7a1', '#2b1810');
+    rect(ctx, hx - 2, hy - 4, 5, 2, '#1c1a22');
+    for (let s = 0; s < 3; s++) {
+      const su = ((t * 0.75 + s * 0.33) % 1 + 1) % 1;
+      ctx.globalAlpha = (1 - su) * 0.78;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(hx - 4 + s * 3, hy - 7 - Math.round(su * 8), 3, 2);
+    }
     ctx.globalAlpha = 1;
 
-    // Waving Navy & Gold "SITLA $$" Real-Estate Flag on left edge of fin!
-    rect(ctx, -36, -18, 2, 32, '#cfd8e3');
-    const fw = Math.round(Math.sin(t * 5.4) * 1.5);
-    outlineRect(ctx, -34, -18 + fw, 18, 9, '#1d3557', '#2b1810');
-    ctx.fillStyle = '#ffd166';
-    ctx.font = 'bold 5px monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('SITLA', -25, -12 + fw);
+    // (c) Suited Real-Estate Agent with clipboard touring a Wealthy Buyer in sunglasses past the NW FOR SALE Casita!
+    const tourBob = Math.round(Math.sin(t * 3.8) * 1);
+    // Agent (navy blazer + white clipboard pointing up toward casita)
+    const ax = -44;
+    const ay = -6 + tourBob;
+    ctx.fillStyle = 'rgba(42, 18, 54, 0.25)';
+    ctx.beginPath();
+    ctx.ellipse(ax, -2, 4, 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    rect(ctx, ax - 2, ay + 1, 2, 3, '#242936');
+    rect(ctx, ax + 1, ay + 1, 2, 3, '#242936');
+    outlineRect(ctx, ax - 3, ay - 5, 6, 6, '#2b3d59', '#2b1810');
+    outlineRect(ctx, ax - 2, ay - 10, 5, 5, '#f4c7a1', '#2b1810');
+    rect(ctx, ax - 2, ay - 11, 5, 2, '#d9b584');
+    outlineRect(ctx, ax - 6, ay - 4, 3, 4, '#fff8e3', '#2b1810'); // clipboard!
+    // Wealthy Buyer (cream resort linen + designer sunglasses)
+    const bx = -33;
+    const by = -5 - tourBob;
+    ctx.fillStyle = 'rgba(42, 18, 54, 0.25)';
+    ctx.beginPath();
+    ctx.ellipse(bx, -1, 4, 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    rect(ctx, bx - 2, by + 1, 2, 3, '#8c7a6b');
+    rect(ctx, bx + 1, by + 1, 2, 3, '#8c7a6b');
+    outlineRect(ctx, bx - 3, by - 5, 6, 6, '#f4f1de', '#2b1810');
+    outlineRect(ctx, bx - 2, by - 10, 5, 5, '#f4c7a1', '#2b1810');
+    rect(ctx, bx - 2, by - 9, 5, 2, '#1c1a22'); // oversized sunglasses!
 
-    // Sad off-roader standing outside the barricade peering up at closed Lion's Back!
-    const ox = -14;
-    const oy = 25;
-    ctx.fillStyle = 'rgba(35, 16, 8, 0.25)';
-    ctx.fillRect(ox - 4, oy + 4, 8, 3);
-    rect(ctx, ox - 2, oy + 1, 2, 4, '#36495c');
-    rect(ctx, ox + 1, oy + 1, 2, 4, '#36495c');
-    outlineRect(ctx, ox - 3, oy - 5, 7, 7, '#df643a', '#2b1810');
-    outlineRect(ctx, ox - 2, oy - 10, 5, 5, '#f4c7a1', '#2b1810');
-    rect(ctx, ox - 3, oy - 11, 7, 2, '#2b4f81'); // ballcap
+    // (d) Glowing Stone Patio Fire Pit on the SE corner of the pool deck!
+    const fx = 26;
+    const fy = 14;
+    ctx.fillStyle = '#5e5550';
+    ctx.beginPath();
+    ctx.arc(fx, fy, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    const fl = Math.round(Math.sin(t * 12) * 1.2);
+    rect(ctx, fx - 2, fy - 3 + fl, 4, 4 - fl, '#ff6a26');
+    rect(ctx, fx - 1, fy - 2 + fl, 2, 2, '#fff49c');
+    if (lightsOn) {
+      const fg = ctx.createRadialGradient(fx, fy, 2, fx, fy, 20);
+      fg.addColorStop(0, 'rgba(255, 168, 56, 0.42)');
+      fg.addColorStop(1, 'rgba(255, 120, 30, 0)');
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.arc(fx, fy, 20, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-    // Bold high-visibility signboard crowning Lion's Back!
-    drawSatirePlaque(ctx, 0, -24, 'LIONSBACK RESORT', 'NO 4x4 · 10+ YR LAWSUIT', '#b82c3d', '#ffffff', '#2b1810', true);
+    // 6. BOLD LUXURY RESORT BILLBOARD cleanly crowning the north edge (zero road overlap!)
+    drawSatirePlaque(ctx, 2, -78, 'LIONSBACK RESORT', '$2M-$4.5M VACATION HOMES', '#2b242c', '#ffd166', '#9e2230', true);
+
+    ctx.restore();
+  }
+
+  // CONTROVERSY #4B: 5 DISDAINFUL MOAB LOCALS STANDING DIRECTLY ON NATURAL RED ROCK ACROSS SAND FLATS RD (NO PAD, ZERO ROAD OVERLAP!)
+  function drawLionsbackDisdainLocals(ctx, x, y, t) {
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    ctx.save();
+    ctx.translate(rx, ry);
+
+    // Single punchy top commentary banner cleanly clear of Sand Flats Rd (lower sign removed!)
+    drawSatirePlaque(ctx, 4, -34, 'WHERE DO LOCALS LIVE?', '$3M 2ND HOMES · NO HEARING!', '#b82c3d', '#ffffff', '#2b1810', true);
+
+    // 5 Organically Staggered Disdainful Moab Locals standing directly on natural red sandstone (NO PAD!)
+    const locals = [
+      { ox: -24, oy: -6, shirt: '#3a8c8f', hat: '#df643a', role: 'grump', ph: 0.0 },
+      { ox: 4, oy: 0, shirt: '#52796f', hat: '#d9b584', role: 'sign', ph: 1.3 },
+      { ox: -14, oy: 20, shirt: '#457b9d', hat: '#2b4f81', role: 'grump', ph: 2.5 },
+      { ox: 18, oy: 24, shirt: '#b56576', hat: '#6d597a', role: 'sign', ph: 3.7 },
+      { ox: 0, oy: 42, shirt: '#c97b44', hat: '#59331c', role: 'sign', ph: 4.9 },
+    ];
+
+    locals.forEach((p, idx) => {
+      const shake = Math.round(Math.sin(t * 7.2 + p.ph) * 1.2);
+      const px = p.ox;
+      const py = p.oy;
+      // Soft natural oval shadow directly on red sandstone (zero pad!)
+      ctx.fillStyle = 'rgba(42, 18, 54, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(px, py + 4, 5, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      rect(ctx, px - 2, py + 1, 2, 4, '#36495c');
+      rect(ctx, px + 1, py + 1, 2, 4, '#36495c');
+      outlineRect(ctx, px - 3, py - 5, 7, 7, p.shirt, '#2b1810');
+      outlineRect(ctx, px - 2 + shake, py - 10, 5, 5, '#f4c7a1', '#2b1810');
+      rect(ctx, px - 3 + shake, py - 11, 7, 2, p.hat);
+      rect(ctx, px - 1 + shake, py - 8, 3, 1, '#2b1810');
+
+      if (p.role === 'sign') {
+        const wave = Math.round(Math.sin(t * 5.8 + p.ph) * 2);
+        rect(ctx, px + 5, py - 14, 2, 12, '#6b3e22');
+        outlineRect(ctx, px - 4 + wave, py - 21, 18, 8, idx === 1 ? '#fff59d' : '#ffd6d6', '#2b1810');
+        rect(ctx, px - 2 + wave, py - 19, 14, 2, '#b82c3d');
+        rect(ctx, px - 1 + wave, py - 16, 11, 1, '#2b1810');
+      } else {
+        const pu = ((t * 1.4 + p.ph) % 1 + 1) % 1;
+        if (pu < 0.72) {
+          ctx.globalAlpha = 1 - pu * 0.6;
+          outlineRect(ctx, px - 7, py - 21 - Math.round(pu * 3), 15, 8, '#fff4d6', '#b82c3d');
+          ctx.fillStyle = '#b82c3d';
+          ctx.font = 'bold 5.5px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(idx === 0 ? 'BOO!' : '#@!', px + 0.5, py - 15 - Math.round(pu * 3));
+          ctx.globalAlpha = 1;
+        }
+      }
+    });
 
     ctx.restore();
   }
@@ -5291,8 +5548,8 @@ window.MoabMap = window.MoabMap || {};
       rect(ctx, sx - 2, 4, 6, 2, '#c82333');
     });
 
-    // Bold SITLA Auction Billboard!
-    drawSatirePlaque(ctx, -8, -32, 'SITLA LAND AUCTION', '5,000 CONDOS · WATER?', '#1d3557', '#ffd166', '#a82323', true);
+    // Bold SITLA Auction Billboard cleanly centered over parcel (+31px clear of BOTH US-191 & Spanish Valley Dr!)
+    drawSatirePlaque(ctx, 0, -32, 'SITLA AUCTION', '5,000 CONDOS?', '#1d3557', '#ffd166', '#a82323', true);
 
     ctx.restore();
   }
@@ -5412,7 +5669,8 @@ window.MoabMap = window.MoabMap || {};
     drawEchoCanyonScene,
     drawEchoCanyonProtesters,
     drawUmtraPileScene,
-    drawLionsbackControversy,
+    drawLionsbackResortBuilt,
+    drawLionsbackDisdainLocals,
     drawSitlaAquiferScene,
     drawLoudUtvSprite,
     drawNoiseResident,

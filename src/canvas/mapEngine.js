@@ -1812,32 +1812,33 @@ window.MoabMap = window.MoabMap || {};
       const OX = ns.MOAB_OFFSET_X || 680;
       const OY = ns.MOAB_OFFSET_Y || 1480;
 
-      // Shuttle #1 — Lions Park Transit Hub Pull-Off: Popped-hood smoking empty "0 RIDERS" shuttle bus + safety cone!
-      S.drawArchesShuttleBus(ctx, 752 + OX, 192 + OY, { mode: 'smoking-hood', phase: 0.4 }, t, lightsOn);
+      // Shuttle #1 — Lions Park Transit Hub Pull-Off Bay (dead-center inside turnout bay, cleanly clear of UT-128 & bike path!)
+      S.drawArchesShuttleBus(ctx, 752 + OX, 189 + OY, { mode: 'smoking-hood', phase: 0.4 }, t, lightsOn);
 
-      // Shuttle #2 — Arches Visitor Center Roundabout Shoulder: Roaring rear-engine fire + shrugging tourist!
-      S.drawArchesShuttleBus(ctx, 558 + OX, 1408, { mode: 'on-fire', phase: 1.7 }, t, lightsOn);
+      // Shuttle #2 — Arches Visitor Center Roundabout Shoulder (cleanly clear of Arches Scenic Dr!)
+      S.drawArchesShuttleBus(ctx, 558 + OX, 1418, { mode: 'on-fire', phase: 1.7 }, t, lightsOn);
     }
 
     _drawMoabControversyVignettes(ctx, t, lightsOn) {
       const OX = ns.MOAB_OFFSET_X || 680;
       const OY = ns.MOAB_OFFSET_Y || 1480;
 
-      // 1. ECHO CANYON ON KANE CREEK (Floodplain Construction Site WEST of Kane Creek Blvd + Protesters ACROSS the street!)
-      S.drawEchoCanyonScene(ctx, -390 + OX, 2642 + OY, t, lightsOn);
-      S.drawEchoCanyonProtesters(ctx, -272 + OX, 2662 + OY, t);
+      // 1. MASSIVE RIVERFRONT ECHO CANYON ON KANE CREEK (Floodplain Construction hugging Colorado Riverbank + 5 Pad-Free Protesters ACROSS the canyon!)
+      S.drawEchoCanyonScene(ctx, -445 + OX, 2582 + OY, t, lightsOn);
+      S.drawEchoCanyonProtesters(ctx, -184 + OX, 2694 + OY, t);
 
-      // 2. MOAB UMTRA 16M-TON URANIUM TAILINGS PILE (Real US-191 & UT-279 NW Riverfront Gateway!)
-      S.drawUmtraPileScene(ctx, 326 + OX, 102 + OY, t, lightsOn);
+      // 2. MOAB UMTRA 16M-TON URANIUM TAILINGS PILE (Real US-191 & UT-279 NW Riverfront Gateway — cleanly clear of both roads!)
+      S.drawUmtraPileScene(ctx, 294 + OX, 70 + OY, t, lightsOn);
 
-      // 3. LIONSBACK RESORT vs. ICONIC 4x4 TRAIL (Right on existing Lion's Back sandstone fin off Sand Flats Rd!)
-      S.drawLionsbackControversy(ctx, 1958 + OX, 2186 + OY, t);
+      // 3. ORGANIC BUILT LIONSBACK RESORT (WEST/NW OF SAND FLATS RD — 5 Casitas, FOR SALE Signs & Real-Estate Tour) + 5 Pad-Free Disdainful Moab Locals ACROSS Sand Flats Rd!
+      S.drawLionsbackResortBuilt(ctx, 1874 + OX, 2076 + OY, t, lightsOn);
+      S.drawLionsbackDisdainLocals(ctx, 2052 + OX, 2282 + OY, t);
 
-      // 4. SITLA SPANISH VALLEY LAND AUCTION & GIANT AQUIFER STRAW!
-      S.drawSitlaAquiferScene(ctx, 1526 + OX, 3888 + OY, t);
+      // 4. SITLA SPANISH VALLEY LAND AUCTION & GIANT AQUIFER STRAW (cleanly centered between US-191 & Spanish Valley Dr, clear of houses!)
+      S.drawSitlaAquiferScene(ctx, 1580 + OX, 3798 + OY, t);
 
-      // 5. MOAB HOMEOWNER COVERING EARS BY "UTV NOISE! / QUIET ZONE?" SIGN (cleanly on yard south of E 300 S!)
-      S.drawNoiseResident(ctx, 1652 + OX, 2372 + OY, t);
+      // 5. MOAB HOMEOWNER COVERING EARS BY "UTV NOISE! / QUIET ZONE?" SIGN (cleanly clear of S Mill Creek Dr & S 400 E!)
+      S.drawNoiseResident(ctx, 1752 + OX, 2384 + OY, t);
     }
 
     _drawLivingBuildingAccents(ctx, t, lightsOn) {

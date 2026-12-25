@@ -151,7 +151,7 @@ window.MoabMap = window.MoabMap || {};
       { text: 'HIDDEN VALLEY TRAIL', x: 565, y: 3015, angle: 0.78 },
     ],
     signposts: [
-      { text: '↑ ARCHES NAT\'L PARK (5 MI)', x: 288, y: 50 },
+      { text: '↑ ARCHES NAT\'L PARK (5 MI)', x: 156, y: 100 },
       { text: 'COLORADO RIVER', x: 1110, y: 92 },
       { text: 'THE MOAB PORTAL', x: -82, y: 1995 },
       { text: 'WALL STREET CLIMBING', x: -396, y: 1030 },
@@ -160,7 +160,6 @@ window.MoabMap = window.MoabMap || {};
       { text: 'HIDDEN VALLEY', x: 525, y: 2875 },
       { text: 'MATHESON WETLANDS', x: 245, y: 488 },
       { text: 'KANE CREEK CANYON ←', x: 245, y: 2322 },
-      { text: 'LION’S BACK FIN', x: 1906, y: 2132 },
       { text: 'SLICKROCK BIKE TRAIL', x: 2152, y: 1922 },
       { text: 'SAND FLATS REC AREA', x: 2282, y: 2218 },
       { text: 'MORNING GLORY BRIDGE', x: 2368, y: 604 },

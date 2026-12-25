@@ -1155,17 +1155,8 @@ window.MoabMap = window.MoabMap || {};
       S.rect(ctx, sx + 28, sy + 18, sw - 56, Math.max(12, sh - 44), 'rgba(255, 214, 154, 0.14)');
     });
 
-    // 2. Iconic LION'S BACK Curved Sandstone Fin rising right above Sand Flats Rd!
+    // 2. (Historic Lion's Back Fin removed per user preference — frees the western red-rock bench for organic Lionsback Resort!)
     ctx.save();
-    ctx.fillStyle = 'rgba(42, 18, 54, 0.28)';
-    ctx.fillRect(1926, 2178, 72, 34);
-    S.outlineRect(ctx, 1924, 2168, 68, 36, '#c75736', P.outline);
-    S.rect(ctx, 1928, 2171, 58, 12, '#f0a66e'); // sunlit sandstone spine!
-    S.rect(ctx, 1934, 2173, 44, 5, '#ffe0a8');  // glowing butter-cream crest
-    S.rect(ctx, 1926, 2192, 64, 10, '#852e34'); // deep royal-plum south wall
-    // Historic faint tire-track stripes scaling the steep Lion's Back spine
-    S.rect(ctx, 1936, 2176, 36, 2, 'rgba(54, 28, 48, 0.55)');
-    S.rect(ctx, 1936, 2181, 36, 2, 'rgba(54, 28, 48, 0.55)');
 
     // 3. Iconic HELL'S GATE V-Notch Sandstone Chute & Twin Rubber Tire Tracks!
     S.outlineRect(ctx, 2348, 1296, 42, 46, '#b84830', P.outline);
@@ -3580,42 +3571,147 @@ window.MoabMap = window.MoabMap || {};
     ctx.lineWidth = 9;
     ctx.stroke();
 
-    // 0b. MOAB LOCAL CONTROVERSY GROUND PADS (Echo Canyon Kane Creek Pad, UMTRA Tailings Mound & Rail Spur, SITLA Spanish Valley Lot!)
-    // Echo Canyon Floodplain Construction Pad (WEST of Kane Creek Blvd, cleanly between Colorado River & Kane Creek Blvd!)
-    S.outlineRect(ctx, -434, 2594, 88, 98, '#b57b4a', '#59341d');
-    S.rect(ctx, -430, 2598, 80, 90, '#c99361');
-    // Graded dirt driveway connecting Echo Canyon pad to Kane Creek Blvd
-    S.rect(ctx, -348, 2652, 26, 16, '#b57b4a');
-    S.rect(ctx, -346, 2655, 22, 10, '#cfa074');
-    // Bright orange construction silt fence border along Echo Canyon site!
+    // 0b. MOAB LOCAL CONTROVERSY GROUND PADS (Massive Riverfront Echo Canyon Fill Pad, Built Lionsback Resort Grounds, UMTRA Mound & SITLA Lot!)
+    // 1. MASSIVE ECHO CANYON RIVERBANK FLOODPLAIN FILL EMBANKMENT (4-10ft structural fill hugging Colorado Riverbank to Kane Creek Blvd!)
+    const echoPoly = [
+      [-406, 2402], // North tip hugging Colorado River SE shoreline!
+      [-492, 2478], // Mid-NW riverbank riprap levee!
+      [-574, 2566], // SW riverbank riprap levee right against the blue Colorado River!
+      [-556, 2688], // South-west terraced fill embankment corner
+      [-382, 2736], // South-east corner cleanly NW of Kane Creek Blvd!
+      [-316, 2594], // East edge along Kane Creek Blvd!
+      [-304, 2512], // NE corner cleanly west of Kane Creek bridge!
+    ];
+    // 10-foot raised floodplain embankment drop-shadow along south & west edges
+    ctx.fillStyle = 'rgba(54, 24, 14, 0.34)';
+    ctx.beginPath();
+    echoPoly.forEach(([px, py], idx) => (idx === 0 ? ctx.moveTo(px + 3, py + 7) : ctx.lineTo(px + 3, py + 7)));
+    ctx.closePath();
+    ctx.fill();
+    // Terraced red-ochre compacted structural fill pad
+    ctx.fillStyle = '#b57444';
+    ctx.beginPath();
+    echoPoly.forEach(([px, py], idx) => (idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#63361c';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    // Brighter upper graded fill terrace inside embankment
+    ctx.fillStyle = '#cf9662';
+    ctx.beginPath();
+    echoPoly.forEach(([px, py], idx) => {
+      const ix = px + (px < -440 ? 6 : -6);
+      const iy = py + (py < 2570 ? 6 : -6);
+      if (idx === 0) ctx.moveTo(ix, iy);
+      else ctx.lineTo(ix, iy);
+    });
+    ctx.closePath();
+    ctx.fill();
+
+    // Heavy gray-sandstone riprap boulder flood levee right along the Colorado River shoreline!
+    for (let i = 0; i <= 14; i++) {
+      const f = i / 14;
+      const rx = Math.round(-406 + (-574 - -406) * f);
+      const ry = Math.round(2402 + (2566 - 2402) * f);
+      S.outlineRect(ctx, rx - 5, ry - 4, 10, 8, i % 2 === 0 ? '#7c756c' : '#968c80', '#3d332c');
+      S.rect(ctx, rx - 3, ry - 3, 5, 3, '#b8afa2');
+    }
+    // Freshly cut riparian cottonwood stumps & downed logs along cleared Colorado Riverbank!
+    [
+      [-430, 2444], [-468, 2480], [-512, 2524], [-552, 2566],
+      [-538, 2610], [-496, 2556], [-448, 2504],
+    ].forEach(([sx, sy], idx) => {
+      S.outlineRect(ctx, sx - 4, sy - 3, 8, 6, '#7a4b2a', '#2b1810');
+      S.rect(ctx, sx - 3, sy - 2, 6, 3, '#e8c492'); // freshly sawed light heartwood!
+      S.rect(ctx, sx - 1, sy - 1, 2, 1, '#a66d3f');
+      if (idx % 2 === 0) {
+        S.outlineRect(ctx, sx + 5, sy + 1, 10, 4, '#6e4225', '#2b1810'); // felled cottonwood trunk
+      }
+    });
+    // 14 Phase-1 plat white survey pin flags dotting the raised floodplain pad!
+    [
+      [-372, 2508], [-418, 2514], [-462, 2548], [-356, 2554], [-404, 2562],
+      [-498, 2592], [-446, 2608], [-530, 2634], [-482, 2648], [-370, 2624],
+      [-422, 2672], [-514, 2676], [-456, 2704], [-398, 2714],
+    ].forEach(([fx, fy]) => {
+      S.rect(ctx, fx, fy - 5, 1, 6, '#4a4f59');
+      S.rect(ctx, fx + 1, fy - 5, 4, 3, '#ffffff');
+      S.rect(ctx, fx + 2, fy - 4, 2, 1, '#ff4d4d');
+    });
+    // Dusty graded gravel haul road stopping cleanly at the west shoulder of Kane Creek Blvd (zero asphalt overlap!)
+    S.rect(ctx, -374, 2642, 34, 16, '#a66b3c');
+    S.rect(ctx, -372, 2645, 30, 10, '#cfa074');
+    // Bright orange construction silt-fence border tracing the perimeter!
     ctx.strokeStyle = '#ff6a1a';
     ctx.lineWidth = 2;
-    ctx.setLineDash([5, 3]);
-    ctx.strokeRect(-432, 2596, 84, 94);
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    echoPoly.forEach(([px, py], idx) => (idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+    ctx.closePath();
+    ctx.stroke();
     ctx.setLineDash([]);
-    // Dusty protest roadside gathering patch directly ACROSS Kane Creek Blvd (EAST bank, west of Kane Creek!)
-    S.outlineRect(ctx, -288, 2632, 28, 66, '#d9b584', '#7a5234');
-    S.rect(ctx, -286, 2634, 24, 62, '#e8ca9c');
+    // (Echo Canyon protesters now stand directly on natural sandy Kane Creek roadside terrain — zero rectangular pad!)
 
-    // Moab UMTRA 16M-Ton Uranium Tailings Mound Base & Mini DOE Rail Spur (Real US-191 & UT-279 NW Riverfront Triangle!)
+    // 2. ORGANIC LIONSBACK RESORT (WEST / NW SIDE OF SAND FLATS RD — NO BOXY SLAB, ZERO ROAD OVERLAP!)
+    // Slender curved private desert resort lane stopping cleanly at the NW curb of Sand Flats Rd (1956, 2180)!
+    const lbLanePts = [
+      { x: 1954, y: 2176 }, // Meets NW shoulder of Sand Flats Rd cleanly without entering lanes!
+      { x: 1924, y: 2144 },
+      { x: 1894, y: 2110 },
+      { x: 1852, y: 2076 },
+    ];
+    traceRoadPath(ctx, lbLanePts, true);
+    ctx.strokeStyle = '#d6b88e';
+    ctx.lineWidth = 13;
+    ctx.stroke();
+    traceRoadPath(ctx, lbLanePts, true);
+    ctx.strokeStyle = '#5c5654';
+    ctx.lineWidth = 9;
+    ctx.stroke();
+
+    // Compact natural travertine heated resort pool & steaming spa court nestled directly on the red slickrock!
+    ctx.fillStyle = 'rgba(42, 18, 54, 0.24)';
+    ctx.fillRect(1856, 2068, 60, 32);
+    S.outlineRect(ctx, 1852, 2064, 60, 32, '#f4e4c6', '#8f6944');
+    S.outlineRect(ctx, 1857, 2069, 32, 16, '#289ec4', '#3b2416');
+    S.rect(ctx, 1859, 2071, 28, 12, '#4cc4e8');
+    S.rect(ctx, 1861, 2072, 18, 3, '#9eeeff'); // sun glint on heated pool
+    // Circular steaming spa hot tub
+    ctx.fillStyle = '#3b2416';
+    ctx.beginPath();
+    ctx.arc(1900, 2076, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#5ee0f5';
+    ctx.beginPath();
+    ctx.arc(1900, 2076, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    // Plush white resort loungers beside heated pool
+    [1860, 1874].forEach((lx) => {
+      S.outlineRect(ctx, lx, 2088, 9, 5, '#fffdf7', '#5e4532');
+      S.rect(ctx, lx + 1, 2089, 4, 3, '#e07a5f');
+    });
+    // (Disdainful Moab locals now stand directly on the open natural red-rock terrain across Sand Flats Rd — zero pad!)
+
+    // 3. Moab UMTRA 16M-Ton Uranium Tailings Mound Base & Mini DOE Rail Spur (cleanly tucked NW of US-191 & UT-279!)
     ctx.fillStyle = 'rgba(42, 18, 54, 0.25)';
-    ctx.fillRect(284, 92, 92, 34);
-    S.outlineRect(ctx, 282, 86, 86, 32, '#998972', '#3b2e26');
-    S.rect(ctx, 286, 89, 78, 18, '#b8a88e');
-    S.rect(ctx, 294, 92, 62, 10, '#cfc2aa'); // flat remediated tailings cap
-    // Short DOE rail spur running along south base of the pile!
-    S.rect(ctx, 276, 121, 102, 5, '#594b42');
-    for (let tx = 278; tx < 376; tx += 6) S.rect(ctx, tx, 120, 2, 7, '#3b2b20');
-    S.rect(ctx, 276, 122, 102, 1, '#cfd8e3');
-    S.rect(ctx, 276, 125, 102, 1, '#cfd8e3');
+    ctx.fillRect(256, 62, 88, 32);
+    S.outlineRect(ctx, 254, 56, 84, 30, '#998972', '#3b2e26');
+    S.rect(ctx, 258, 59, 76, 17, '#b8a88e');
+    S.rect(ctx, 266, 62, 60, 9, '#cfc2aa'); // flat remediated tailings cap
+    // Short DOE rail spur running along south base of the pile (100% clear of UT-279!)
+    S.rect(ctx, 250, 90, 92, 5, '#594b42');
+    for (let tx = 252; tx < 340; tx += 6) S.rect(ctx, tx, 89, 2, 7, '#3b2b20');
+    S.rect(ctx, 250, 91, 92, 1, '#cfd8e3');
+    S.rect(ctx, 250, 94, 92, 1, '#cfd8e3');
 
-    // SITLA Spanish Valley Auction Parcel (open flat desert between US-191 South & Spanish Valley Dr, north of Old Airport Rd!)
-    S.outlineRect(ctx, 1484, 3858, 84, 60, '#d4a674', '#7a4b2a');
-    S.rect(ctx, 1488, 3862, 76, 52, '#e6be8c');
+    // SITLA Spanish Valley Auction Parcel (cleanly centered between US-191 South & Spanish Valley Dr, well clear of neighboring ranch!)
+    S.outlineRect(ctx, 1540, 3768, 82, 60, '#d4a674', '#7a4b2a');
+    S.rect(ctx, 1544, 3772, 74, 52, '#e6be8c');
     ctx.strokeStyle = '#ffd166';
     ctx.lineWidth = 1.5;
     ctx.setLineDash([4, 4]);
-    ctx.strokeRect(1486, 3860, 80, 56);
+    ctx.strokeRect(1542, 3770, 78, 56);
     ctx.setLineDash([]);
 
     const westAndLakeTrails = [
@@ -3788,7 +3884,7 @@ window.MoabMap = window.MoabMap || {};
       [1765, 3505, 'ranch'], [1765, 3585, 'cottage'], [1765, 3665, 'garden'],
       [1235, 3625, 'garden'], [1415, 3665, 'cottage'], [1565, 3655, 'adobe'], [1610, 3720, 'ranch'],
       // South Spanish Valley ranches & homesteads leading down to Old Airport Rd & Ken's Lake!
-      [1335, 3810, 'ranch'], [1575, 3825, 'adobe'], [1745, 3845, 'cottage'],
+      [1335, 3810, 'ranch'], [1526, 3895, 'adobe'], [1745, 3845, 'cottage'],
       [1315, 3965, 'garden'], [1695, 3935, 'ranch'], [1785, 3955, 'adobe'],
       [1295, 4095, 'cottage'], [1432, 4065, 'ranch'],
     ];
@@ -3916,7 +4012,7 @@ window.MoabMap = window.MoabMap || {};
       [1585, 4156], [1625, 4145], [1705, 4146], [1772, 4195], [1772, 4290], [1585, 4315], [1695, 4322],
       // West Moab riverfront cottonwoods at Jaycee Park, Potash Rd & Kane Creek!
       [-95, 720], [-145, 795], [-235, 1185], [-345, 1525], [-435, 1865],
-      [-315, 2415], [-468, 2665], [-475, 2945], [-515, 3185],
+      [-310, 2368], [-475, 2945], [-515, 3185],
     ];
     trees.forEach(([x, y]) => S.drawCottonwoodTree(ctx, x, y, 0.9));
 
