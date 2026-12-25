@@ -1,6 +1,10 @@
 {
   "source": "iNaturalist API v1 (taxon_id=3, Aves)",
+<<<<<<< HEAD
   "updatedAt": "2026-12-25T01:14:05Z",
+=======
+  "updatedAt": "2026-12-25T00:45:32Z",
+>>>>>>> 351b96a794d50319021eac96fedbdf5ee94b4f95
   "windowDays": 90,
   "totalCount": 160,
   "guildCounts": {
