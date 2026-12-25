@@ -857,6 +857,22 @@ html, body {
 .legend-dot.essential { background: #2f8f9d; }
 .legend-dot.civic { background: #3b6ea5; }
 
+.legend-sep {
+  width: 2px;
+  height: 12px;
+  background: var(--parchment-border);
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+.elev-readout {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: #6b2e1f;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
 .legend-tip {
   color: var(--ink-muted);
   border-left: 2px solid var(--parchment-border);

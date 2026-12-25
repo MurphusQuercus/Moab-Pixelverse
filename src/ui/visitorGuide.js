@@ -164,8 +164,8 @@ window.MoabMap = window.MoabMap || {};
         },
         {
           ribbon: '⛰️ USGS 3DEP DEM & LIVE iNATURALIST BIODIVERSITY',
-          body: 'Every canyon wall, hanging valley, and slickrock mesa is sculpted from real USGS 3DEP bare-earth elevation data rendered in a hue-shifted 16-bit pixel-art palette. Living wildlife birds sync from open-GPS iNaturalist observations, and 560 native plants reflect 10 years (2016–2026) of research-grade Colorado Plateau botany!',
-          chips: ['⛰ USGS 3DEP Bare-Earth DEM', '🦅 Live iNaturalist Birds', '🌵 560 Real 10-Yr Plants', '🎨 141 Custom 16-Bit Models'],
+          body: 'Every canyon wall, hanging valley, slickrock mesa, and sloped mountain highway (with 2.5D sandstone retaining walls, cliffside guardrails, uphill rock-cuts & live elevation readout) is sculpted from real USGS 3DEP bare-earth elevation data. Living wildlife birds sync from open-GPS iNaturalist observations, and 560 native plants reflect 10 years (2016–2026) of research-grade Colorado Plateau botany!',
+          chips: ['⛰ USGS 3DEP Bare-Earth DEM', '🛣 DEM-Sloped 2.5D Roads', '🦅 Live iNaturalist Birds', '🌵 560 Real 10-Yr Plants', '🎨 141 Custom 16-Bit Models'],
         },
       ],
     },

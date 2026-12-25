@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/stardew.css?v=68" />
+  <link rel="stylesheet" href="styles/stardew.css?v=75" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -175,6 +175,8 @@
             <span class="legend-dot trail"></span><span>Trail</span>
             <span class="legend-dot essential"></span><span>Gear</span>
             <span class="legend-dot civic"></span><span>Civic</span>
+            <span class="legend-sep" aria-hidden="true"></span>
+            <span id="elev-readout" class="elev-readout" title="Real USGS 3DEP Bare-Earth Elevation &amp; Road Grade">&#9968; 4,036ft</span>
           </div>
 
           <div class="wood-panel zoom-panel">
@@ -324,13 +326,14 @@
   <script defer src="src/data/inatPlants.js?v=66"></script>
   <script defer src="src/data/ugrcGeology.js?v=68"></script>
   <script defer src="src/data/ugrcFeatures.js?v=71"></script>
+  <script defer src="src/data/demElevation.js?v=79"></script>
   <script defer src="src/canvas/palette.js?v=53"></script>
   <script defer src="src/canvas/sprites.js?v=74"></script>
-  <script defer src="src/canvas/terrain.js?v=74"></script>
-  <script defer src="src/canvas/mapEngine.js?v=74"></script>
+  <script defer src="src/canvas/terrain.js?v=81"></script>
+  <script defer src="src/canvas/mapEngine.js?v=79"></script>
   <script defer src="src/ui/spotModal.js?v=36"></script>
-  <script defer src="src/ui/visitorGuide.js?v=71"></script>
+  <script defer src="src/ui/visitorGuide.js?v=75"></script>
   <script defer src="src/ui/hud.js?v=41"></script>
-  <script defer src="src/app.js?v=68"></script>
+  <script defer src="src/app.js?v=76"></script>
 </body>
 </html>

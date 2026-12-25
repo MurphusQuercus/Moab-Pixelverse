@@ -231,8 +231,8 @@ window.MoabMap = window.MoabMap || {};
       ];
       // Scenic park tour Jeeps & camper vans gliding along Arches Scenic Drive!
       this.archesScenicPath = [
-        { x: 680, y: 1388 }, { x: 705, y: 1365 }, { x: 765, y: 1395 }, { x: 825, y: 1365 },
-        { x: 785, y: 1335 }, { x: 890, y: 1314 }, { x: 886, y: 1228 }, { x: 955, y: 1105 },
+        { x: 646, y: 1384 }, { x: 718, y: 1372 }, { x: 770, y: 1396 }, { x: 828, y: 1365 },
+        { x: 788, y: 1335 }, { x: 890, y: 1314 }, { x: 886, y: 1228 }, { x: 955, y: 1105 },
         { x: 1035, y: 965 }, { x: 1191, y: 794 }, { x: 1288, y: 679 }, { x: 1416, y: 614 },
         { x: 1168, y: 516 }, { x: 1052, y: 368 }, { x: 942, y: 318 }, { x: 946, y: 258 },
       ].map((pt) => ({ x: pt.x + OX, y: pt.y }));
@@ -754,11 +754,16 @@ window.MoabMap = window.MoabMap || {};
             this.callbacks.onHover(null, 0, 0);
           }
         }
-        // Live UGRC Utah Geological Survey rock-formation hover lookup when Geology Mode is active!
+        // Live USGS 3DEP Bare-Earth Elevation & Slope Readout + UGRC Rock-Formation Lookup!
+        const wpHover = (this.callbacks.onElevationHover || (this.callbacks.onGeologyHover && this.showGeology))
+          ? this.screenToWorld(sx, sy)
+          : null;
+        if (wpHover && this.callbacks.onElevationHover && ns.DemElevation) {
+          this.callbacks.onElevationHover(ns.DemElevation.sampleSlope(wpHover.x, wpHover.y, 18));
+        }
         if (this.callbacks.onGeologyHover) {
-          if (this.showGeology && !hit && ns.UGRC_GEOLOGY) {
-            const wp = this.screenToWorld(sx, sy);
-            const unit = ns.UGRC_GEOLOGY.lookup(wp.x, wp.y);
+          if (this.showGeology && !hit && ns.UGRC_GEOLOGY && wpHover) {
+            const unit = ns.UGRC_GEOLOGY.lookup(wpHover.x, wpHover.y);
             this.callbacks.onGeologyHover(unit, sx, sy);
           } else if (this.showGeology && hit) {
             this.callbacks.onGeologyHover(null, 0, 0);
@@ -1002,7 +1007,21 @@ window.MoabMap = window.MoabMap || {};
         S.drawPixelVehicle(ctx, car.laneX, car.y, car.color, true, car.dir);
       }
       for (const tc of this.archesTourCars || []) {
-        const raw = ((t * tc.speed + tc.phase) % 2 + 2) % 2;
+        if (tc.progress === undefined) tc.progress = tc.phase;
+        const prevRaw = ((tc.progress % 2) + 2) % 2;
+        const prevNorth = prevRaw < 1;
+        const prevU = prevNorth ? prevRaw : 2 - prevRaw;
+        const prevPos = ns.Terrain.sampleSpline(this.archesScenicPath, Math.max(0.01, Math.min(0.99, prevU)));
+        let gradeFactor = 1.0;
+        if (ns.DemElevation) {
+          const sl = ns.DemElevation.sampleSlope(prevPos.x, prevPos.y, 18);
+          const dirX = prevNorth ? prevPos.tx : -prevPos.tx;
+          const dirY = prevNorth ? prevPos.ty : -prevPos.ty;
+          const along = sl.dzdx * dirX + sl.dzdy * dirY;
+          gradeFactor = Math.max(0.62, Math.min(1.24, 1.0 - along * 0.09));
+        }
+        tc.progress += tc.speed * gradeFactor * 0.016;
+        const raw = ((tc.progress % 2) + 2) % 2;
         const goingNorth = raw < 1;
         const u = goingNorth ? raw : 2 - raw;
         const pos = ns.Terrain.sampleSpline(this.archesScenicPath, Math.max(0.01, Math.min(0.99, u)));
@@ -1523,13 +1542,16 @@ window.MoabMap = window.MoabMap || {};
         this._drawRiverRaft(ctx, rPts, raft3U, '#38b6ff', t);
       }
 
-      // 2. Mill Creek lively mountain-stream current
+      // 2. Mill Creek lively mountain-stream current (masked under ALL 7 Mill Creek bridges!)
       const cPts = ns.CREEK_POINTS || [];
       const creekBridges = [
-        [960 + ox, 2010 + oy, 44, 30],
+        [145 + ox, 1978 + oy, 30, 34],
+        [960 + ox, 2010 + oy, 46, 32],
         [1285 + ox, 2205 + oy, 28, 18],
-        [1488 + ox, 2335 + oy, 42, 30],
-        [1675 + ox, 2425 + oy, 28, 30],
+        [1475 + ox, 2326 + oy, 26, 28],
+        [1495 + ox, 2335 + oy, 36, 26],
+        [1675 + ox, 2425 + oy, 30, 32],
+        [1839 + ox, 2471 + oy, 30, 32],
       ];
       this._drawFlowingCurrent(ctx, cPts, t, {
         lanes: 2,
@@ -1542,7 +1564,7 @@ window.MoabMap = window.MoabMap || {};
         bridges: creekBridges,
       });
 
-      // 3. Pack Creek gentle flowing stream joining Mill Creek!
+      // 3. Pack Creek gentle flowing stream joining Mill Creek (masked under ALL 7 Pack Creek bridges!)
       const pPts = ns.PACK_POINTS || [];
       this._drawFlowingCurrent(ctx, pPts, t, {
         lanes: 1,
@@ -1553,12 +1575,13 @@ window.MoabMap = window.MoabMap || {};
         lineW: 2,
         sparkles: 12,
         bridges: [
-          [1125 + ox, 2655 + oy, 62, 48],
-          [855 + ox, 2530 + oy, 44, 34],
           [572 + ox, 2205 + oy, 36, 26],
-          [525 + ox, 2345 + oy, 36, 30],
-          [1495 + ox, 3060 + oy, 38, 28],
-          [1595 + ox, 3395 + oy, 36, 26],
+          [790 + ox, 2492 + oy, 38, 28],
+          [1132 + ox, 2658 + oy, 56, 44],
+          [1384 + ox, 2792 + oy, 36, 28],
+          [1486 + ox, 3060 + oy, 36, 28],
+          [1600 + ox, 3395 + oy, 34, 26],
+          [1712 + ox, 3638 + oy, 32, 34],
         ],
       });
 
@@ -1573,7 +1596,7 @@ window.MoabMap = window.MoabMap || {};
           spread: 2.2,
           lineW: 2,
           sparkles: 10,
-          bridges: [],
+          bridges: [[-246 + ox, 2520 + oy, 36, 30]],
         });
       }
 

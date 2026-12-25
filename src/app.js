@@ -352,10 +352,24 @@ window.MoabMap = window.MoabMap || {};
         })
       : null;
 
+    const elevReadoutEl = document.getElementById('elev-readout');
+    let lastElevText = '';
+    function renderElevationReadout(info) {
+      if (!elevReadoutEl || !info || !Number.isFinite(info.z)) return;
+      const ft = Math.round(info.z);
+      const gradeGlyph = info.slopeMag >= 1.2 ? ' ⬆' : info.slopeMag >= 0.45 ? ' ↗' : '';
+      const next = `⛰ ${ft.toLocaleString()}ft${gradeGlyph}`;
+      if (next !== lastElevText) {
+        lastElevText = next;
+        elevReadoutEl.textContent = next;
+      }
+    }
+
     const engine = new ns.MoabMapEngine(canvas, {
       onHover: (spot, sx, sy) => hud.updateHoverTooltip(spot, sx, sy),
       onHoverBird: (cluster, sx, sy) => hud.updateBirdHoverTooltip(cluster, sx, sy),
       onGeologyHover: (unit) => renderGeologyReadout(unit),
+      onElevationHover: (info) => renderElevationReadout(info),
       onSelectSpot: (spot) => openSpotCard(spot, false),
       onSelectBird: (bird) => openBirdCard(bird, null, false),
       onSelectBirdCluster: (cluster) => openBirdClusterCard(cluster),

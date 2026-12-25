@@ -8,8 +8,8 @@ window.MoabMap = window.MoabMap || {};
   const DEM_ASSETS = { base: null, cliffs: null, loaded: 0, ready: false, listeners: [] };
   (function preloadDemLayers() {
     const specs = [
-      ['base', 'src/data/dem_relief_base.png?v=66'],
-      ['cliffs', 'src/data/dem_cliffs_depth.png?v=66'],
+      ['base', 'src/data/dem_relief_base.png?v=80'],
+      ['cliffs', 'src/data/dem_cliffs_depth.png?v=80'],
     ];
     specs.forEach(([key, src]) => {
       const img = new Image();
@@ -84,12 +84,13 @@ window.MoabMap = window.MoabMap || {};
       drawMillCreek(ctx, OX, OY);
       drawKensLakeAndFauxFalls(ctx, OX, OY);
       drawParks(ctx);
+      drawUgrcPathwaysAndRamps(ctx);
       drawRoadNetwork(ctx, moabW, moabH, OX, OY);
+      drawUgrcBywayShields(ctx);
       drawLionsPark(ctx);
       drawSunsetGrillBluff(ctx);
       drawEmsHillBench(ctx);
       drawHellsRevengeAndSandFlats(ctx);
-      drawUgrcPathwaysAndRamps(ctx);
       drawFoodTruckParkPlaza(ctx);
       drawValleyScenery(ctx, moabW, moabH, OX);
       ctx.restore();
@@ -1364,18 +1365,19 @@ window.MoabMap = window.MoabMap || {};
     ctx.lineJoin = 'round';
 
     const pavedBikeways = [
-      // UGRC Mill Creek Parkway (beloved paved greenway hugging Mill Creek through downtown Moab!)
+      // UGRC Mill Creek Parkway (runs cleanly SOUTH of W 100 S hugging Mill Creek & passing UNDERNEATH Moab road bridges!)
       [
-        { x: 145, y: 1870 }, { x: 375, y: 1900 }, { x: 645, y: 1948 }, { x: 960, y: 1988 },
-        { x: 1145, y: 2088 }, { x: 1285, y: 2184 }, { x: 1488, y: 2314 }, { x: 1675, y: 2404 },
+        { x: 145, y: 1962 }, { x: 280, y: 1972 }, { x: 425, y: 1986 }, { x: 605, y: 1998 },
+        { x: 790, y: 1994 }, { x: 960, y: 1992 }, { x: 1145, y: 2088 }, { x: 1285, y: 2184 },
+        { x: 1488, y: 2314 }, { x: 1675, y: 2404 },
       ],
       // UGRC Colorado River Parkway (car-free paved river path hugging the north riverbank of UT-128!)
       [
         { x: 648, y: 184 }, { x: 855, y: 162 }, { x: 1260, y: 132 }, { x: 1650, y: 104 }, { x: 2114, y: 92 },
       ],
-      // UGRC Moab Canyon Pathway (paved bike path from Lions Park north across pedestrian river bridge toward Arches NP!)
+      // UGRC Moab Canyon Pathway (connects seamlessly across y=0 into Arches / Moab Canyon!)
       [
-        { x: 566, y: 170 }, { x: 516, y: 164 }, { x: 484, y: 106 }, { x: 454, y: 12 },
+        { x: 566, y: 170 }, { x: 505, y: 158 }, { x: 428, y: 84 }, { x: 382, y: 0 },
       ],
     ];
 
@@ -1405,7 +1407,12 @@ window.MoabMap = window.MoabMap || {};
       S.outlineRect(ctx, rx - 4, ry - 10, 9, 4, '#ffd166', P.outline);
     });
 
-    // Official UDOT / UGRC Utah Scenic Byway Mini Highway Shields (cleanly beside UT-128, UT-279 & US-191!)
+    ctx.restore();
+  }
+
+  // Official UDOT / UGRC Utah Scenic Byway Mini Highway Shields (drawn cleanly above roads!)
+  function drawUgrcBywayShields(ctx) {
+    ctx.save();
     const drawBywayShield = (bx, by, label, col) => {
       S.outlineRect(ctx, bx - 21, by - 9, 42, 18, '#fffaf0', '#2b162d');
       S.rect(ctx, bx - 19, by - 7, 38, 5, col);
@@ -1418,7 +1425,6 @@ window.MoabMap = window.MoabMap || {};
     drawBywayShield(1058, 198, 'UT-128', '#2a9d8f');
     drawBywayShield(-248, 1225, 'UT-279', '#d96b43');
     drawBywayShield(1018, 2815, 'US-191', '#3b6ea5');
-
     ctx.restore();
   }
 
@@ -1684,9 +1690,9 @@ window.MoabMap = window.MoabMap || {};
     // Block NE of Main & 100 N (1085..1275, 875..1125): Downtown Main St Hotel & Commercial Plaza!
     drawPaverBlock(1085, 875, 192, 245, '#e4c798', '#f2dcb2');
     drawDowntownParkingLot(1100, 892, 162, 74, false);
-    // Block SW of Main & 100 S (395..835, 1955..2175): Iconic L-Shaped Terracotta Resort Courtyard & Guest Lot!
-    drawPaverBlock(395, 1955, 440, 222, '#e2c494', '#f0d7ac');
-    drawDowntownParkingLot(658, 2012, 152, 86, false);
+    // Block SW of Main & 100 S (568..836, 2042..2180): Iconic Terracotta Resort Courtyard & Guest Lot cleanly SOUTH of Mill Creek & EAST of Pack Creek!
+    drawPaverBlock(568, 2042, 268, 138, '#e2c494', '#f0d7ac');
+    drawDowntownParkingLot(704, 2064, 120, 86, false);
     // Block SE of Main & 100 S (1085..1275, 1955..2175): Moab Courtyard Motel & Mill Creek Plaza!
     drawPaverBlock(1085, 1955, 192, 215, '#e2c494', '#f0d7ac');
 
@@ -1887,13 +1893,12 @@ window.MoabMap = window.MoabMap || {};
       { x: 1145, y: 2108 },
       { x: 1055, y: 2050 },
       { x: 960, y: 2010 },  // Main St bridge
-      { x: 805, y: 1982 },
-      { x: 645, y: 1968 },
-      { x: 495, y: 1938 },
-      { x: 375, y: 1920 },  // Pack Creek confluence
-      { x: 250, y: 1906 },
-      { x: 145, y: 1890 },
-      { x: 72, y: 1875 },
+      { x: 790, y: 2012 },  // Cleanly SOUTH of W 100 S (matching real Moab satellite imagery!)
+      { x: 605, y: 2014 },
+      { x: 425, y: 2002 },  // Pack Creek confluence (cleanly south of 100 W / 100 S!)
+      { x: 280, y: 1988 },
+      { x: 145, y: 1978 },  // S 500 W wooden road bridge!
+      { x: 66, y: 1964 },   // Colorado River confluence
     ];
     ns.CREEK_POINTS = creekPts.map((p) => ({ x: p.x + ox, y: p.y + oy }));
 
@@ -1909,21 +1914,24 @@ window.MoabMap = window.MoabMap || {};
       { x: 1350, y: 2745 },
       { x: 1235, y: 2690 },
       { x: 1125, y: 2655 },
-      { x: 865, y: 2565 },
-      { x: 705, y: 2405 },
-      { x: 585, y: 2225 },
-      { x: 485, y: 2055 },
-      { x: 375, y: 1920 },
+      { x: 920, y: 2635 },
+      { x: 790, y: 2492 },  // Clean perpendicular bridge crossing under Kane Creek Blvd!
+      { x: 690, y: 2350 },
+      { x: 572, y: 2205 },  // W 200 S bridge
+      { x: 492, y: 2095 },
+      { x: 425, y: 2002 },  // Joins Mill Creek cleanly SOUTH of W 100 S!
     ];
     ns.PACK_POINTS = packPts.map((p) => ({ x: p.x + ox, y: p.y + oy }));
 
     const kaneCreekPts = [
-      { x: -535, y: 3420 },
-      { x: -490, y: 3155 },
-      { x: -430, y: 2925 },
-      { x: -370, y: 2715 },
-      { x: -320, y: 2515 },
-      { x: -290, y: 2335 },
+      // Flows cleanly through the Kane Creek canyon floor SE of Kane Creek Blvd, crossing cleanly under one bridge into the Colorado River!
+      { x: -455, y: 3420 },
+      { x: -395, y: 3165 },
+      { x: -332, y: 2945 },
+      { x: -275, y: 2735 },
+      { x: -232, y: 2580 },
+      { x: -246, y: 2520 },  // Clean perpendicular bridge crossing under Kane Creek Blvd!
+      { x: -292, y: 2335 },  // Joins Colorado River
     ];
     ns.KANE_CREEK_POINTS = kaneCreekPts.map((p) => ({ x: p.x + ox, y: p.y + oy }));
 
@@ -2424,6 +2432,406 @@ window.MoabMap = window.MoabMap || {};
     }
   }
 
+  // ===== REAL USGS 3DEP DEM-SLOPED 2.5D ROAD ENGINE =====
+  // Samples real USGS 3DEP Bare-Earth elevation & slope (ns.DemElevation) along every highway & canyon road so roads
+  // physically slope, carve uphill rock-cuts, drop downhill sandstone retaining walls, sprout cliffside guardrails,
+  // catch directional NW-sun hillshading across the asphalt, and display uphill climbing chevrons & grade markers!
+  function sampleRoadDense(pts, smooth, stepPx) {
+    const raw = [];
+    if (!smooth || pts.length < 3) {
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i];
+        const b = pts[i + 1];
+        const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        const n = Math.max(1, Math.ceil(len / stepPx));
+        const tx = (b.x - a.x) / len;
+        const ty = (b.y - a.y) / len;
+        for (let k = 0; k < n; k++) {
+          const u = k / n;
+          raw.push({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, tx, ty, nx: -ty, ny: tx });
+        }
+      }
+      const last = pts[pts.length - 1];
+      const prev = raw[raw.length - 1] || { tx: 1, ty: 0, nx: 0, ny: 1 };
+      raw.push({ x: last.x, y: last.y, tx: prev.tx, ty: prev.ty, nx: prev.nx, ny: prev.ny });
+    } else {
+      let approxLen = 0;
+      for (let i = 0; i < pts.length - 1; i++) {
+        approxLen += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+      }
+      const n = Math.max(12, Math.ceil(approxLen / stepPx));
+      for (let i = 0; i <= n; i++) {
+        raw.push(sampleSpline(pts, i / n));
+      }
+    }
+    let dist = 0;
+    for (let i = 0; i < raw.length; i++) {
+      if (i > 0) dist += Math.hypot(raw[i].x - raw[i - 1].x, raw[i].y - raw[i - 1].y);
+      raw[i].dist = dist;
+    }
+    return raw;
+  }
+
+  function isBridgeOrFlatDowntown(lx, ly, oy) {
+    if (oy > 0) {
+      // Flat Downtown Moab city street grid (keep downtown curbs 100% level & crisp!)
+      if (lx >= 230 && lx <= 1698 && ly >= 545 && ly <= 2365) return true;
+      // Colorado River US-191 steel girder bridge deck
+      if (lx >= 440 && lx <= 530 && ly >= 110 && ly <= 240) return true;
+      // Mill Creek & Pack Creek wooden bridge spans
+      if (Math.abs(lx - 1488) < 28 && Math.abs(ly - 2335) < 24) return true;
+      if (Math.abs(lx - 1675) < 26 && Math.abs(ly - 2425) < 28) return true;
+    } else {
+      // Skip river seam at very bottom of Arches US-191
+      if (ly > 1445) return true;
+    }
+    return false;
+  }
+
+  function isValleyFloorRoadPoint(rd, lx, ly, oy) {
+    if (rd.demMode === 'valley') return true;
+    // Flat Arches Entrance -> Visitor Center basin (Photo 3!) stays recessed on the valley floor until the Moab Fault Switchbacks begin at x >= 736!
+    if (oy === 0 && rd.archesScenic && lx < 736 && ly > 1335) return true;
+    return false;
+  }
+
+  // PASS A (Pre-Road): Smooth Connected 2.5D Terraced Sandstone Retaining-Wall Ribbons & Uphill Carved Rock-Cut Banks!
+  function drawDemRoadFoundations(ctx, roadSpecs, ox, oy) {
+    const dem = ns.DemElevation;
+    if (!dem) return;
+    ctx.save();
+    for (const rd of roadSpecs) {
+      if (rd.noDemSlope || rd.demMode === 'valley') continue;
+      const samples = sampleRoadDense(rd.pts, rd.smooth, 6);
+      const halfSpan = rd.w / 2 + (rd.walk || 3) + 1;
+      const wallPts = [];
+
+      for (let i = 0; i < samples.length; i++) {
+        const s = samples[i];
+        if (isBridgeOrFlatDowntown(s.x, s.y, oy) || isValleyFloorRoadPoint(rd, s.x, s.y, oy)) {
+          wallPts.push(null);
+          continue;
+        }
+        const info = dem.sampleSlope(s.x + ox, s.y + oy, 20);
+        if (info.slopeMag < 0.32) {
+          wallPts.push(null);
+          continue;
+        }
+
+        const cross = info.dzdx * s.nx + info.dzdy * s.ny;
+        const along = info.dzdx * s.tx + info.dzdy * s.ty;
+        const absCross = Math.abs(cross);
+        const absAlong = Math.abs(along);
+
+        // Record smooth connected downhill retaining-wall anchor & drop height!
+        if (absCross >= 0.30 || absAlong >= 0.40) {
+          let dnX = 0;
+          let dnY = 1;
+          if (absCross >= 0.30) {
+            const dnSign = cross > 0 ? -1 : 1;
+            dnX = s.nx * dnSign;
+            dnY = s.ny * dnSign;
+          } else {
+            dnX = s.ny >= 0 ? s.nx : -s.nx;
+            dnY = Math.abs(s.ny);
+          }
+          const topX = s.x + dnX * (halfSpan - 2);
+          const topY = s.y + dnY * (halfSpan - 2);
+          const wallH = Math.min(22, Math.max(5, info.slopeMag * 4.5));
+          const botX = topX + dnX * Math.min(8, wallH * 0.36);
+          const botY = topY + Math.max(5, wallH * 0.78 + Math.max(0, dnY) * wallH * 0.34);
+          wallPts.push({ topX, topY, botX, botY, wallH, dnX, dnY, crossSign: cross >= 0 ? 1 : -1 });
+        } else {
+          wallPts.push(null);
+        }
+
+        // 2. UPHILL CARVED RED-ROCK ROAD-CUT SHADOW & BLUFF DITCH (road physically biting INTO the hillside!)
+        if (absCross >= 0.44) {
+          const upSign = cross > 0 ? 1 : -1;
+          const ux = s.x + s.nx * upSign * (halfSpan + 2);
+          const uy = s.y + s.ny * upSign * (halfSpan + 2);
+          const cutW = Math.min(12, Math.max(5, Math.round(absCross * 2.9)));
+          ctx.fillStyle = 'rgba(46, 18, 52, 0.40)';
+          ctx.fillRect(Math.round(ux - cutW / 2), Math.round(uy - cutW / 2), cutW, cutW);
+          if (i % 2 === 0) {
+            ctx.fillStyle = '#873a36';
+            ctx.fillRect(Math.round(ux - 2), Math.round(uy - 2), 5, 3);
+          }
+        }
+      }
+
+      // Render smooth connected quadrilateral sandstone retaining-wall ribbons (pure *Octopath II* / *Sea of Stars* 2.5D relief!)
+      for (let i = 1; i < wallPts.length; i++) {
+        const a = wallPts[i - 1];
+        const b = wallPts[i];
+        if (!a || !b || a.crossSign !== b.crossSign || Math.hypot(b.topX - a.topX, b.topY - a.topY) > 18) continue;
+
+        // Layer 1: Soft cool royal-plum cast embankment shadow spilling downslope!
+        ctx.fillStyle = 'rgba(40, 16, 52, 0.30)';
+        ctx.beginPath();
+        ctx.moveTo(a.botX, a.botY - 1);
+        ctx.lineTo(b.botX, b.botY - 1);
+        ctx.lineTo(b.botX + b.dnX * 4 + 2, b.botY + 6);
+        ctx.lineTo(a.botX + a.dnX * 4 + 2, a.botY + 6);
+        ctx.closePath();
+        ctx.fill();
+
+        // Layer 2: Deep plum-crimson masonry base wall
+        ctx.fillStyle = '#5c2334';
+        ctx.beginPath();
+        ctx.moveTo(a.topX, a.topY);
+        ctx.lineTo(b.topX, b.topY);
+        ctx.lineTo(b.botX, b.botY);
+        ctx.lineTo(a.botX, a.botY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Layer 3: Rich Kayenta terracotta mid-wall tier (upper 68% of retaining wall)
+        const aMidX = a.topX + (a.botX - a.topX) * 0.68;
+        const aMidY = a.topY + (a.botY - a.topY) * 0.68;
+        const bMidX = b.topX + (b.botX - b.topX) * 0.68;
+        const bMidY = b.topY + (b.botY - b.topY) * 0.68;
+        ctx.fillStyle = '#a84738';
+        ctx.beginPath();
+        ctx.moveTo(a.topX, a.topY);
+        ctx.lineTo(b.topX, b.topY);
+        ctx.lineTo(bMidX, bMidY);
+        ctx.lineTo(aMidX, aMidY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Layer 4: Sunlit warm apricot upper coping ledge along road shoulder!
+        const aRimX = a.topX + (a.botX - a.topX) * 0.28;
+        const aRimY = a.topY + (a.botY - a.topY) * 0.28;
+        const bRimX = b.topX + (b.botX - b.topX) * 0.28;
+        const bRimY = b.topY + (b.botY - b.topY) * 0.28;
+        ctx.fillStyle = '#e08552';
+        ctx.beginPath();
+        ctx.moveTo(a.topX, a.topY);
+        ctx.lineTo(b.topX, b.topY);
+        ctx.lineTo(bRimX, bRimY);
+        ctx.lineTo(aRimX, aRimY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Horizontal stone masonry course seam + crisp vertical block divider ticks!
+        ctx.strokeStyle = 'rgba(42, 18, 54, 0.44)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(aMidX, aMidY);
+        ctx.lineTo(bMidX, bMidY);
+        if (i % 2 === 0) {
+          ctx.moveTo(a.topX, a.topY + 1);
+          ctx.lineTo(a.botX, a.botY - 1);
+        }
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  // PASS B (Post-Asphalt, Pre-Lines): Continuous Directional NW-Sun Slope Lighting & 100-ft Contour Steps across the Roadbed!
+  function drawDemRoadSurfaceShading(ctx, roadSpecs, ox, oy) {
+    const dem = ns.DemElevation;
+    if (!dem) return;
+    // NW sunlight vector matching build_dem_terrain.py (azimuth 312 deg, warm sunlit NW climbs vs cool plum SE descents!)
+    const lxSun = -0.66;
+    const lySun = -0.52;
+    const lzSun = 0.54;
+
+    ctx.save();
+    ctx.lineCap = 'butt';
+    for (const rd of roadSpecs) {
+      if (rd.noDemSlope) continue;
+      const samples = sampleRoadDense(rd.pts, rd.smooth, 7);
+      let prevBand = -1;
+      for (let i = 1; i < samples.length; i++) {
+        const a = samples[i - 1];
+        const b = samples[i];
+        const mx = (a.x + b.x) * 0.5;
+        const my = (a.y + b.y) * 0.5;
+        if (isBridgeOrFlatDowntown(mx, my, oy)) {
+          prevBand = -1;
+          continue;
+        }
+        const info = dem.sampleSlope(mx + ox, my + oy, 20);
+        if (info.slopeMag < 0.24) {
+          prevBand = Math.floor(info.z / 100);
+          continue;
+        }
+
+        // Compute normalized 3D road-surface normal from real DEM gradient!
+        const gx = info.dzdx * 0.42;
+        const gy = info.dzdy * 0.42;
+        const invLen = 1 / Math.hypot(gx, gy, 1.0);
+        const nx3 = -gx * invLen;
+        const ny3 = -gy * invLen;
+        const nz3 = 1.0 * invLen;
+        const dot = nx3 * lxSun + ny3 * lySun + nz3 * lzSun;
+        const delta = dot - lzSun; // 0 on flat ground, >0 facing NW sun, <0 shadowed SE slope!
+
+        if (Math.abs(delta) > 0.025) {
+          const alpha = Math.min(0.46, Math.abs(delta) * 1.08);
+          ctx.strokeStyle = delta > 0
+            ? `rgba(255, 224, 174, ${alpha.toFixed(2)})` // warm sunlit sandstone-kissed slope!
+            : `rgba(38, 16, 56, ${alpha.toFixed(2)})`;   // cool royal-plum shadowed slope!
+          ctx.lineWidth = Math.max(4, rd.w - 2);
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+
+        // Subtle uphill-cut cliff shadow spilling across the uphill edge of canyon shelf roads!
+        const cross = info.dzdx * b.nx + info.dzdy * b.ny;
+        if (Math.abs(cross) >= 0.72) {
+          const upSign = cross > 0 ? 1 : -1;
+          const off = (rd.w * 0.34) * upSign;
+          ctx.strokeStyle = 'rgba(38, 16, 54, 0.26)';
+          ctx.lineWidth = Math.max(3, rd.w * 0.34);
+          ctx.beginPath();
+          ctx.moveTo(a.x + a.nx * off, a.y + a.ny * off);
+          ctx.lineTo(b.x + b.nx * off, b.y + b.ny * off);
+          ctx.stroke();
+        }
+
+        // Crisp subtle 100-ft real USGS 3DEP elevation contour step band crossing the highway!
+        const band = Math.floor(info.z / 100);
+        if (prevBand !== -1 && band !== prevBand) {
+          const hw = rd.w * 0.46;
+          ctx.strokeStyle = band > prevBand ? 'rgba(255, 236, 188, 0.38)' : 'rgba(36, 16, 52, 0.38)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(mx - b.nx * hw, my - b.ny * hw);
+          ctx.lineTo(mx + b.nx * hw, my + b.ny * hw);
+          ctx.stroke();
+        }
+        prevBand = band;
+      }
+    }
+    ctx.restore();
+  }
+
+  // PASS C (Post-Lines): Automatic Cliffside Steel Highway Guardrails & Uphill-Pointing Steep-Grade Chevrons!
+  function drawDemRoadGuardrailsAndChevrons(ctx, roadSpecs, ox, oy) {
+    const dem = ns.DemElevation;
+    if (!dem) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const rd of roadSpecs) {
+      if (rd.noDemSlope) continue;
+      const samples = sampleRoadDense(rd.pts, rd.smooth, 8);
+      const railOff = rd.w / 2 + 2.5;
+      let prevRail = null;
+      let lastChevDist = -999;
+
+      for (let i = 0; i < samples.length; i++) {
+        const s = samples[i];
+        if (isBridgeOrFlatDowntown(s.x, s.y, oy) || isValleyFloorRoadPoint(rd, s.x, s.y, oy)) {
+          prevRail = null;
+          continue;
+        }
+        const info = dem.sampleSlope(s.x + ox, s.y + oy, 20);
+        const cross = info.dzdx * s.nx + info.dzdy * s.ny;
+        const along = info.dzdx * s.tx + info.dzdy * s.ty;
+
+        // 1. AUTOMATIC CLIFFSIDE WHITE-AND-STEEL GUARDRAIL ON STEEP DOWNHILL DROP-OFFS!
+        if (Math.abs(cross) >= 0.72) {
+          const dnSign = cross > 0 ? -1 : 1;
+          const rx = s.x + s.nx * dnSign * railOff;
+          const ry = s.y + s.ny * dnSign * railOff;
+          if (prevRail && prevRail.dnSign === dnSign && Math.hypot(rx - prevRail.x, ry - prevRail.y) < 16) {
+            // Dark guardrail shadow rail + crisp metallic steel top beam!
+            ctx.strokeStyle = '#332438';
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.moveTo(prevRail.x, prevRail.y + 1.5);
+            ctx.lineTo(rx, ry + 1.5);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#dce6ef';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(prevRail.x, prevRail.y);
+            ctx.lineTo(rx, ry);
+            ctx.stroke();
+          }
+          // Crisp white-capped guardrail reflector post every ~12px
+          if (i % 2 === 0) {
+            ctx.fillStyle = '#2b1829';
+            ctx.fillRect(Math.round(rx - 1), Math.round(ry - 1), 3, 4);
+            ctx.fillStyle = '#fff6d1';
+            ctx.fillRect(Math.round(rx - 1), Math.round(ry - 2), 3, 2);
+          }
+          prevRail = { x: rx, y: ry, dnSign };
+        } else {
+          prevRail = null;
+        }
+
+        // 2. SUBTLE UPHILL-POINTING PAVEMENT CLIMBING CHEVRONS ON STEEP GRADES (>= 5% real DEM climb!)
+        if (Math.abs(along) >= 0.45 && s.dist - lastChevDist >= 30 && rd.w >= 16) {
+          lastChevDist = s.dist;
+          const upDir = along > 0 ? 1 : -1;
+          const ux = s.tx * upDir;
+          const uy = s.ty * upDir;
+          const hw = Math.min(6, rd.w * 0.28);
+          const tipX = s.x + ux * 3.5;
+          const tipY = s.y + uy * 3.5;
+          const tailL_x = s.x - ux * 2.5 - s.nx * hw;
+          const tailL_y = s.y - uy * 2.5 - s.ny * hw;
+          const tailR_x = s.x - ux * 2.5 + s.nx * hw;
+          const tailR_y = s.y - uy * 2.5 + s.ny * hw;
+
+          ctx.strokeStyle = 'rgba(38, 16, 52, 0.35)';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(tailL_x, tailL_y + 1);
+          ctx.lineTo(tipX, tipY + 1);
+          ctx.lineTo(tailR_x, tailR_y + 1);
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(255, 240, 196, 0.46)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(tailL_x, tailL_y);
+          ctx.lineTo(tipX, tipY);
+          ctx.lineTo(tailR_x, tailR_y);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  // Authentic 16-Bit Utah DOT Yellow Steep-Grade Sign & Brown Elevation Marker Plaque!
+  function drawDemGradeSign(ctx, x, y, text, kind) {
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    ctx.save();
+    ctx.font = 'bold 7px "Silkscreen", monospace';
+    const tw = Math.max(54, ctx.measureText(text).width + 12);
+    // Tiny steel post & cast shadow
+    ctx.fillStyle = 'rgba(38, 16, 52, 0.28)';
+    ctx.fillRect(rx - 1, ry + 5, 5, 8);
+    S.rect(ctx, rx - 1, ry + 3, 2, 9, '#4c5466');
+    if (kind === 'grade') {
+      // UDOT High-Visibility Yellow Steep-Grade Signboard!
+      S.outlineRect(ctx, rx - tw / 2, ry - 8, tw, 13, '#f7c931', '#2b162d');
+      S.rect(ctx, rx - tw / 2 + 2, ry - 6, tw - 4, 2, '#fff0a8');
+      ctx.fillStyle = '#2b162d';
+    } else {
+      // Official NPS / UDOT Brown Elevation Plaque!
+      S.outlineRect(ctx, rx - tw / 2, ry - 8, tw, 13, '#6e4228', '#2b162d');
+      S.rect(ctx, rx - tw / 2 + 2, ry - 6, tw - 4, 2, '#9c623d');
+      ctx.fillStyle = '#fff4d6';
+    }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, rx, ry - 1);
+    ctx.restore();
+  }
+
   // True Wooden-Plank 16-Bit Bridge Deck with plank seams & corner posts!
   function drawWoodenBridge(ctx, b) {
     const x = b.x - b.w / 2;
@@ -2517,8 +2925,8 @@ window.MoabMap = window.MoabMap || {};
     const r = ns.LANDMARKS.roads;
 
     const us191Smooth = [
-      { x: 422, y: 12 },
-      { x: 432, y: 74 },
+      { x: 414, y: -12 },
+      { x: 424, y: 42 },
       { x: 454, y: 122 },
       { x: 485, y: 175 },
       { x: 522, y: 235 },
@@ -2646,7 +3054,7 @@ window.MoabMap = window.MoabMap || {};
           { x: 2175, y: 108 },
           { x: W + 25, y: 84 },
         ],
-        w: 24, walk: 4, smooth: true, dash: true,
+        w: 24, walk: 4, smooth: true, dash: true, demMode: 'valley',
       },
       {
         // Kane Creek Blvd sweeping west along south bank of Colorado River past Moab Rim, Moonflower Canyon, Birthing Rock & Amasa Back!
@@ -2664,7 +3072,7 @@ window.MoabMap = window.MoabMap || {};
           { x: -450, y: 2995 },
           { x: -515, y: 3255 },
         ],
-        w: 22, walk: 4, smooth: true, dash: true,
+        w: 22, walk: 4, smooth: true, dash: true, demMode: 'valley',
       },
       {
         pts: [
@@ -2765,6 +3173,9 @@ window.MoabMap = window.MoabMap || {};
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
+    // PASS 0 (USGS 3DEP DEM Foundations): 2.5D Downhill Sandstone Retaining Walls & Uphill Rock-Cut Slopes!
+    drawDemRoadFoundations(ctx, roadSpecs, ox, oy);
+
     // PASS 1: Soft dusty terracotta shoulder blending roadbed organically into the Moab desert sand!
     for (const rd of roadSpecs) {
       traceRoadPath(ctx, rd.pts, rd.smooth);
@@ -2813,6 +3224,9 @@ window.MoabMap = window.MoabMap || {};
       ctx.stroke();
     }
 
+    // PASS 5b (USGS 3DEP DEM Roadbed Slope Shading): Sunlit NW Climbs vs Cool-Plum SE Slopes + 100-ft Contours!
+    drawDemRoadSurfaceShading(ctx, roadSpecs, ox, oy);
+
     // PASS 6: Crisp subtle lane dashes on arteries + double-yellow centerline on US-191
     for (const rd of roadSpecs) {
       if (rd.dash) {
@@ -2841,6 +3255,14 @@ window.MoabMap = window.MoabMap || {};
       }
     }
     ctx.restore();
+
+    // PASS 7 (USGS 3DEP DEM Guardrails, Climbing Chevrons & UDOT Steep-Grade / Elevation Shoulder Signs!)
+    drawDemRoadGuardrailsAndChevrons(ctx, roadSpecs, ox, oy);
+    drawDemGradeSign(ctx, 1864, 2292, '▲ 8% GRADE', 'grade');       // Sand Flats Rd steep climb!
+    drawDemGradeSign(ctx, 2328, 2080, 'ELEV 4,860 FT', 'elev');     // Sand Flats Slickrock plateau!
+    drawDemGradeSign(ctx, 2320, 4496, '▲ 7% GRADE', 'grade');       // La Sal Loop Rd climbing east!
+    drawDemGradeSign(ctx, 2530, 4374, 'ELEV 5,850 FT', 'elev');     // La Sal Foothills elevation!
+    drawDemGradeSign(ctx, -328, 1045, 'ELEV 4,160 FT', 'elev');     // UT-279 Wall St cliff shelf!
 
     // ===== OCTOPATH II / REAL DOWNTOWN MOAB WIDE FLAGGED SIDEWALKS, BRICK CURBS, CROSSWALKS & STREETSCAPE! =====
     // 1. Wide 15px Raised Sandstone & Red-Brick-Trimmed Boulevard Sidewalks along BOTH sides of Main Street (400 N -> 300 S)!
@@ -3000,13 +3422,26 @@ window.MoabMap = window.MoabMap || {};
     // HEROIC, MATHEMATICALLY ALIGNED US-191 COLORADO RIVER STEEL-GIRDER BRIDGE!
     drawColoradoRiverBridge(ctx, { x: 454, y: 122 }, { x: 516, y: 226 });
 
-    // True 16-Bit Wooden-Plank Bridges at every UGRC-verified Mill Creek & Pack Creek crossing!
+    // True 16-Bit Wooden-Plank Bridges at EVERY Mill Creek & Pack Creek road crossing (zero water over asphalt!)
     [
+      // Mill Creek bridges (West -> East)
+      { x: 145, y: 1978, w: 30, h: 42, vertical: true },   // S 500 W over Mill Creek
       { x: 960, y: 2010, w: 56, h: 42, vertical: true },   // Main St over Mill Creek
-      { x: 1285, y: 2205, w: 38, h: 14, vertical: false }, // Slim Mill Creek Parkway footbridge at E 200 S (no car bridge in GIS!)
-      { x: 1488, y: 2335, w: 44, h: 30, vertical: false }, // E 300 S over Mill Creek
+      { x: 1285, y: 2205, w: 38, h: 14, vertical: false }, // Slim Mill Creek Parkway footbridge at E 200 S
+      { x: 1475, y: 2326, w: 26, h: 36, vertical: true },  // S 200 E over Mill Creek
+      { x: 1495, y: 2335, w: 36, h: 28, vertical: false }, // E 300 S over Mill Creek
       { x: 1675, y: 2425, w: 34, h: 44, vertical: true },  // S 400 E over Mill Creek
+      { x: 1839, y: 2471, w: 32, h: 40, vertical: true },  // S Mill Creek Dr over Mill Creek
+      // Pack Creek bridges (West -> South-East)
       { x: 572, y: 2205, w: 36, h: 26, vertical: false },  // W 200 S over Pack Creek
+      { x: 790, y: 2492, w: 38, h: 30, vertical: false },  // Kane Creek Blvd over Pack Creek
+      { x: 1132, y: 2658, w: 54, h: 44, vertical: true },  // US-191 South over Pack Creek
+      { x: 1384, y: 2792, w: 36, h: 28, vertical: false }, // 400 E over Pack Creek
+      { x: 1486, y: 3060, w: 36, h: 28, vertical: false }, // S Mill Creek Dr over Pack Creek
+      { x: 1600, y: 3395, w: 34, h: 26, vertical: false }, // Spanish Trail Rd over Pack Creek
+      { x: 1712, y: 3638, w: 34, h: 40, vertical: true },  // Spanish Valley Dr over Pack Creek
+      // Kane Creek bridge
+      { x: -246, y: 2520, w: 36, h: 30, vertical: false }, // Kane Creek Blvd over Kane Creek mouth!
     ].forEach((b) => drawWoodenBridge(ctx, b));
 
     // Export 78 Ornamental Cast-Iron Downtown Moab Streetlamps (World Coords + Style Variant!)
@@ -3120,10 +3555,7 @@ window.MoabMap = window.MoabMap || {};
   }
 
   function drawValleyScenery(ctx, W, H, OX) {
-    // 0. Iconic Slickrock Bike Trailhead right at the top of Sand Flats Rd!
-    S.drawSlickrockTrailhead(ctx, 1906, 2195);
-
-    // 0b. West Moab Scenic Details: Corona Arch slickrock trail, Moonflower shaded emerald alcove, Birthing Rock & Hurrah Pass dirt road!
+    // 0. West Moab Scenic Details: Corona Arch slickrock trail, Moonflower shaded emerald alcove, Birthing Rock & Hurrah Pass dirt road!
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -3276,14 +3708,14 @@ window.MoabMap = window.MoabMap || {};
       [742, 1732, 'plaza_court'], // Shaded Downtown Brick Pocket Plaza & Fountain behind Pasta Jay's & Peace Tree!
       [656, 1742, 'solar_annex'], // Moab Outdoor Gear & Bike Rental Courtyard connecting Free Parking to the Brick Plaza!
       [485, 1842, 'storefront'], [758, 1838, 'storefront'], // W 100 S shops flanking El Local!
-      [225, 2045, 'cottage'], [315, 2045, 'ranch'],
-      [512, 2032, 'courtyard_hotel'], [512, 2115, 'pool'], [625, 2128, 'motel'], // Satellite-true huge terracotta-roof Moab Resort Inn & Pool!
-      [874, 1968, 'storefront'], [874, 2052, 'storefront'], // Continuous West Main St historic storefronts opposite El Tapatio / Woody's!
-      [225, 2125, 'garden'], [315, 2125, 'cottage'],
+      [225, 2062, 'cottage'], [315, 2062, 'ranch'],
+      [624, 2088, 'courtyard_hotel'], [624, 2154, 'pool'], // Satellite-true terracotta Moab Resort Inn & Pool cleanly SOUTH of Mill Creek & EAST of Pack Creek!
+      [874, 1962, 'storefront'], [874, 2060, 'storefront'], // Continuous West Main St historic storefronts cleanly framing Mill Creek!
+      [225, 2138, 'garden'], [315, 2138, 'cottage'],
 
       // South-East Downtown Commercial Rear Plaza (Main -> 100 E) & Residential East of 100 E (Center St -> 300 S)
       [1146, 1824, 'plaza_court'], [1232, 1824, 'storefront'], // Shaded Center St rear brick courtyard & historic 100 E gallery!
-      [1175, 2025, 'courtyard_hotel'], [1175, 2108, 'pool'], // Satellite-true U-shaped Sandstone Courtyard Motel & Pool above Mill Creek!
+      [1190, 2002, 'courtyard_hotel'], [1190, 2066, 'pool'], // Satellite-true U-shaped Sandstone Courtyard Motel & Pool cleanly north of Mill Creek!
       [1365, 2025, 'cottage'], [1435, 2025, 'garden'], [1530, 2025, 'adobe'], [1625, 2025, 'ranch'],
       [1385, 2115, 'ranch'], [1530, 2115, 'cottage'], [1625, 2115, 'pool'],
       [1720, 995, 'adobe'], [1720, 1095, 'cottage'], [1720, 1665, 'adobe'], [1720, 1795, 'cottage'], [1720, 1995, 'cottage'],
@@ -3292,16 +3724,16 @@ window.MoabMap = window.MoabMap || {};
       // South Moab, Kane Creek & Mill Creek neighborhoods (Grand County High School occupies x:1358..1628, y:2450..2645; Rotary Park occupies x:1684..1776, y:2536..2624!)
       [565, 2275, 'ranch'], [665, 2275, 'cottage'], [775, 2275, 'adobe'], [845, 2365, 'parking'], [455, 2275, 'adobe'],
       [1135, 2275, 'ranch'], [1225, 2275, 'cottage'], [1335, 2275, 'adobe'],
-      [1220, 2405, 'pool'], [1385, 2398, 'parking'], [1565, 2398, 'cottage'],
+      [1220, 2405, 'pool'], [1385, 2398, 'parking'], [1565, 2318, 'cottage'],
       [1385, 2692, 'adobe'], [1485, 2692, 'cottage'], [1595, 2692, 'garden'], [1675, 2692, 'ranch'],
-      [615, 2485, 'ranch'], [715, 2565, 'cottage'], [805, 2625, 'adobe'], [895, 2685, 'ranch'], [835, 2515, 'cottage'],
-      [915, 2785, 'cottage'], [995, 2855, 'adobe'], [1485, 2845, 'ranch'], [1575, 2845, 'cottage'], [1415, 2905, 'adobe'],
+      [615, 2485, 'ranch'], [715, 2565, 'cottage'], [805, 2625, 'adobe'], [895, 2685, 'ranch'], [888, 2498, 'cottage'],
+      [915, 2785, 'cottage'], [995, 2855, 'adobe'], [1485, 2845, 'ranch'], [1575, 2845, 'cottage'], [1365, 2905, 'adobe'],
 
       // Spanish Valley ranches, desert homesteads & quiet neighborhoods (Grand Valley Cemetery sits at x:1656..1760, y:2925..3037!)
       [1135, 2975, 'ranch'], [1205, 3045, 'adobe'], [1045, 3055, 'cottage'], [1285, 3115, 'gas'],
       [1018, 2945, 'adobe'], [1085, 3145, 'cottage'], [1145, 3425, 'ranch'], [1285, 3685, 'adobe'],
       [1525, 2935, 'ranch'], [1695, 2715, 'cottage'], [1635, 2825, 'adobe'],
-      [1185, 3185, 'ranch'], [1275, 3245, 'cottage'], [1115, 3255, 'garden'], [1565, 3245, 'church'],
+      [1185, 3185, 'ranch'], [1275, 3245, 'cottage'], [1115, 3255, 'garden'], [1625, 3245, 'church'],
       [1745, 3325, 'ranch'], [1765, 2865, 'cottage'],
       [1355, 3445, 'cottage'], [1395, 3605, 'ranch'], [1265, 3425, 'adobe'],
       [1765, 3505, 'ranch'], [1765, 3585, 'cottage'], [1765, 3665, 'garden'],
@@ -3361,9 +3793,9 @@ window.MoabMap = window.MoabMap || {};
       // Center St Rear Parking Court (1098..1262, 1680..1766) parked cars!
       [1122, 1694, '#4d8a4b', true, 1], [1170, 1694, '#d9483b', true, 1], [1234, 1694, '#f0b429', true, 1],
       [1154, 1752, '#3b6ea5', true, -1], [1218, 1752, '#e76f51', true, -1],
-      // NE Main & 100 N Hotel Lot + SW Resort Lot parked cars!
+      // NE Main & 100 N Hotel Lot + SW Resort Lot (cleanly south of Mill Creek!) parked cars!
       [1126, 906, '#2a9d8f', true, 1], [1190, 906, '#d9483b', true, 1], [1238, 906, '#f2e8d5', true, 1],
-      [682, 2026, '#e06a41', true, 1], [746, 2026, '#457b9d', true, 1], [778, 2082, '#f0b429', true, -1],
+      [682, 2082, '#e06a41', true, 1], [746, 2082, '#457b9d', true, 1], [778, 2136, '#f0b429', true, -1],
     ].forEach(([x, y, col, vert, dir]) => S.drawPixelVehicle(ctx, x, y, col, vert, dir));
 
     // 2. Red-rock boulders & canyon talus (strictly clear of H.M.K. Elementary, Matheson Wetlands & High School!)
@@ -3426,7 +3858,7 @@ window.MoabMap = window.MoabMap || {};
       [1318, 1445], [1468, 1445], [1585, 1445], [1685, 1445],
       [275, 1645], [275, 1835], [412, 1848], [802, 1732],
       [1092, 1858], [1268, 1858], [1445, 2155], [1665, 2065],
-      [415, 2115], [615, 2115], [815, 2115], [525, 2245], [725, 2245], [1265, 2325],
+      [415, 2115], [556, 2056], [815, 2115], [525, 2245], [725, 2245], [1265, 2325],
       [1185, 2865], [1325, 3045], [1515, 3165], [1645, 3265], [1375, 3365],
       // Spanish Valley cottonwood groves along Pack Creek banks, ranches, Arena & Ken's Lake shoreline!
       [1468, 3095], [1515, 3335], [1592, 3465], [1695, 3585],
@@ -3683,14 +4115,15 @@ window.MoabMap = window.MoabMap || {};
     ctx.restore();
 
     // 3. REAL UGRC GIS ROAD NETWORK INSIDE ARCHES NATIONAL PARK + WEST US-191 NW & UT-313!
+    // Smooth continuous curve straight off the Colorado River Bridge into the wide carved Moab Canyon Valley Floor (Photos 1, 2 & 3!)
     const archesUs191 = [
-      { x: 432, y: OY + 74 },
-      { x: 422, y: OY + 12 },
-      { x: 424, y: 1432 },
-      { x: 446, y: 1378 },
-      { x: 365, y: 1288 },
-      { x: 225, y: 1140 },
-      { x: 85, y: 1005 },
+      { x: 454, y: OY + 122 },
+      { x: 424, y: OY + 42 },
+      { x: 414, y: 1468 },
+      { x: 405, y: 1378 },      // Clean Arches Entrance T-Junction inside open valley basin!
+      { x: 330, y: 1265 },
+      { x: 210, y: 1135 },
+      { x: 70, y: 1005 },
       { x: -75, y: 875 },
       { x: -245, y: 745 },
       { x: -395, y: 635 },
@@ -3699,12 +4132,13 @@ window.MoabMap = window.MoabMap || {};
     ];
 
     const archesScenicDrive = [
-      { x: 446, y: 1378 },      // Clean US-191 Entrance T-Junction
-      { x: 580, y: 1375 },
-      { x: 705, y: 1365 },      // Arches Visitor Center
-      { x: 765, y: 1395 },      // Moab Fault Switchback 1 (south climb)
-      { x: 825, y: 1365 },      // Switchback Hairpin East
-      { x: 785, y: 1335 },      // Switchback Hairpin West
+      { x: 405, y: 1378 },      // Clean US-191 Entrance T-Junction in open valley floor
+      { x: 535, y: 1380 },
+      { x: 646, y: 1384 },      // Iconic Arches Visitor Center Entry Roundabout (Photo 3!)
+      { x: 718, y: 1372 },      // Arches Visitor Center foot of Moab Fault wall
+      { x: 770, y: 1396 },      // Moab Fault Switchback 1 (steep climb begins!)
+      { x: 828, y: 1365 },      // Switchback Hairpin East
+      { x: 788, y: 1335 },      // Switchback Hairpin West
       { x: 890, y: 1314 },      // Park Avenue Trailhead
       { x: 945, y: 1308 },
       { x: 886, y: 1228 },      // Courthouse Towers / La Sal Viewpoint
@@ -3724,9 +4158,9 @@ window.MoabMap = window.MoabMap || {};
     ];
 
     const pavedParkRoads = [
-      { pts: archesUs191, w: 42, walk: 7, smooth: true, doubleYellow: true },
+      { pts: archesUs191, w: 42, walk: 7, smooth: true, doubleYellow: true, demMode: 'valley' },
       { pts: [{ x: -535, y: 530 }, { x: -620, y: 552 }, { x: -710, y: 565 }], w: 22, walk: 4, smooth: true, dash: true },
-      { pts: archesScenicDrive, w: 22, walk: 4, smooth: true, dash: true },
+      { pts: archesScenicDrive, w: 22, walk: 4, smooth: true, dash: true, archesScenic: true },
       { pts: [{ x: 1210, y: 778 }, { x: 1352, y: 844 }, { x: 1388, y: 816 }, { x: 1478, y: 904 }], w: 18, walk: 3, smooth: true, dash: true },
       { pts: [{ x: 1416, y: 614 }, { x: 1582, y: 564 }, { x: 1748, y: 578 }], w: 18, walk: 3, smooth: true, dash: true },
       { pts: [{ x: 965, y: 274 }, { x: 1038, y: 274 }], w: 15, walk: 3, smooth: false },
@@ -3743,7 +4177,9 @@ window.MoabMap = window.MoabMap || {};
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    // Dirt roads rendered first with warm packed-terracotta base & twin pale dusty wheel tracks!
+    // Dirt roads rendered first with REAL USGS 3DEP DEM retaining walls, warm packed-terracotta base & twin pale dusty wheel tracks!
+    const dirtSpecs = dirtParkRoads.map((pts) => ({ pts, w: 12, walk: 2, smooth: true }));
+    drawDemRoadFoundations(ctx, dirtSpecs, ox, 0);
     for (const dPts of dirtParkRoads) {
       traceRoadPath(ctx, dPts, true);
       ctx.strokeStyle = '#9e5d38';
@@ -3760,8 +4196,31 @@ window.MoabMap = window.MoabMap || {};
       ctx.stroke();
       ctx.setLineDash([]);
     }
+    drawDemRoadSurfaceShading(ctx, dirtSpecs, ox, 0);
 
-    // Unified Multi-Pass Paved National Park Roads (smooth, zero intersection seams!)
+    // Continuous Moab Canyon Pathway (Photo 1 & Photo 3!) drawn BEFORE paved highways so Arches Entrance crosses cleanly OVER it!
+    const moabCanyonPathwayNorth = [
+      { x: 382, y: OY + 2 }, { x: 374, y: 1392 }, { x: 298, y: 1280 }, { x: 178, y: 1152 },
+      { x: 38, y: 1022 }, { x: -108, y: 894 }, { x: -278, y: 765 }, { x: -428, y: 656 },
+      { x: -568, y: 552 }, { x: -710, y: 446 },
+    ];
+    traceRoadPath(ctx, moabCanyonPathwayNorth, true);
+    ctx.strokeStyle = '#2d6e4e';
+    ctx.lineWidth = 7.5;
+    ctx.stroke();
+    traceRoadPath(ctx, moabCanyonPathwayNorth, true);
+    ctx.strokeStyle = '#efe0c0';
+    ctx.lineWidth = 4.5;
+    ctx.stroke();
+    traceRoadPath(ctx, moabCanyonPathwayNorth, true);
+    ctx.strokeStyle = '#52b788';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([5, 6]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Unified Multi-Pass Paved National Park Roads with REAL USGS 3DEP DEM Sloping, Retaining Walls & Guardrails!
+    drawDemRoadFoundations(ctx, pavedParkRoads, ox, 0);
     for (const rd of pavedParkRoads) {
       traceRoadPath(ctx, rd.pts, rd.smooth);
       ctx.strokeStyle = 'rgba(176, 120, 74, 0.36)';
@@ -3798,6 +4257,8 @@ window.MoabMap = window.MoabMap || {};
       ctx.lineWidth = Math.max(4, rd.w - 8);
       ctx.stroke();
     }
+    // USGS 3DEP DEM Directional Slope Shading across Arches Scenic Drive, US-191 N & UT-313!
+    drawDemRoadSurfaceShading(ctx, pavedParkRoads, ox, 0);
     for (const rd of pavedParkRoads) {
       if (rd.dash) {
         traceRoadPath(ctx, rd.pts, rd.smooth);
@@ -3823,6 +4284,37 @@ window.MoabMap = window.MoabMap || {};
         ctx.setLineDash([]);
       }
     }
+    // Iconic Arches Visitor Center Entry Roundabout & Landscaped Sagebrush Basin (Photo 3!)
+    const rbX = 646;
+    const rbY = 1384;
+    // Paved spur looping up to the Arches Visitor Center front apron
+    S.outlineRect(ctx, 640, 1344, 68, 22, '#736c66', '#3a2b3d');
+    S.rect(ctx, 644, 1348, 60, 14, '#7d756f');
+    // Circular asphalt roundabout ring + landscaped desert sagebrush island!
+    ctx.beginPath();
+    ctx.arc(rbX, rbY, 17, 0, Math.PI * 2);
+    ctx.fillStyle = P.sidewalk;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(rbX, rbY, 14, 0, Math.PI * 2);
+    ctx.fillStyle = P.roadBase;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(rbX, rbY, 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#d9b589';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(rbX, rbY, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#5e9c54';
+    ctx.fill();
+
+    // Automatic USGS 3DEP Cliffside Guardrails, Uphill Climbing Chevrons & Arches Elevation/Grade Signs!
+    drawDemRoadGuardrailsAndChevrons(ctx, pavedParkRoads, ox, 0);
+    drawDemGradeSign(ctx, 840, 1434, '▲ 8% GRADE', 'grade');        // Arches Moab Fault Switchbacks!
+    drawDemGradeSign(ctx, 1002, 1280, 'ELEV 4,580 FT', 'elev');     // Park Ave Rim Top!
+    drawDemGradeSign(ctx, -618, 594, '▲ 7% GRADE', 'grade');        // UT-313 Canyon Rim Climb!
+    drawDemGradeSign(ctx, 875, 224, 'ELEV 5,188 FT', 'elev');       // Devils Garden High Plateau!
+
     // Re-stamp Colorado River Bridge abutments & UT-279 junction patch cleanly on top of the seam so US-191 flows without any rounded-cap overlap!
     ctx.save();
     ctx.translate(0, OY);
