@@ -8,8 +8,8 @@ window.MoabMap = window.MoabMap || {};
   const DEM_ASSETS = { base: null, cliffs: null, loaded: 0, ready: false, listeners: [] };
   (function preloadDemLayers() {
     const specs = [
-      ['base', 'src/data/dem_relief_base.png?v=51'],
-      ['cliffs', 'src/data/dem_cliffs_depth.png?v=51'],
+      ['base', 'src/data/dem_relief_base.png?v=52'],
+      ['cliffs', 'src/data/dem_cliffs_depth.png?v=52'],
     ];
     specs.forEach(([key, src]) => {
       const img = new Image();
@@ -98,6 +98,18 @@ window.MoabMap = window.MoabMap || {};
         ctx.restore();
       }
 
+      // 4. Real 10-Year iNaturalist Botanical Vegetation Layer (Colorado Plateau flora in Octopath / Sea of Stars pixel style!)
+      if (ns.INAT_PLANTS && Array.isArray(ns.INAT_PLANTS.plants) && S.drawInatPlant) {
+        const plants = ns.INAT_PLANTS.plants;
+        for (let i = 0; i < plants.length; i++) {
+          const p = plants[i];
+          const py = p[1];
+          // Quick vertical tile cull (with generous margin for tall cottonwoods/junipers)
+          if (py < t.y - 45 || py > t.y + t.h + 45) continue;
+          S.drawInatPlant(ctx, p[0], py, p[2], p[3]);
+        }
+      }
+
       ctx.restore();
       return { y: t.y, h: t.h, canvas: c };
     });
@@ -165,18 +177,18 @@ window.MoabMap = window.MoabMap || {};
     const img = octx.createImageData(sw, sh);
     const buf = new Uint32Array(img.data.buffer);
 
-    // Warm 7-step Moab desert palette: pale alkali sand -> golden sand -> warm ochre -> sandstone -> light terracotta -> red dirt
+    // Hue-shifted 7-step *Sea of Stars* / *Octopath II* Moab desert ramp (warm butter-cream sand -> dusty rose terracotta!)
     const ramp = [
-      hexToAbgr('#f2daab'), // 0: sunlit pale sand
-      hexToAbgr('#ebd09b'), // 1: warm light desert sand
-      hexToAbgr('#e5c38a'), // 2: classic Moab valley sand
-      hexToAbgr('#ddb478'), // 3: golden ochre earth
-      hexToAbgr('#d5a469'), // 4: dusty sandstone
-      hexToAbgr('#ce8e5b'), // 5: light Moab terracotta
-      hexToAbgr('#c4794b'), // 6: rich canyon red dirt
+      hexToAbgr('#f6e1b4'), // 0: luminous sunlit cream sand
+      hexToAbgr('#efd49f'), // 1: warm golden desert sand
+      hexToAbgr('#e7c48c'), // 2: classic Moab valley sand
+      hexToAbgr('#dfb37c'), // 3: warm ochre earth
+      hexToAbgr('#d5a072'), // 4: dusty rose-sandstone
+      hexToAbgr('#cc8964'), // 5: soft Moab terracotta
+      hexToAbgr('#bf7258'), // 6: warm canyon red dirt
     ];
-    const pebbleDark = hexToAbgr('#a87346');
-    const pebbleLight = hexToAbgr('#f7e6c4');
+    const pebbleDark = hexToAbgr('#945c5c');
+    const pebbleLight = hexToAbgr('#fff0cc');
 
     for (let y = 0; y < sh; y++) {
       const ny = y * 0.011;
@@ -243,12 +255,12 @@ window.MoabMap = window.MoabMap || {};
       [1350 + ox, 3920 + oy, 76, 32], [1780 + ox, 3960 + oy, 72, 30],
     ];
     slickrockSlabs.forEach(([sx, sy, sw2, sh2]) => {
-      S.rect(ctx, sx + 4, sy, sw2 - 8, sh2, '#cc7d52');
-      S.rect(ctx, sx, sy + 4, sw2, sh2 - 8, '#cc7d52');
-      S.rect(ctx, sx + 6, sy + 2, sw2 - 12, sh2 - 6, '#dc9468');
-      S.rect(ctx, sx + 8, sy + 3, sw2 - 20, 3, '#ebb086');
-      S.rect(ctx, sx + Math.floor(sw2 * 0.35), sy + 8, 10, 2, '#9e5432');
-      S.rect(ctx, sx + Math.floor(sw2 * 0.35) + 8, sy + 10, 8, 2, '#9e5432');
+      S.rect(ctx, sx + 4, sy, sw2 - 8, sh2, '#cc765c');
+      S.rect(ctx, sx, sy + 4, sw2, sh2 - 8, '#cc765c');
+      S.rect(ctx, sx + 6, sy + 2, sw2 - 12, sh2 - 6, '#e09169');
+      S.rect(ctx, sx + 8, sy + 3, sw2 - 20, 3, '#f7c492');
+      S.rect(ctx, sx + Math.floor(sw2 * 0.35), sy + 8, 10, 2, '#824052');
+      S.rect(ctx, sx + Math.floor(sw2 * 0.35) + 8, sy + 10, 8, 2, '#824052');
     });
 
     for (let i = 0; i < 880; i++) {
@@ -256,31 +268,32 @@ window.MoabMap = window.MoabMap || {};
       const gy = Math.round(hashInt(i, 173) * (H - 160) + 110);
       const kind = hashInt(i, 257);
       if (kind < 0.42) {
-        S.rect(ctx, gx, gy, 2, 4, '#6d9148');
-        S.rect(ctx, gx - 2, gy + 1, 2, 3, '#88ab5c');
-        S.rect(ctx, gx + 2, gy + 1, 2, 3, '#587839');
+        S.rect(ctx, gx, gy, 2, 4, '#3d7d52');
+        S.rect(ctx, gx - 2, gy + 1, 2, 3, '#84cc62');
+        S.rect(ctx, gx + 2, gy + 1, 2, 3, '#22524c');
       } else if (kind < 0.70) {
-        S.rect(ctx, gx, gy, 4, 2, '#b07b4c');
-        S.rect(ctx, gx + 1, gy - 1, 2, 1, '#e8cca0');
-        S.rect(ctx, gx + 5, gy + 2, 2, 2, '#9e683d');
+        S.rect(ctx, gx, gy, 4, 2, '#9e625c');
+        S.rect(ctx, gx + 1, gy - 1, 2, 1, '#f7e0b5');
+        S.rect(ctx, gx + 5, gy + 2, 2, 2, '#7d4a54');
       } else if (kind < 0.88) {
-        S.rect(ctx, gx, gy + 2, 2, 3, '#5c853f');
-        S.rect(ctx, gx - 1, gy, 4, 2, kind < 0.77 ? '#e85d4a' : kind < 0.83 ? '#f5c74c' : '#f2935c');
+        S.rect(ctx, gx, gy + 2, 2, 3, '#38754f');
+        S.rect(ctx, gx - 1, gy, 4, 2, kind < 0.77 ? '#f55d68' : kind < 0.83 ? '#ffe066' : '#fa9d64');
       } else {
-        S.rect(ctx, gx, gy, 10, 2, 'rgba(168, 115, 70, 0.32)');
-        S.rect(ctx, gx + 2, gy - 2, 8, 2, 'rgba(247, 230, 196, 0.35)');
+        S.rect(ctx, gx, gy, 10, 2, 'rgba(138, 82, 86, 0.24)');
+        S.rect(ctx, gx + 2, gy - 2, 8, 2, 'rgba(255, 238, 198, 0.36)');
       }
     }
   }
 
-  // Tiny 16-Bit Pinyon-Juniper Pine perched high on canyon cliff rims!
+  // Tiny 16-Bit Hue-Shifted Pinyon-Juniper Pine perched high on canyon cliff rims (*Sea of Stars* foliage!)
   function drawRimJuniper(ctx, x, y) {
     const rx = Math.round(x / 2) * 2;
     const ry = Math.round(y / 2) * 2;
-    S.rect(ctx, rx - 1, ry + 1, 3, 4, '#4d2b16');
-    S.rect(ctx, rx - 5, ry - 3, 11, 5, '#355c32');
-    S.rect(ctx, rx - 4, ry - 6, 9, 4, '#497841');
-    S.rect(ctx, rx - 2, ry - 8, 5, 3, '#639454');
+    S.rect(ctx, rx - 4, ry + 3, 10, 2, 'rgba(42, 18, 54, 0.26)');
+    S.rect(ctx, rx - 1, ry + 1, 3, 4, '#592c34');
+    S.rect(ctx, rx - 5, ry - 3, 11, 5, '#1d4c4b');
+    S.rect(ctx, rx - 4, ry - 6, 9, 4, '#3f8a52');
+    S.rect(ctx, rx - 2, ry - 8, 5, 3, '#96d964');
   }
 
   // Sculpted 16-Bit Faceted Red-Rock Butte / Mesa (organic jagged silhouette, Wingate strata, desert varnish, talus scree!)
@@ -307,8 +320,8 @@ window.MoabMap = window.MoabMap || {};
       });
     }
 
-    // 1. Deep cast shadow onto the valley floor (anchors the cliff with dramatic 3D height!)
-    ctx.fillStyle = 'rgba(46, 14, 10, 0.28)';
+    // 1. Deep Cool Royal-Plum Cast Shadow onto valley floor (*Octopath II* / *Sea of Stars* AO!)
+    ctx.fillStyle = 'rgba(46, 20, 56, 0.30)';
     for (let i = 0; i < cols.length - 1; i++) {
       const c = cols[i];
       ctx.fillRect(c.gx + shadowX, c.rimY + c.ch - 6, step + 2, shadowY + 10);
@@ -323,7 +336,7 @@ window.MoabMap = window.MoabMap || {};
       const c = cols[i];
       const baseY = c.rimY + c.ch;
       const talusH = 8 + Math.round(hashInt(c.gx, seed + 5) * 8);
-      S.rect(ctx, c.gx, baseY - 2, step, talusH, 'rgba(166, 78, 46, 0.52)');
+      S.rect(ctx, c.gx, baseY - 2, step, talusH, 'rgba(134, 60, 74, 0.42)');
       if (i % 3 === 0) {
         const bh = 4 + Math.round(hashInt(c.gx, seed + 9) * 4);
         S.rect(ctx, c.gx, baseY - 1, 6, bh, P.mesaFace);
@@ -331,61 +344,58 @@ window.MoabMap = window.MoabMap || {};
       }
     }
 
-    // 3. Sheer Multi-Faceted Vertical Wingate / Navajo Sandstone Cliff Face!
+    // 3. Sheer Multi-Faceted Vertical Wingate / Navajo Cliff Face (hue-shifted plum-burgundy <-> warm vermilion!)
     for (let i = 0; i < cols.length - 1; i++) {
       const c = cols[i];
       const next = cols[i + 1];
       const slope = next.rimY - c.rimY;
-      // Slope-driven 3D pixel facet lighting (sun from NW -> SE-facing ridges catch golden light, SW crevices drop into deep shade!)
       const facetCol =
-        slope > 1 ? '#c7512c' :
-        slope < -1 ? '#7d2718' :
-        (i % 4 === 0 ? '#b34324' : '#9c361d');
+        slope > 1 ? '#d46244' :
+        slope < -1 ? '#6b2848' :
+        (i % 4 === 0 ? '#ba4c42' : '#96374b');
 
-      // Base cliff column + dark pixel base rim
+      // Base cliff column + grounded cool royal-plum base rim
       S.rect(ctx, c.gx, c.rimY, step, c.ch, facetCol);
       S.rect(ctx, c.gx, c.rimY + c.ch - 2, step, 2, P.mesaDeep);
 
-      // Horizontal geological strata bands (Kayenta / Chinle / Navajo layers)
-      const s1 = c.rimY + Math.round(c.ch * 0.22);
-      const s2 = c.rimY + Math.round(c.ch * 0.48);
-      const s3 = c.rimY + Math.round(c.ch * 0.74);
-      S.rect(ctx, c.gx, s1, step, 4, slope < 0 ? '#691e14' : '#b84827');
-      S.rect(ctx, c.gx, s2, step, 4, slope > 0 ? '#d6663a' : '#852b1a');
-      S.rect(ctx, c.gx, s3, step, 5, '#611c13');
+      // Horizontal geological strata bands (sunlit Kayenta shelves & cool plum shadows!)
+      const s1 = c.rimY + Math.round(c.ch * 0.24);
+      const s2 = c.rimY + Math.round(c.ch * 0.50);
+      const s3 = c.rimY + Math.round(c.ch * 0.76);
+      S.rect(ctx, c.gx, s1, step, 4, slope < 0 ? '#5c2244' : '#c95644');
+      S.rect(ctx, c.gx, s2, step, 4, slope > 0 ? '#ee8a56' : '#7a2d4c');
+      S.rect(ctx, c.gx, s3, step, 5, '#541e40');
 
-      // Vertical columnar sandstone fractures & iconic Moab dark desert-varnish streaks!
+      // Vertical sculpted sandstone pilasters & deep royal-plum rock flutes!
       const hVal = hashInt(c.gx, seed + 17);
       if (hVal > 0.72) {
-        S.rect(ctx, c.gx, c.rimY + 2, 2, Math.max(6, c.ch - 6), '#4d1914'); // dark desert varnish streak
-      } else if (hVal < 0.24) {
-        S.rect(ctx, c.gx + 2, c.rimY + 2, 2, Math.max(6, c.ch - 8), '#e07a4a'); // sunlit sandstone rib!
+        S.rect(ctx, c.gx, c.rimY + 2, 2, Math.max(6, c.ch - 6), '#3a1636');
+      } else if (hVal < 0.26) {
+        S.rect(ctx, c.gx + 2, c.rimY + 2, 2, Math.max(6, c.ch - 8), '#eb8a58');
       }
-      // Deep overhang shadow right beneath caprock lip
-      S.rect(ctx, c.gx, c.rimY, step, 4, P.mesaDeep);
-      S.rect(ctx, c.gx, c.rimY + 4, step, 2, 'rgba(77, 22, 16, 0.55)');
+      // Crisp cool-plum overhang shadow right beneath glowing butter-cream caprock lip!
+      S.rect(ctx, c.gx, c.rimY, step, 4, '#5e2144');
+      S.rect(ctx, c.gx, c.rimY + 4, step, 2, 'rgba(54, 22, 52, 0.45)');
     }
 
-    // 4. Sunlit Navajo Sandstone Caprock Plateau with wind-carved contours & glowing rim bevel!
+    // 4. Luminous Sunlit Navajo Caprock Plateau with butter-cream front rim bevel!
     for (let i = 0; i < cols.length - 1; i++) {
       const c = cols[i];
       const capH = Math.max(8, c.rimY - c.topY);
       S.rect(ctx, c.gx, c.topY, step, capH, P.mesaTop);
-      // Crisp dark upper outline + sunlit NW golden rim highlight
-      S.rect(ctx, c.gx, c.topY, step, 2, P.outline);
-      S.rect(ctx, c.gx, c.topY + 2, step, 4, P.mesaRim);
-      // Warm sandstone slickrock striations across plateau top
+      S.rect(ctx, c.gx, c.topY, step, 2, '#6b2d44');
+      S.rect(ctx, c.gx, c.topY + 2, step, 4, P.mesaHighlight);
       if (capH > 18) {
         const bandY = c.topY + 10 + Math.round(Math.sin(i * 0.6 + seed) * 3);
         if (bandY < c.rimY - 6) S.rect(ctx, c.gx, bandY, step, 4, P.mesaHighlight);
       }
       if (capH > 32) {
         const bandY2 = c.topY + 24 + Math.round(Math.cos(i * 0.45 + seed) * 4);
-        if (bandY2 < c.rimY - 6) S.rect(ctx, c.gx, bandY2, step, 3, '#c7572e');
+        if (bandY2 < c.rimY - 6) S.rect(ctx, c.gx, bandY2, step, 3, '#c75444');
       }
-      // Bright sun-kissed front rim lip just above cliff drop-off!
-      S.rect(ctx, c.gx, c.rimY - 4, step, 2, '#f5b07c');
-      S.rect(ctx, c.gx, c.rimY - 2, step, 2, P.mesaShadow);
+      // Glowing *Sea of Stars* sunlit butter-cream cliff crest bevel!
+      S.rect(ctx, c.gx, c.rimY - 4, step, 2, P.mesaRim);
+      S.rect(ctx, c.gx, c.rimY - 2, step, 2, '#f5b072');
     }
 
     // Side pixel outlines capping left & right edges cleanly
@@ -1323,10 +1333,18 @@ window.MoabMap = window.MoabMap || {};
       [1606, 4215, 48], [1665, 4204, 56], [1724, 4218, 50],
       [1614, 4260, 48], [1670, 4266, 56], [1726, 4256, 46],
     ];
-    waterDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r + 3, '#8f623d'));
+    waterDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r + 3, '#7a4d54'));
     waterDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r, P.waterLight));
-    waterDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r * 0.80, P.waterMid));
-    waterDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r * 0.50, P.waterDeep));
+    waterDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r * 0.84, P.waterMid));
+    // Smooth unified deep cerulean-indigo reservoir core (no separate polka-dot rings!)
+    [
+      [1632, 4236, 42], [1666, 4236, 48], [1702, 4236, 42],
+    ].forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r, P.waterDeep));
+    // Crisp *Sea of Stars* dappled surface ripples across the reservoir!
+    [[1618, 4202, 16], [1686, 4196, 18], [1642, 4232, 22], [1694, 4254, 16], [1614, 4268, 14]].forEach(([rx, ry, rw]) => {
+      S.rect(ctx, rx, ry, rw, 2, P.waterLight);
+      S.rect(ctx, rx + 4, ry - 2, Math.max(4, rw - 10), 2, P.waterFoam);
+    });
 
     // Earthen western reservoir dam embankment
     S.outlineRect(ctx, 1554, 4178, 14, 118, '#b58d58', '#6e4e2d');
@@ -2340,9 +2358,6 @@ window.MoabMap = window.MoabMap || {};
       S.rect(ctx, cx - 1, cy - 5, 2, 2, '#f0a672');
     });
 
-    S.outlineRect(ctx, -595, 1692, 46, 28, '#c95c32', P.outline);
-    S.rect(ctx, -591, 1695, 38, 10, '#eb9765');
-    S.rect(ctx, -583, 1706, 22, 14, '#7ec4e6');
     S.outlineRect(ctx, -238, 2555, 42, 24, P.grassBase, P.grassDark);
     S.rect(ctx, -226, 2562, 18, 10, P.waterLight);
     S.drawCottonwoodTree(ctx, -232, 2552, 0.85);
@@ -2506,12 +2521,12 @@ window.MoabMap = window.MoabMap || {};
       ctx.translate(lbl.x, lbl.y);
       if (lbl.angle) ctx.rotate(lbl.angle);
       const w = ctx.measureText(lbl.text).width + 12;
-      ctx.fillStyle = 'rgba(43, 22, 12, 0.80)';
+      ctx.fillStyle = 'rgba(42, 20, 46, 0.84)';
       ctx.fillRect(-w / 2, -8, w, 16);
-      ctx.strokeStyle = 'rgba(221, 160, 89, 0.45)';
+      ctx.strokeStyle = 'rgba(250, 214, 130, 0.55)';
       ctx.lineWidth = 1;
       ctx.strokeRect(-w / 2, -8, w, 16);
-      ctx.fillStyle = '#f7e5bc';
+      ctx.fillStyle = '#fff0cb';
       ctx.fillText(lbl.text, 0, 1);
       ctx.restore();
     });
@@ -2544,7 +2559,7 @@ window.MoabMap = window.MoabMap || {};
       });
     }
 
-    // Snow-Capped LA SAL MOUNTAIN PEAKS towering majestically across the far NE horizon!
+    // Snow-Capped LA SAL MOUNTAIN PEAKS (*Octopath Traveler II* faceted alpine twilight ridges!)
     const peaks = [
       { cx: 1555, baseY: 96, w: 220, h: 92 },
       { cx: 1725, baseY: 96, w: 265, h: 102 },
@@ -2555,8 +2570,14 @@ window.MoabMap = window.MoabMap || {};
         const ratio = row / pk.h;
         const halfW = Math.round((pk.w / 2) * ratio);
         const py = pk.baseY - pk.h + row;
-        S.rect(ctx, pk.cx - halfW, py, halfW, 3, ratio < 0.42 ? P.mtnSnow : P.mtnBase);
-        S.rect(ctx, pk.cx, py, halfW, 3, ratio < 0.46 ? P.mtnSnowShade : P.mtnShade);
+        const snowLine = 0.40 + Math.sin(row * 0.25 + pk.cx) * 0.05;
+        S.rect(ctx, pk.cx - halfW, py, halfW, 3, ratio < snowLine ? P.mtnSnow : P.mtnBase);
+        S.rect(ctx, pk.cx, py, halfW, 3, ratio < snowLine + 0.05 ? P.mtnSnowShade : P.mtnShade);
+        // Sunlit alpine ridge edge highlight
+        if (halfW > 6) {
+          S.rect(ctx, pk.cx - halfW, py, 4, 3, ratio < snowLine ? '#ffffff' : '#8584b3');
+          S.rect(ctx, pk.cx - 2, py, 3, 3, ratio < snowLine ? '#ffeccc' : '#736fa1');
+        }
       }
     });
     if (!hasDem) {
@@ -3048,12 +3069,12 @@ window.MoabMap = window.MoabMap || {};
       ctx.translate(lbl.x, lbl.y);
       if (lbl.angle) ctx.rotate(lbl.angle);
       const lw = ctx.measureText(lbl.text).width + 12;
-      ctx.fillStyle = 'rgba(43, 22, 12, 0.80)';
+      ctx.fillStyle = 'rgba(42, 20, 46, 0.84)';
       ctx.fillRect(-lw / 2, -8, lw, 16);
-      ctx.strokeStyle = 'rgba(221, 160, 89, 0.48)';
+      ctx.strokeStyle = 'rgba(250, 214, 130, 0.55)';
       ctx.lineWidth = 1;
       ctx.strokeRect(-lw / 2, -8, lw, 16);
-      ctx.fillStyle = '#f7e5bc';
+      ctx.fillStyle = '#fff0cb';
       ctx.fillText(lbl.text, 0, 1);
       ctx.restore();
     });

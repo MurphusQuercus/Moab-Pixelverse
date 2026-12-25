@@ -8,12 +8,25 @@ window.MoabMap = window.MoabMap || {};
     return n - Math.floor(n);
   }
 
-  // Darken or lighten a hex color cleanly for 16-bit shading ramps
+  // Hue-shifted 16-bit shading (*Octopath II* / *Sea of Stars* / *Eastward* color theory!):
+  // Darkening shifts toward cool royal-plum/violet (less green, preserved blue); brightening shifts warm golden-cream!
   function shadeHex(hex, amt) {
     if (!hex || hex[0] !== '#' || hex.length !== 7) return hex;
-    const r = Math.max(0, Math.min(255, parseInt(hex.slice(1, 3), 16) + amt));
-    const g = Math.max(0, Math.min(255, parseInt(hex.slice(3, 5), 16) + amt));
-    const b = Math.max(0, Math.min(255, parseInt(hex.slice(5, 7), 16) + amt));
+    let r = parseInt(hex.slice(1, 3), 16);
+    let g = parseInt(hex.slice(3, 5), 16);
+    let b = parseInt(hex.slice(5, 7), 16);
+    if (amt < 0) {
+      r = Math.round(r + amt * 0.90);
+      g = Math.round(g + amt * 1.18);
+      b = Math.round(b + amt * 0.56);
+    } else if (amt > 0) {
+      r = Math.round(r + amt * 1.12);
+      g = Math.round(g + amt * 1.04);
+      b = Math.round(b + amt * 0.70);
+    }
+    r = Math.max(0, Math.min(255, r));
+    g = Math.max(0, Math.min(255, g));
+    b = Math.max(0, Math.min(255, b));
     return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
   }
 
@@ -407,7 +420,7 @@ window.MoabMap = window.MoabMap || {};
     const tex = (bp && bp.tex) || s.kind;
     const feature = bp && bp.feature;
 
-    // 1. Rich Angled SE Ground Cast Shadow (two-tier penumbra + crisp base contact shadow!)
+    // 1. Rich Hue-Shifted Royal-Plum Angled SE Ground Cast Shadow (*Sea of Stars* / *Octopath II* AO!)
     fillPoly(ctx, [
       [fxL + 3, fBot + 1],
       [fxR + 2, fBot + 1],
@@ -415,7 +428,7 @@ window.MoabMap = window.MoabMap || {};
       [fxR + dx + 9, fBot + 5],
       [fxR + 7, fBot + 10],
       [fxL + 8, fBot + 10],
-    ], 'rgba(38, 16, 8, 0.24)');
+    ], 'rgba(42, 18, 54, 0.24)');
     fillPoly(ctx, [
       [fxL + 1, fBot - 1],
       [fxR + 1, fBot - 1],
@@ -423,7 +436,7 @@ window.MoabMap = window.MoabMap || {};
       [fxR + dx + 4, fBot + 1],
       [fxR + 3, fBot + 6],
       [fxL + 4, fBot + 6],
-    ], 'rgba(35, 14, 7, 0.22)');
+    ], 'rgba(38, 16, 50, 0.22)');
 
     // 2. Stepped 3D Entry Porch / Garden Stone Step
     const porchW = Math.min(34, Math.round(fw * 0.48));
@@ -1387,15 +1400,15 @@ window.MoabMap = window.MoabMap || {};
       ctx.closePath();
     };
 
-    // 1. Dramatic Curved Cast Ground Shadow onto desert slickrock (proves the arch stands tall in open air!)
+    // 1. Dramatic Cool Royal-Plum Curved Cast Ground Shadow onto desert slickrock (proves the arch stands tall in open air!)
     ctx.save();
-    ctx.fillStyle = 'rgba(46, 16, 10, 0.30)';
+    ctx.fillStyle = 'rgba(44, 18, 54, 0.30)';
     ctx.beginPath();
     ctx.ellipse(xL + legL * 0.5 + 4, baseY + 3, legL * 0.85, 5, 0, 0, Math.PI * 2);
     ctx.ellipse(xR - legR * 0.5 + 4, baseY + 3, legR * 0.85, 5, 0, 0, Math.PI * 2);
     ctx.fill();
     // Sweeping cast shadow of the arch bridge curving across the ground behind/right!
-    ctx.strokeStyle = 'rgba(46, 16, 10, 0.24)';
+    ctx.strokeStyle = 'rgba(44, 18, 54, 0.24)';
     ctx.lineWidth = Math.max(5, crownThick * 0.72);
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -1404,44 +1417,46 @@ window.MoabMap = window.MoabMap || {};
     ctx.stroke();
     ctx.restore();
 
-    // 2. 3/4 Shaded Rear Sandstone Depth (naturally reveals thick inner arch soffit ceiling & right rock side!)
+    // 2. 3/4 Shaded Rear Sandstone Depth (hue-shifted cool plum-burgundy inner arch soffit ceiling!)
     ctx.save();
     traceArch(depthX, depthY);
-    ctx.fillStyle = colDeep;
+    ctx.fillStyle = shadeHex(colDeep, -4);
     ctx.fill();
-    ctx.strokeStyle = '#3b160c';
+    ctx.strokeStyle = P.outline;
     ctx.lineWidth = 2;
     ctx.lineJoin = 'round';
     ctx.stroke();
     ctx.restore();
 
-    // 3. Front Sculpted Sandstone Arch Body + Clipped Geological Strata & Sunlit NW Rim!
+    // 3. Front Sculpted Sandstone Arch Body + Clipped Geological Strata & Luminous Butter-Cream NW Rim!
     ctx.save();
     traceArch(0, 0);
     ctx.fillStyle = colFront;
     ctx.fill();
     ctx.save();
     ctx.clip();
-    // Sunlit upper-NW sandstone crown highlight
+    // Sunlit upper-NW butter-gold sandstone crown highlight
     ctx.fillStyle = colTop;
-    ctx.fillRect(xL - 4, peakY - 2, spanW + 8, Math.max(5, Math.round(crownThick * 0.52)));
+    ctx.fillRect(xL - 4, peakY - 2, spanW + 8, Math.max(5, Math.round(crownThick * 0.54)));
+    ctx.fillStyle = '#ffe8b5';
+    ctx.fillRect(xL - 2, peakY - 1, spanW + 4, 2);
     // Left sunlit vertical highlight strip on legs
     ctx.fillStyle = colTop;
     ctx.fillRect(xL, peakY, Math.max(4, Math.round(legL * 0.36)), baseY - peakY);
     ctx.fillRect(innerR, peakY, Math.max(3, Math.round(legR * 0.32)), baseY - peakY);
-    // Horizontal sedimentary Navajo / Entrada sandstone strata bands!
+    // Horizontal sedimentary Navajo / Entrada sandstone strata bands (hue-shifted rose-plum crevices!)
     for (let sy = peakY + 6; sy < baseY; sy += 7) {
-      ctx.fillStyle = (sy % 14 === 0) ? colMid : 'rgba(130, 38, 18, 0.36)';
+      ctx.fillStyle = (sy % 14 === 0) ? colMid : 'rgba(104, 34, 62, 0.36)';
       ctx.fillRect(xL - 4, sy, spanW + 8, 2);
     }
-    // Warm golden lower-leg sandstone erosion highlight & dark ground-contact shadow
-    ctx.fillStyle = 'rgba(59, 22, 12, 0.32)';
+    // Grounded cool royal-plum base contact ambient occlusion
+    ctx.fillStyle = 'rgba(50, 20, 52, 0.34)';
     ctx.fillRect(xL - 4, baseY - 3, spanW + 8, 4);
     ctx.restore();
 
-    // Crisp 16-bit dark umber outline tracing BOTH outer silhouette and open inner arch!
+    // Crisp 16-bit selective plum-umber outline tracing BOTH outer silhouette and open inner arch!
     traceArch(0, 0);
-    ctx.strokeStyle = '#3b160c';
+    ctx.strokeStyle = P.outline;
     ctx.lineWidth = 2;
     ctx.lineJoin = 'round';
     ctx.stroke();
@@ -1463,7 +1478,7 @@ window.MoabMap = window.MoabMap || {};
 
     // Base ground shadow for non-open-arch structures (open arches draw their own custom curved cast shadows!)
     if (!isOpenArch) {
-      fillPoly(ctx, [[-26, 10], [26, 10], [34, 16], [-18, 17]], 'rgba(38, 16, 8, 0.26)');
+      fillPoly(ctx, [[-26, 10], [26, 10], [34, 16], [-18, 17]], 'rgba(42, 18, 54, 0.26)');
     }
 
     if (id === 'arches-visitor-center' || s.kind === 'archgate' || s.kind === 'visitor_center') {
@@ -1987,75 +2002,78 @@ window.MoabMap = window.MoabMap || {};
 
   // ===== RICH 16-BIT ENVIRONMENT PROPS =====
 
-  // Lush Stardew Valley–Style Cottonwood Tree (rounded overlapping pixel-leaf clusters, warm bark & dappled sunlight!)
+  // Lush *Sea of Stars* / *Octopath II* Cottonwood Tree (chartreuse-gold sunlit puffs -> emerald mid -> cool pine-teal shade!)
   function drawCottonwoodTree(ctx, x, y, scale) {
     const sc = scale || 1;
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
     ctx.scale(sc, sc);
-    // Soft dappled round Stardew ground shadow
-    ctx.fillStyle = 'rgba(43, 22, 12, 0.22)';
+    // Soft cool royal-plum dappled ground shadow
+    ctx.fillStyle = 'rgba(42, 18, 54, 0.24)';
     ctx.fillRect(-15, 7, 30, 8);
     ctx.fillRect(-11, 14, 22, 3);
-    // Curved textured bark trunk with root flare
-    outlineRect(ctx, -5, -4, 10, 16, '#6e3f20', P.outline);
-    rect(ctx, -7, 8, 4, 4, '#6e3f20');
-    rect(ctx, 3, 8, 4, 4, '#6e3f20');
-    rect(ctx, -3, -2, 3, 12, '#965c34');
-    rect(ctx, 2, 0, 2, 10, '#4f2a14');
-    // Organic rounded Stardew leaf crown (overlapping puff silhouettes, zero boxy squares!)
-    outlineRect(ctx, -19, -22, 38, 16, '#2d5c26', P.outline);
-    outlineRect(ctx, -15, -29, 30, 24, '#3e7a32', P.outline);
-    outlineRect(ctx, -10, -34, 20, 12, '#4f943e', P.outline);
-    // Soft inner mid-tone leaf puffs
-    rect(ctx, -17, -20, 34, 12, '#428035');
-    rect(ctx, -13, -27, 26, 18, '#5aa343');
-    // Sunlit Stardew upper-left leaf clusters & golden-green dapples!
-    rect(ctx, -11, -31, 14, 7, '#7cc454');
-    rect(ctx, -8, -32, 8, 4, '#a6e06c');
-    rect(ctx, 3, -26, 9, 6, '#7cc454');
-    rect(ctx, 5, -25, 5, 3, '#a6e06c');
-    rect(ctx, -15, -19, 8, 5, '#68b349');
-    rect(ctx, 7, -17, 8, 5, '#4c913b');
-    // Occasional tiny golden Moab autumn-cottonwood leaf fleck!
-    if (hash2(Math.round(x), Math.round(y)) > 0.62) {
-      rect(ctx, -4, -22, 3, 2, '#f2d06b');
-      rect(ctx, 6, -28, 2, 2, '#f2d06b');
+    // Hue-shifted warm/plum bark trunk with root flare
+    outlineRect(ctx, -5, -4, 10, 16, P.treeTrunk, P.outline);
+    rect(ctx, -7, 8, 4, 4, P.treeTrunk);
+    rect(ctx, 3, 8, 4, 4, '#472230');
+    rect(ctx, -3, -2, 3, 12, P.treeTrunkLight);
+    rect(ctx, 2, 0, 2, 10, '#452030');
+    // Organic rounded leaf crown (cool pine-teal base shadows -> emerald mid -> glowing chartreuse-gold top puffs!)
+    outlineRect(ctx, -19, -22, 38, 16, P.treeDark, P.outline);
+    outlineRect(ctx, -15, -29, 30, 24, P.treeMid, P.outline);
+    outlineRect(ctx, -10, -34, 20, 12, P.treeLight, P.outline);
+    // Cool pine-teal underside bounce & shaded lower canopy
+    rect(ctx, -17, -15, 34, 7, '#1d4c4c');
+    rect(ctx, -17, -20, 34, 7, P.treeMid);
+    rect(ctx, -13, -27, 26, 15, '#4c9c4e');
+    // Luminous *Sea of Stars* upper-left sunlit chartreuse-gold leaf clusters!
+    rect(ctx, -11, -31, 14, 7, P.treeLight);
+    rect(ctx, -8, -32, 9, 4, P.treeBright);
+    rect(ctx, -6, -32, 5, 2, '#e3fa96');
+    rect(ctx, 3, -26, 9, 6, P.treeLight);
+    rect(ctx, 5, -25, 5, 3, P.treeBright);
+    rect(ctx, -15, -19, 8, 5, '#64b554');
+    rect(ctx, 7, -17, 8, 5, '#2b6b52');
+    // Occasional golden Moab autumn-cottonwood leaf fleck!
+    if (hash2(Math.round(x), Math.round(y)) > 0.58) {
+      rect(ctx, -4, -22, 3, 2, '#ffe078');
+      rect(ctx, 6, -28, 2, 2, '#ffe078');
     }
     ctx.restore();
   }
 
-  // Detailed Desert Sagebrush & Golden Rabbitbrush Blossoms
+  // Detailed Hue-Shifted Desert Sagebrush & Golden Rabbitbrush Blossoms
   function drawDesertShrub(ctx, x, y) {
     const rx = Math.round(x);
     const ry = Math.round(y);
-    ctx.fillStyle = 'rgba(43, 22, 12, 0.16)';
+    ctx.fillStyle = 'rgba(42, 18, 54, 0.20)';
     ctx.fillRect(rx - 7, ry + 3, 14, 3);
-    rect(ctx, rx - 7, ry, 14, 4, '#6a8251');
-    rect(ctx, rx - 5, ry - 3, 10, 4, '#8aa668');
-    rect(ctx, rx - 3, ry - 5, 6, 3, '#a9c484');
-    // Tiny yellow Moab rabbitbrush flower dots!
-    if (hash2(rx, ry) > 0.45) {
-      rect(ctx, rx - 4, ry - 4, 2, 2, '#f2c14e');
-      rect(ctx, rx + 2, ry - 5, 2, 2, '#f2c14e');
+    rect(ctx, rx - 7, ry, 14, 4, '#36635a');
+    rect(ctx, rx - 5, ry - 3, 10, 4, '#629c6e');
+    rect(ctx, rx - 3, ry - 5, 6, 3, '#9bd182');
+    if (hash2(rx, ry) > 0.42) {
+      rect(ctx, rx - 4, ry - 4, 2, 2, '#ffe066');
+      rect(ctx, rx + 2, ry - 5, 2, 2, '#ffcf54');
     }
   }
 
-  // Detailed 16-Bit Prickly Pear / Desert Cactus with crimson blossoms
+  // Detailed 16-Bit Hue-Shifted Prickly Pear / Desert Cactus with warm coral-gold blossoms
   function drawCactus(ctx, x, y) {
     const rx = Math.round(x);
     const ry = Math.round(y);
-    ctx.fillStyle = 'rgba(43, 22, 12, 0.22)';
+    ctx.fillStyle = 'rgba(42, 18, 54, 0.24)';
     ctx.fillRect(rx - 6, ry + 5, 13, 4);
-    outlineRect(ctx, rx - 4, ry - 10, 8, 17, '#4f8c42', P.outline);
-    rect(ctx, rx - 2, ry - 8, 2, 13, '#72b55e');
-    outlineRect(ctx, rx - 10, ry - 5, 7, 6, '#4f8c42', P.outline);
-    outlineRect(ctx, rx + 3, ry - 7, 7, 6, '#4f8c42', P.outline);
-    rect(ctx, rx - 2, ry - 12, 4, 3, '#f25c54'); // blooming desert blossom!
-    rect(ctx, rx - 1, ry - 12, 2, 1, '#ffe066');
+    outlineRect(ctx, rx - 4, ry - 10, 8, 17, '#347d54', P.outline);
+    rect(ctx, rx - 2, ry - 8, 2, 13, '#7cd169');
+    rect(ctx, rx + 1, ry - 6, 1, 11, '#1f4f4b');
+    outlineRect(ctx, rx - 10, ry - 5, 7, 6, '#347d54', P.outline);
+    rect(ctx, rx - 8, ry - 4, 2, 3, '#7cd169');
+    outlineRect(ctx, rx + 3, ry - 7, 7, 6, '#27664e', P.outline);
+    rect(ctx, rx - 2, ry - 12, 4, 3, '#f75c6e');
+    rect(ctx, rx - 1, ry - 12, 2, 1, '#fff099');
   }
 
-  // Sculpted 16-Bit Faceted Red-Rock Navajo Sandstone Boulder (organic stepped silhouette, never a flat brick!)
+  // Sculpted 16-Bit *Sea of Stars* / *Octopath II* Hue-Shifted Navajo Sandstone Boulder!
   function drawRedBoulder(ctx, x, y, w, h) {
     const rx = Math.round(x);
     const ry = Math.round(y);
@@ -2063,8 +2081,8 @@ window.MoabMap = window.MoabMap || {};
     const rh = Math.max(12, Math.round(h));
     const seed = hash2(rx, ry);
 
-    // Soft tapered cast ground shadow
-    ctx.fillStyle = 'rgba(43, 22, 12, 0.24)';
+    // Soft cool royal-plum tapered cast ground shadow
+    ctx.fillStyle = 'rgba(44, 18, 54, 0.26)';
     ctx.fillRect(rx + 4, ry + rh - 2, rw - 2, 5);
     ctx.fillRect(rx + 8, ry + rh + 2, rw - 10, 2);
 
@@ -2072,36 +2090,201 @@ window.MoabMap = window.MoabMap || {};
     const insetTop = Math.max(4, Math.round(rw * 0.22));
     const insetMid = Math.max(2, Math.round(rw * 0.09));
     outlineRect(ctx, rx + insetTop, ry, rw - insetTop * 2, rh - 2, P.mesaTop, P.outline);
-    outlineRect(ctx, rx + insetMid, ry + 3, rw - insetMid * 2, rh - 4, P.mesaFace, P.outline);
+    outlineRect(ctx, rx + insetMid, ry + 3, rw - insetMid * 2, rh - 4, P.mesaStrataA, P.outline);
     outlineRect(ctx, rx, ry + Math.round(rh * 0.38), rw, Math.max(6, rh - Math.round(rh * 0.38)), P.mesaFace, P.outline);
 
-    // Inner fill removing interior outline seams so it reads as one solid faceted boulder
+    // Inner fill removing interior outline seams
     rect(ctx, rx + insetTop + 2, ry + 2, rw - insetTop * 2 - 4, rh - 6, P.mesaTop);
-    rect(ctx, rx + insetMid + 2, ry + 5, rw - insetMid * 2 - 4, rh - 8, P.mesaFace);
+    rect(ctx, rx + insetMid + 2, ry + 5, rw - insetMid * 2 - 4, rh - 8, P.mesaStrataA);
     rect(ctx, rx + 2, ry + Math.round(rh * 0.42), rw - 4, Math.max(4, rh - Math.round(rh * 0.42) - 2), P.mesaFace);
 
-    // Sunlit NW golden sandstone crown facet & strata lip
+    // Luminous butter-cream NW sunlit crown facet
     rect(ctx, rx + insetTop + 2, ry + 2, Math.max(6, Math.round((rw - insetTop * 2) * 0.62)), Math.max(3, Math.round(rh * 0.28)), P.mesaHighlight);
-    rect(ctx, rx + insetTop + 3, ry + 2, Math.max(4, Math.round((rw - insetTop * 2) * 0.40)), 2, P.mesaRim);
+    rect(ctx, rx + insetTop + 3, ry + 2, Math.max(4, Math.round((rw - insetTop * 2) * 0.42)), 2, P.mesaRim);
 
-    // Deep lower-right Wingate shadow band & natural rock fissure crack
+    // Cool royal-plum lower-right shadow plane & deep crevice crack!
     rect(ctx, rx + 2, ry + rh - 6, rw - 4, 4, P.mesaShadow);
-    rect(ctx, rx + Math.round(rw * 0.62), ry + Math.round(rh * 0.28), Math.max(4, Math.round(rw * 0.32)), Math.round(rh * 0.56), '#8f301b');
+    rect(ctx, rx + Math.round(rw * 0.62), ry + Math.round(rh * 0.28), Math.max(4, Math.round(rw * 0.32)), Math.round(rh * 0.56), P.mesaShadow);
     const crackX = rx + Math.round(rw * (0.38 + seed * 0.22));
-    rect(ctx, crackX, ry + 4, 2, Math.max(5, Math.round(rh * 0.48)), '#591a12');
+    rect(ctx, crackX, ry + 4, 2, Math.max(5, Math.round(rh * 0.48)), P.mesaDeep);
 
-    // Tiny companion sandstone cobble perched beside the main boulder for natural talus feel!
+    // Companion sandstone cobble
     const cx = seed > 0.5 ? (rx + rw - 2) : (rx - 6);
     const cy = ry + rh - 7;
     outlineRect(ctx, cx, cy, 8, 6, P.mesaFace, P.outline);
     rect(ctx, cx + 2, cy + 1, 3, 2, P.mesaHighlight);
   }
 
+  // ===== 10-YEAR iNATURALIST COLORADO PLATEAU VEGETATION SPRITES (*Octopath II* / *Sea of Stars* / *Eastward* Style!) =====
+  // Hue-shifted foliage (chartreuse-gold highlights -> emerald/sage midtones -> cool pine-teal shade + royal-plum cast shadow!)
+  function drawInatPlant(ctx, x, y, code, variant) {
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    const seed = hash2(rx, ry);
+
+    if (code === 'cw') {
+      drawCottonwoodTree(ctx, rx, ry, 0.78 + seed * 0.14);
+      return;
+    }
+
+    if (code === 'ju') {
+      // Iconic Gnarled Moab Utah Juniper / Two-Needle Pinyon Pine!
+      ctx.fillStyle = 'rgba(42, 18, 54, 0.25)';
+      ctx.fillRect(rx - 10, ry + 3, 20, 5);
+      ctx.fillRect(rx - 7, ry + 7, 14, 2);
+      // Twisted reddish-plum canyon bark trunk
+      outlineRect(ctx, rx - 3, ry - 4, 6, 10, '#78423d', P.outline);
+      rect(ctx, rx - 1, ry - 2, 2, 7, '#a3644e');
+      // Asymmetric layered blue-sage / pine-teal needle boughs
+      outlineRect(ctx, rx - 12, ry - 12, 24, 10, '#1c4a4c', P.outline);
+      outlineRect(ctx, rx - 9, ry - 18, 18, 11, '#2f7359', P.outline);
+      outlineRect(ctx, rx - 5, ry - 22, 11, 7, '#58a863', P.outline);
+      rect(ctx, rx - 10, ry - 10, 20, 6, '#286354');
+      rect(ctx, rx - 7, ry - 16, 14, 7, '#428f5b');
+      // Luminous sunlit chartreuse-sage crown & dusty-blue juniper berries!
+      rect(ctx, rx - 4, ry - 20, 7, 3, '#9be06c');
+      rect(ctx, rx - 9, ry - 12, 6, 3, '#69ba64');
+      rect(ctx, rx + 3, ry - 14, 2, 2, '#99d6e8'); // tiny blue juniper berry!
+      rect(ctx, rx - 5, ry - 9, 2, 2, '#99d6e8');
+      return;
+    }
+
+    if (code === 'yu') {
+      // Moab Banana / Soapweed Yucca — crisp radiating blue-teal sword rosette + sunlit cream flower stalk!
+      ctx.fillStyle = 'rgba(42, 18, 54, 0.24)';
+      ctx.fillRect(rx - 8, ry + 3, 16, 4);
+      // Tall sunlit ivory-cream yucca blossom stalk
+      rect(ctx, rx - 1, ry - 16, 2, 16, '#5c9c56');
+      outlineRect(ctx, rx - 3, ry - 20, 6, 9, '#fff5cc', P.outline);
+      rect(ctx, rx - 1, ry - 18, 2, 5, '#ffffff');
+      rect(ctx, rx + 1, ry - 16, 1, 4, '#d4b8c7'); // subtle cool lavender shade on flower spike
+      // Spiky radiating jade-teal yucca blades
+      rect(ctx, rx - 9, ry - 2, 18, 4, '#1e4f4f');
+      rect(ctx, rx - 7, ry - 6, 14, 5, '#3b875c');
+      rect(ctx, rx - 8, ry - 5, 4, 2, '#9be06e');
+      rect(ctx, rx + 4, ry - 5, 4, 2, '#78c963');
+      rect(ctx, rx - 3, ry - 9, 6, 5, '#59ad5e');
+      rect(ctx, rx - 2, ry - 10, 3, 3, '#b8eb74');
+      return;
+    }
+
+    if (code === 'ca') {
+      // Real 10-year Moab Cacti: Mojave Kingcup (Claret Cup) mound OR Brown-spined Pricklypear!
+      ctx.fillStyle = 'rgba(42, 18, 54, 0.22)';
+      ctx.fillRect(rx - 7, ry + 3, 15, 4);
+      if (seed > 0.45) {
+        // Mojave Kingcup (Claret Cup) — rounded ribbed emerald mound with glowing ruby-scarlet cup flowers!
+        outlineRect(ctx, rx - 7, ry - 4, 14, 9, '#23594e', P.outline);
+        outlineRect(ctx, rx - 5, ry - 8, 10, 8, '#398756', P.outline);
+        rect(ctx, rx - 3, ry - 6, 4, 5, '#8ad966');
+        rect(ctx, rx + 2, ry - 5, 2, 5, '#1e4a47');
+        // Vivid ruby-crimson Kingcup blossoms!
+        rect(ctx, rx - 4, ry - 11, 4, 3, '#f53b57');
+        rect(ctx, rx - 3, ry - 11, 2, 1, '#ffe680');
+        rect(ctx, rx + 1, ry - 10, 4, 3, '#ff5268');
+        rect(ctx, rx + 2, ry - 10, 2, 1, '#ffe680');
+      } else {
+        // Pricklypear pads with sunlit butter-yellow / coral blossoms!
+        outlineRect(ctx, rx - 8, ry - 3, 9, 7, '#2f7850', P.outline);
+        outlineRect(ctx, rx, ry - 4, 8, 8, '#235e4c', P.outline);
+        outlineRect(ctx, rx - 4, ry - 9, 8, 7, '#4ca65a', P.outline);
+        rect(ctx, rx - 2, ry - 7, 3, 3, '#a4e36d');
+        rect(ctx, rx - 6, ry - 1, 3, 2, '#86d463');
+        rect(ctx, rx - 2, ry - 12, 4, 3, seed > 0.22 ? '#ffd94a' : '#ff6b57');
+        rect(ctx, rx - 1, ry - 12, 2, 1, '#fff9cc');
+      }
+      return;
+    }
+
+    if (code === 'rb') {
+      // Golden Rubber Rabbitbrush — silvery sage-teal shrub bursting with butter-gold blossom puffs!
+      ctx.fillStyle = 'rgba(42, 18, 54, 0.22)';
+      ctx.fillRect(rx - 9, ry + 3, 18, 4);
+      outlineRect(ctx, rx - 9, ry - 3, 18, 8, '#2b5c5c', P.outline);
+      rect(ctx, rx - 7, ry - 6, 14, 7, '#4f8c73');
+      rect(ctx, rx - 5, ry - 8, 10, 4, '#88bf8d');
+      // Luminous *Sea of Stars* golden-butter rabbitbrush bloom crown!
+      rect(ctx, rx - 7, ry - 8, 5, 3, '#ffcf48');
+      rect(ctx, rx - 2, ry - 10, 6, 4, '#ffdc59');
+      rect(ctx, rx + 3, ry - 8, 5, 3, '#f7b733');
+      rect(ctx, rx - 1, ry - 10, 3, 2, '#fff7bd');
+      return;
+    }
+
+    if (code === 'sa') {
+      // Big Sagebrush / Blackbrush / Single-Leaf Ash — cool silvery-teal woody desert scrub!
+      ctx.fillStyle = 'rgba(42, 18, 54, 0.20)';
+      ctx.fillRect(rx - 8, ry + 3, 16, 4);
+      rect(ctx, rx - 2, ry + 1, 4, 3, '#5c3138');
+      outlineRect(ctx, rx - 8, ry - 4, 16, 7, '#285257', P.outline);
+      rect(ctx, rx - 6, ry - 6, 12, 6, '#50857a');
+      rect(ctx, rx - 4, ry - 8, 8, 4, '#8ec2a5');
+      rect(ctx, rx - 3, ry - 8, 4, 2, '#bce0c4');
+      return;
+    }
+
+    if (code === 'wl') {
+      // Matheson Wetlands & Riverbank Cattails / Bulrushes!
+      ctx.fillStyle = 'rgba(42, 18, 54, 0.22)';
+      ctx.fillRect(rx - 7, ry + 3, 14, 3);
+      rect(ctx, rx - 6, ry - 6, 2, 10, '#1f4f4b');
+      rect(ctx, rx - 3, ry - 10, 2, 14, '#3d8c52');
+      rect(ctx, rx, ry - 8, 2, 12, '#7fd463');
+      rect(ctx, rx + 3, ry - 11, 2, 15, '#2b6b50');
+      rect(ctx, rx + 5, ry - 5, 2, 9, '#4ea358');
+      // Velvet plum-umber cattail spikes!
+      rect(ctx, rx - 4, ry - 13, 4, 5, '#592334');
+      rect(ctx, rx - 3, ry - 13, 1, 3, '#9e4e44');
+      rect(ctx, rx + 2, ry - 14, 4, 5, '#592334');
+      rect(ctx, rx + 3, ry - 14, 1, 3, '#9e4e44');
+      return;
+    }
+
+    if (code === 'gr') {
+      // Indian Ricegrass / Desert Bunchgrass tuft
+      ctx.fillStyle = 'rgba(42, 18, 54, 0.16)';
+      ctx.fillRect(rx - 5, ry + 2, 10, 2);
+      rect(ctx, rx - 5, ry - 2, 2, 5, '#4c8a52');
+      rect(ctx, rx - 2, ry - 5, 2, 8, '#c7a95e');
+      rect(ctx, rx + 1, ry - 4, 2, 7, '#edd07b');
+      rect(ctx, rx + 4, ry - 2, 2, 5, '#3b734e');
+      rect(ctx, rx - 2, ry - 6, 2, 2, '#fff0b3');
+      return;
+    }
+
+    // Default 'wf': Jewel-Toned Moab Desert Wildflowers (4 authentic real-species color morphs!)
+    // v=0: Coral Globemallow | v=1: Golden Prince's Plume | v=2: Crimson Indian Paintbrush | v=3: Moonlight-White Sacred Datura
+    ctx.fillStyle = 'rgba(42, 18, 54, 0.18)';
+    ctx.fillRect(rx - 6, ry + 2, 12, 3);
+    // Hue-shifted emerald/pine-teal foliage rosette
+    rect(ctx, rx - 6, ry - 1, 12, 4, '#24594d');
+    rect(ctx, rx - 4, ry - 3, 8, 4, '#479457');
+    rect(ctx, rx - 2, ry - 4, 4, 2, '#8ed669');
+    const pals = [
+      ['#f25c3b', '#ffab73', '#fff0c4'], // 0: Desert Globemallow (coral-tangerine)
+      ['#f5bc2c', '#ffe66b', '#fffbe0'], // 1: Desert Prince's Plume (butter-gold)
+      ['#e83862', '#ff85a2', '#ffe0eb'], // 2: Indian Paintbrush / Penstemon (crimson-rose)
+      ['#c9d4ed', '#f5f7ff', '#ffffff'], // 3: Sacred Datura / Pale Evening Primrose (moonlight white + lavender shade!)
+    ];
+    const [pDeep, pMain, pHi] = pals[(variant || 0) % pals.length];
+    rect(ctx, rx - 5, ry - 6, 4, 4, pDeep);
+    rect(ctx, rx - 4, ry - 6, 3, 2, pMain);
+    rect(ctx, rx - 4, ry - 6, 1, 1, pHi);
+    rect(ctx, rx + 1, ry - 7, 4, 4, pDeep);
+    rect(ctx, rx + 2, ry - 7, 3, 2, pMain);
+    rect(ctx, rx + 2, ry - 7, 1, 1, pHi);
+    if (variant === 1 || variant === 3) {
+      // Extra central tall bloom spire (Prince's Plume / Sacred Datura trumpet!)
+      rect(ctx, rx - 1, ry - 10, 3, 4, pMain);
+      rect(ctx, rx - 1, ry - 10, 2, 2, pHi);
+    }
+  }
+
   // Cozy Picnic Table with Checkered Cloth & Striped Patio Umbrella
   function drawPicnicTable(ctx, x, y, umbrellaColor) {
     const rx = Math.round(x);
     const ry = Math.round(y);
-    ctx.fillStyle = 'rgba(43, 22, 12, 0.24)';
+    ctx.fillStyle = 'rgba(42, 18, 54, 0.24)';
     ctx.fillRect(rx - 15, ry + 6, 30, 6);
     outlineRect(ctx, rx - 13, ry - 6, 26, 13, '#b87643', P.outline);
     rect(ctx, rx - 11, ry - 4, 22, 9, '#d69960');
@@ -2134,7 +2317,7 @@ window.MoabMap = window.MoabMap || {};
 
     if (style === 'pool') {
       // Sparkling Moab motel pool + sandstone deck + striped umbrella + lounge chairs!
-      ctx.fillStyle = 'rgba(43, 22, 12, 0.18)';
+      ctx.fillStyle = 'rgba(42, 18, 54, 0.20)';
       ctx.fillRect(-21, 10, 44, 6);
       outlineRect(ctx, -22, -12, 44, 24, '#e6d8be', P.outline);
       outlineRect(ctx, -18, -8, 36, 16, '#4cc4db', '#2b7d91');
@@ -2158,7 +2341,7 @@ window.MoabMap = window.MoabMap || {};
     } else if (style === 'gas') {
       // 3/4 Moab Highway Fuel Station Canopy with deep canopy shade + Pumps!
       rect(ctx, -26, -14, 54, 28, '#877b70');
-      fillPoly(ctx, [[-23, -2], [25, -2], [32, -7], [30, 13], [-19, 13]], 'rgba(35, 16, 8, 0.28)');
+      fillPoly(ctx, [[-23, -2], [25, -2], [32, -7], [30, 13], [-19, 13]], 'rgba(42, 18, 54, 0.28)');
       strokeOutlinePoly(ctx, [[-24, -14], [-18, -19], [30, -19], [24, -14]], '#ffffff', P.outline);
       strokeOutlinePoly(ctx, [[24, -14], [30, -19], [30, -7], [24, -2]], '#c9c4bc', P.outline);
       outlineRect(ctx, -24, -14, 48, 12, '#f7f5f0', P.outline);
@@ -2176,7 +2359,7 @@ window.MoabMap = window.MoabMap || {};
       // 3/4 Charming Moab neighborhood chapel with 3D shaded side wall, white steeple & lush lawn!
       rect(ctx, -26, -14, 54, 32, '#78ab4e');
       rect(ctx, -24, -12, 50, 28, '#8cc25c');
-      fillPoly(ctx, [[-17, 12], [17, 12], [26, 7], [23, 17], [-12, 18]], 'rgba(38, 16, 8, 0.28)');
+      fillPoly(ctx, [[-17, 12], [17, 12], [26, 7], [23, 17], [-12, 18]], 'rgba(42, 18, 54, 0.28)');
       strokeOutlinePoly(ctx, [[15, -7], [22, -12], [22, 7], [15, 12]], '#c4b9a6', '#4a3525');
       strokeOutlinePoly(ctx, [[17, -15], [24, -20], [24, -11], [17, -6]], '#452d1f', '#3b1f12');
       outlineRect(ctx, -19, -7, 36, 19, '#f5efe2', '#4a3525');
@@ -2191,7 +2374,7 @@ window.MoabMap = window.MoabMap || {};
       // 3/4 Stardew-detailed Southwest Moab Adobe Home with shaded return wall, roof deck & vigas!
       rect(ctx, -24, -12, 52, 28, 'rgba(186, 148, 98, 0.45)');
       rect(ctx, -22, 10, 46, 6, '#78ab4e');
-      fillPoly(ctx, [[-17, 12], [16, 12], [25, 7], [23, 17], [-12, 18]], 'rgba(38, 16, 8, 0.28)');
+      fillPoly(ctx, [[-17, 12], [16, 12], [25, 7], [23, 17], [-12, 18]], 'rgba(42, 18, 54, 0.28)');
       strokeOutlinePoly(ctx, [[-19, -11], [-12, -16], [23, -16], [16, -11]], shadeHex(adobeCol, 22), '#593622');
       strokeOutlinePoly(ctx, [[16, -11], [23, -16], [23, 7], [16, 12]], shadeHex(adobeCol, -36), '#593622');
       outlineRect(ctx, -19, -11, 36, 23, adobeCol, '#593622');
@@ -3371,6 +3554,7 @@ window.MoabMap = window.MoabMap || {};
     drawCottonwoodTree,
     drawDesertShrub,
     drawCactus,
+    drawInatPlant,
     drawRedBoulder,
     drawPicnicTable,
     drawTownPropHouse,

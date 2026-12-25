@@ -1,22 +1,36 @@
 #!/usr/bin/env python3
 """
-Build 16-bit Stardew-Valley-styled topographic depth & multi-layered terraced cliff art
-for Moab Pixelverse directly from real UGRC / USGS 3DEP Bare-Earth DEM data!
+Build 16-bit Pixel-Art Topographic Depth & Multi-Layered Sculpted Cliffs for Moab Pixelverse
+directly from real UGRC / USGS 3DEP Bare-Earth DEM data, crafted in the pixel-art tradition of
+*Octopath Traveler II*, *Sea of Stars*, and *Eastward*!
 
-Outputs two compact palettized transparent PNGs in src/data/:
-  - dem_relief_base.png   (subtle foothill shading, rolling slickrock & Arches plateau depth)
-  - dem_cliffs_depth.png  (heroic multi-layered 16-bit terraced cliffs, fins & ray-marched shadows)
+Key Pixel-Art Techniques Applied to Real UGRC DEM Data:
+  1. Dramatic Hue-Shifted Moab Palette:
+       - Deep Canyon Shadows & Crevices -> Cool Royal Plum / Violet-Burgundy (#2f1633, #4a2042, #6b2945)
+       - Sheer Rock Midtones            -> Rich Moab Vermilion & Baked Sienna (#9c383a, #c7533b, #df7547)
+       - Sunlit Caprock & Rim Bevels    -> Warm Apricot, Golden Amber & Sunlit Cream (#f2a663, #fbd089, #ffebb5)
+  2. Clean, Painterly Plateau Silhouettes:
+       - Edge-preserving smoothing + morphological cleanup eliminates 1px GIS contour static so
+         high mesa tops read as clean, broad, sunlit pixel-art surfaces with crisp slickrock grain.
+  3. True Height-Proportional 2.5D Vertical Faceted Cliff Walls:
+       - Every real elevation tier drop extrudes a tall vertical cliff wall (12..44 world px!)
+         with chunky faceted sandstone columns, horizontal Kayenta/Wingate strata ledges,
+         cool plum crevice flutes, warm sunlit facets, and a glowing top rim bevel!
+  4. Selective Colored Outlines & Atmospheric Canyon Ambient Occlusion:
+       - Zero noisy black outlines on plateau interiors; soft cool violet-plum AO pools at cliff
+         bases and deep Behind-the-Rocks / Hidden Valley / Mill Creek canyons so upper mesas POP!
 """
 
 import math
 import pathlib
+import tempfile
 import urllib.request
 import numpy as np
 from PIL import Image, ImageDraw
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT_DATA = REPO_ROOT / "src" / "data"
-CACHE_DIR = pathlib.Path(r"C:\Users\murph\.gemini\antigravity\brain\3141a53a-361a-4b4b-ab9d-42d3ec0568db\scratch")
+CACHE_DIR = pathlib.Path(tempfile.gettempdir()) / "moab_pixelverse_dem_cache"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 OUT_DATA.mkdir(parents=True, exist_ok=True)
 
@@ -24,7 +38,7 @@ OX = 680
 OY = 1480
 WORLD_W = 2640
 WORLD_H = 6020
-SCALE = 4  # 1 DEM pixel = 4x4 crisp 16-bit world pixels!
+SCALE = 4  # 1 DEM pixel = crisp 4x4 16-bit pixel block!
 GW = WORLD_W // SCALE  # 660
 GH = WORLD_H // SCALE  # 1505
 
@@ -38,7 +52,7 @@ def fetch_or_load_geotiff(name, xmin, ymin, xmax, ymax, w, h):
             "&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&f=image"
         )
         print(f"Fetching UGRC / 3DEP bare-earth DEM: {name} ({w}x{h})...")
-        req = urllib.request.Request(url, headers={"User-Agent": "MoabPixelverseDEM/1.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": "MoabPixelverseDEM/2.0"})
         tif_path.write_bytes(urllib.request.urlopen(req, timeout=45).read())
     im = Image.open(tif_path)
     arr = np.array(im, dtype=np.float32)
@@ -71,12 +85,9 @@ def fit_tps(src_xy, dst_val, reg=1e-2):
     mean = pts.mean(axis=0)
     std = np.maximum(pts.std(axis=0), 1.0)
     p = (pts - mean) / std
-
     diff = p[:, None, :] - p[None, :, :]
     r2 = np.sum(diff ** 2, axis=-1)
-    K = np.where(r2 > 1e-12, 0.5 * r2 * np.log(np.maximum(r2, 1e-12)), 0.0)
-    K += np.eye(n) * reg
-
+    K = np.where(r2 > 1e-12, 0.5 * r2 * np.log(np.maximum(r2, 1e-12)), 0.0) + np.eye(n) * reg
     P = np.hstack([np.ones((n, 1)), p])
     A = np.zeros((n + 3, n + 3), dtype=np.float64)
     A[:n, :n] = K
@@ -106,106 +117,82 @@ def build_aligned_elevation_grid():
     wy = (np.arange(GH, dtype=np.float64) + 0.5) * SCALE
     WX, WY = np.meshgrid(wx, wy)
 
-    # ===== ZONE A: ARCHES NATIONAL PARK & MOAB BRANDS (WY < OY) =====
     arches_anchors = [
-        (1126, 1378, 38.6166, -109.6198),  # Arches Visitor Center / US-191 Entrance
-        (1570, 1314, 38.6285, -109.5990),  # Park Avenue Trailhead
-        (1566, 1228, 38.6410, -109.5950),  # Courthouse Towers
-        (1871,  794, 38.7010, -109.5642),  # Balanced Rock
-        (2158,  904, 38.6865, -109.5355),  # The Windows / Double Arch
-        (2428,  578, 38.7436, -109.4993),  # Delicate Arch Bowl
-        (1848,  516, 38.7450, -109.5665),  # Fiery Furnace
-        (1626,  258, 38.7825, -109.5950),  # Devils Garden Trailhead
-        (1450,  135, 38.7950, -109.6100),  # Landscape Arch / Double O
-        ( 860,  220, 38.7850, -109.6620),  # Klondike Bluffs NW
-        ( 145,  530, 38.6890, -109.6980),  # US-191 NW / UT-313 / Moab Brands
-        ( 450,  960, 38.6520, -109.6720),  # Willow Springs / West US-191
-        (2520, 1260, 38.6360, -109.4960),  # Colorado River Canyon SE corner
-        (2520,  160, 38.7950, -109.4920),  # Cache Valley NE corner
-        (  80, 1360, 38.6150, -109.6950),  # SW corner west of US-191
+        (1126, 1378, 38.6166, -109.6198),
+        (1570, 1314, 38.6285, -109.5990),
+        (1566, 1228, 38.6410, -109.5950),
+        (1871,  794, 38.7010, -109.5642),
+        (2158,  904, 38.6865, -109.5355),
+        (2428,  578, 38.7436, -109.4993),
+        (1848,  516, 38.7450, -109.5665),
+        (1626,  258, 38.7825, -109.5950),
+        (1450,  135, 38.7950, -109.6100),
+        ( 860,  220, 38.7850, -109.6620),
+        ( 145,  530, 38.6890, -109.6980),
+        ( 450,  960, 38.6520, -109.6720),
+        (2520, 1260, 38.6360, -109.4960),
+        (2520,  160, 38.7950, -109.4920),
+        (  80, 1360, 38.6150, -109.6950),
     ]
     a_xy = [(x, y) for x, y, _, _ in arches_anchors]
     a_lat = fit_tps(a_xy, [la for _, _, la, _ in arches_anchors], reg=0.015)
     a_lon = fit_tps(a_xy, [lo for _, _, _, lo in arches_anchors], reg=0.015)
 
-    # ===== ZONE B: MOAB VALLEY, WEST MOAB, MOAB RIM, HIDDEN VALLEY, BEHIND-THE-ROCKS, SLICKROCK & KEN'S LAKE =====
     moab_anchors = [
-        # Northern Colorado River Gorge & UT-128 River Rd
-        ( 485 + OX,  175 + OY, 38.6020, -109.5750),  # Colorado River US-191 Bridge
-        ( 180 + OX,  210 + OY, 38.5990, -109.5920),  # UT-279 Potash Rd North
-        (1260 + OX,  152 + OY, 38.6090, -109.5465),  # UT-128 River Rd Mid
-        (1650 + OX,  124 + OY, 38.6150, -109.5150),  # UT-128 River Rd East
-        # Charlie Steen Hill (Moab Sunset Grill!) & North Moab residential flatlands!
-        ( 880 + OX,  245 + OY, 38.5877, -109.5553),  # Charlie Steen Hill Summit (Moab Sunset Grill!)
-        (1180 + OX,  510 + OY, 38.5845, -109.5460),  # North Moab flat residential floor
-        (1580 + OX,  540 + OY, 38.5815, -109.5375),  # NE Moab flat residential floor
-        # West Moab: Poison Spider Mesa, Colorado River Portal, Potash Rd & Amasa Back
-        (-135 + OX,  745 + OY, 38.5795, -109.5985),  # Wall Street Climbing Cliffs / Potash Rd
-        (-495 + OX, 1815 + OY, 38.5760, -109.6225),  # Corona Arch / Potash Rd SW
-        (-115 + OX, 2350 + OY, 38.5565, -109.5890),  # Kane Creek Mouth / Colorado River Portal
-        (-450 + OX, 2995 + OY, 38.5450, -109.6120),  # Kane Creek Canyon / Birthing Rock
-        (-540 + OX, 3850 + OY, 38.5220, -109.6200),  # Far SW Behind-the-Rocks / Hurrah Pass
-        # Downtown Moab & Matheson Wetlands (flat valley floor!)
-        ( 220 + OX,  950 + OY, 38.5795, -109.5705),  # Matheson Wetlands West
-        ( 960 + OX, 1565 + OY, 38.5733, -109.5498),  # Main St & Center St
-        (1675 + OX, 1565 + OY, 38.5733, -109.5345),  # 400 East (East Moab edge)
-        # Eastern Slickrock / Sand Flats & Mill Creek Canyon Rim
-        (1906 + OX, 2195 + OY, 38.5785, -109.5175),  # Slickrock Bike Trailhead (Sand Flats!)
-        (1845 + OX, 2448 + OY, 38.5570, -109.5155),  # Mill Creek Canyon Mouth
-        (1940 + OX,  950 + OY, 38.5900, -109.5080),  # North Sand Flats / Grandstaff Rim
-        # South Main, Pipe Dream Trail, Moab Rim, Hidden Valley & Behind-the-Rocks!
-        (1125 + OX, 2655 + OY, 38.5625, -109.5468),  # Kane Creek Blvd & S Main
-        ( 915 + OX, 2975 + OY, 38.5485, -109.5355),  # Pipe Dream Trail Mid (foot of Moab Rim!)
-        ( 725 + OX, 3155 + OY, 38.5345, -109.5315),  # Hidden Valley Hanging Canyon South Floor!
-        ( 420 + OX, 2810 + OY, 38.5455, -109.5480),  # Hidden Valley Petroglyphs / North Floor!
-        (1068 + OX, 3405 + OY, 38.5318, -109.5173),  # Hidden Valley & Pipe Dream South TH!
-        (1445 + OX, 3442 + OY, 38.5325, -109.5065),  # US-191 @ Angel Rock Rd
-        ( 380 + OX, 3780 + OY, 38.5130, -109.5460),  # Behind-the-Rocks Sandstone Fins!
-        ( 480 + OX, 4320 + OY, 38.4850, -109.5320),  # South Behind-the-Rocks Plateau
-        # Spanish Valley, Old Airport Rd, Ken's Lake, Faux Falls & La Sal Foothills
-        (1682 + OX, 3395 + OY, 38.5235, -109.4930),  # Spanish Valley Dr & Spanish Trail Rd
-        (1930 + OX, 3350 + OY, 38.5260, -109.4680),  # East Spanish Valley / La Sal Foothills Rim
-        (1425 + OX, 3960 + OY, 38.4875, -109.4628),  # Old Airport Rd & US-191
-        (1665 + OX, 4235 + OY, 38.4750, -109.4570),  # Ken's Lake Reservoir
-        (1772 + OX, 4035 + OY, 38.4795, -109.4465),  # Faux Falls / Sheley Tunnel
-        (1315 + OX, 4395 + OY, 38.4625, -109.4457),  # Ken's Lake Cutoff & US-191 South
-        (1930 + OX, 4380 + OY, 38.4660, -109.4220),  # SE La Sal Foothills behind Ken's Lake
+        ( 485 + OX,  175 + OY, 38.6020, -109.5750),
+        ( 180 + OX,  210 + OY, 38.5990, -109.5920),
+        (1260 + OX,  152 + OY, 38.6090, -109.5465),
+        (1650 + OX,  124 + OY, 38.6150, -109.5150),
+        ( 880 + OX,  245 + OY, 38.5877, -109.5553),
+        (1180 + OX,  510 + OY, 38.5845, -109.5460),
+        (1580 + OX,  540 + OY, 38.5815, -109.5375),
+        (-135 + OX,  745 + OY, 38.5795, -109.5985),
+        (-495 + OX, 1815 + OY, 38.5760, -109.6225),
+        (-115 + OX, 2350 + OY, 38.5565, -109.5890),
+        (-450 + OX, 2995 + OY, 38.5450, -109.6120),
+        (-540 + OX, 3850 + OY, 38.5220, -109.6200),
+        ( 220 + OX,  950 + OY, 38.5795, -109.5705),
+        ( 960 + OX, 1565 + OY, 38.5733, -109.5498),
+        (1675 + OX, 1565 + OY, 38.5733, -109.5345),
+        (1906 + OX, 2195 + OY, 38.5785, -109.5175),
+        (1845 + OX, 2448 + OY, 38.5570, -109.5155),
+        (1940 + OX,  950 + OY, 38.5900, -109.5080),
+        (1125 + OX, 2655 + OY, 38.5625, -109.5468),
+        ( 915 + OX, 2975 + OY, 38.5485, -109.5355),
+        ( 725 + OX, 3155 + OY, 38.5345, -109.5315),
+        ( 420 + OX, 2810 + OY, 38.5455, -109.5480),
+        (1068 + OX, 3405 + OY, 38.5318, -109.5173),
+        (1445 + OX, 3442 + OY, 38.5325, -109.5065),
+        ( 380 + OX, 3780 + OY, 38.5130, -109.5460),
+        ( 480 + OX, 4320 + OY, 38.4850, -109.5320),
+        (1682 + OX, 3395 + OY, 38.5235, -109.4930),
+        (1930 + OX, 3350 + OY, 38.5260, -109.4680),
+        (1425 + OX, 3960 + OY, 38.4875, -109.4628),
+        (1665 + OX, 4235 + OY, 38.4750, -109.4570),
+        (1772 + OX, 4035 + OY, 38.4795, -109.4465),
+        (1315 + OX, 4395 + OY, 38.4625, -109.4457),
+        (1930 + OX, 4380 + OY, 38.4660, -109.4220),
     ]
     m_xy = [(x, y) for x, y, _, _ in moab_anchors]
     m_lat = fit_tps(m_xy, [la for _, _, la, _ in moab_anchors], reg=0.012)
     m_lon = fit_tps(m_xy, [lo for _, _, _, lo in moab_anchors], reg=0.012)
 
-    lat_a = eval_tps(a_lat, WX, WY)
-    lon_a = eval_tps(a_lon, WX, WY)
-    z_a = sample_dem_bilinear(arches_tif, lat_a, lon_a)
-
-    lat_b = eval_tps(m_lat, WX, WY)
-    lon_b = eval_tps(m_lon, WX, WY)
-    z_b = sample_dem_bilinear(moab_tif, lat_b, lon_b)
+    z_a = sample_dem_bilinear(arches_tif, eval_tps(a_lat, WX, WY), eval_tps(a_lon, WX, WY))
+    z_b = sample_dem_bilinear(moab_tif, eval_tps(m_lat, WX, WY), eval_tps(m_lon, WX, WY))
 
     blend = np.clip((WY - (OY - 56.0)) / 112.0, 0.0, 1.0)
     blend = blend * blend * (3.0 - 2.0 * blend)
-    Z = z_a * (1.0 - blend) + z_b * blend
-    return Z, WX, WY
+    return z_a * (1.0 - blend) + z_b * blend, WX, WY
 
 
 def compute_valley_floor_ref(WX, WY):
-    """
-    2D smooth reference floor elevation (meters):
-      - Low (~1215m) along the Colorado River / Kane Creek gorge on the far west & north,
-      - Smoothly rises SE through Spanish Valley up to ~1508m at Ken's Lake,
-      - Gentle north-sloping plateau baseline across Arches National Park!
-    """
     lx = WX - OX
     ly = WY - OY
-
     z_arches = 1395.0 - np.clip(WY / OY, 0.0, 1.0) * 110.0
 
     y_knots = np.array([-100.0, 200.0, 1565.0, 2655.0, 3440.0, 3960.0, 4250.0, 4600.0])
     z_east = np.interp(ly, y_knots, np.array([1218.0, 1218.0, 1230.0, 1248.0, 1385.0, 1455.0, 1508.0, 1535.0]))
-    # Far west (Colorado River Portal -> Kane Creek Canyon -> Hurrah Pass) stays much deeper (~1215m -> 1330m)!
     z_west = np.interp(ly, y_knots, np.array([1212.0, 1212.0, 1215.0, 1222.0, 1255.0, 1295.0, 1320.0, 1340.0]))
-    # Smoothly transition west -> east across x = -250 .. 850 (local Moab X)
     wx_blend = np.clip((lx - (-220.0)) / 1080.0, 0.0, 1.0)
     wx_blend = wx_blend * wx_blend * (3.0 - 2.0 * wx_blend)
     z_moab = z_west * (1.0 - wx_blend) + z_east * wx_blend
@@ -215,32 +202,66 @@ def compute_valley_floor_ref(WX, WY):
     return z_arches * (1.0 - blend) + z_moab * blend
 
 
-def compute_raymarched_shadows(Z, sun_dx=-1.0, sun_dy=-0.78, sun_tan_alt=0.58, max_steps=38):
+def edge_preserving_smooth(Z, iterations=3, sigma_z=22.0):
+    """
+    Fast bilateral-style edge-preserving filter!
+    Smooths tiny noisy 1px bumps on plateau tops into clean, broad *Sea of Stars* / *Eastward*
+    caprock planes while keeping real sheer Moab Rim & Behind-the-Rocks cliff edges RAZOR SHARP!
+    """
+    out = Z.copy()
+    for _ in range(iterations):
+        acc = out * 1.0
+        wsum = np.ones_like(out)
+        for dy, dx, spatial_w in [
+            (-1, 0, 0.7), (1, 0, 0.7), (0, -1, 0.7), (0, 1, 0.7),
+            (-1, -1, 0.45), (-1, 1, 0.45), (1, -1, 0.45), (1, 1, 0.45),
+        ]:
+            nb = np.roll(np.roll(out, dy, axis=0), dx, axis=1)
+            diff = nb - out
+            w = spatial_w * np.exp(-(diff * diff) / (2.0 * sigma_z * sigma_z))
+            acc += nb * w
+            wsum += w
+        out = acc / wsum
+    return out
+
+
+def compute_raymarched_shadows(Z, sun_dx=-1.0, sun_dy=-0.76, sun_tan_alt=0.52, max_steps=42):
     h, w = Z.shape
     shadow = np.zeros((h, w), dtype=np.float32)
     m_per_px = 24.0
     step_len = math.hypot(sun_dx, sun_dy)
     ux = sun_dx / step_len
     uy = sun_dy / step_len
-
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     for step in range(1, max_steps + 1):
         sx = np.clip(np.round(xx + ux * step).astype(np.int32), 0, w - 1)
         sy = np.clip(np.round(yy + uy * step).astype(np.int32), 0, h - 1)
         ray_h = Z + step * m_per_px * sun_tan_alt
         diff = Z[sy, sx] - ray_h
-        hit = np.clip(diff / 22.0, 0.0, 1.0)
-        fade = 1.0 - (step / (max_steps + 6.0)) * 0.45
+        hit = np.clip(diff / 24.0, 0.0, 1.0)
+        fade = 1.0 - (step / (max_steps + 8.0)) * 0.48
         shadow = np.maximum(shadow, hit * fade)
     return shadow
 
 
+def compute_ambient_occlusion(Z):
+    """
+    *Octopath Traveler II* / *Sea of Stars* multi-radius canyon ambient occlusion!
+    Measures how deeply recessed a point is inside a canyon or at the foot of a towering rim wall.
+    Returns AO darkness in [0, 1] (0 = open hilltop, 1 = deep recessed canyon floor / cliff foot).
+    """
+    ao = np.zeros_like(Z, dtype=np.float32)
+    dirs = [(-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)]
+    for radius, wt in [(2, 0.45), (5, 0.35), (10, 0.20)]:
+        higher = np.zeros_like(Z, dtype=np.float32)
+        for dy, dx in dirs:
+            nb = np.roll(np.roll(Z, dy * radius, axis=0), dx * radius, axis=1)
+            higher += np.clip((nb - Z) / (radius * 11.0), 0.0, 1.0)
+        ao += (higher / len(dirs)) * wt
+    return np.clip(ao * 1.45, 0.0, 1.0)
+
+
 def build_soft_protection_field(WX, WY):
-    """
-    Instead of harsh straight cookie-cutter walls, returns a heavily feathered [0..1]
-    protection weight used to smoothly RAISE the cliff threshold along Downtown Moab,
-    parks, rivers, and major roads so real cliffs organically step back without artificial cuts!
-    """
     img = Image.new("L", (GW, GH), 0)
     draw = ImageDraw.Draw(img)
 
@@ -251,21 +272,19 @@ def build_soft_protection_field(WX, WY):
         for px, py in pts:
             draw.ellipse((px - r, py - r, px + r, py + r), fill=val)
 
-    # Organic Downtown + North Moab + Spanish Valley habitable basin
+    # Organic wavy North Moab -> Spanish Valley basin (add natural edge wobble so ZERO straight mask lines appear!)
     valley_poly = [
         ( 350,  195), ( 680,  235), ( 745,  395), ( 995,  375),
-        (1065,  225), (1735,  215), (1750, 2240), (1735, 2650),
-        (1685, 2860), (1780, 3450), (1750, 3980), (1775, 4340),
-        (1305, 4440), (1240, 3950), (1120, 3480), (1025, 3150),
-        ( 870, 2790), ( 650, 2520), ( 450, 2320), (  85, 2180),
-        (  55, 1280), (  75,  440),
+        (1065,  245), (1220,  218), (1390,  238), (1560,  208),
+        (1715,  235), (1748,  680), (1732, 1280), (1755, 1860),
+        (1748, 2240), (1735, 2650), (1685, 2860), (1780, 3450),
+        (1750, 3980), (1775, 4340), (1305, 4440), (1240, 3950),
+        (1120, 3480), (1025, 3150), ( 870, 2790), ( 650, 2520),
+        ( 450, 2320), (  85, 2180), (  55, 1280), (  75,  440),
     ]
     draw.polygon([((x + OX) / SCALE, (y + OY) / SCALE) for x, y in valley_poly], fill=245)
-
-    # Keep Sunset Grill promontory (Charlie Steen Hill) open for real DEM depth!
     draw.ellipse(((745 + OX) / SCALE, (185 + OY) / SCALE, (995 + OX) / SCALE, (365 + OY) / SCALE), fill=0)
 
-    # Rivers & Canyon Road corridors (softly weighted so canyon walls still frame them tightly!)
     poly_clear([(-710, 2315), (-495, 1815), (-295, 1165), (-135, 745), (40, 335), (175, 204), (434, 96)], 36, val=230)
     poly_clear([(430, 80), (485, 175), (520, 230), (855, 185), (1260, 152), (1650, 124), (1985, 102)], 38, val=230)
     poly_clear([(515, 2340), (265, 2245), (10, 2270), (-115, 2350), (-255, 2535), (-365, 2770), (-450, 2995), (-515, 3255)], 34, val=220)
@@ -275,66 +294,66 @@ def build_soft_protection_field(WX, WY):
     poly_clear([(1665, 4235), (1665, 4236)], 125, val=250)
     poly_clear([(1772, 4035), (1742, 4088), (1568, 4130), (1515, 4325), (1315, 4395)], 36, val=230)
 
-    # Arches NP: VERY GENTLE soft corridor only along paved Scenic Drive & US-191 NW (never slices hard walls!)
     poly_clear([(432, 1480), (446, 1378), (225, 1140), (-75, 875), (-395, 635), (-710, 395)], 34, offset_y=0, val=145)
     poly_clear([(446, 1378), (705, 1365), (890, 1314), (886, 1228), (1035, 965), (1191, 794), (1416, 614), (1168, 516), (1055, 455), (946, 258)], 26, offset_y=0, val=130)
     poly_clear([(1210, 778), (1388, 816), (1478, 904)], 22, offset_y=0, val=120)
     poly_clear([(1416, 614), (1582, 564), (1748, 578)], 22, offset_y=0, val=120)
 
-    # Heavy organic feathering (9 passes) so protection field smoothly follows natural topography!
+    # Heavy organic feathering + gentle fractal wobble so transitions follow real jagged geology!
     m = np.array(img, dtype=np.float32) / 255.0
-    for _ in range(9):
+    for _ in range(11):
         m = (
             m * 0.28
             + (np.roll(m, 1, 0) + np.roll(m, -1, 0) + np.roll(m, 1, 1) + np.roll(m, -1, 1)) * 0.14
             + (np.roll(np.roll(m, 1, 0), 1, 1) + np.roll(np.roll(m, 1, 0), -1, 1)
                + np.roll(np.roll(m, -1, 0), 1, 1) + np.roll(np.roll(m, -1, 0), -1, 1)) * 0.04
         )
-    return np.clip(m, 0.0, 1.0)
+    wobble = (np.sin(WX * 0.017 + WY * 0.011) * 0.06 + np.cos(WX * 0.031 - WY * 0.023) * 0.04)
+    return np.clip(m + np.where((m > 0.08) & (m < 0.92), wobble, 0.0), 0.0, 1.0)
 
 
-def morph_clean(mask):
-    """Remove isolated 1px speckles while preserving all crisp real sandstone fins & ledges."""
-    nb = (
-        np.roll(mask, 1, 0).astype(np.int32)
-        + np.roll(mask, -1, 0).astype(np.int32)
-        + np.roll(mask, 1, 1).astype(np.int32)
-        + np.roll(mask, -1, 1).astype(np.int32)
-    )
-    cleaned = mask & (nb >= 2)
-    # Fill tiny 1px pinholes inside solid mesas
-    nb2 = (
-        np.roll(cleaned, 1, 0).astype(np.int32)
-        + np.roll(cleaned, -1, 0).astype(np.int32)
-        + np.roll(cleaned, 1, 1).astype(np.int32)
-        + np.roll(cleaned, -1, 1).astype(np.int32)
-    )
-    return cleaned | (nb2 >= 4)
+def majority_clean_tiers(tier_grid, passes=2):
+    """
+    Chunky pixel-art silhouette cleanup (3x3 neighborhood majority smoothing on integer elevation tiers):
+    eliminates 1px GIS static speckles so plateaus & Behind-the-Rocks fins look hand-pixelated
+    like *Sea of Stars* & *Eastward* while preserving every real cliff edge & canyon!
+    """
+    out = tier_grid.copy()
+    for _ in range(passes):
+        # Fast median of 3x3 window via sorting 9 shifted arrays
+        stack = np.stack([
+            out,
+            np.roll(out, 1, 0), np.roll(out, -1, 0),
+            np.roll(out, 1, 1), np.roll(out, -1, 1),
+            np.roll(np.roll(out, 1, 0), 1, 1), np.roll(np.roll(out, 1, 0), -1, 1),
+            np.roll(np.roll(out, -1, 0), 1, 1), np.roll(np.roll(out, -1, 0), -1, 1),
+        ], axis=0)
+        out = np.median(stack, axis=0).astype(np.int32)
+    return out
 
 
-def render_16bit_dem_layers(Z, WX, WY):
+def render_painterly_16bit_dem(Z, WX, WY):
     Z_floor = compute_valley_floor_ref(WX, WY)
-    H_rel = Z - Z_floor
+    # Bilateral edge-preserving smoothing -> broad clean caprock tops + razor-sharp cliff drop-offs!
+    Zs = edge_preserving_smooth(Z, iterations=3, sigma_z=20.0)
+    H_rel = Zs - Z_floor
 
-    # Gentle 1-pass smoothing so ridges stay sharp while removing micro-jitter
-    Zs = (
-        Z * 0.52
-        + (np.roll(Z, 1, 0) + np.roll(Z, -1, 0) + np.roll(Z, 1, 1) + np.roll(Z, -1, 1)) * 0.12
-    )
     dz_dy, dz_dx = np.gradient(Zs, 24.0, 24.0)
     slope = np.hypot(dz_dx, dz_dy)
 
-    def hillshade(az_deg, alt_deg):
+    def hillshade(az_deg, alt_deg, gain=1.9):
         az = math.radians(az_deg)
         alt = math.radians(alt_deg)
-        sl = np.arctan(slope * 2.15)
+        sl = np.arctan(slope * gain)
         asp = np.arctan2(-dz_dx, dz_dy)
         return np.clip(np.sin(alt) * np.cos(sl) + np.cos(alt) * np.sin(sl) * np.cos(az - asp), 0.0, 1.0)
 
-    hs = hillshade(315.0, 36.0) * 0.78 + hillshade(265.0, 44.0) * 0.22
+    hs = hillshade(312.0, 38.0, 1.85) * 0.78 + hillshade(255.0, 48.0, 1.5) * 0.22
     shadows = compute_raymarched_shadows(Zs)
+    ao = compute_ambient_occlusion(Zs)
     prot = build_soft_protection_field(WX, WY)
 
+    # Bayer 4x4 ordered dithering ONLY for soft atmospheric transitions (never noisy static!)
     bayer4 = (np.array([
         [0, 8, 2, 10],
         [12, 4, 14, 6],
@@ -342,169 +361,263 @@ def render_16bit_dem_layers(Z, WX, WY):
         [15, 7, 13, 5],
     ], dtype=np.float32) / 16.0) - 0.5
     DITHER = np.tile(bayer4, (GH // 4 + 1, GW // 4 + 1))[:GH, :GW]
-
     is_arches = WY < OY
+    yy_i, xx_i = np.mgrid[0:GH, 0:GW]
 
     # =========================================================================
-    # LAYER 1: dem_relief_base.png (Continuous 16-Bit Foothill, Slickrock & Arches Relief)
-    # Drawn OVER desert base & UNDER roads, rivers, parks, trails & buildings!
+    # LAYER 1: dem_relief_base.png (Warm Painterly Foothills, Slickrock & Cool Plum Valley AO)
+    # Drawn OVER desert sand & UNDER roads, rivers, parks, trails & buildings!
     # =========================================================================
     base_rgba = np.zeros((GH, GW, 4), dtype=np.uint8)
 
-    # Organic gentle shading across ALL foothills, canyons, washes & Arches slickrock!
     relief_strength = np.where(
         is_arches,
-        np.clip((slope - 0.035) * 4.2 + np.clip((H_rel + 40.0) / 240.0, 0.0, 0.52), 0.0, 1.0),
-        np.clip((H_rel - 12.0) / 60.0 + (slope - 0.065) * 2.8, 0.0, 1.0) * (1.0 - prot * 0.85),
+        np.clip((slope - 0.03) * 3.6 + np.clip((H_rel + 35.0) / 240.0, 0.0, 0.48), 0.0, 1.0),
+        np.clip((H_rel - 10.0) / 62.0 + (slope - 0.06) * 2.4, 0.0, 1.0) * (1.0 - prot * 0.86),
     )
 
-    lit_val = hs * (1.0 - shadows * 0.48) + np.clip(H_rel / 400.0, -0.08, 0.14) + DITHER * 0.08
-    relief_pal = np.array([
-        [124,  48,  30],  # deep canyon shade
-        [164,  72,  40],  # shadowed slope
-        [194,  98,  54],  # Chinle terracotta slope
-        [218, 134,  80],  # Kayenta bench
-        [236, 168, 110],  # golden Navajo slickrock
-        [248, 202, 144],  # sunlit rim highlight
+    # Hue-shifted *Sea of Stars* / *Octopath II* desert sandstone ramp:
+    # Cool plum-sienna shade -> warm terracotta -> golden apricot -> butter sunlit sand!
+    base_pal = np.array([
+        [ 96,  44,  66],  # 0: cool plum-violet canyon shade
+        [140,  62,  62],  # 1: dusty rose-sienna mid-shadow
+        [184,  88,  58],  # 2: warm Chinle terracotta
+        [214, 126,  76],  # 3: baked Kayenta orange
+        [236, 168, 108],  # 4: golden Navajo apricot
+        [250, 208, 152],  # 5: sunlit cream-gold highlight
     ], dtype=np.uint8)
-    q_idx = np.clip(np.floor(lit_val * len(relief_pal)).astype(np.int32), 0, len(relief_pal) - 1)
-    base_rgba[:, :, :3] = relief_pal[q_idx]
 
-    # Subtle 32m (~105ft) geological strata contour lines inside sloped areas
-    t_id = np.floor(Zs / 32.0)
-    contour = (t_id != np.roll(t_id, 1, 0)) | (t_id != np.roll(t_id, 1, 1))
-    contour_mask = contour & (relief_strength > 0.30) & (prot < 0.55)
-    base_rgba[contour_mask, 0] = np.clip(base_rgba[contour_mask, 0].astype(np.int32) - 36, 46, 255)
-    base_rgba[contour_mask, 1] = np.clip(base_rgba[contour_mask, 1].astype(np.int32) - 28, 22, 255)
-    base_rgba[contour_mask, 2] = np.clip(base_rgba[contour_mask, 2].astype(np.int32) - 20, 16, 255)
+    lit = hs * (1.0 - shadows * 0.45) * (1.0 - ao * 0.34) + np.clip(H_rel / 420.0, -0.06, 0.14) + DITHER * 0.055
+    q = np.clip(np.floor(lit * len(base_pal)).astype(np.int32), 0, len(base_pal) - 1)
+    base_rgba[:, :, :3] = base_pal[q]
 
-    alpha_base = np.where(is_arches, relief_strength * 145.0, relief_strength * 155.0)
-    alpha_base = np.where(alpha_base < 18.0, 0.0, np.clip(alpha_base, 0.0, 175.0))
+    alpha_base = np.where(is_arches, relief_strength * 138.0, relief_strength * 142.0)
+    alpha_base = np.where(alpha_base < 16.0, 0.0, np.clip(alpha_base, 0.0, 165.0))
     base_rgba[:, :, 3] = alpha_base.astype(np.uint8)
 
     # =========================================================================
-    # LAYER 2: dem_cliffs_depth.png (HEROIC 16-BIT TERRACED CLIFFS, FINS & CAST SHADOWS!)
-    # Uses organic elevation-threshold modulation (ZERO straight cookie-cutter trenches!)
+    # LAYER 2: dem_cliffs_depth.png (*OCTOPATH TRAVELER II* / *SEA OF STARS* / *EASTWARD* CLIFFS!)
+    #   - Broad, clean sunlit terraced plateau tops (zero noisy static!)
+    #   - Tall, height-proportional 2.5D faceted vertical sandstone walls (up to 40 world px!)
+    #   - Hue-shifted cool royal-plum/violet shadows & warm golden-cream sunlit rim bevels!
     # =========================================================================
     cliff_rgba = np.zeros((GH, GW, 4), dtype=np.uint8)
 
-    # Instead of hard-masking cliffs with straight lines, smoothly raise the elevation threshold
-    # inside protected valley/road areas so cliffs follow REAL topographic contours!
-    base_thresh = np.where(is_arches, 82.0, 34.0)
-    dyn_thresh = base_thresh + prot * np.where(is_arches, 130.0, 175.0)
-    dyn_slope = np.where(is_arches, 0.44, 0.30) + prot * 0.42
-    raw_cliff = ((H_rel > dyn_thresh) | (slope > dyn_slope)) & (prot < 0.78)
-    is_cliff_zone = morph_clean(raw_cliff)
+    # Step A: Define BOLD, MONUMENTAL geological plateau tiers (*Sea of Stars* / *Octopath II* scale!)
+    # Every 64m (~210ft) = 3 to 5 grand sculpted sandstone cliff terraces instead of skinny contour pancakes!
+    base_thresh = np.where(is_arches, 78.0, 36.0)
+    dyn_thresh = base_thresh + prot * np.where(is_arches, 130.0, 185.0)
+    raw_tier = np.where(
+        (H_rel > dyn_thresh) & (prot < 0.74),
+        1 + np.floor(np.maximum(0.0, H_rel - dyn_thresh) / 64.0).astype(np.int32),
+        0,
+    )
+    # 3 passes of 3x3 median cleanup -> ultra-clean, chunky, hand-pixelated *Sea of Stars* & *Eastward* plateaus!
+    tier = majority_clean_tiers(raw_tier, passes=3)
+    is_cliff = tier > 0
 
-    # Quantize elevation into distinct 40m (~130ft) geological plateau tiers!
-    tier_m = 40.0
-    tier_num = np.floor(np.maximum(0.0, H_rel - 20.0) / tier_m).astype(np.int32)
-    tier_pal = np.array([
-        [192,  86,  48],  # Tier 0: Lower Wingate caprock
-        [208,  98,  54],  # Tier 1: Mid Wingate bench
-        [222, 114,  62],  # Tier 2: Kayenta terrace
-        [232, 132,  74],  # Tier 3: Upper Kayenta / Lower Navajo
-        [240, 150,  88],  # Tier 4: Navajo sandstone domes & fins
-        [246, 168, 106],  # Tier 5: High Behind-the-Rocks / La Sal skyline!
-        [250, 184, 124],  # Tier 6: Highest peaks
+    # Step B: Soft Cool Royal-Plum Cast Canyon Shadows & Ambient Occlusion (Octopath / Sea of Stars signature!)
+    shadow_strength = np.clip(shadows * 0.76 + ao * 0.58 - 0.15, 0.0, 1.0) * (1.0 - prot * 0.82)
+    shad_mask = shadow_strength > 0.06
+    cliff_rgba[shad_mask, 0] = 46   # cool violet-plum shadow (NOT muddy brown!)
+    cliff_rgba[shad_mask, 1] = 20
+    cliff_rgba[shad_mask, 2] = 56
+    cliff_rgba[shad_mask, 3] = np.clip(shadow_strength[shad_mask] * 148.0, 0, 114).astype(np.uint8)
+
+    # Step C: Clean, Broad, Luminous Sunlit Caprock Plateau Tops!
+    # Atmospheric hue-shifted Moab ramp: warm Wingate coral -> Kayenta sunset apricot -> glowing Navajo peach-gold!
+    cap_pal = np.array([
+        [204,  98,  66],  # Tier 1: Lower Wingate bench
+        [222, 120,  76],  # Tier 2: Mid Kayenta terrace
+        [236, 144,  88],  # Tier 3: Upper Kayenta / Navajo shelf
+        [246, 168, 106],  # Tier 4: High Behind-the-Rocks / Navajo domes
+        [252, 190, 128],  # Tier 5: Sunlit rim skyline!
+        [255, 210, 152],  # Tier 6: Highest sunlit peaks
     ], dtype=np.uint8)
-    t_clamped = np.clip(tier_num, 0, len(tier_pal) - 1)
 
-    # 1) Paint deep ray-marched NW cast canyon shadows onto valley & canyon floors!
-    shad_mask = (shadows > 0.16) & (prot < 0.68)
-    shad_alpha = np.clip((shadows - 0.14) * 145.0 * (1.0 - prot * 0.8), 0.0, 105.0).astype(np.uint8)
-    cliff_rgba[shad_mask, 0] = 52
-    cliff_rgba[shad_mask, 1] = 16
-    cliff_rgba[shad_mask, 2] = 12
-    cliff_rgba[shad_mask, 3] = shad_alpha[shad_mask]
+    t_idx = np.clip(tier - 1, 0, len(cap_pal) - 1)
+    cap_col = cap_pal[t_idx].astype(np.float32)
 
-    # 2) Paint stepped plateau caprock with NW-lit directional shading & slickrock striations!
-    cap_rgb = tier_pal[t_clamped].astype(np.float32)
-    shade_mod = 0.64 + 0.54 * hs - 0.30 * shadows + DITHER * 0.055
-    cap_rgb = np.clip(cap_rgb * shade_mod[:, :, None], 38, 255).astype(np.uint8)
-    slick = ((np.floor((Zs + np.sin(WX * 0.015) * 6.0) / 14.0).astype(np.int32) % 3) == 0) & (hs > 0.58)
-    cap_rgb[slick] = np.clip(cap_rgb[slick].astype(np.int32) + np.array([14, 10, 6]), 0, 255).astype(np.uint8)
+    # Clean 3-band cel-shaded plateau lighting (*Sea of Stars* / *Eastward* style: cool plum shade / warm mid / golden sunlit!)
+    top_light = hs - shadows * 0.44 - ao * 0.26 + DITHER * 0.032
+    cool_tint = np.array([124, 52, 82], dtype=np.float32)
+    warm_lift = np.array([255, 228, 174], dtype=np.float32)
 
-    # Arches mesas are slightly warmer/softer alpha so Arches roads & arches pop brilliantly;
-    # Moab Rim / Behind-the-Rocks / Poison Spider / Slickrock are rich, deep, solid 16-bit cliffs!
-    cliff_alpha = np.where(is_arches, 218, 245).astype(np.uint8)
-    cliff_rgba[is_cliff_zone, :3] = cap_rgb[is_cliff_zone]
-    cliff_rgba[is_cliff_zone, 3] = cliff_alpha[is_cliff_zone]
-
-    # 3) Sheer striated Wingate / Navajo sandstone cliff faces on real steep DEM escarpments!
-    drop_s = (Zs - np.roll(Zs, -1, 0)) > 6.5
-    tier_step_s = (tier_num > np.roll(tier_num, -1, 0)) & is_cliff_zone
-    steep_face = (slope > 0.34) & is_cliff_zone
-
-    face_lit = dz_dx < 0
-    face_dark = np.array([112, 34, 22], dtype=np.uint8)
-    face_mid  = np.array([154, 52, 28], dtype=np.uint8)
-    face_warm = np.array([190, 76, 40], dtype=np.uint8)
-    face_band = np.array([86, 26, 18], dtype=np.uint8)
-
-    yy_i, xx_i = np.mgrid[0:GH, 0:GW]
-    varnish = (((xx_i * 7 + yy_i * 3) % 11) == 0) & (slope > 0.46)
-    strata = ((np.floor(Zs / 18.0).astype(np.int32) % 2) == 0)
-
-    face_col = np.where(
-        (hs[:, :, None] > 0.55) & face_lit[:, :, None],
-        face_warm,
-        np.where(hs[:, :, None] > 0.36, face_mid, face_dark),
+    cap_final = np.where(
+        top_light[:, :, None] < 0.35,
+        cap_col * 0.60 + cool_tint * 0.40,
+        np.where(
+            top_light[:, :, None] > 0.66,
+            cap_col * 0.78 + warm_lift * 0.22,
+            cap_col,
+        ),
     )
-    face_col = np.where(strata[:, :, None], np.clip(face_col.astype(np.int32) - 18, 42, 255).astype(np.uint8), face_col)
-    face_col = np.where(varnish[:, :, None], face_band, face_col)
 
-    cliff_rgba[steep_face, :3] = face_col[steep_face]
-    cliff_rgba[steep_face, 3] = np.where(is_arches[steep_face], 230, 250)
+    # Hand-crafted *Eastward* / *Sea of Stars* subtle horizontal slickrock ledge glints & tiny rock fractures!
+    tex_hash = ((xx_i * 374761393 + yy_i * 668265263) ^ ((xx_i * 1274126177) >> 4)) & 255
+    slick_hi = is_cliff & (top_light > 0.54) & ((xx_i % 8 < 4) & (yy_i % 6 == 0)) & (tex_hash > 170)
+    slick_crk = is_cliff & (top_light > 0.36) & ((xx_i % 9 < 2) & (yy_i % 7 == 3)) & (tex_hash < 42)
+    cap_final[slick_hi] = np.clip(cap_final[slick_hi] + np.array([22, 18, 12]), 0, 255)
+    cap_final[slick_crk] = np.clip(cap_final[slick_crk] * 0.80 + np.array([20, 8, 22]), 0, 255)
 
-    # 4) Extrude crisp 2.5D vertical cliff walls downward wherever a plateau tier drops southward!
-    rim_edges = (tier_step_s | (drop_s & is_cliff_zone & (slope > 0.40)))
-    for dy_ext in range(1, 5):
-        shifted = np.roll(rim_edges, dy_ext, axis=0)
-        shifted[:dy_ext, :] = False
-        lower_ok = shifted & (prot < 0.65) & (np.roll(Zs, dy_ext, axis=0) > Zs + 3.0)
-        if dy_ext == 1:
-            col = np.array([92, 28, 20], dtype=np.uint8)
-        elif dy_ext == 2:
-            col = np.array([162, 58, 32], dtype=np.uint8)
-        elif dy_ext == 3:
-            col = np.array([124, 38, 22], dtype=np.uint8)
-        else:
-            col = np.array([62, 24, 16], dtype=np.uint8)
-        cliff_rgba[lower_ok, :3] = col
-        cliff_rgba[lower_ok, 3] = np.where(is_arches[lower_ok], 228, 252)
+    cap_alpha = np.where(is_arches, 228, 250).astype(np.uint8)
+    cliff_rgba[is_cliff, :3] = np.clip(cap_final[is_cliff], 0, 255).astype(np.uint8)
+    cliff_rgba[is_cliff, 3] = cap_alpha[is_cliff]
 
-    # 5) Sunlit NW golden caprock rim highlight along every real plateau crest & canyon lip!
-    rim_highlight = (
-        rim_edges
-        | ((tier_num > np.roll(tier_num, -1, 1)) & is_cliff_zone)
-        | ((tier_num > np.roll(tier_num, 1, 1)) & is_cliff_zone)
+    # Step D: MONUMENTAL HEIGHT-PROPORTIONAL 2.5D FACETED VERTICAL CLIFF WALLS!
+    # True *Sea of Stars* / *Octopath Traveler II* sculpted sandstone walls (24..52 world px tall!)
+    # featuring chunky vertical pilasters, diagonal rock cleavage facets, warm bounce-lit Kayenta strata,
+    # cool royal-plum crevice flutes, and deep overhang shadows directly beneath glowing golden rims!
+    tier_below = np.roll(tier, -1, axis=0)
+    tier_below[-1, :] = tier[-1, :]
+    is_south_rim = is_cliff & (tier > tier_below)
+
+    z_drop_look = np.maximum(0.0, Zs - np.roll(Zs, -4, axis=0))
+    wall_h = np.where(
+        is_south_rim,
+        np.clip(
+            5 + (tier - tier_below) * 3 + np.floor(z_drop_look / 36.0).astype(np.int32),
+            6,
+            13,  # up to 52 world px sheer sculpted Wingate cliff wall!!
+        ),
+        0,
     )
-    cliff_rgba[rim_highlight, :3] = np.array([247, 178, 126], dtype=np.uint8)
-    cliff_rgba[rim_highlight, 3] = np.where(is_arches[rim_highlight], 225, 252)
+    wall_h = np.where(is_arches, np.minimum(wall_h, 8), wall_h)
 
-    # Crisp dark Stardew pixel rim outline around outer edges of cliffs (softer in Arches, bold on Moab canyon walls!)
-    outer_edge = is_cliff_zone & (
-        (~np.roll(is_cliff_zone, 1, 0)) | (~np.roll(is_cliff_zone, -1, 0))
-        | (~np.roll(is_cliff_zone, 1, 1)) | (~np.roll(is_cliff_zone, -1, 1))
-    )
-    cliff_rgba[outer_edge & (~is_arches), :3] = np.array([62, 30, 18], dtype=np.uint8)
-    cliff_rgba[outer_edge & (~is_arches), 3] = 228
-    cliff_rgba[outer_edge & is_arches, :3] = np.array([104, 46, 26], dtype=np.uint8)
-    cliff_rgba[outer_edge & is_arches, 3] = 190
+    # Chunky sculpted rock pilasters (3..4px wide alternating sunlit vertical columns & recessed cool plum flutes!)
+    # Add gentle height-dependent offset so adjacent cliff terraces feel hand-sculpted, never wallpaper-tiled!
+    pillar_id = (xx_i + np.floor(Zs / 22.0).astype(np.int32))
+    pillar_phase = (pillar_id // 2) % 5  # 0=bright facet, 1=mid-warm, 2=mid-cool, 3=deep shade, 4=crevice flute!
+    face_sun = (dz_dx < 0.05)
 
-    return base_rgba, cliff_rgba, H_rel, slope, hs, shadows, prot
+    # Hue-shifted *Sea of Stars* / *Octopath II* vertical cliff wall palette:
+    col_under_lip_lit  = np.array([120,  40,  58], dtype=np.uint8)  # crisp burgundy-plum under-rim overhang!
+    col_under_lip_dark = np.array([ 72,  26,  54], dtype=np.uint8)  # deep royal-plum overhang shadow
+    col_pillar_bright  = np.array([218, 102,  64], dtype=np.uint8)  # sunlit warm vermilion pillar face
+    col_pillar_warm    = np.array([186,  76,  56], dtype=np.uint8)  # rich baked Moab terracotta
+    col_pillar_mid     = np.array([148,  54,  58], dtype=np.uint8)  # rose-sienna shaded rock face
+    col_pillar_shade   = np.array([104,  38,  62], dtype=np.uint8)  # cool plum-burgundy vertical plane
+    col_crevice        = np.array([ 58,  22,  48], dtype=np.uint8)  # deep violet-plum rock crack / flute
+    col_strata_lit     = np.array([238, 138,  86], dtype=np.uint8)  # warm sunlit Kayenta sandstone strata ledge!
+    col_strata_shade   = np.array([154,  62,  66], dtype=np.uint8)  # muted rose strata band in shadow
+    col_bounce_warm    = np.array([164,  72,  62], dtype=np.uint8)  # subtle warm desert-sand bounce light near cliff foot!
+    col_base_ao        = np.array([ 48,  20,  44], dtype=np.uint8)  # grounded royal-plum cliff base line
+
+    wall_mask_all = np.zeros((GH, GW), dtype=bool)
+    wall_base_mask = np.zeros((GH, GW), dtype=bool)
+
+    for dy in range(1, 14):
+        src_wh = np.roll(wall_h, dy, axis=0)
+        src_wh[:dy, :] = 0
+        src_tier = np.roll(tier, dy, axis=0)
+        src_tier[:dy, :] = 0
+        src_lit = np.roll(face_sun, dy, axis=0)
+        # Subtle diagonal rock cleavage shift as you go down the cliff face (breaks vertical stiffness!)
+        cleave_shift = (dy // 4) % 2
+        src_pil = np.roll(pillar_phase, dy, axis=0)
+        src_pil = (src_pil + cleave_shift) % 5
+        src_shad = np.roll(shadows, dy, axis=0)
+
+        active = (src_wh >= dy) & (tier < src_tier) & (prot < 0.72)
+        if not np.any(active):
+            continue
+
+        is_bottom = active & (dy == src_wh)
+        is_near_bot = active & (dy == src_wh - 1) & (src_wh >= 6)
+        is_top_lip = active & (dy == 1)
+        is_strata = active & ((dy == 4) | (dy == 8)) & (~is_bottom) & (~is_near_bot)
+
+        in_shadow = (~src_lit) | (src_shad > 0.45)
+        wcol = np.zeros((GH, GW, 3), dtype=np.uint8)
+
+        # Angular sculpted pillar facets!
+        wcol[:] = col_pillar_warm
+        wcol[in_shadow] = col_pillar_shade
+        wcol[(src_pil == 0) & (~in_shadow)] = col_pillar_bright
+        wcol[(src_pil == 0) & in_shadow] = col_pillar_mid
+        wcol[(src_pil == 2) & (~in_shadow)] = col_pillar_mid
+        wcol[(src_pil == 3) & (~in_shadow)] = col_pillar_shade
+        wcol[(src_pil == 3) & in_shadow] = col_crevice
+        wcol[src_pil == 4] = col_crevice
+
+        # Horizontal Kayenta geological strata shelves catching warm light across the vertical rock pillars!
+        wcol[is_strata & (~in_shadow)] = col_strata_lit
+        wcol[is_strata & in_shadow] = col_strata_shade
+
+        # Subtle warm desert floor bounce-light just above the dark base outline (*Octopath II* GI trick!)
+        wcol[is_near_bot & (~in_shadow) & (src_pil != 4)] = col_bounce_warm
+
+        # Row 1: deep crisp overhang shadow directly beneath the sunlit cream-gold caprock lip!
+        wcol[is_top_lip & (~in_shadow)] = col_under_lip_lit
+        wcol[is_top_lip & in_shadow] = col_under_lip_dark
+
+        # Bottom row: grounded cool royal-plum cliff base outline!
+        wcol[is_bottom] = col_base_ao
+
+        cliff_rgba[active, :3] = wcol[active]
+        cliff_rgba[active, 3] = np.where(is_arches[active], 242, 255)
+        wall_mask_all |= active
+        wall_base_mask |= is_bottom
+
+    # Step E: Grounded Soft Royal-Plum Ambient Occlusion Shadow Pooling 1-3px Beneath Every Cliff Base!
+    for ao_dy, ao_a in [(1, 118), (2, 76), (3, 38)]:
+        b_shift = np.roll(wall_base_mask, ao_dy, axis=0)
+        b_shift[:ao_dy, :] = False
+        ao_ok = b_shift & (~is_cliff) & (~wall_mask_all) & (prot < 0.72)
+        cliff_rgba[ao_ok, 0] = 44
+        cliff_rgba[ao_ok, 1] = 18
+        cliff_rgba[ao_ok, 2] = 52
+        cliff_rgba[ao_ok, 3] = np.maximum(cliff_rgba[ao_ok, 3], ao_a)
+
+    # Step F: Sculpted East-Facing Canyon Escarpments (3px faceted vertical flanks on Moab Rim & East Canyon Walls!)
+    tier_e = np.roll(tier, -1, axis=1)
+    tier_w = np.roll(tier, 1, axis=1)
+    east_drop = is_cliff & (tier > tier_e)
+    west_drop = is_cliff & (tier > tier_w)
+    for dx_e, col_e in [
+        (1, np.array([144, 52, 60], dtype=np.uint8)),
+        (2, np.array([102, 36, 58], dtype=np.uint8)),
+        (3, np.array([ 56, 22, 46], dtype=np.uint8)),
+    ]:
+        sh_e = np.roll(east_drop, dx_e, axis=1)
+        sh_e[:, :dx_e] = False
+        ok_e = sh_e & (tier < np.roll(tier, dx_e, axis=1)) & (~wall_mask_all) & (prot < 0.72)
+        cliff_rgba[ok_e, :3] = col_e
+        cliff_rgba[ok_e, 3] = np.where(is_arches[ok_e], 232, 252)
+
+    # Step G: GLOWING SUNLIT GOLDEN-CREAM RIM BEVELS (*Sea of Stars* / *Octopath II* Signature!)
+    rim_top = is_south_rim | west_drop
+    rim_bright = rim_top & (shadows < 0.44)
+    rim_soft = rim_top & (shadows >= 0.44)
+
+    # 1px warm apricot inner bevel directly behind the glowing southern rim crest!
+    inner_bevel = np.roll(is_south_rim, -1, axis=0) & is_cliff & (shadows < 0.46)
+    cliff_rgba[inner_bevel, :3] = np.array([250, 194, 130], dtype=np.uint8)
+    cliff_rgba[inner_bevel, 3] = np.where(is_arches[inner_bevel], 234, 254)
+
+    cliff_rgba[rim_bright, :3] = np.array([255, 232, 178], dtype=np.uint8)  # luminous sunlit butter-cream rim!
+    cliff_rgba[rim_bright, 3] = np.where(is_arches[rim_bright], 240, 255)
+    cliff_rgba[rim_soft, :3] = np.array([204, 118, 102], dtype=np.uint8)    # soft shaded rose-ochre rim
+    cliff_rgba[rim_soft, 3] = np.where(is_arches[rim_soft], 222, 248)
+
+    # Selective colored north back-edge outline (soft warm plum-russet, never harsh black!)
+    north_lip = is_cliff & (tier > np.roll(tier, 1, axis=0)) & (~is_south_rim)
+    cliff_rgba[north_lip, :3] = np.array([116, 48, 60], dtype=np.uint8)
+    cliff_rgba[north_lip, 3] = np.where(is_arches[north_lip], 188, 228)
+
+    return base_rgba, cliff_rgba
 
 
 def save_compact_rgba_png(arr_rgba, out_path):
     im = Image.fromarray(arr_rgba, mode="RGBA")
-    im_q = im.quantize(colors=64, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+    # 96 crisp colors preserves the full hue-shifted plum -> vermilion -> golden-cream ramp cleanly!
+    im_q = im.quantize(colors=96, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
     im_q.save(out_path, optimize=True)
     kb = out_path.stat().st_size / 1024.0
     print(f"Saved {out_path.name}: {im.size[0]}x{im.size[1]} ({kb:.1f} KB)")
 
 
-def save_alignment_diagnostic(base_rgba, cliff_rgba):
+def save_diagnostics(base_rgba, cliff_rgba):
     bg = np.zeros((GH, GW, 4), dtype=np.uint8)
     bg[:, :, 0] = 232
     bg[:, :, 1] = 201
@@ -514,30 +627,17 @@ def save_alignment_diagnostic(base_rgba, cliff_rgba):
     comp = Image.alpha_composite(comp, Image.fromarray(base_rgba, mode="RGBA"))
     comp = Image.alpha_composite(comp, Image.fromarray(cliff_rgba, mode="RGBA"))
 
-    draw = ImageDraw.Draw(comp)
-    def dline(pts, col, w=2, oy=OY):
-        draw.line([((x + OX) / SCALE, (y + oy) / SCALE) for x, y in pts], fill=col, width=w)
-
-    dline([(430, 80), (485, 175), (520, 230), (960, 560), (960, 2335), (1265, 2960), (1445, 3442), (1425, 3960), (1315, 4395)], (0, 230, 255, 255), 3)
-    dline([(1068, 3405), (995, 3205), (915, 2975), (805, 2755), (665, 2545), (515, 2365)], (80, 255, 100, 255), 2)
-    dline([(1068, 3405), (932, 3338), (805, 3212), (725, 3155), (485, 2915), (305, 2705)], (255, 255, 255, 255), 2)
-    dline([(1445, 3442), (1068, 3405)], (255, 220, 0, 255), 2)
-    sx, sy = (880 + OX) / SCALE, (245 + OY) / SCALE
-    draw.ellipse((sx - 5, sy - 5, sx + 5, sy + 5), fill=(255, 0, 220, 255))
-    kx, ky = (1665 + OX) / SCALE, (4235 + OY) / SCALE
-    draw.ellipse((kx - 14, ky - 10, kx + 14, ky + 10), fill=(40, 170, 255, 255))
-
-    comp.crop((0, int((OY + 2150) / SCALE), GW, int((OY + 4500) / SCALE))).save(CACHE_DIR / "dem_v2_west_south.png")
-    comp.crop((0, 0, GW, int((OY + 1100) / SCALE))).save(CACHE_DIR / "dem_v2_arches_north.png")
-    print("Saved v2 alignment diagnostics!")
+    comp.crop((0, int((OY + 2300) / SCALE), GW, int((OY + 4480) / SCALE))).save(CACHE_DIR / "dem_v3_painterly_west.png")
+    comp.crop((0, 0, GW, int((OY + 650) / SCALE))).save(CACHE_DIR / "dem_v3_painterly_arches.png")
+    print("Saved v3 painterly diagnostics!")
 
 
 def main():
     Z, WX, WY = build_aligned_elevation_grid()
-    base_rgba, cliff_rgba, H_rel, slope, hs, shadows, prot = render_16bit_dem_layers(Z, WX, WY)
+    base_rgba, cliff_rgba = render_painterly_16bit_dem(Z, WX, WY)
     save_compact_rgba_png(base_rgba, OUT_DATA / "dem_relief_base.png")
     save_compact_rgba_png(cliff_rgba, OUT_DATA / "dem_cliffs_depth.png")
-    save_alignment_diagnostic(base_rgba, cliff_rgba)
+    save_diagnostics(base_rgba, cliff_rgba)
 
 
 if __name__ == "__main__":

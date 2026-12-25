@@ -13,8 +13,8 @@ window.MoabMap = window.MoabMap || {};
 
   ns.QUICK_JUMPS = {
     overview: { x: 860 + OX, y: 1780 + OY, zoom: 0.28, label: 'Full Valley' },
-    arches: { x: 980 + OX, y: 710, zoom: 0.32, label: 'Arches Nat\'l Park' },
-    'west-moab': { x: -245 + OX, y: 1980 + OY, zoom: 0.52, label: 'West Moab & Potash' },
+    arches: { x: 640 + OX, y: 740, zoom: 0.49, label: 'Arches Nat\'l Park' },
+    'west-moab': { x: 185 + OX, y: 1960 + OY, zoom: 0.56, label: 'West Moab & Potash' },
     'food-truck-park': { x: 660 + OX, y: 1365 + OY, zoom: 1.02, label: 'Moab Food Truck Park' },
     downtown: { x: 930 + OX, y: 1580 + OY, zoom: 0.78, label: 'Downtown Main & Center' },
     north: { x: 760 + OX, y: 340 + OY, zoom: 0.72, label: 'North Moab & Cliffs' },

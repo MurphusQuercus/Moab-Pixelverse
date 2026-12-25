@@ -1,0 +1,426 @@
+#!/usr/bin/env python3
+"""
+Fetch 10 years (2016-2026) of real open-GPS, research-grade Plantae observations
+(taxon_id=47126) from iNaturalist API v1 across Arches National Park, West Moab,
+Moab Valley, Matheson Wetlands, Moab Rim / Hidden Valley, Spanish Valley, and Ken's Lake.
+
+Classifies each observation into 8 authentic Colorado Plateau botanical guilds
+(cottonwood, juniper, cactus, yucca, sagebrush, rabbitbrush, wildflower, wetland, grass),
+projects real GPS (lat, lon) onto the exact Moab Pixelverse canvas using our calibrated
+Thin-Plate Spline anchors, spatially thins & masks out roads/buildings/open water,
+and writes a compact zero-dependency JS dataset at src/data/inatPlants.js!
+"""
+
+import collections
+import datetime
+import json
+import math
+import pathlib
+import re
+import time
+import urllib.parse
+import urllib.request
+import numpy as np
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT_JS = REPO_ROOT / "src" / "data" / "inatPlants.js"
+
+OX = 680
+OY = 1480
+WORLD_W = 2640
+WORLD_H = 6020
+
+# Stratified sub-boxes across our entire Moab Pixelverse map so EVERY region
+# (Arches NP, West Moab/Potash, Downtown/Wetlands/Mill Creek, Moab Rim/Hidden Valley,
+# Spanish Valley & Ken's Lake) gets authentic 10-year botanical representation!
+QUERY_ZONES = [
+    ("Arches North (Devils Garden / Delicate Arch)", 38.710, -109.685, 38.808, -109.485, 2),
+    ("Arches South (Windows / Balanced Rock / Park Ave)", 38.608, -109.690, 38.715, -109.495, 2),
+    ("West Moab (Potash Rd / Portal / Amasa Back)", 38.535, -109.640, 38.608, -109.575, 2),
+    ("Moab Valley & Matheson Wetlands & Slickrock", 38.555, -109.576, 38.610, -109.500, 2),
+    ("Moab Rim, Pipe Dream, Hidden Valley & Behind-the-Rocks", 38.495, -109.585, 38.558, -109.490, 2),
+    ("South Spanish Valley & Ken's Lake / Faux Falls", 38.458, -109.520, 38.505, -109.420, 2),
+]
+
+# Calibrated geodetic anchors matching scripts/build_dem_terrain.py!
+ARCHES_ANCHORS = [
+    (1126, 1378, 38.6166, -109.6198),
+    (1570, 1314, 38.6285, -109.5990),
+    (1566, 1228, 38.6410, -109.5950),
+    (1871,  794, 38.7010, -109.5642),
+    (2158,  904, 38.6865, -109.5355),
+    (2428,  578, 38.7436, -109.4993),
+    (1848,  516, 38.7450, -109.5665),
+    (1626,  258, 38.7825, -109.5950),
+    (1450,  135, 38.7950, -109.6100),
+    ( 860,  220, 38.7850, -109.6620),
+    ( 145,  530, 38.6890, -109.6980),
+    ( 450,  960, 38.6520, -109.6720),
+    (2520, 1260, 38.6360, -109.4960),
+    (2520,  160, 38.7950, -109.4920),
+    (  80, 1360, 38.6150, -109.6950),
+]
+
+MOAB_ANCHORS = [
+    ( 485 + OX,  175 + OY, 38.6020, -109.5750),
+    ( 180 + OX,  210 + OY, 38.5990, -109.5920),
+    (1260 + OX,  152 + OY, 38.6090, -109.5465),
+    (1650 + OX,  124 + OY, 38.6150, -109.5150),
+    ( 880 + OX,  245 + OY, 38.5877, -109.5553),
+    (1180 + OX,  510 + OY, 38.5845, -109.5460),
+    (1580 + OX,  540 + OY, 38.5815, -109.5375),
+    (-135 + OX,  745 + OY, 38.5795, -109.5985),
+    (-495 + OX, 1815 + OY, 38.5760, -109.6225),
+    (-115 + OX, 2350 + OY, 38.5565, -109.5890),
+    (-450 + OX, 2995 + OY, 38.5450, -109.6120),
+    (-540 + OX, 3850 + OY, 38.5220, -109.6200),
+    ( 220 + OX,  950 + OY, 38.5795, -109.5705),
+    ( 960 + OX, 1565 + OY, 38.5733, -109.5498),
+    (1675 + OX, 1565 + OY, 38.5733, -109.5345),
+    (1906 + OX, 2195 + OY, 38.5785, -109.5175),
+    (1845 + OX, 2448 + OY, 38.5570, -109.5155),
+    (1940 + OX,  950 + OY, 38.5900, -109.5080),
+    (1125 + OX, 2655 + OY, 38.5625, -109.5468),
+    ( 915 + OX, 2975 + OY, 38.5485, -109.5355),
+    ( 725 + OX, 3155 + OY, 38.5345, -109.5315),
+    ( 420 + OX, 2810 + OY, 38.5455, -109.5480),
+    (1068 + OX, 3405 + OY, 38.5318, -109.5173),
+    (1445 + OX, 3442 + OY, 38.5325, -109.5065),
+    ( 380 + OX, 3780 + OY, 38.5130, -109.5460),
+    ( 480 + OX, 4320 + OY, 38.4850, -109.5320),
+    (1682 + OX, 3395 + OY, 38.5235, -109.4930),
+    (1930 + OX, 3350 + OY, 38.5260, -109.4680),
+    (1425 + OX, 3960 + OY, 38.4875, -109.4628),
+    (1665 + OX, 4235 + OY, 38.4750, -109.4570),
+    (1772 + OX, 4035 + OY, 38.4795, -109.4465),
+    (1315 + OX, 4395 + OY, 38.4625, -109.4457),
+    (1930 + OX, 4380 + OY, 38.4660, -109.4220),
+]
+
+
+def fit_tps(src_ll, dst_val, reg=0.015):
+    pts = np.asarray(src_ll, dtype=np.float64)
+    vals = np.asarray(dst_val, dtype=np.float64)
+    n = len(pts)
+    mean = pts.mean(axis=0)
+    std = np.maximum(pts.std(axis=0), 1e-6)
+    p = (pts - mean) / std
+    diff = p[:, None, :] - p[None, :, :]
+    r2 = np.sum(diff ** 2, axis=-1)
+    K = np.where(r2 > 1e-12, 0.5 * r2 * np.log(np.maximum(r2, 1e-12)), 0.0) + np.eye(n) * reg
+    P = np.hstack([np.ones((n, 1)), p])
+    A = np.zeros((n + 3, n + 3), dtype=np.float64)
+    A[:n, :n] = K
+    A[:n, n:] = P
+    A[n:, :n] = P.T
+    b = np.zeros(n + 3, dtype=np.float64)
+    b[:n] = vals
+    coeff = np.linalg.solve(A, b)
+    return {"pts": p, "mean": mean, "std": std, "w": coeff[:n], "a": coeff[n:]}
+
+
+def eval_tps_pt(model, lat, lon):
+    px = (lat - model["mean"][0]) / model["std"][0]
+    py = (lon - model["mean"][1]) / model["std"][1]
+    out = model["a"][0] + model["a"][1] * px + model["a"][2] * py
+    for (cx, cy), w in zip(model["pts"], model["w"]):
+        r2 = (px - cx) ** 2 + (py - cy) ** 2
+        if r2 > 1e-12:
+            out += w * 0.5 * r2 * math.log(r2)
+    return float(out)
+
+
+def classify_plant(taxon):
+    sci = (taxon.get("name") or "").lower()
+    com = (taxon.get("preferred_common_name") or "").lower()
+    s = f"{sci} {com}"
+
+    # 1. Cacti & Yuccas / Agaves
+    if any(k in s for k in ("opuntia", "echinocereus", "sclerocactus", "cylindropuntia", "cactus", "pricklypear", "prickly pear", "claret cup", "cholla", "hedgehog")):
+        return "cactus", 0
+    if any(k in s for k in ("yucca", "agave", "datil", "soapweed", "banana yucca")):
+        return "yucca", 0
+
+    # 2. Pinyon-Juniper Conifers
+    if any(k in s for k in ("juniperus", "pinus", "ephedra", "juniper", "pinyon", "piñon", "pine", "mormon tea", "jointfir")):
+        if "ephedra" in s or "mormon tea" in s or "jointfir" in s:
+            return "sagebrush", 1
+        return "juniper", 0
+
+    # 3. Riparian Trees (Cottonwood, Willow, Boxelder, Russian Olive, Tamarisk)
+    if any(k in s for k in ("populus", "salix", "acer negundo", "elaeagnus", "cottonwood", "willow", "boxelder", "russian olive", "hackberry", "celtis", "quercus", "oak", "gambel")):
+        return "cottonwood", 0
+    if any(k in s for k in ("tamarix", "tamarisk", "saltcedar", "typha", "cattail", "scirpus", "schoenoplectus", "phragmites", "bulrush", "reed", "equisetum", "horsetail", "juncus", "rush", "carex", "sedge")):
+        return "wetland", 0
+
+    # 4. Golden Flowering Shrubs (Rabbitbrush, Cliffrose, Snakeweed, Fourwing, Apache Plume)
+    if any(k in s for k in ("ericameria", "chrysothamnus", "gutierrezia", "purshia", "fallugia", "rabbitbrush", "snakeweed", "cliffrose", "apache plume", "goldenbush", "yellow", "sunflower", "helianthus", "stanleya", "prince's plume", "prince’s plume", "baileya", "marigold", "hymenoxys", "tetraneuris")):
+        if any(k in s for k in ("rabbitbrush", "snakeweed", "ericameria", "chrysothamnus", "gutierrezia", "cliffrose", "purshia", "goldenbush")):
+            return "rabbitbrush", 0
+        return "wildflower", 1  # golden wildflower!
+
+    # 5. Desert Scrub (Sagebrush, Blackbrush, Saltbush, Greasewood, Buckwheat, Serviceberry, Buffaloberry, Single-leaf Ash)
+    if any(k in s for k in ("artemisia", "coleogyne", "atriplex", "sarcobatus", "krascheninnikovia", "shepherdia", "amelanchier", "rhus", "fraxinus", "sagebrush", "blackbrush", "saltbush", "shadscale", "greasewood", "winterfat", "skunkbush", "sumac", "serviceberry", "singleleaf ash", "single-leaf ash", "fremont's mahonia", "barberry", "mahonia", "berberis")):
+        return "sagebrush", 0
+
+    # 6. Desert Grasses
+    if any(k in s for k in ("achnatherum", "eriocoma", "pleuraphis", "bromus", "sporobolus", "stipa", "aristida", "bouteloua", "hilaria", "grass", "ricegrass", "galleta", "dropseed", "grama", "threeawn", "foxtail")):
+        return "grass", 0
+
+    # 7. Desert Wildflowers — color-coded by real Moab blossom hue!
+    # 0 = coral-orange (Globemallow), 1 = butter-gold (Prince's Plume/Evening Primrose/Sunflower),
+    # 2 = crimson-magenta (Indian Paintbrush/Penstemon/Four O'Clock), 3 = crisp white-lavender (Sacred Datura/Sand Verbena/Lupine/Aster)
+    if any(k in s for k in ("sphaeralcea", "globemallow", "mallow", "asclepias", "milkweed", "scarlet")):
+        return "wildflower", 0
+    if any(k in s for k in ("castilleja", "paintbrush", "penstemon", "mirabilis", "abronia", "verbena", "phlox", "gilia", "ipomopsis", "amaranth", "rose", "rosa")):
+        return "wildflower", 2
+    if any(k in s for k in ("datura", "oenothera", "primrose", "mentzelia", "lupinus", "lupine", "aster", "erigeron", "fleabane", "phacelia", "delphinium", "larkspur", "allium", "onion", "sego", "calochortus", "eriogonum", "buckwheat", "cryptantha", "yarrow", "achillea", "cirsium", "thistle", "cleome", "beeplant")):
+        return "wildflower", 3
+    if any(k in s for k in ("senecio", "packera", "solidago", "goldenrod", "chaenactis", "dyssodia", "grindelia", "gumweed", "psilostrophe", "paperflower")):
+        return "wildflower", 1
+
+    # Default remaining flowering forbs/shrubs -> sagebrush or wildflower
+    return "wildflower", 0
+
+
+def load_spot_positions():
+    """Extract all 130 interactive spot (x, y) coords from our data JS files so plants never cover doors/buildings."""
+    pts = []
+    data_dir = REPO_ROOT / "src" / "data"
+    for fname in ["restaurants.js", "moreRestaurants.js", "foodTrucks.js", "civicBuildings.js", "trailsAndParks.js", "archesPark.js", "visitorEssentials.js"]:
+        txt = (data_dir / fname).read_text(encoding="utf-8")
+        is_arches = fname == "archesPark.js"
+        for m in re.finditer(r"x:\s*(-?\d+(?:\.\d+)?)\s*,\s*y:\s*(-?\d+(?:\.\d+)?)", txt):
+            x = float(m.group(1)) + OX
+            y = float(m.group(2)) + (0 if is_arches else OY)
+            pts.append((x, y))
+    return pts
+
+
+def fetch_zone_observations(name, swlat, swlng, nelat, nelng, pages, d1):
+    out = []
+    for page in range(1, pages + 1):
+        params = {
+            "taxon_id": 47126,  # Plantae
+            "swlat": swlat,
+            "swlng": swlng,
+            "nelat": nelat,
+            "nelng": nelng,
+            "d1": d1,
+            "quality_grade": "research",
+            "geoprivacy": "open",
+            "order_by": "observed_on",
+            "order": "desc",
+            "per_page": 200,
+            "page": page,
+        }
+        url = "https://api.inaturalist.org/v1/observations?" + urllib.parse.urlencode(params)
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "MoabPixelverseFlora/1.0 (https://github.com/MoabPixelverse)",
+                "Accept": "application/json",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            results = data.get("results") or []
+            out.extend(results)
+            if len(results) < 200:
+                break
+        except Exception as exc:
+            print(f"  WARN {name} p{page}: {exc}")
+            break
+        time.sleep(0.35)
+    print(f"  {name}: fetched {len(out)} research-grade observations")
+    return out
+
+
+def dist_point_to_seg(px, py, x1, y1, x2, y2):
+    dx, dy = x2 - x1, y2 - y1
+    l2 = dx * dx + dy * dy
+    if l2 == 0:
+        return math.hypot(px - x1, py - y1)
+    t = max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / l2))
+    return math.hypot(px - (x1 + t * dx), py - (y1 + t * dy))
+
+
+def near_road_or_water(wx, wy):
+    """Avoid stamping plants right on top of US-191 asphalt, downtown street grid, or open river/lake water."""
+    lx, ly = wx - OX, wy - OY
+    # Ken's Lake open water
+    if math.hypot((lx - 1665) / 108.0, (ly - 4235) / 72.0) < 1.0:
+        return True
+    # Main highways & key road polylines
+    road_lines = [
+        # US-191 through Moab & Spanish Valley
+        ([(430, 80), (485, 175), (520, 230), (960, 560), (960, 2335), (1265, 2960), (1445, 3442), (1425, 3960), (1315, 4395)], 34, OY),
+        # UT-128 & UT-279 & Kane Creek Blvd
+        ([(522, 238), (855, 185), (1260, 152), (1650, 124), (1985, 102)], 24, OY),
+        ([(434, 96), (175, 204), (40, 335), (-135, 745), (-395, 1465), (-605, 2110)], 24, OY),
+        ([(1125, 2655), (760, 2475), (515, 2340), (145, 2225), (-115, 2350), (-365, 2770), (-515, 3255)], 22, OY),
+        # Colorado River, Mill Creek, Pack Creek & Kane Creek open water channels (keep flora on lush banks, never in water!)
+        ([(1975, 72), (1480, 92), (960, 114), (485, 175), (260, 290), (88, 620), (45, 1220), (35, 1890), (-155, 2295), (-445, 2645), (-680, 2955)], 58, OY),
+        ([(1975, 2515), (1675, 2425), (1410, 2285), (1145, 2108), (960, 2010), (645, 1968), (375, 1920), (72, 1875)], 24, OY),
+        ([(1855, 3895), (1655, 3560), (1515, 3130), (1350, 2745), (1125, 2655), (865, 2565), (585, 2225), (375, 1920)], 20, OY),
+        # Arches Scenic Drive & US-191 NW
+        ([(432, 1480), (446, 1378), (225, 1140), (-75, 875), (-395, 635), (-710, 395)], 30, 0),
+        ([(446, 1378), (705, 1365), (890, 1314), (886, 1228), (1035, 965), (1191, 794), (1416, 614), (1168, 516), (1055, 455), (946, 258)], 22, 0),
+        ([(1210, 778), (1388, 816), (1478, 904)], 18, 0),
+        ([(1416, 614), (1582, 564), (1748, 578)], 18, 0),
+    ]
+    for pts, rad, oy in road_lines:
+        for i in range(len(pts) - 1):
+            d = dist_point_to_seg(wx, wy, pts[i][0] + OX, pts[i][1] + oy, pts[i + 1][0] + OX, pts[i + 1][1] + oy)
+            if d < rad:
+                return True
+    # Downtown Moab street grid corridors (keep streets crisp!)
+    if 520 <= ly <= 2360 and 120 <= lx <= 1700:
+        for sx in (145, 375, 960, 1295, 1475, 1585, 1675):
+            if abs(lx - sx) < 18:
+                return True
+        for sy in (560, 855, 1195, 1565, 1915, 2205, 2335):
+            if abs(ly - sy) < 18:
+                return True
+        # Food Truck Park plaza & Swanny / Ballparks interior
+        if 470 <= lx <= 845 and 1215 <= ly <= 1525:
+            return True
+    return False
+
+
+def main():
+    today = datetime.date.today()
+    ten_years_ago = datetime.date(today.year - 10, today.month, min(today.day, 28)).isoformat()
+    print(f"Querying 10-year iNaturalist Plantae observations (since {ten_years_ago})...")
+
+    # Fit forward TPS models (lat, lon) -> (worldX, worldY) for Zone A (Arches) & Zone B (Moab Valley)
+    a_ll = [(la, lo) for _, _, la, lo in ARCHES_ANCHORS]
+    a_x_m = fit_tps(a_ll, [x for x, _, _, _ in ARCHES_ANCHORS], reg=0.02)
+    a_y_m = fit_tps(a_ll, [y for _, y, _, _ in ARCHES_ANCHORS], reg=0.02)
+
+    m_ll = [(la, lo) for _, _, la, lo in MOAB_ANCHORS]
+    m_x_m = fit_tps(m_ll, [x for x, _, _, _ in MOAB_ANCHORS], reg=0.018)
+    m_y_m = fit_tps(m_ll, [y for _, y, _, _ in MOAB_ANCHORS], reg=0.018)
+
+    raw_by_id = {}
+    for zname, swlat, swlng, nelat, nelng, pages in QUERY_ZONES:
+        for obs in fetch_zone_observations(zname, swlat, swlng, nelat, nelng, pages, ten_years_ago):
+            oid = obs.get("id")
+            if oid and oid not in raw_by_id:
+                raw_by_id[oid] = obs
+
+    print(f"\nTotal unique 10-year research-grade plant observations fetched: {len(raw_by_id)}")
+
+    spot_pts = load_spot_positions()
+    candidates = []
+    species_counts = collections.Counter()
+
+    for obs in raw_by_id.values():
+        geojson = obs.get("geojson") or {}
+        coords = geojson.get("coordinates")
+        if not coords or len(coords) < 2:
+            continue
+        lon, lat = float(coords[0]), float(coords[1])
+        taxon = obs.get("taxon") or {}
+        if not taxon.get("name"):
+            continue
+
+        if lat >= 38.6075:
+            wx = eval_tps_pt(a_x_m, lat, lon)
+            wy = eval_tps_pt(a_y_m, lat, lon)
+            if not (45 <= wx <= WORLD_W - 45 and 60 <= wy <= OY - 24):
+                continue
+        else:
+            wx = eval_tps_pt(m_x_m, lat, lon)
+            wy = eval_tps_pt(m_y_m, lat, lon)
+            if not (45 <= wx <= WORLD_W - 45 and OY + 28 <= wy <= WORLD_H - 45):
+                continue
+
+        if near_road_or_water(wx, wy):
+            continue
+        if any(math.hypot(wx - sx, wy - sy) < 42.0 for sx, sy in spot_pts):
+            continue
+
+        guild, variant = classify_plant(taxon)
+        # Keep large cottonwoods out of arid high cliffs (only near riparian/town/wetlands/lake!)
+        if guild == "cottonwood" and wy < OY and wx > 600:
+            guild = "juniper"
+        species_name = taxon.get("preferred_common_name") or taxon.get("name")
+        species_counts[species_name] += 1
+        candidates.append({
+            "x": int(round(wx)),
+            "y": int(round(wy)),
+            "g": guild,
+            "v": variant,
+            "n": species_name,
+        })
+
+    # Smart ecological thinning: prioritize woody structure (junipers, cottonwoods, yuccas, wetlands,
+    # rabbitbrush, sagebrush) first so every real Moab biome reads clearly, then fill in cacti & wildflowers!
+    priority = {
+        "juniper": 0, "cottonwood": 1, "wetland": 2, "yucca": 3,
+        "rabbitbrush": 4, "sagebrush": 5, "cactus": 6, "grass": 7, "wildflower": 8,
+    }
+    candidates.sort(key=lambda c: (priority.get(c["g"], 9), (c["x"] * 73 + c["y"] * 137) % 997))
+
+    min_dist_same = {
+        "cottonwood": 64, "juniper": 38, "cactus": 38, "yucca": 40,
+        "rabbitbrush": 32, "sagebrush": 32, "wildflower": 34, "wetland": 26, "grass": 30,
+    }
+    selected = []
+    for cand in candidates:
+        cx, cy, cg = cand["x"], cand["y"], cand["g"]
+        too_close = False
+        for ex in selected:
+            d = math.hypot(cx - ex["x"], cy - ex["y"])
+            req = min_dist_same.get(cg, 30) if ex["g"] == cg else 24
+            if d < req:
+                too_close = True
+                break
+        if not too_close:
+            selected.append(cand)
+        if len(selected) >= 440:
+            break
+
+    # Sort back-to-front by Y so tall trees/cacti layer properly in 2.5D perspective!
+    selected.sort(key=lambda p: (p["y"], p["x"]))
+
+    guild_counts = collections.Counter(p["g"] for p in selected)
+    print(f"Selected {len(selected)} spatially balanced 10-year iNaturalist plants:")
+    for g, cnt in guild_counts.most_common():
+        print(f"  {g:12s}: {cnt}")
+    print("Top observed real Moab plant species (last 10 years):")
+    for sp, cnt in species_counts.most_common(12):
+        print(f"  {sp:36s}: {cnt}")
+
+    # Compact payload: [x, y, guildCode, variant] so JS bundle stays super tiny (~14 KB!)
+    guild_code = {
+        "cottonwood": "cw", "juniper": "ju", "cactus": "ca", "yucca": "yu",
+        "sagebrush": "sa", "rabbitbrush": "rb", "wildflower": "wf", "wetland": "wl", "grass": "gr",
+    }
+    compact_plants = [[p["x"], p["y"], guild_code[p["g"]], p["v"]] for p in selected]
+
+    payload = {
+        "updatedAt": today.isoformat(),
+        "since": ten_years_ago,
+        "rawCount": len(raw_by_id),
+        "count": len(compact_plants),
+        "guildCounts": dict(guild_counts),
+        "topSpecies": [sp for sp, _ in species_counts.most_common(12)],
+        "plants": compact_plants,
+    }
+
+    js_text = (
+        "// Auto-generated from 10 years of real research-grade iNaturalist Plantae observations (scripts/fetch_inat_plants.py)\n"
+        "window.MoabMap = window.MoabMap || {};\n"
+        "window.MoabMap.INAT_PLANTS = "
+        + json.dumps(payload, separators=(",", ":"))
+        + ";\n"
+    )
+    OUT_JS.write_text(js_text, encoding="utf-8")
+    print(f"\nWrote {OUT_JS} ({OUT_JS.stat().st_size / 1024:.1f} KB)")
+
+
+if __name__ == "__main__":
+    main()

@@ -326,11 +326,21 @@ window.MoabMap = window.MoabMap || {};
     }
 
     clampCamera(c) {
-      const padX = 240;
-      const padY = 240;
       c.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, c.zoom));
-      c.x = Math.max(-padX, Math.min(ns.WORLD.width + padX, c.x));
-      c.y = Math.max(-padY, Math.min(ns.WORLD.height + padY, c.y));
+      const halfW = (this.viewW || 1280) / (2 * c.zoom);
+      const halfH = (this.viewH || 720) / (2 * c.zoom);
+      const padX = Math.min(80, 36 / c.zoom);
+      const padY = Math.min(110, 56 / c.zoom);
+      if (halfW * 2 >= ns.WORLD.width) {
+        c.x = ns.WORLD.width / 2;
+      } else {
+        c.x = Math.max(halfW - padX, Math.min(ns.WORLD.width - halfW + padX, c.x));
+      }
+      if (halfH * 2 >= ns.WORLD.height) {
+        c.y = ns.WORLD.height / 2;
+      } else {
+        c.y = Math.max(halfH - padY, Math.min(ns.WORLD.height - halfH + padY, c.y));
+      }
     }
 
     flyTo(x, y, zoom) {
@@ -905,8 +915,8 @@ window.MoabMap = window.MoabMap || {};
       ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       ctx.imageSmoothingEnabled = false;
 
-      // Outer canyon void background
-      ctx.fillStyle = this.timeOfDay === 'night' ? '#1c1426' : '#592316';
+      // Outer canyon void background (hue-shifted deep royal plum matching Octopath II / Sea of Stars palette)
+      ctx.fillStyle = this.timeOfDay === 'night' ? '#161026' : '#2b162d';
       ctx.fillRect(0, 0, this.viewW, this.viewH);
 
       // Apply camera transform
@@ -1025,21 +1035,29 @@ window.MoabMap = window.MoabMap || {};
       // 5. Chimney Woodsmoke & Cozy Café Steam Wisps
       this._drawChimneySmoke(ctx, t);
 
-      // 6. Layered 16-Bit Pixel Clouds (soft ground shadow + fluffy drifting desert clouds) & Soaring Canyon Hawks
+      // 6. Layered 16-Bit Pixel Clouds (cool royal-plum ground shadow + warm butter-cream clouds with lavender bellies!)
       for (const cl of this.clouds) {
         const cx = Math.round(cl.x);
         const cy = Math.round(cl.y);
-        // Ground shadow
-        ctx.fillStyle = this.timeOfDay === 'night' ? 'rgba(10, 12, 26, 0.16)' : 'rgba(92, 40, 22, 0.08)';
-        ctx.fillRect(cx + 12, cy + 24, cl.w, 26);
-        ctx.fillRect(cx + 28, cy + 14, cl.w - 32, 12);
-        // Fluffy sunlit pixel cloud above (subtle translucent so it never obscures labels!)
-        ctx.fillStyle = this.timeOfDay === 'sunset'
-          ? 'rgba(255, 208, 168, 0.22)'
+        // Hue-shifted cool violet-plum cloud cast shadow drifting across canyons & town
+        ctx.fillStyle = this.timeOfDay === 'night' ? 'rgba(14, 12, 36, 0.16)' : 'rgba(46, 22, 62, 0.10)';
+        ctx.fillRect(cx + 14, cy + 26, cl.w, 26);
+        ctx.fillRect(cx + 30, cy + 16, cl.w - 32, 12);
+        // Fluffy sunlit pixel cloud with warm top & soft lavender-rose belly (*Sea of Stars* / *Eastward* sky!)
+        const bellyCol = this.timeOfDay === 'sunset'
+          ? 'rgba(176, 86, 124, 0.20)'
           : this.timeOfDay === 'night'
-            ? 'rgba(120, 130, 180, 0.10)'
-            : 'rgba(255, 250, 238, 0.24)';
-        ctx.fillRect(cx, cy, cl.w, 22);
+            ? 'rgba(84, 92, 148, 0.10)'
+            : 'rgba(182, 162, 206, 0.16)';
+        const topCol = this.timeOfDay === 'sunset'
+          ? 'rgba(255, 214, 168, 0.24)'
+          : this.timeOfDay === 'night'
+            ? 'rgba(138, 152, 208, 0.11)'
+            : 'rgba(255, 250, 232, 0.26)';
+        ctx.fillStyle = bellyCol;
+        ctx.fillRect(cx, cy + 14, cl.w, 8);
+        ctx.fillStyle = topCol;
+        ctx.fillRect(cx, cy, cl.w, 16);
         ctx.fillRect(cx + 16, cy - 12, cl.w - 34, 14);
         ctx.fillRect(cx + 34, cy - 18, cl.w - 72, 8);
       }
@@ -1076,22 +1094,26 @@ window.MoabMap = window.MoabMap || {};
         ctx.save();
         for (const [lx, ly] of lamps) {
           const glow = 0.85 + 0.15 * Math.sin(t * 4 + lx);
-          const grad = ctx.createRadialGradient(lx, ly - 14, 2, lx, ly - 14, 34);
-          grad.addColorStop(0, `rgba(255, 232, 130, ${(0.42 * glow).toFixed(2)})`);
-          grad.addColorStop(1, 'rgba(255, 190, 75, 0)');
+          const grad = ctx.createRadialGradient(lx, ly - 14, 2, lx, ly - 14, 42);
+          grad.addColorStop(0, `rgba(255, 240, 158, ${(0.50 * glow).toFixed(2)})`);
+          grad.addColorStop(0.45, `rgba(255, 196, 92, ${(0.22 * glow).toFixed(2)})`);
+          grad.addColorStop(1, 'rgba(255, 160, 64, 0)');
           ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.arc(lx, ly - 14, 34, 0, Math.PI * 2);
+          ctx.arc(lx, ly - 14, 42, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
       }
 
-      // Twinkling Desert Stars on Northern Sky at Night
+      // Twinkling Pastel-Gold & Ice-Blue Desert Stars at Night (*Octopath II* starlight!)
       if (preset.stars) {
-        for (const st of this.stars) {
+        for (let si = 0; si < this.stars.length; si++) {
+          const st = this.stars[si];
           const alpha = 0.4 + 0.6 * Math.abs(Math.sin(t * 2 + st.phase));
-          ctx.fillStyle = `rgba(255, 248, 200, ${alpha.toFixed(2)})`;
+          ctx.fillStyle = si % 3 === 0
+            ? `rgba(196, 232, 255, ${alpha.toFixed(2)})`
+            : `rgba(255, 246, 192, ${alpha.toFixed(2)})`;
           ctx.fillRect(st.x, st.y, 3, 3);
         }
       }
@@ -1106,8 +1128,50 @@ window.MoabMap = window.MoabMap || {};
 
       ctx.restore();
 
+      // 8c. *Octopath Traveler II* / *Eastward* HD-2D Screen-Space Atmospheric Sun-Kiss & Cool-Plum Vignette!
+      this._drawHd2dAtmosphere(ctx, preset);
+
       // 9. Screen-Space 16-Bit RPG Compass Rose (top-left below brand panel)
       this._drawCompassRose(ctx);
+    }
+
+    _drawHd2dAtmosphere(ctx, preset) {
+      ctx.save();
+      ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      const w = this.viewW;
+      const h = this.viewH;
+
+      // Subtle warm directional desert sunlight kiss in upper-left (Morning / Noon / Sunset!)
+      if (this.timeOfDay === 'sunset') {
+        const sunG = ctx.createRadialGradient(w * 0.14, h * 0.22, 10, w * 0.14, h * 0.22, Math.max(w, h) * 0.72);
+        sunG.addColorStop(0, 'rgba(255, 206, 126, 0.20)');
+        sunG.addColorStop(0.45, 'rgba(242, 118, 76, 0.09)');
+        sunG.addColorStop(1, 'rgba(72, 24, 78, 0)');
+        ctx.fillStyle = sunG;
+        ctx.fillRect(0, 0, w, h);
+      } else if (this.timeOfDay === 'morning') {
+        const dawnG = ctx.createRadialGradient(w * 0.86, h * 0.18, 10, w * 0.86, h * 0.18, Math.max(w, h) * 0.65);
+        dawnG.addColorStop(0, 'rgba(255, 236, 178, 0.18)');
+        dawnG.addColorStop(1, 'rgba(255, 224, 168, 0)');
+        ctx.fillStyle = dawnG;
+        ctx.fillRect(0, 0, w, h);
+      } else if (this.timeOfDay === 'noon') {
+        const noonG = ctx.createRadialGradient(w * 0.20, h * 0.14, 10, w * 0.20, h * 0.14, Math.max(w, h) * 0.65);
+        noonG.addColorStop(0, 'rgba(255, 248, 218, 0.08)');
+        noonG.addColorStop(1, 'rgba(255, 248, 218, 0)');
+        ctx.fillStyle = noonG;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // Soft HD-2D cool royal-plum corner vignette (frames the world like Octopath Traveler II without dimming the center!)
+      if (preset && preset.vignette) {
+        const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.36, w * 0.5, h * 0.5, Math.max(w, h) * 0.76);
+        vig.addColorStop(0, 'rgba(42, 18, 56, 0)');
+        vig.addColorStop(1, preset.vignette);
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, w, h);
+      }
+      ctx.restore();
     }
 
     _drawCompassRose(ctx) {
@@ -1237,7 +1301,7 @@ window.MoabMap = window.MoabMap || {};
         }
       }
 
-      // 2. Twinkling sun/moon water sparkles riding the current
+      // 2. Twinkling *Sea of Stars* sun/moon diamond water sparkles riding the current!
       ctx.fillStyle = crestCol;
       for (let i = 0; i < cfg.sparkles; i++) {
         const u = ((i / cfg.sparkles) + t * cfg.speed * 1.15) % 1;
@@ -1248,7 +1312,13 @@ window.MoabMap = window.MoabMap || {};
         if (pulse < 0.35) continue;
         const sx = Math.round((p.x + p.nx * off) / 2) * 2;
         const sy = Math.round((p.y + p.ny * off) / 2) * 2;
-        ctx.fillRect(sx - 2, sy - 1, pulse > 0.78 ? 6 : 4, 2);
+        if (pulse > 0.80) {
+          // Crisp 4-point *Sea of Stars* pixel sparkle cross!
+          ctx.fillRect(sx - 3, sy - 1, 6, 2);
+          ctx.fillRect(sx - 1, sy - 3, 2, 6);
+        } else {
+          ctx.fillRect(sx - 2, sy - 1, 4, 2);
+        }
       }
     }
 
