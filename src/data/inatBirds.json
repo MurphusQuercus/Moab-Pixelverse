@@ -1,17 +1,36 @@
 {
   "source": "iNaturalist API v1 (taxon_id=3, Aves)",
-  "updatedAt": "2026-12-25T01:49:29Z",
+  "updatedAt": "2026-12-25T19:11:05Z",
   "windowDays": 90,
   "totalCount": 160,
   "guildCounts": {
-    "corvid": 56,
-    "raptor": 3,
+    "raptor": 4,
+    "corvid": 55,
     "woodpecker": 8,
     "songbird": 67,
     "waterbird": 23,
     "upland": 3
   },
   "observations": [
+    {
+      "id": 421778821,
+      "commonName": "Hawks, Eagles, and Kites",
+      "scientificName": "Accipitridae",
+      "guild": "raptor",
+      "guildLabel": "Birds of Prey",
+      "observedOn": "2026-12-25",
+      "qualityGrade": "needs_id",
+      "x": 2246,
+      "y": 3514,
+      "lat": 38.56865,
+      "lon": -109.53539,
+      "zone": "Mill Creek & East Moab",
+      "observer": "kayadanae",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/777769310/medium.jpg",
+      "thumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/777769310/square.jpg",
+      "photoAttribution": "(c) Kaya, some rights reserved (CC BY-NC)",
+      "inatUrl": "https://www.inaturalist.org/observations/421778821"
+    },
     {
       "id": 421410388,
       "commonName": "Common Raven",
@@ -3032,25 +3051,6 @@
       "thumbUrl": "https://static.inaturalist.org/photos/747892967/square.jpg",
       "photoAttribution": "(c) Abby Wines, all rights reserved",
       "inatUrl": "https://www.inaturalist.org/observations/407018432"
-    },
-    {
-      "id": 406904996,
-      "commonName": "Common Raven",
-      "scientificName": "Corvus corax",
-      "guild": "corvid",
-      "guildLabel": "Corvids",
-      "observedOn": "2026-10-08",
-      "qualityGrade": "research",
-      "x": 1788,
-      "y": 3662,
-      "lat": 38.56719,
-      "lon": -109.54727,
-      "zone": "Downtown Moab",
-      "observer": "triopsshrimplover",
-      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/747667550/medium.jpg",
-      "thumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/747667550/square.jpg",
-      "photoAttribution": "(c) triopsshrimplover, some rights reserved (CC BY-NC)",
-      "inatUrl": "https://www.inaturalist.org/observations/406904996"
     }
   ]
 }
