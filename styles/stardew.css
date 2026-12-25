@@ -974,10 +974,10 @@ html, body {
 /* ===== STARDEW SIDE POP-UP PANEL (SLIM PROFILE — KEEPS MORE MAP VISIBLE!) ===== */
 .spot-side-panel {
   position: fixed;
-  top: 66px;
+  top: 58px;
   right: 12px;
-  bottom: 72px;
-  width: 348px;
+  bottom: 58px;
+  width: 356px;
   max-width: calc(100vw - 24px);
   z-index: 30;
   display: flex;
@@ -1013,29 +1013,33 @@ html, body {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 10px 11px 9px;
+  gap: 4px;
+  padding: 7px 9px 6px;
   background: linear-gradient(180deg, #5f3219 0%, #462210 100%);
-  border-bottom: 3px solid var(--wood-darkest);
+  border-bottom: 2.5px solid var(--wood-darkest);
+  flex-shrink: 0;
+  transition: padding 0.16s ease;
 }
 
 .modal-title-group {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
+  gap: 8px;
   min-width: 0;
 }
 
 .modal-sprite-canvas {
-  width: 56px;
-  height: 50px;
+  width: 46px;
+  height: 40px;
   flex-shrink: 0;
   background: radial-gradient(circle at 50% 62%, #fcf0cf 0%, #e4c184 72%, #b5834b 100%);
-  border: 2.5px solid var(--wood-darkest);
-  box-shadow: inset 0 0 0 2px #fff6df;
+  border: 2px solid var(--wood-darkest);
+  box-shadow: inset 0 0 0 1.5px #fff6df;
   image-rendering: pixelated;
   border-radius: 4px;
-  margin-top: 2px;
+  margin-top: 1px;
+  cursor: pointer;
+  transition: width 0.16s ease, height 0.16s ease;
 }
 
 .modal-heading-meta {
@@ -1045,10 +1049,10 @@ html, body {
 
 .modal-head-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 6px;
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 
 .modal-badges {
@@ -1061,14 +1065,14 @@ html, body {
 
 .badge {
   font-family: var(--font-body);
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.2px;
-  padding: 1.5px 5px;
+  padding: 1px 4.5px;
   border: 1.5px solid rgba(35, 16, 7, 0.85);
   border-radius: 3px;
   text-transform: uppercase;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 
 .badge.type-restaurant {
@@ -1108,41 +1112,59 @@ html, body {
 
 .modal-spot-title {
   font-family: var(--font-body);
-  font-size: 16.5px;
+  font-size: 14.5px;
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.18;
   color: #fffaf0;
-  text-shadow: 0 2px 0 rgba(25, 10, 4, 0.72);
-  letter-spacing: -0.1px;
+  text-shadow: 0 1.5px 0 rgba(25, 10, 4, 0.72);
+  letter-spacing: -0.15px;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .modal-tagline {
-  font-size: 12px;
-  line-height: 1.35;
+  font-size: 11px;
+  line-height: 1.28;
   font-weight: 600;
   color: #ffe8be;
-  margin-top: 2px;
+  margin-top: 3px;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .modal-top-actions {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   flex-shrink: 0;
+}
+
+.header-toggle-btn {
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+  font-family: var(--font-body);
+  background: linear-gradient(180deg, #915a34 0%, #6b3c1f 100%);
+  color: #ffe8be;
 }
 
 .fav-action-btn {
   font-family: var(--font-body);
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-weight: 800;
-  padding: 3px 7px;
-  height: 26px;
+  padding: 2px 6px;
+  height: 22px;
   gap: 3px;
 }
 
 .fav-action-btn .heart-glyph {
   color: var(--heart-red);
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .fav-action-btn.saved {
@@ -1155,9 +1177,9 @@ html, body {
 }
 
 .share-action-btn {
-  width: 26px;
-  height: 26px;
-  font-size: 13px;
+  width: 22px;
+  height: 22px;
+  font-size: 11.5px;
   font-family: var(--font-body);
 }
 
@@ -1168,11 +1190,52 @@ html, body {
 
 .close-modal-btn {
   position: static;
-  width: 26px;
-  height: 26px;
-  font-size: 16px;
+  width: 22px;
+  height: 22px;
+  font-size: 15px;
   background: linear-gradient(180deg, #f39a7d 0%, #c84b31 100%);
   color: #fff9f0;
+}
+
+/* Ultra-Compact Reading Header when clicking Overview / Menu or scrolling! */
+.wood-modal.header-compact .modal-top-bar {
+  padding: 4px 8px;
+}
+
+.wood-modal.header-compact .modal-title-group {
+  align-items: center;
+  gap: 7px;
+}
+
+.wood-modal.header-compact .modal-sprite-canvas {
+  width: 28px;
+  height: 24px;
+  margin-top: 0;
+  border-width: 1.5px;
+}
+
+.wood-modal.header-compact .modal-head-row {
+  margin-bottom: 0;
+}
+
+.wood-modal.header-compact .modal-spot-title {
+  font-size: 13.5px;
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wood-modal.header-compact .modal-badges,
+.wood-modal.header-compact .modal-tagline {
+  display: none;
+}
+
+.wood-modal.header-compact .fav-action-btn #modal-fav-label {
+  display: none;
+}
+
+.wood-modal.header-compact .fav-action-btn {
+  padding: 2px 5px;
 }
 
 /* Sticky Section Jump Bar */
@@ -1181,9 +1244,9 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 6px 10px;
+  padding: 4px 9px;
   background: #e9cfa1;
-  border-bottom: 3px solid var(--wood-dark);
+  border-bottom: 2.5px solid var(--wood-dark);
   flex-shrink: 0;
 }
 
@@ -1195,13 +1258,13 @@ html, body {
 
 .modal-nav-btn {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
   color: #3f2213;
   background: #f9edd3;
   border: 2px solid #9c6838;
   border-radius: 4px;
-  padding: 3px 9px;
+  padding: 2px 8px;
   cursor: pointer;
 }
 
@@ -1217,11 +1280,11 @@ html, body {
 
 .modal-nav-maps {
   font-family: var(--font-body);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 800;
   color: #175c68;
   text-decoration: none;
-  padding: 3px 7px;
+  padding: 2px 7px;
   border-radius: 4px;
   background: rgba(255, 252, 244, 0.72);
   border: 1.5px solid #b58d58;
@@ -1240,10 +1303,10 @@ html, body {
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
   overscroll-behavior: contain;
-  padding: 10px 10px 14px;
+  padding: 8px 9px 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 
 .parchment-card {
@@ -1253,7 +1316,7 @@ html, body {
     inset 0 0 0 2px rgba(255, 255, 255, 0.85),
     0 3px 0 rgba(45, 22, 10, 0.28);
   border-radius: 6px;
-  padding: 12px 13px;
+  padding: 10px 11px;
 }
 
 .section-ribbon {
@@ -1361,15 +1424,15 @@ html, body {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 11px;
+  gap: 5px;
+  margin-bottom: 8px;
 }
 
 .menu-legend {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
 }
 
 .diet-pill {
@@ -1391,9 +1454,9 @@ html, body {
 .menu-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 14px;
-  padding-bottom: 10px;
+  gap: 5px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
   border-bottom: 2px solid #dfcaa0;
 }
 
@@ -2208,19 +2271,19 @@ html, body {
     right: 6px;
     bottom: max(6px, env(safe-area-inset-bottom));
     width: auto;
-    height: 55dvh;
-    max-height: 55dvh;
+    height: 64dvh;
+    max-height: 64dvh;
     transform: translateY(0);
   }
   .spot-side-panel.hidden {
     transform: translateY(105%);
   }
   .modal-sprite-canvas {
-    width: 48px;
-    height: 44px;
+    width: 40px;
+    height: 36px;
   }
   .modal-spot-title {
-    font-size: 15.5px;
+    font-size: 14px;
   }
   .vg-backdrop {
     padding: 8px;

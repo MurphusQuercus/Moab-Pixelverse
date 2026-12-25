@@ -300,7 +300,7 @@ window.MoabMap = window.MoabMap || {};
 
       this.flagSources = [
         ['grand-county-courthouse', 48, -32, 'us'],
-        ['moab-city-hall', 46, -24, 'us'],
+        ['moab-city-hall', 45, -28, 'jeep'],
         ['moab-museum', 46, -24, 'utah'],
         ['moab-post-office', 45, -22, 'us'],
         ['moab-golf-club', 18, -24, 'golf'],
@@ -1716,6 +1716,14 @@ window.MoabMap = window.MoabMap || {};
         if (fl.style === 'golf') {
           S.rect(ctx, fx, fy, 4, 4, '#e63946');
           S.rect(ctx, fx + 4, fy + wave1, 4, 3, '#c82838');
+        } else if (fl.style === 'jeep') {
+          // Animated waving black-and-gold Jeep corporate sponsor flag on Moab City Hall!
+          S.rect(ctx, fx, fy, 5, 6, '#1b1a20');
+          S.rect(ctx, fx + 5, fy + wave1, 5, 6, '#26242d');
+          S.rect(ctx, fx + 1, fy + 1, 3, 1, '#f4be37');
+          S.rect(ctx, fx + 5, fy + 1 + wave1, 4, 1, '#f4be37');
+          S.rect(ctx, fx + 1, fy + 3, 3, 2, '#f4be37');
+          S.rect(ctx, fx + 5, fy + 3 + wave2, 4, 2, '#f4be37');
         } else if (fl.style === 'utah') {
           S.rect(ctx, fx, fy, 4, 5, '#1f4575');
           S.rect(ctx, fx + 4, fy + wave1, 4, 5, '#2b5b96');

@@ -1222,28 +1222,170 @@ window.MoabMap = window.MoabMap || {};
       rect(ctx, fxL + 2, fBot - 7, 9, 4, '#242938');
       rect(ctx, fxL + 5, fBot - 10, 4, 2, '#3b9cff');
       iconY = fTop - 34;
-    } else if (arch === 'civic_modern' || arch === 'library_wing' || arch === 'post_office' || s.kind === 'sheriff' || s.kind === 'cityhall') {
+    } else if (arch === 'civic_modern' || s.kind === 'cityhall') {
+      // MOAB CITY HALL — "Officially Sponsored by Jeep": flat civic roof deck, bold JEEP + 7-slot grille facade banner, AND a lifted Firecracker-Red Jeep Wrangler parked right on top of the roof!
+      draw3DFlatParapetRoof(10, roofLight, roofCol, accentCol);
+      // Classic limestone civic columns flanking front entrance
+      [-24, -13, 7, 18].forEach((cx) => {
+        rect(ctx, fMid + cx + 4, fTop + 10, 2, fh - 17, 'rgba(35, 14, 7, 0.25)');
+        rect(ctx, fMid + cx, fTop + 10, 4, fh - 17, '#f5efe2');
+      });
+
+      // Corporate Sponsorship Marquee: Matte Obsidian Plaque + Gold Trim + 7-Slot Jeep Grille + Bold Pixel "JEEP" Logo!
+      const signX = fxL + 3;
+      const signY = fTop - 3;
+      const signW = fw - 6; // 62px wide
+      const signH = 14;
+      outlineRect(ctx, signX, signY, signW, signH, '#191a20', P.outline);
+      rect(ctx, signX + 1, signY + 1, signW - 2, 1, '#f4be37');
+      rect(ctx, signX + 1, signY + signH - 2, signW - 2, 1, '#f4be37');
+      if (lightsOn) {
+        ctx.fillStyle = 'rgba(255, 224, 128, 0.24)';
+        ctx.fillRect(signX - 3, signY - 2, signW + 6, signH + 4);
+      }
+
+      // Iconic 7-Slot Jeep Front Grille + Round Headlights Emblem (left of plaque)
+      const gx = signX + 3;
+      const gy = signY + 3;
+      rect(ctx, gx, gy, 17, 8, '#cfd7e0');
+      rect(ctx, gx + 1, gy + 1, 15, 6, '#eef3f7');
+      // Round Jeep headlights on left & right of grille
+      rect(ctx, gx + 1, gy + 2, 3, 3, lightsOn ? '#fff7a8' : '#ffe38a');
+      rect(ctx, gx + 2, gy + 2, 1, 1, '#ffffff');
+      rect(ctx, gx + 13, gy + 2, 3, 3, lightsOn ? '#fff7a8' : '#ffe38a');
+      rect(ctx, gx + 14, gy + 2, 1, 1, '#ffffff');
+      // Crisp vertical Jeep grille slots between headlights
+      [5, 7, 9, 11].forEach((sx) => {
+        rect(ctx, gx + sx, gy + 1, 1, 6, '#1c1d24');
+      });
+
+      // Crisp Pixel-Art Bold "J E E P" Lettering (x = signX + 23 .. signX + 57, y = signY + 3 .. signY + 11)
+      const lx = signX + 23;
+      const ly = signY + 3;
+      const jInk = lightsOn ? '#fff9d6' : '#ffffff';
+      const jGold = '#f4be37';
+      // J (width 7)
+      rect(ctx, lx, ly, 7, 2, jInk);
+      rect(ctx, lx + 4, ly, 2, 7, jInk);
+      rect(ctx, lx, ly + 5, 2, 2, jInk);
+      rect(ctx, lx + 1, ly + 6, 4, 2, jGold);
+      // E (width 7)
+      const ex1 = lx + 9;
+      rect(ctx, ex1, ly, 2, 8, jInk);
+      rect(ctx, ex1, ly, 7, 2, jInk);
+      rect(ctx, ex1, ly + 3, 5, 2, jInk);
+      rect(ctx, ex1, ly + 6, 7, 2, jGold);
+      // E (width 7)
+      const ex2 = lx + 18;
+      rect(ctx, ex2, ly, 2, 8, jInk);
+      rect(ctx, ex2, ly, 7, 2, jInk);
+      rect(ctx, ex2, ly + 3, 5, 2, jInk);
+      rect(ctx, ex2, ly + 6, 7, 2, jGold);
+      // P (width 7)
+      const pxL = lx + 27;
+      rect(ctx, pxL, ly, 2, 8, jInk);
+      rect(ctx, pxL, ly, 6, 2, jInk);
+      rect(ctx, pxL + 5, ly + 1, 2, 3, jInk);
+      rect(ctx, pxL, ly + 4, 6, 2, jGold);
+
+      // HEROIC LIFTED FIRECRACKER-RED 16-BIT JEEP WRANGLER PARKED ON TOP OF MOAB CITY HALL!!
+      const jx = fMid - 19; // centered on roof deck (-23 .. +19)
+      const jy = fTop - 32; // roof deck sits near fTop - 10; Jeep sits cleanly at fTop - 33 .. fTop - 9
+      // Rooftop display shadow + mini red-rock "flex boulder" under front right wheel!
+      fillPoly(ctx, [
+        [jx + 1, jy + 21],
+        [jx + 41, jy + 21],
+        [jx + 44, jy + 24],
+        [jx - 1, jy + 24],
+      ], 'rgba(24, 14, 28, 0.42)');
+      // Mini Moab slickrock display ramp under front tire
+      fillPoly(ctx, [
+        [jx + 27, jy + 22],
+        [jx + 33, jy + 17],
+        [jx + 41, jy + 18],
+        [jx + 43, jy + 22],
+      ], '#c95e3a');
+      rect(ctx, jx + 32, jy + 17, 6, 2, '#f0945d');
+
+      // Lifted steel chassis & coil springs between big tires
+      rect(ctx, jx + 11, jy + 16, 18, 3, '#2d313b');
+      rect(ctx, jx + 14, jy + 17, 12, 1, '#687487');
+
+      // Full-size spare mud tire mounted on rear tailgate (left side of Jeep)
+      outlineRect(ctx, jx - 1, jy + 7, 5, 10, '#1e1b24', '#100c14');
+      rect(ctx, jx, jy + 9, 2, 6, '#393e4a');
+
+      // Classic boxy Firecracker-Red Jeep Wrangler lower body & flat hood
+      outlineRect(ctx, jx + 4, jy + 8, 33, 9, '#df3a2f', P.outline);
+      rect(ctx, jx + 6, jy + 9, 29, 2, '#ff7866'); // top sun highlight
+      rect(ctx, jx + 6, jy + 14, 29, 2, '#9c1d18'); // lower panel shadow
+      // Matte black Jeep fender flares & door seam
+      rect(ctx, jx + 5, jy + 12, 10, 4, '#242129');
+      rect(ctx, jx + 25, jy + 11, 10, 4, '#242129');
+      rect(ctx, jx + 17, jy + 9, 1, 7, '#7d1714');
+      rect(ctx, jx + 19, jy + 11, 3, 1, '#1e1b24'); // door handle
+      // Front steel winch bull-bar bumper + glowing round headlight!
+      outlineRect(ctx, jx + 35, jy + 11, 5, 5, '#2b2e36', '#100c14');
+      rect(ctx, jx + 35, jy + 9, 3, 3, lightsOn ? '#fff8a8' : '#ffe68c');
+      rect(ctx, jx + 36, jy + 9, 1, 1, '#ffffff');
+      if (lightsOn) {
+        fillPoly(ctx, [
+          [jx + 38, jy + 9],
+          [jx + 48, jy + 6],
+          [jx + 48, jy + 15],
+          [jx + 38, jy + 12],
+        ], 'rgba(255, 240, 150, 0.34)');
+      }
+
+      // Open Black Roll Cage + Angled Sky-Blue Windshield + 5-Bulb KC Roof Lightbar!
+      outlineRect(ctx, jx + 7, jy + 1, 18, 8, '#26232e', P.outline);
+      rect(ctx, jx + 9, jy + 3, 13, 5, '#465c73'); // open cab interior
+      rect(ctx, jx + 14, jy + 3, 2, 5, '#1e1b24'); // center rollbar post
+      // Angled bright windshield
+      fillPoly(ctx, [
+        [jx + 22, jy + 1],
+        [jx + 26, jy + 1],
+        [jx + 29, jy + 8],
+        [jx + 24, jy + 8],
+      ], '#242129');
+      fillPoly(ctx, [
+        [jx + 23, jy + 2],
+        [jx + 25, jy + 2],
+        [jx + 27, jy + 7],
+        [jx + 25, jy + 7],
+      ], '#9ee4fa');
+      // Golden KC off-road rooftop lightbar!
+      rect(ctx, jx + 19, jy - 1, 7, 2, '#221e29');
+      rect(ctx, jx + 20, jy - 2, 2, 2, lightsOn ? '#fff9a6' : '#f4be37');
+      rect(ctx, jx + 23, jy - 2, 2, 2, lightsOn ? '#fff9a6' : '#f4be37');
+
+      // Oversized Chunky Knobby Off-Road Mud Tires (front tire flexed slightly higher on boulder!)
+      [[jx + 6, jy + 14], [jx + 27, jy + 12]].forEach(([wx, wy]) => {
+        outlineRect(ctx, wx, wy, 9, 9, '#1c1a22', '#0f0c14');
+        rect(ctx, wx + 2, wy + 2, 5, 5, '#596373'); // alloy wheel
+        rect(ctx, wx + 3, wy + 3, 3, 3, '#dce4ed'); // bright hubcap
+        rect(ctx, wx + 4, wy + 4, 1, 1, '#2a2e38');
+      });
+
+      // Right-side City Hall Flagpole (flies the animated waving black-and-gold Jeep sponsor flag!)
+      rect(ctx, fxR + dx + 3, fTop - 16, 2, fh + 16, '#cfd8de');
+      rect(ctx, fxR + dx + 3, fTop - 18, 2, 2, '#f4be37');
+
+      iconY = fTop - 44;
+    } else if (arch === 'library_wing' || arch === 'post_office' || s.kind === 'sheriff') {
       draw3DPitchedRoof(44, fTop + 2, 22);
       rect(ctx, fxL + 1, fTop + 1, fw - 2, 3, accentCol);
       if (arch === 'post_office') {
         outlineRect(ctx, fxR - 10, fBot - 11, 9, 11, '#2b4f81', P.outline);
         rect(ctx, fxR - 8, fBot - 9, 5, 2, '#f5f5f5');
         rect(ctx, fxR + dx + 3, fTop - 12, 2, fh + 12, '#cfd8de');
-      } else if (arch === 'civic_modern' || arch === 'library_wing') {
-        // Real satellite-verified rooftop solar panel arrays on Moab City Hall & Grand County Public Library!
-        const panelCount = arch === 'civic_modern' ? 4 : 3;
-        for (let sp = 0; sp < panelCount; sp++) {
+      } else if (arch === 'library_wing') {
+        // Real satellite-verified rooftop solar panel array on Grand County Public Library!
+        for (let sp = 0; sp < 3; sp++) {
           const px = fxL + 7 + sp * 13;
           outlineRect(ctx, px, fTop - 15, 11, 10, '#1f5a8f', '#102842');
           rect(ctx, px + 2, fTop - 13, 7, 2, '#69b3ed');
           rect(ctx, px + 5, fTop - 13, 1, 6, '#102842');
-        }
-        if (arch === 'civic_modern') {
-          [-24, -12, 6, 18].forEach((cx) => {
-            rect(ctx, fMid + cx + 4, fTop + 4, 2, fh - 11, 'rgba(35, 14, 7, 0.25)');
-            rect(ctx, fMid + cx, fTop + 4, 4, fh - 11, '#f5efe2');
-          });
-          rect(ctx, fxR + dx + 3, fTop - 12, 2, fh + 12, '#cfd8de');
         }
       }
       iconY = fTop - 34;

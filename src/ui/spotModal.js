@@ -9,6 +9,8 @@ window.MoabMap = window.MoabMap || {};
       this.onSelectNearby = opts.onSelectNearby;
 
       this.backdrop = document.getElementById('spot-modal-backdrop');
+      this.modalEl = document.getElementById('spot-modal');
+      this.headerToggleBtn = document.getElementById('modal-header-toggle-btn');
       this.spriteCanvas = document.getElementById('modal-sprite-preview');
       this.typeBadge = document.getElementById('modal-type-badge');
       this.categoryBadge = document.getElementById('modal-category-badge');
@@ -58,6 +60,8 @@ window.MoabMap = window.MoabMap || {};
       this.backCluster = null;
       this.activeSectionIdx = -1; // -1 = All Sections
       this._shareTimer = null;
+      this._headerCompact = false;
+      this._compactPinned = false;
 
       this._bind();
     }
@@ -110,9 +114,26 @@ window.MoabMap = window.MoabMap || {};
         });
       }
 
+      if (this.headerToggleBtn) {
+        this.headerToggleBtn.addEventListener('click', () => {
+          if (ns.sfx) ns.sfx.playMenuTab();
+          const next = !this._headerCompact;
+          this._setHeaderCompact(next, next);
+        });
+      }
+
+      if (this.spriteCanvas) {
+        this.spriteCanvas.addEventListener('click', () => {
+          if (ns.sfx) ns.sfx.playMenuTab();
+          const next = !this._headerCompact;
+          this._setHeaderCompact(next, next);
+        });
+      }
+
       if (this.navOverviewBtn && this.scroller) {
         this.navOverviewBtn.addEventListener('click', () => {
           if (ns.sfx) ns.sfx.playMenuTab();
+          this._setHeaderCompact(true, true);
           this.scroller.scrollTo({ top: 0, behavior: 'smooth' });
           this._setActiveNav('overview');
         });
@@ -121,17 +142,38 @@ window.MoabMap = window.MoabMap || {};
       if (this.navMenuBtn && this.scroller && this.menuSection) {
         this.navMenuBtn.addEventListener('click', () => {
           if (ns.sfx) ns.sfx.playMenuTab();
-          const top = Math.max(0, this.menuSection.offsetTop - 10);
-          this.scroller.scrollTo({ top, behavior: 'smooth' });
+          this._setHeaderCompact(true, true);
+          requestAnimationFrame(() => {
+            const top = Math.max(0, this.menuSection.offsetTop - 8);
+            this.scroller.scrollTo({ top, behavior: 'smooth' });
+          });
           this._setActiveNav('menu');
         });
       }
 
       if (this.scroller && this.menuSection) {
         this.scroller.addEventListener('scroll', () => {
+          const st = this.scroller.scrollTop;
           const threshold = Math.max(40, this.menuSection.offsetTop - 48);
-          this._setActiveNav(this.scroller.scrollTop >= threshold ? 'menu' : 'overview');
+          this._setActiveNav(st >= threshold ? 'menu' : 'overview');
+          if (st > 18 && !this._headerCompact) {
+            this._setHeaderCompact(true, false);
+          } else if (st <= 4 && this._headerCompact && !this._compactPinned) {
+            this._setHeaderCompact(false, false);
+          }
         });
+      }
+    }
+
+    _setHeaderCompact(compact, pinned) {
+      this._headerCompact = Boolean(compact);
+      if (typeof pinned === 'boolean') this._compactPinned = pinned;
+      if (this.modalEl) {
+        this.modalEl.classList.toggle('header-compact', this._headerCompact);
+      }
+      if (this.headerToggleBtn) {
+        this.headerToggleBtn.innerHTML = this._headerCompact ? '&#9662;' : '&#9652;';
+        this.headerToggleBtn.title = this._headerCompact ? 'Expand spot header' : 'Compact header for reading';
       }
     }
 
@@ -315,6 +357,7 @@ window.MoabMap = window.MoabMap || {};
       this.menuNoteEl.textContent = spot.menuNote || 'Representative details; hours and pricing may vary seasonally.';
       this._renderNearby(spot);
 
+      this._setHeaderCompact(false, false);
       this._setActiveNav('overview');
       this.backdrop.classList.remove('hidden');
       if (this.scroller) {
@@ -541,6 +584,7 @@ window.MoabMap = window.MoabMap || {};
       this.highlightsEl.innerHTML = '';
       this._renderNearbyForCoords(bird.x, bird.y, null);
 
+      this._setHeaderCompact(false, false);
       this._setActiveNav('overview');
       this.backdrop.classList.remove('hidden');
       if (this.scroller) {
@@ -643,6 +687,7 @@ window.MoabMap = window.MoabMap || {};
       this.highlightsEl.innerHTML = '';
       this._renderNearbyForCoords(cluster.x, cluster.y, null);
 
+      this._setHeaderCompact(false, false);
       this.backdrop.classList.remove('hidden');
       if (this.scroller) {
         this.scroller.scrollTo({ top: 0, behavior: 'instant' });
