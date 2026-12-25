@@ -83,12 +83,12 @@ html, body {
 /* ===== TOP HUD ===== */
 .top-hud {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  right: 12px;
+  top: 10px;
+  left: 10px;
+  right: 10px;
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
   pointer-events: none;
   z-index: 20;
 }
@@ -100,8 +100,8 @@ html, body {
 .brand-panel {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 11px;
+  gap: 7px;
+  padding: 6px 9px;
   flex-shrink: 0;
 }
 
@@ -171,8 +171,8 @@ html, body {
 
 .search-wrap {
   position: relative;
-  flex: 1 1 135px;
-  min-width: 118px;
+  flex: 1 1 112px;
+  min-width: 102px;
 }
 
 .search-icon {
@@ -231,9 +231,15 @@ html, body {
 }
 
 .type-toggle .pixel-btn {
-  padding: 5px 6px;
-  font-size: 9px;
+  padding: 5px 5px;
+  font-size: 8.5px;
   gap: 3px;
+}
+
+.search-row > .pixel-btn {
+  padding: 5px 7px;
+  font-size: 9px;
+  gap: 4px;
 }
 
 .guide-pill-btn {
@@ -1506,6 +1512,312 @@ html, body {
   background: #3d945f;
 }
 
+/* ===== iNATURALIST BIRD SIGHTINGS LAYER & CARDS ===== */
+.bird-toggle-btn {
+  background: linear-gradient(180deg, #e7f6ea 0%, #c8e8cf 100%);
+  color: #1c4a2e;
+  border-color: #2b5c3d;
+}
+
+.bird-toggle-btn:hover {
+  background: linear-gradient(180deg, #f1fbf3 0%, #d8f1dd 100%);
+}
+
+.bird-toggle-btn.active {
+  background: linear-gradient(180deg, #2c8a56 0%, #1f6b41 100%);
+  color: #fffdf5;
+  border-color: var(--wood-darkest);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 2px 0 var(--wood-darkest);
+}
+
+.bird-toggle-btn.active .count-pill {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fffdf5;
+}
+
+.bird-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  row-gap: 4px;
+  column-gap: 6px;
+  padding-top: 5px;
+  border-top: 2px solid rgba(59, 31, 18, 0.25);
+}
+
+.bird-filter-bar.hidden {
+  display: none;
+}
+
+.bird-guild-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.bird-guild-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1.5px solid #4a2a14;
+  background: #f5e6c8;
+  color: #2d180c;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.08s ease, background 0.1s ease;
+}
+
+.bird-guild-chip:hover {
+  background: #fff7e6;
+}
+
+.bird-guild-chip.active {
+  background: #235c3d;
+  color: #fffdf5;
+  border-color: #163b27;
+}
+
+.bird-guild-chip.empty {
+  opacity: 0.55;
+}
+
+.bird-guild-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid #26130b;
+  flex-shrink: 0;
+}
+
+.bird-chip-cnt {
+  font-size: 10px;
+  font-weight: 800;
+  opacity: 0.8;
+}
+
+.bird-meta-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.bird-window-toggle {
+  display: inline-flex;
+  border: 1.5px solid #3b1f12;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #edd4a6;
+}
+
+.bird-win-btn {
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border: none;
+  border-right: 1px solid rgba(59, 31, 18, 0.35);
+  background: transparent;
+  color: #3f2213;
+  cursor: pointer;
+}
+
+.bird-win-btn:last-child {
+  border-right: none;
+}
+
+.bird-win-btn.active {
+  background: #b84222;
+  color: #fffdf5;
+}
+
+.bird-updated-label {
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #5c311b;
+  white-space: nowrap;
+}
+
+.bird-refresh-btn {
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1.5px solid #2b160c;
+  background: #ffd966;
+  color: #2b160c;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bird-refresh-btn:hover:not(:disabled) {
+  background: #ffe899;
+}
+
+.bird-refresh-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+/* Bird Photo & Hotspot Flock Cards inside Side Pop-Up */
+.badge.bird-guild-badge {
+  color: #fffdf5;
+  border: 1.5px solid #2b160c;
+}
+
+.badge.bird-grade-research {
+  background: #2e7d32;
+  color: #fffdf5;
+}
+
+.badge.bird-grade-needs {
+  background: #d9822b;
+  color: #fffdf5;
+}
+
+.bird-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 800;
+  color: #1f5c3a;
+  background: #e3f5e8;
+  border: 1.5px solid #6ba882;
+  border-radius: 4px;
+  padding: 4px 10px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+
+.bird-back-btn:hover {
+  background: #d2eedb;
+}
+
+.bird-back-btn.hidden,
+.bird-photo-wrap.hidden,
+.bird-flock-wrap.hidden {
+  display: none;
+}
+
+.bird-photo-wrap {
+  margin: 0 0 11px;
+  padding: 5px;
+  background: #f2e2c2;
+  border: 2px solid #8a5630;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+
+.bird-photo-img {
+  display: block;
+  width: 100%;
+  max-height: 215px;
+  object-fit: cover;
+  border-radius: 3px;
+  border: 1px solid rgba(43, 22, 12, 0.35);
+  background: #dfd0b0;
+}
+
+.bird-photo-credit {
+  margin-top: 5px;
+  font-size: 11px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: #5c3a22;
+  text-align: center;
+}
+
+.bird-flock-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.bird-flock-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  text-align: left;
+  padding: 6px 8px;
+  background: #ffffff;
+  border: 1.5px solid #dfc599;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: border-color 0.1s ease, background 0.1s ease;
+}
+
+.bird-flock-item:hover {
+  background: #fffaf0;
+  border-color: #2c8a56;
+}
+
+.bird-flock-thumb {
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1.5px solid #8a5630;
+  flex-shrink: 0;
+  background: #f0dfbe;
+}
+
+.bird-flock-thumb-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.bird-flock-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.bird-flock-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: #23130a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bird-star {
+  color: #d4961a;
+}
+
+.bird-flock-sub {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #6b4931;
+  margin-top: 1px;
+}
+
+.bird-flock-arrow {
+  font-size: 18px;
+  font-weight: 800;
+  color: #8a5630;
+  flex-shrink: 0;
+}
+
 /* Custom Scrollbars */
 ::-webkit-scrollbar {
   width: 9px;
@@ -1587,18 +1899,21 @@ html, body {
   }
   .search-wrap {
     order: 1;
-    flex: 1 1 160px;
+    flex: 1 1 130px;
     min-width: 0;
     max-width: 100%;
   }
-  .heart-filter-btn {
+  .bird-toggle-btn {
     order: 2;
   }
-  #directory-toggle-btn {
+  .heart-filter-btn {
     order: 3;
   }
-  .type-toggle {
+  #directory-toggle-btn {
     order: 4;
+  }
+  .type-toggle {
+    order: 5;
     width: 100%;
     max-width: 100%;
     overflow-x: auto;
@@ -1606,6 +1921,22 @@ html, body {
     touch-action: pan-x;
     -webkit-overflow-scrolling: touch;
     padding-bottom: 1px;
+  }
+  .bird-filter-bar {
+    width: 100%;
+    max-width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    touch-action: pan-x;
+    -webkit-overflow-scrolling: touch;
+  }
+  .bird-filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .bird-guild-chips {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
   }
   .type-toggle::-webkit-scrollbar {
     display: none;

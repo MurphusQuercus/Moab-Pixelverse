@@ -44,6 +44,15 @@ window.MoabMap = window.MoabMap || {};
       this.hoveredSpot = null;
       this.selectedSpotId = null;
 
+      // Living iNaturalist Bird Sightings Layer (ON by default, cleanly toggleable OFF!)
+      this.birdLayerEnabled = true;
+      this.filteredBirds = [];
+      this.birdClusters = [];
+      this.dynamicFlockBirds = [];
+      this.lastBirdClusterBucket = -1;
+      this.hoveredBirdCluster = null;
+      this.selectedBirdId = null;
+
       // Ambient animated particles (fluffy 16-bit clouds, chimney smoke, stars, desert birds, butterflies & cruising Moab Jeeps!)
       this.clouds = [
         { x: 260, y: 340, w: 155, speed: 5.8 },
@@ -303,6 +312,151 @@ window.MoabMap = window.MoabMap || {};
       this.selectedSpotId = id;
     }
 
+    setSelectedBird(id) {
+      this.selectedBirdId = id;
+    }
+
+    setBirdLayerState(enabled, filteredBirds) {
+      this.birdLayerEnabled = Boolean(enabled);
+      this.filteredBirds = Array.isArray(filteredBirds) ? filteredBirds : [];
+      this.lastBirdClusterBucket = -1;
+      if (!this.birdLayerEnabled) {
+        this.birdClusters = [];
+        this.dynamicFlockBirds = [];
+        this.hoveredBirdCluster = null;
+        return;
+      }
+      this._syncBirdClustersAndFlocks(true);
+    }
+
+    _getBirdClusterBucket(zoom) {
+      if (zoom < 0.65) return 0;
+      if (zoom < 1.15) return 1;
+      return 2;
+    }
+
+    _buildClustersForRadius(birds, radius) {
+      const clusters = [];
+      for (const b of birds) {
+        let best = null;
+        let bestDist = radius;
+        for (const cl of clusters) {
+          const d = Math.hypot(b.x - cl.x, b.y - cl.y);
+          if (d <= bestDist) {
+            bestDist = d;
+            best = cl;
+          }
+        }
+        if (best) {
+          best.items.push(b);
+          const n = best.items.length;
+          best.x = ((best.x * (n - 1)) + b.x) / n;
+          best.y = ((best.y * (n - 1)) + b.y) / n;
+        } else {
+          clusters.push({
+            id: `bcl_${b.id}`,
+            x: b.x,
+            y: b.y,
+            items: [b],
+            spread: 0,
+            dominantGuild: b.guild || 'songbird',
+            guildCounts: {},
+            zone: b.zone || 'Moab Valley',
+          });
+        }
+      }
+      for (const cl of clusters) {
+        let maxD = 0;
+        const gCounts = {};
+        const zCounts = {};
+        for (const item of cl.items) {
+          const d = Math.hypot(item.x - cl.x, item.y - cl.y);
+          if (d > maxD) maxD = d;
+          const gk = item.guild || 'songbird';
+          gCounts[gk] = (gCounts[gk] || 0) + 1;
+          const zk = item.zone || 'Moab Valley';
+          zCounts[zk] = (zCounts[zk] || 0) + 1;
+        }
+        cl.spread = maxD;
+        cl.guildCounts = gCounts;
+        cl.dominantGuild = Object.entries(gCounts).sort((a, b) => b[1] - a[1])[0][0];
+        cl.zone = Object.entries(zCounts).sort((a, b) => b[1] - a[1])[0][0];
+      }
+      return clusters;
+    }
+
+    _syncBirdClustersAndFlocks(rebuildFlocks) {
+      const bucket = this._getBirdClusterBucket(this.cam.zoom);
+      const radius = bucket === 0 ? 145 : bucket === 1 ? 66 : 26;
+      this.lastBirdClusterBucket = bucket;
+      this.birdClusters = this._buildClustersForRadius(this.filteredBirds, radius);
+
+      if (!rebuildFlocks) return;
+
+      // Spawn guild-matched animated flying bird flocks over high-density hotspots (count >= 3, max 18 birds)!
+      const hotspots = this._buildClustersForRadius(this.filteredBirds, 86)
+        .filter((cl) => cl.items.length >= 3)
+        .sort((a, b) => b.items.length - a.items.length);
+
+      const flock = [];
+      const MAX_FLOCK = 18;
+      for (const hs of hotspots) {
+        if (flock.length >= MAX_FLOCK) break;
+        const want = Math.min(4, Math.max(2, Math.floor(hs.items.length / 4) + 2));
+        const guildsPresent = Object.entries(hs.guildCounts)
+          .sort((a, b) => b[1] - a[1])
+          .map(([k]) => k);
+        for (let i = 0; i < want && flock.length < MAX_FLOCK; i++) {
+          const g = guildsPresent[i % guildsPresent.length] || hs.dominantGuild;
+          const dir = (i % 2 === 0 ? 1 : -1);
+          const seed = S.hash2(Math.round(hs.x) + i * 17, Math.round(hs.y) + i * 29);
+          const rx = 28 + (i * 11) + seed * 14;
+          const ry = 18 + (i * 7) + seed * 10;
+          const phase = (i / want) * Math.PI * 2 + seed * 2;
+          flock.push({
+            guild: g,
+            mode: 'circle',
+            cx: hs.x,
+            cy: hs.y - 16,
+            rx,
+            ry,
+            speed: dir * (0.58 + seed * 0.34),
+            phase,
+            x: hs.x + Math.cos(phase) * rx,
+            y: hs.y - 16 + Math.sin(phase) * ry,
+          });
+        }
+      }
+      this.dynamicFlockBirds = flock;
+    }
+
+    _hitTestBird(sx, sy, isTouch) {
+      if (!this.birdLayerEnabled || !this.birdClusters.length) return null;
+      const w = this.screenToWorld(sx, sy);
+      const hitRadius = (isTouch ? 30 : 24) + (isTouch ? Math.max(8, 12 / Math.max(0.45, this.cam.zoom)) : 0);
+      let best = null;
+      let bestDist = hitRadius;
+      for (const cl of this.birdClusters) {
+        const pts = cl.livePoints && cl.livePoints.length ? cl.livePoints : [{ x: cl.x, y: cl.y }];
+        for (const pt of pts) {
+          const d = Math.hypot(w.x - pt.x, w.y - pt.y);
+          if (d <= bestDist) {
+            bestDist = d;
+            best = cl;
+          }
+        }
+        // Also allow clicking the small flock count pill directly underneath clusters
+        if (cl.items.length > 1) {
+          const dc = Math.hypot(w.x - cl.x, w.y - (cl.y + 18));
+          if (dc <= hitRadius * 0.85 && dc < bestDist) {
+            bestDist = dc;
+            best = cl;
+          }
+        }
+      }
+      return best;
+    }
+
     _hitTest(sx, sy, isTouch) {
       const w = this.screenToWorld(sx, sy);
       // Generous finger-friendly padding on touch screens (scales cleanly when zoomed out!)
@@ -454,6 +608,25 @@ window.MoabMap = window.MoabMap || {};
         // Skip hover tooltips for touch pointers (prevents stuck tooltips on phones!)
         if (e.pointerType === 'touch') return;
 
+        // Check Bird Sightings Layer pins/clusters first when enabled
+        const birdHit = this._hitTestBird(sx, sy, false);
+        if (birdHit) {
+          const prevBId = this.hoveredBirdCluster ? this.hoveredBirdCluster.id : null;
+          if (birdHit.id !== prevBId && ns.sfx) ns.sfx.playHover();
+          this.hoveredBirdCluster = birdHit;
+          this.hoveredSpot = null;
+          this.canvas.classList.add('pointer');
+          if (this.callbacks.onHoverBird) {
+            const anchor = (birdHit.livePoints && birdHit.livePoints[0]) || birdHit;
+            const pt = this.worldToScreen(anchor.x, anchor.y - 20);
+            this.callbacks.onHoverBird(birdHit, pt.x, pt.y);
+          }
+          return;
+        }
+        if (this.hoveredBirdCluster) {
+          this.hoveredBirdCluster = null;
+        }
+
         const hit = this._hitTest(sx, sy, false);
         const prevId = this.hoveredSpot ? this.hoveredSpot.id : null;
         const nextId = hit ? hit.id : null;
@@ -525,6 +698,26 @@ window.MoabMap = window.MoabMap || {};
           const rect = this.canvas.getBoundingClientRect();
           const sx = e.clientX - rect.left;
           const sy = e.clientY - rect.top;
+
+          // Check Bird Layer pins/clusters first when enabled
+          const birdHit = this._hitTestBird(sx, sy, wasTouch);
+          if (birdHit) {
+            this.hoveredBirdCluster = null;
+            if (this.callbacks.onHover) this.callbacks.onHover(null, 0, 0);
+            if (birdHit.items.length > 1 && birdHit.spread > 32 && this.cam.zoom < 1.18) {
+              // Smoothly fly in to burst apart a spread-out bird cluster!
+              const nextZ = Math.min(1.28, Math.max(this.cam.zoom * 1.75, 0.84));
+              this.flyTo(birdHit.x, birdHit.y, nextZ);
+              if (ns.sfx) ns.sfx.playZoom(true);
+            } else if (birdHit.items.length > 1 && this.callbacks.onSelectBirdCluster) {
+              this.callbacks.onSelectBirdCluster(birdHit);
+            } else if (birdHit.items.length === 1 && this.callbacks.onSelectBird) {
+              this.callbacks.onSelectBird(birdHit.items[0]);
+            }
+            this.lastTapTime = 0;
+            return;
+          }
+
           const hit = this._hitTest(sx, sy, wasTouch);
           if (hit && this.callbacks.onSelectSpot) {
             this.hoveredSpot = null;
@@ -555,6 +748,7 @@ window.MoabMap = window.MoabMap || {};
       this.canvas.addEventListener('pointerleave', (e) => {
         if (e.pointerType === 'touch') return;
         this.hoveredSpot = null;
+        this.hoveredBirdCluster = null;
         this.canvas.classList.remove('pointer');
         if (this.callbacks.onHover) this.callbacks.onHover(null, 0, 0);
       });
@@ -601,8 +795,11 @@ window.MoabMap = window.MoabMap || {};
       if (Math.abs(this.cam.zoom - prevZoom) > 0.002 && this.callbacks.onZoomChange) {
         this.callbacks.onZoomChange(this.cam.zoom);
       }
+      if (this.birdLayerEnabled && this._getBirdClusterBucket(this.cam.zoom) !== this.lastBirdClusterBucket) {
+        this._syncBirdClustersAndFlocks(false);
+      }
 
-      // Advance clouds, desert hawks & Main St Moab Jeeps
+      // Advance clouds, desert hawks, hotspot bird flocks & Main St Moab Jeeps
       for (const cl of this.clouds) {
         cl.x += cl.speed * dt;
         if (cl.x > ns.WORLD.width + 200) cl.x = -200;
@@ -616,6 +813,13 @@ window.MoabMap = window.MoabMap || {};
           b.x += b.speed * dt;
           b.y += Math.sin(now * 0.0014 + b.phase) * 9 * dt;
           if (b.x > ns.WORLD.width + 80) b.x = -80;
+        }
+      }
+      if (this.birdLayerEnabled) {
+        for (const fb of this.dynamicFlockBirds) {
+          fb.phase += fb.speed * dt;
+          fb.x = fb.cx + Math.cos(fb.phase) * fb.rx;
+          fb.y = fb.cy + Math.sin(fb.phase) * fb.ry;
         }
       }
       for (const car of this.cruisers) {
@@ -778,8 +982,11 @@ window.MoabMap = window.MoabMap || {};
           S.drawPixelButterfly(ctx, bx, by, bf.color, t, bf.phase);
         }
       }
-      for (const b of this.birds) {
-        S.drawPixelBird(ctx, b.x, b.y, b, t, isNight);
+      // Only draw decorative ambient birds when real iNaturalist living birds are toggled OFF
+      if (!this.birdLayerEnabled) {
+        for (const b of this.birds) {
+          S.drawPixelBird(ctx, b.x, b.y, b, t, isNight);
+        }
       }
 
       // 7. Time-of-Day Atmospheric Grading + Warm Streetlamp Light Pools!
@@ -820,6 +1027,11 @@ window.MoabMap = window.MoabMap || {};
 
       // 8. Crisp Spot Nameplates (drawn ABOVE time tint so text always stays ultra-readable!)
       this._drawSpotLabels(ctx, sorted);
+
+      // 8b. Toggleable iNaturalist Bird Sightings Layer (clusters, medallions & density-driven flying flocks!)
+      if (this.birdLayerEnabled) {
+        this._drawBirdLayer(ctx, t, isNight);
+      }
 
       ctx.restore();
 
@@ -1285,6 +1497,59 @@ window.MoabMap = window.MoabMap || {};
 
         ctx.fillStyle = isHovered || isSelected ? '#fff7d6' : '#f7ecd0';
         ctx.fillText(label, Math.round(spot.x), Math.round(ly + 0.5));
+      }
+    }
+
+    _drawBirdLayer(ctx, t, isNight) {
+      // 1. Dynamic guild-matched animated flying bird flocks circling dense hotspots!
+      for (const fb of this.dynamicFlockBirds) {
+        S.drawPixelBird(ctx, fb.x, fb.y, fb, t, isNight);
+      }
+
+      // 2. Living clickable 16-bit Stardew birds & mini-flocks right on the terrain (NO circular badges!)
+      const sortedClusters = [...this.birdClusters].sort((a, b) => a.y - b.y);
+      ctx.font = 'bold 9.5px "Nunito", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      for (const cl of sortedClusters) {
+        const isHovered = this.hoveredBirdCluster && this.hoveredBirdCluster.id === cl.id;
+        if (cl.items.length > 1) {
+          cl.livePoints = S.drawBirdClusterPin(ctx, cl.x, cl.y, cl, t, isHovered);
+          if (isHovered) {
+            const label = `${cl.items.length} Birds · ${cl.zone.split('—')[0].trim()}`;
+            const tw = ctx.measureText(label).width;
+            const pw = tw + 12;
+            const ly = cl.y + 34;
+            ctx.fillStyle = '#23593a';
+            ctx.fillRect(Math.round(cl.x - pw / 2), Math.round(ly - 8), Math.round(pw), 16);
+            ctx.strokeStyle = '#ffd966';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(Math.round(cl.x - pw / 2), Math.round(ly - 8), Math.round(pw), 16);
+            ctx.fillStyle = '#fff9e6';
+            ctx.fillText(label, Math.round(cl.x), Math.round(ly + 0.5));
+          }
+        } else {
+          const bird = cl.items[0];
+          const isSelected = this.selectedBirdId === bird.id;
+          const livePt = S.drawBirdSightingPin(ctx, cl.x, cl.y, bird, t, isHovered, isSelected);
+          cl.livePoints = [livePt];
+          if (isHovered || isSelected || this.cam.zoom >= 1.25) {
+            const g = (ns.BIRD_GUILDS && ns.BIRD_GUILDS[bird.guild]) || { rim: '#3a84bd' };
+            const rawName = bird.commonName || 'Wild Bird';
+            const label = rawName.length > 18 ? rawName.slice(0, 16) + '…' : rawName;
+            const tw = ctx.measureText(label).width;
+            const pw = tw + 12;
+            const ly = livePt.y + 18;
+            ctx.fillStyle = isHovered || isSelected ? '#234a36' : 'rgba(28, 36, 46, 0.86)';
+            ctx.fillRect(Math.round(livePt.x - pw / 2), Math.round(ly - 8), Math.round(pw), 16);
+            ctx.strokeStyle = isHovered || isSelected ? '#ffd966' : g.rim;
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(Math.round(livePt.x - pw / 2), Math.round(ly - 8), Math.round(pw), 16);
+            ctx.fillStyle = '#fff9e6';
+            ctx.fillText(label, Math.round(livePt.x), Math.round(ly + 0.5));
+          }
+        }
       }
     }
   }

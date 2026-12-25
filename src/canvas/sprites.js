@@ -1273,18 +1273,21 @@ window.MoabMap = window.MoabMap || {};
     ctx.restore();
   }
 
-  // Multi-Species Animated 16-Bit Moab Birds (canyon hawks, songbirds, wetlands waterfowl!)
+  // Multi-Species Animated 16-Bit Moab Birds (ambient + guild-matched iNaturalist hotspot flocks!)
   function drawPixelBird(ctx, x, y, bird, t, isNight) {
     const bx = Math.round(x);
     const by = Math.round(y);
-    if (bird.kind === 'hawk') {
-      // Gliding Red-Tailed Canyon Hawk with subtle shadow below!
-      const flap = Math.sin(t * 5.2 + bird.phase);
+    const guild = bird.guild || (bird.kind === 'hawk' ? 'raptor' : bird.kind === 'waterfowl' ? 'waterbird' : 'songbird');
+    const phase = bird.phase || 0;
+
+    if (guild === 'raptor') {
+      // Soaring Golden Eagle / Red-Tailed Hawk with wide wings & subtle canyon shadow below!
+      const flap = Math.sin(t * 5.2 + phase);
       ctx.fillStyle = 'rgba(43, 18, 10, 0.12)';
       ctx.fillRect(bx + 8, by + 26, 10, 4);
       const bodyCol = isNight ? '#443f63' : '#5e2f1c';
-      const wingCol = isNight ? '#58527d' : '#8c4427';
-      const tailCol = '#c85232';
+      const wingCol = isNight ? '#58527d' : '#9c4e28';
+      const tailCol = '#d46333';
       rect(ctx, bx - 3, by - 1, 6, 3, bodyCol);
       rect(ctx, bx - 5, by, 2, 2, tailCol);
       const wy = flap > 0.3 ? -3 : flap < -0.3 ? 2 : -1;
@@ -1292,23 +1295,896 @@ window.MoabMap = window.MoabMap || {};
       rect(ctx, bx + 2, by + wy, 6, 2, wingCol);
       rect(ctx, bx - 10, by + wy - 1, 3, 2, bodyCol);
       rect(ctx, bx + 7, by + wy - 1, 3, 2, bodyCol);
-    } else if (bird.kind === 'waterfowl') {
-      // White / Blue-Gray Heron or Duck gliding over Matheson Wetlands & Colorado River!
-      const wingUp = Math.sin(t * 7 + bird.phase) > 0;
+      rect(ctx, bx + 3, by - 1, 2, 1, '#f5c238'); // golden beak glint
+    } else if (guild === 'owl') {
+      // Broad silent gliding Owl with cream-umber wings
+      const flap = Math.sin(t * 4.6 + phase);
+      const bodyCol = isNight ? '#8c7ca8' : '#7d5b42';
+      const wingCol = isNight ? '#b5a6cf' : '#c9a882';
+      const wy = flap > 0.2 ? -2 : 2;
+      rect(ctx, bx - 3, by - 1, 6, 3, bodyCol);
+      rect(ctx, bx - 8, by + wy, 5, 3, wingCol);
+      rect(ctx, bx + 3, by + wy, 5, 3, wingCol);
+      rect(ctx, bx - 1, by - 2, 3, 1, '#ffd53d');
+    } else if (guild === 'waterbird') {
+      // White / Blue-Gray Heron or Mallard gliding over Matheson Wetlands & Colorado River!
+      const wingUp = Math.sin(t * 7 + phase) > 0;
       const col = isNight ? '#a7b8d4' : '#f7f9fc';
-      const tip = isNight ? '#687996' : '#8aa2b8';
+      const tip = isNight ? '#687996' : '#3a9eb5';
       rect(ctx, bx - 3, by, 6, 2, col);
-      rect(ctx, bx + 3, by - 1, 3, 1, '#e89d3c'); // beak
-      rect(ctx, bx - 5, wingUp ? by - 3 : by + 2, 5, 2, tip);
+      rect(ctx, bx + 3, by - 1, 3, 1, '#e89d3c');
+      rect(ctx, bx - 6, wingUp ? by - 3 : by + 2, 5, 2, tip);
       rect(ctx, bx + 1, wingUp ? by - 3 : by + 2, 5, 2, col);
+    } else if (guild === 'corvid') {
+      // Glossy Indigo-Black Common Raven / Scrub-Jay with deep rhythmic wingbeats!
+      const flap = Math.sin(t * 6.4 + phase);
+      ctx.fillStyle = 'rgba(30, 18, 28, 0.11)';
+      ctx.fillRect(bx + 6, by + 20, 8, 3);
+      const bodyCol = isNight ? '#2c3352' : '#1d2238';
+      const sheenCol = isNight ? '#465480' : '#4a68ad';
+      const wy = flap > 0.25 ? -3 : flap < -0.25 ? 2 : 0;
+      rect(ctx, bx - 3, by - 1, 6, 3, bodyCol);
+      rect(ctx, bx - 5, by, 2, 2, bodyCol); // wedge tail
+      rect(ctx, bx - 7, by + wy, 5, 2, sheenCol);
+      rect(ctx, bx + 2, by + wy, 5, 2, sheenCol);
+      rect(ctx, bx - 9, by + wy - 1, 2, 2, bodyCol);
+      rect(ctx, bx + 7, by + wy - 1, 2, 2, bodyCol);
+    } else if (guild === 'woodpecker') {
+      // Bold black-and-white barred Woodpecker with crimson crown fleck!
+      const wingUp = Math.sin(t * 9.5 + phase) > 0;
+      const dark = isNight ? '#3c3b4d' : '#26242b';
+      const light = isNight ? '#b5b8c9' : '#f5efe4';
+      rect(ctx, bx - 2, by, 5, 2, dark);
+      rect(ctx, bx + 2, by - 1, 2, 1, '#e0352b'); // red crown
+      rect(ctx, bx - 5, wingUp ? by - 2 : by + 1, 4, 2, light);
+      rect(ctx, bx + 1, wingUp ? by - 2 : by + 1, 4, 2, dark);
+    } else if (guild === 'hummingbird') {
+      // Rapid-flutter emerald Hummingbird with ruby throat glint!
+      const wingUp = Math.sin(t * 22 + phase) > 0;
+      const green = isNight ? '#449e77' : '#25965d';
+      rect(ctx, bx - 1, by, 3, 2, green);
+      rect(ctx, bx + 2, by, 2, 1, '#e83f6f');
+      rect(ctx, bx - 2, wingUp ? by - 3 : by + 1, 2, 2, '#74d99f');
+      rect(ctx, bx + 1, wingUp ? by - 3 : by + 1, 2, 2, '#74d99f');
+    } else if (guild === 'upland') {
+      // Swift desert Mourning Dove / Quail in warm tan & sandstone tones
+      const wingUp = Math.sin(t * 10 + phase) > 0;
+      const body = isNight ? '#7a685c' : '#b88b63';
+      const wing = isNight ? '#9c897a' : '#e0c29b';
+      rect(ctx, bx - 2, by, 5, 2, body);
+      rect(ctx, bx - 5, wingUp ? by - 2 : by + 1, 3, 2, wing);
+      rect(ctx, bx + 2, wingUp ? by - 2 : by + 1, 3, 2, wing);
     } else {
-      // Cheerful little Moab desert songbird / bluebird / canyon wren
-      const wingUp = Math.sin(t * 11 + bird.phase) > 0;
-      const col = isNight ? '#5c6080' : (bird.color || '#3d85b8');
+      // Cheerful little Moab desert songbird / Western Bluebird / Canyon Wren!
+      const wingUp = Math.sin(t * 11 + phase) > 0;
+      const col = isNight ? '#5c6080' : (bird.color || '#3580bd');
+      const breast = isNight ? '#826e60' : '#f2a444';
       rect(ctx, bx - 1, by, 3, 2, col);
-      rect(ctx, bx - 3, wingUp ? by - 2 : by + 1, 2, 2, col);
-      rect(ctx, bx + 2, wingUp ? by - 2 : by + 1, 2, 2, col);
+      rect(ctx, bx, by + 1, 2, 1, breast);
+      rect(ctx, bx - 4, wingUp ? by - 2 : by + 1, 3, 2, col);
+      rect(ctx, bx + 2, wingUp ? by - 2 : by + 1, 3, 2, col);
     }
+  }
+
+  // ===== 8-GROUP 16-BIT STARDEW BIRD SYMBOLOGY (iNaturalist Sightings Layer) =====
+  const BIRD_GUILDS = {
+    raptor: {
+      key: 'raptor',
+      label: 'Birds of Prey',
+      short: 'Prey',
+      examples: 'Golden Eagle, Hawk, Merlin',
+      rim: '#c95e27',
+      bg: '#fae4b8',
+      pal: { O: '#26130b', '1': '#8f4520', '2': '#c97438', '3': '#f5c238', '4': '#fff6dc', '5': '#4f2210' },
+      grid: [
+        '................',
+        '......OOOO......',
+        '.....O4441O.....',
+        '....O44O411OO...',
+        '....O44441333O..',
+        '.....O2211OO3O..',
+        '....O11221O.....',
+        '..OO1112211O....',
+        '.O511211211O....',
+        'O551221111O.....',
+        'O51111511O......',
+        'OO55O555O.......',
+        '....O3O3O.......',
+        '...OOOOOOO......',
+        '................',
+        '................',
+      ],
+    },
+    owl: {
+      key: 'owl',
+      label: 'Owls',
+      short: 'Owls',
+      examples: 'Great Horned, Screech-Owl',
+      rim: '#6d4c8c',
+      bg: '#efe3fa',
+      pal: { O: '#26130b', '1': '#7d5b42', '2': '#c9a882', '3': '#ffd53d', '4': '#fffdf5', '5': '#4a3224' },
+      grid: [
+        '................',
+        '....OO....OO....',
+        '....O5OOOO5O....',
+        '....O111111O....',
+        '...O143O143O1...',
+        '...O133O133O1...',
+        '...O11233211O...',
+        '...O51222215O...',
+        '...O51252515O...',
+        '...O51222215O...',
+        '....O525255O....',
+        '....O552255O....',
+        '.....O3OO3O.....',
+        '....OOOOOOOO....',
+        '................',
+        '................',
+      ],
+    },
+    waterbird: {
+      key: 'waterbird',
+      label: 'Waterbirds',
+      short: 'Water',
+      examples: 'Mallard, Merganser, Heron',
+      rim: '#28869c',
+      bg: '#d7f4fa',
+      pal: { O: '#26130b', '1': '#2a754c', '2': '#a68563', '3': '#f09c2b', '4': '#ffffff', '5': '#3db6d1' },
+      grid: [
+        '................',
+        '.........OOO....',
+        '........O111O...',
+        '........O141OO..',
+        '........O11133O.',
+        '........O444OO..',
+        '..OO....O22O....',
+        '.O22OOOO2222O...',
+        '.O22244222222O..',
+        '..O2222222222O..',
+        '..O5555555555O..',
+        '.O545554555455O.',
+        '..OOO555555OOO..',
+        '....O545545O....',
+        '................',
+        '................',
+      ],
+    },
+    corvid: {
+      key: 'corvid',
+      label: 'Corvids',
+      short: 'Corvids',
+      examples: 'Raven, Scrub-Jay, Magpie',
+      rim: '#364978',
+      bg: '#dce6fa',
+      pal: { O: '#1a1423', '1': '#2c3654', '2': '#5472b8', '3': '#8fa6cc', '4': '#ffffff', '5': '#1c2236' },
+      grid: [
+        '................',
+        '.......OO.......',
+        '......O21OO.....',
+        '.....O11411OOO..',
+        '.....O11111333O.',
+        '.....O11111OOO..',
+        '....O11221O.....',
+        '...O1122211O....',
+        '..O51122111O....',
+        '.O55111111O.....',
+        'O555O5111O......',
+        'OOO..O55O.......',
+        '.....O3O3O......',
+        '....OOOOOOO.....',
+        '................',
+        '................',
+      ],
+    },
+    woodpecker: {
+      key: 'woodpecker',
+      label: 'Woodpeckers',
+      short: 'Peckers',
+      examples: 'Flicker, Hairy, Sapsucker',
+      rim: '#b83b32',
+      bg: '#fae3dd',
+      pal: { O: '#26130b', '1': '#2f2c33', '2': '#e8dfd1', '3': '#e0352b', '4': '#ffffff', '5': '#8a5a36' },
+      grid: [
+        '................',
+        '......OOO.......',
+        '.....O333O......',
+        '.....O4O41OOO...',
+        '......O441111O..',
+        '......O221OOO...',
+        '.....O2211O5O...',
+        '....O22141O5O...',
+        '....O22111O5O...',
+        '....O22141O5O...',
+        '.....O1111O5O...',
+        '.....O11OO5O....',
+        '....O11O..O5O...',
+        '....OOO...O5O...',
+        '................',
+        '................',
+      ],
+    },
+    hummingbird: {
+      key: 'hummingbird',
+      label: 'Hummingbirds',
+      short: 'Hummers',
+      examples: 'Black-chinned, Broad-tailed',
+      rim: '#2c9c6b',
+      bg: '#d9fae9',
+      pal: { O: '#1b2e24', '1': '#25965d', '2': '#74d99f', '3': '#e83f6f', '4': '#ffffff', '5': '#195e3d' },
+      grid: [
+        '................',
+        '..OOO...........',
+        '.O222O..........',
+        '..O212O...OOO...',
+        '...O111O.O141O..',
+        '....O111OO133OOO',
+        '.....O1211333O..',
+        '.....O11211OO...',
+        '....O51121O.....',
+        '...O55111O......',
+        '..O555O5O.......',
+        '.O55OO..........',
+        '.OOO............',
+        '................',
+        '................',
+        '................',
+      ],
+    },
+    upland: {
+      key: 'upland',
+      label: 'Upland & Doves',
+      short: 'Upland',
+      examples: "Gambel's Quail, Dove, Roadrunner",
+      rim: '#b57b3c',
+      bg: '#faebd2',
+      pal: { O: '#26130b', '1': '#9e734c', '2': '#dfc29b', '3': '#472c1c', '4': '#ffffff', '5': '#6b472b' },
+      grid: [
+        '................',
+        '..........OO....',
+        '.........O33O...',
+        '..........O3O...',
+        '........OO11O...',
+        '.......O11411O..',
+        '.......O11333O..',
+        '...OOOO1122OO...',
+        '..O111112222O...',
+        '.O51141222222O..',
+        '.O51111225522O..',
+        '..O551122222O...',
+        '....OO5555OO....',
+        '......O3O3O.....',
+        '.....OOOOOOO....',
+        '................',
+      ],
+    },
+    songbird: {
+      key: 'songbird',
+      label: 'Songbirds',
+      short: 'Songbirds',
+      examples: 'Canyon Wren, Bluebird, Finch',
+      rim: '#3a84bd',
+      bg: '#dcf0ff',
+      pal: { O: '#1d2433', '1': '#3580bd', '2': '#f2a444', '3': '#ffd447', '4': '#ffffff', '5': '#225282' },
+      grid: [
+        '................',
+        '................',
+        '........OOO.....',
+        '.......O111O....',
+        '.......O1411OO..',
+        '.......O11133O..',
+        '..OO...O122OO...',
+        '.O51O.O11222O...',
+        '..O51OO15222O...',
+        '...O11115222O...',
+        '....O115522O....',
+        '.....OO11OO.....',
+        '......O3O3O.....',
+        '.....OOOOOOO....',
+        '................',
+        '................',
+      ],
+    },
+  };
+
+  const BIRD_GUILD_ORDER = ['raptor', 'owl', 'waterbird', 'corvid', 'woodpecker', 'hummingbird', 'upland', 'songbird'];
+
+  // Living 2-frame Stardew-style animated 16-bit bird sprites (NO circular badges!)
+  const LIVING_BIRD_ANIM = {
+    raptor: {
+      drawW: 30,
+      drawH: 18,
+      pal: { O: '#26130b', '1': '#8f4520', '2': '#c97438', '3': '#f5c238', '4': '#fff6dc', '5': '#4f2210' },
+      frameA: [
+        '....................',
+        '.......OOOOOO.......',
+        '....OOO221122OOO....',
+        '..OO511221122115OO..',
+        '.O5511111441111155O.',
+        'OO51111O4444O11115OO',
+        '.OO55OO.O43O.OO55OO.',
+        '...OO...O11O...OO...',
+        '.......O1221O.......',
+        '......O512215O......',
+        '......OO5555OO......',
+        '........OOOO........',
+      ],
+      frameB: [
+        '....................',
+        '........OOOO........',
+        '.......O4444O.......',
+        '......OO4334OO......',
+        '....OO11111111OO....',
+        '..OO512211112215OO..',
+        '.O5511211221121155O.',
+        'OO511OO112211OO115OO',
+        '.OOOO..O5225O..OOOO.',
+        '.......O5555O.......',
+        '........OOOO........',
+        '....................',
+      ],
+    },
+    owl: {
+      drawW: 24,
+      drawH: 21,
+      pal: { O: '#26130b', '1': '#7d5b42', '2': '#c9a882', '3': '#ffd53d', '4': '#fffdf5', '5': '#4a3224', B: '#754829', L: '#a66c3f' },
+      frameA: [
+        '....OO....OO....',
+        '....O5OOOO5O....',
+        '....O111111O....',
+        '...O143O143O1...',
+        '...O133O133O1...',
+        '...O11233211O...',
+        '...O51222215O...',
+        '...O51252515O...',
+        '....O522225O....',
+        '....O552255O....',
+        '.....O3OO3O.....',
+        '...OOOBLLBOOO...',
+        '..OOBBLLLLBBOO..',
+        '..OOBBBLLBBBOO..',
+      ],
+      frameB: [
+        '....OO....OO....',
+        '....O5OOOO5O....',
+        '....O111111O....',
+        '...O11111111O...',
+        '...O155O155O1...',
+        '...O11233211O...',
+        '...O51222215O...',
+        '...O51252515O...',
+        '....O522225O....',
+        '....O552255O....',
+        '.....O3OO3O.....',
+        '...OOOBLLBOOO...',
+        '..OOBBLLLLBBOO..',
+        '..OOBBBLLBBBOO..',
+      ],
+    },
+    waterbird: {
+      drawW: 26,
+      drawH: 20,
+      pal: { O: '#26130b', '1': '#2a754c', '2': '#a68563', '3': '#f09c2b', '4': '#ffffff', '5': '#6de0f7' },
+      frameA: [
+        '.........OOO....',
+        '........O111O...',
+        '........O141OO..',
+        '........O11133O.',
+        '........O444OO..',
+        '..OO....O22O....',
+        '.O22OOOO2222O...',
+        '.O22244222222O..',
+        '..O2222222222O..',
+        '.O555555555555O.',
+        '..545555455545..',
+        '....55555555....',
+      ],
+      frameB: [
+        '................',
+        '.........OOO....',
+        '........O111O...',
+        '........O141OO..',
+        '........O11133O.',
+        '........O444OO..',
+        '..OO....O22O....',
+        '.O22OOOO2222O...',
+        '.O22244222222O..',
+        '..O2222222222O..',
+        '55O5555555555O55',
+        '...5545555455...',
+      ],
+    },
+    corvid: {
+      drawW: 26,
+      drawH: 21,
+      pal: { O: '#14101c', '1': '#293352', '2': '#5472b8', '3': '#8fa6cc', '4': '#ffffff', '5': '#191e30' },
+      frameA: [
+        '.......OO.......',
+        '......O21OO.....',
+        '.....O11411OOO..',
+        '.....O11111333O.',
+        '.....O11111OOO..',
+        '....O11221O.....',
+        '...O1122211O....',
+        '..O51122111O....',
+        '.O55111111O.....',
+        'O555O5111O......',
+        'OOO..O55O.......',
+        '.....O3O3O......',
+        '....OO.OOO......',
+      ],
+      frameB: [
+        '......OO........',
+        '.....O21OO......',
+        '....O11411OOO...',
+        '....O11111333O..',
+        '....O11111OOO...',
+        '..OO112221O.....',
+        '.O221122211O....',
+        '.O511122111O....',
+        'O555111111O.....',
+        'OOO.O5111O......',
+        '.....O55O.......',
+        '....O3..O3O.....',
+        '................',
+      ],
+    },
+    woodpecker: {
+      drawW: 24,
+      drawH: 20,
+      pal: { O: '#26130b', '1': '#2f2c33', '2': '#e8dfd1', '3': '#e0352b', '4': '#ffffff', '5': '#8a5a36' },
+      frameA: [
+        '......OOO.......',
+        '.....O333O......',
+        '.....O4O41OOO...',
+        '......O441111O..',
+        '......O221OOO...',
+        '.....O2211O5O...',
+        '....O22141O5O...',
+        '....O22111O5O...',
+        '....O22141O5O...',
+        '.....O1111O5O...',
+        '.....O11OO5O....',
+        '....O11O..O5O...',
+        '....OOO...O5O...',
+      ],
+      frameB: [
+        '........OOO.....',
+        '.......O333O....',
+        '.......O4O41OO..',
+        '........O44111O.',
+        '.......O2211OO..',
+        '......O2211O5O..',
+        '.....O22141O5O..',
+        '.....O22111O5O..',
+        '.....O22141O5O..',
+        '......O1111O5O..',
+        '......O11OO5O...',
+        '.....O11O..O5O..',
+        '.....OOO...O5O..',
+      ],
+    },
+    hummingbird: {
+      drawW: 24,
+      drawH: 18,
+      pal: { O: '#1b2e24', '1': '#25965d', '2': '#74d99f', '3': '#e83f6f', '4': '#ffffff', '5': '#195e3d' },
+      frameA: [
+        '..OOO...........',
+        '.O222O..........',
+        '..O212O...OOO...',
+        '...O111O.O141O..',
+        '....O111OO133OOO',
+        '.....O1211333O..',
+        '.....O11211OO...',
+        '....O51121O.....',
+        '...O55111O......',
+        '..O555O5O.......',
+        '.O55OO..........',
+        '.OOO............',
+      ],
+      frameB: [
+        '................',
+        '..........OOO...',
+        '.........O141O..',
+        '......OOOO133OOO',
+        '....OO2211333O..',
+        '..OO2211211OO...',
+        '.O22111121O.....',
+        '..OO55111O......',
+        '...O555O5O......',
+        '..O55OO.........',
+        '..OOO...........',
+        '................',
+      ],
+    },
+    upland: {
+      drawW: 24,
+      drawH: 21,
+      pal: { O: '#26130b', '1': '#9e734c', '2': '#dfc29b', '3': '#472c1c', '4': '#ffffff', '5': '#6b472b' },
+      frameA: [
+        '..........OO....',
+        '.........O33O...',
+        '..........O3O...',
+        '........OO11O...',
+        '.......O11411O..',
+        '.......O11333O..',
+        '...OOOO1122OO...',
+        '..O111112222O...',
+        '.O51141222222O..',
+        '.O51111225522O..',
+        '..O551122222O...',
+        '....OO5555OO....',
+        '......O3O3O.....',
+        '.....OO...OO....',
+      ],
+      frameB: [
+        '...........OO...',
+        '..........O33O..',
+        '..........O3O...',
+        '........OO11O...',
+        '.......O11411O..',
+        '.......O11333O..',
+        '...OOOO1122OO...',
+        '..O111112222O...',
+        '.O51141222222O..',
+        '.O51111225522O..',
+        '..O551122222O...',
+        '....OO5555OO....',
+        '.....O3..O3.....',
+        '....OO....OO....',
+      ],
+    },
+    songbird: {
+      drawW: 24,
+      drawH: 18,
+      pal: { O: '#1d2433', '1': '#3580bd', '2': '#f2a444', '3': '#ffd447', '4': '#ffffff', '5': '#225282' },
+      frameA: [
+        '........OOO.....',
+        '.......O111O....',
+        '.......O1411OO..',
+        '.......O11133O..',
+        '..OO...O122OO...',
+        '.O51O.O11222O...',
+        '..O51OO15222O...',
+        '...O11115222O...',
+        '....O115522O....',
+        '.....OO11OO.....',
+        '......O3O3O.....',
+        '.....OO...OO....',
+      ],
+      frameB: [
+        '.......OOO......',
+        '......O111O.....',
+        '......O1411OO...',
+        '......O11133O...',
+        '.OO..OO122OO....',
+        'O51OO2211222O...',
+        '.O511115222O....',
+        '..O11115222O....',
+        '...O115522O.....',
+        '....OO11OO......',
+        '.....O3..O3.....',
+        '................',
+      ],
+    },
+  };
+
+  const livingBirdFrameCache = new Map();
+
+  function _rasterGrid(grid, pal, flipX) {
+    const h = grid.length;
+    const w = grid[0].length;
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    for (let gy = 0; gy < h; gy++) {
+      const row = grid[gy];
+      for (let gx = 0; gx < w; gx++) {
+        const ch = row[gx];
+        if (ch !== '.' && pal[ch]) {
+          ctx.fillStyle = pal[ch];
+          ctx.fillRect(flipX ? w - 1 - gx : gx, gy, 1, 1);
+        }
+      }
+    }
+    return c;
+  }
+
+  function getLivingBirdFrames(guildKey) {
+    const key = LIVING_BIRD_ANIM[guildKey] ? guildKey : 'songbird';
+    if (livingBirdFrameCache.has(key)) return livingBirdFrameCache.get(key);
+    const def = LIVING_BIRD_ANIM[key];
+    const entry = {
+      a: _rasterGrid(def.frameA, def.pal, false),
+      b: _rasterGrid(def.frameB, def.pal, false),
+      aFlip: _rasterGrid(def.frameA, def.pal, true),
+      bFlip: _rasterGrid(def.frameB, def.pal, true),
+      drawW: def.drawW,
+      drawH: def.drawH,
+    };
+    livingBirdFrameCache.set(key, entry);
+    return entry;
+  }
+
+  // Deterministic live animation pose for each guild (shared by renderer & hit-testing!)
+  function computeLivingBirdPose(guildKey, baseX, baseY, seed, t) {
+    const g = LIVING_BIRD_ANIM[guildKey] ? guildKey : 'songbird';
+    const s = typeof seed === 'number' ? seed : 0.5;
+    const ph = s * Math.PI * 2;
+
+    if (g === 'raptor') {
+      const dir = s > 0.5 ? 1 : -1;
+      const spd = 0.65 + (s * 0.25);
+      const ang = t * spd * dir + ph;
+      const rx = 20 + s * 8;
+      const ry = 11 + s * 5;
+      const drawX = baseX + Math.cos(ang) * rx;
+      const drawY = baseY - 15 + Math.sin(ang) * ry;
+      const vx = -Math.sin(ang) * dir;
+      return {
+        drawX,
+        drawY,
+        shadowX: drawX + 4,
+        shadowY: drawY + 23,
+        shadowRx: 10,
+        shadowRy: 4,
+        flipX: vx < 0,
+        frameIdx: Math.sin(t * 4.2 + ph) > 0.35 ? 1 : 0,
+      };
+    }
+
+    if (g === 'hummingbird') {
+      const drawX = baseX + Math.sin(t * 2.0 + ph) * 10;
+      const drawY = baseY - 11 + Math.sin(t * 4.0 + ph * 2) * 4.5;
+      const vx = Math.cos(t * 2.0 + ph);
+      return {
+        drawX,
+        drawY,
+        shadowX: drawX + 2,
+        shadowY: drawY + 17,
+        shadowRx: 6,
+        shadowRy: 2.5,
+        flipX: vx < 0,
+        frameIdx: Math.floor(t * 18 + s * 10) % 2,
+      };
+    }
+
+    if (g === 'waterbird') {
+      const sway = Math.sin(t * 0.65 + ph) * 9;
+      const bob = Math.sin(t * 3.0 + ph) * 1.3;
+      const vx = Math.cos(t * 0.65 + ph);
+      return {
+        drawX: baseX + sway,
+        drawY: baseY + bob,
+        shadowX: baseX + sway,
+        shadowY: baseY + 8,
+        shadowRx: 0,
+        shadowRy: 0,
+        flipX: vx < 0,
+        frameIdx: Math.sin(t * 3.0 + ph) > 0 ? 1 : 0,
+      };
+    }
+
+    if (g === 'owl') {
+      const blink = ((t + s * 5) % 3.4) < 0.24;
+      const breathe = Math.sin(t * 2.2 + ph) * 0.6;
+      return {
+        drawX: baseX,
+        drawY: baseY + breathe,
+        shadowX: baseX,
+        shadowY: baseY + 9,
+        shadowRx: 9,
+        shadowRy: 3.5,
+        flipX: s > 0.5,
+        frameIdx: blink ? 1 : 0,
+      };
+    }
+
+    if (g === 'woodpecker') {
+      const cycle = (t + s * 4) % 2.6;
+      const pecking = cycle < 0.72 && Math.sin(cycle * 24) > 0;
+      return {
+        drawX: baseX + (pecking ? 1.5 : 0),
+        drawY: baseY,
+        shadowX: baseX,
+        shadowY: baseY + 9,
+        shadowRx: 8,
+        shadowRy: 3.2,
+        flipX: false,
+        frameIdx: pecking ? 1 : 0,
+      };
+    }
+
+    // Ground-hopping guilds: songbird, corvid, upland!
+    const wanderSpeed = g === 'upland' ? 1.05 : g === 'corvid' ? 0.62 : 0.78;
+    const wanderAmp = g === 'upland' ? 11 : g === 'corvid' ? 8 : 9;
+    const wander = Math.sin(t * wanderSpeed + ph) * wanderAmp;
+    const vx = Math.cos(t * wanderSpeed + ph);
+    const hopRate = g === 'songbird' ? 1.15 : g === 'upland' ? 1.35 : 0.85;
+    const hopCycle = (t * hopRate + s * 6) % 2.2;
+    const inHop = hopCycle < 0.42;
+    const hopU = inHop ? hopCycle / 0.42 : 0;
+    const hopPeak = g === 'corvid' ? 7 : g === 'upland' ? 4.5 : 7.5;
+    const hopArc = inHop ? Math.sin(hopU * Math.PI) * hopPeak : 0;
+
+    return {
+      drawX: baseX + wander,
+      drawY: baseY - hopArc,
+      shadowX: baseX + wander,
+      shadowY: baseY + 8,
+      shadowRx: Math.max(5, 8.5 - hopArc * 0.28),
+      shadowRy: Math.max(2.2, 3.6 - hopArc * 0.12),
+      flipX: vx < 0,
+      frameIdx: inHop ? 1 : 0,
+    };
+  }
+
+  function _drawLivingBirdSprite(ctx, guildKey, baseX, baseY, seed, t, opts) {
+    const o = opts || {};
+    const frames = getLivingBirdFrames(guildKey);
+    const pose = computeLivingBirdPose(guildKey, baseX, baseY, seed, t);
+    const scale = (o.scale || 1) * (o.isHovered || o.isSelected ? 1.15 : 1);
+    const dw = Math.round(frames.drawW * scale);
+    const dh = Math.round(frames.drawH * scale);
+    const dx = Math.round(pose.drawX);
+    const dy = Math.round(pose.drawY);
+
+    ctx.save();
+    // Subtle golden Stardew selection/hover ground ring ONLY when hovered or selected
+    if (o.isHovered || o.isSelected) {
+      const pulse = 1 + Math.sin(t * 6) * 0.08;
+      ctx.save();
+      ctx.translate(Math.round(pose.shadowX), Math.round(pose.shadowY));
+      ctx.scale(pulse, pulse);
+      ctx.fillStyle = 'rgba(255, 224, 102, 0.34)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 17, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffd966';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Natural soft pixel ground shadow
+    if (pose.shadowRx > 0) {
+      ctx.fillStyle = 'rgba(38, 18, 9, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(
+        Math.round(pose.shadowX),
+        Math.round(pose.shadowY),
+        pose.shadowRx * (o.scale || 1),
+        pose.shadowRy * (o.scale || 1),
+        0,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+    }
+
+    // Crisp 16-bit animated bird sprite
+    const img = pose.frameIdx === 1
+      ? (pose.flipX ? frames.bFlip : frames.b)
+      : (pose.flipX ? frames.aFlip : frames.a);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, Math.round(dx - dw / 2), Math.round(dy - dh / 2), dw, dh);
+
+    // Subtle bouncing golden Stardew chirp/pointer cue above bird ONLY when hovered or selected
+    if (o.isHovered || o.isSelected) {
+      const ay = dy - Math.round(dh / 2) - 8 + Math.round(Math.sin(t * 8) * 2);
+      rect(ctx, dx - 4, ay - 3, 8, 3, '#2b160c');
+      rect(ctx, dx - 3, ay - 2, 6, 2, '#ffd94a');
+      rect(ctx, dx - 2, ay, 4, 2, '#2b160c');
+      rect(ctx, dx - 1, ay, 2, 1, '#f0b429');
+    }
+    ctx.restore();
+
+    return { x: pose.drawX, y: pose.drawY };
+  }
+
+  function drawBirdSightingPin(ctx, x, y, bird, t, isHovered, isSelected) {
+    const seed = hash2(Math.round(x) + (bird.id % 97), Math.round(y));
+    return _drawLivingBirdSprite(ctx, bird.guild, x, y, seed, t, {
+      isHovered,
+      isSelected,
+      scale: 1.05,
+    });
+  }
+
+  function drawBirdClusterPin(ctx, x, y, cluster, t, isHovered) {
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    const count = cluster.items.length;
+
+    ctx.save();
+    // Subtle warm natural ground glow ONLY when hovered or for dense hotspots
+    if (isHovered) {
+      const pulse = 1 + Math.sin(t * 5) * 0.07;
+      ctx.fillStyle = 'rgba(255, 224, 115, 0.24)';
+      ctx.beginPath();
+      ctx.ellipse(rx, ry + 8, 28 * pulse, 14 * pulse, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffd966';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+
+    // Render a living mini-flock of 2-3 guild-matched birds hopping/soaring together!
+    const guildsSorted = Object.entries(cluster.guildCounts || {})
+      .sort((a, b) => b[1] - a[1])
+      .map(([k]) => k);
+    const birdNum = count >= 5 ? 3 : 2;
+    const offsets = birdNum === 3
+      ? [[-14, -4], [14, -2], [0, 8]]
+      : [[-11, -2], [12, 4]];
+
+    const livePoints = [];
+    for (let i = 0; i < birdNum; i++) {
+      const gk = guildsSorted[i % guildsSorted.length] || cluster.dominantGuild || 'songbird';
+      const [ox, oy] = offsets[i];
+      const seed = hash2(rx + i * 31, ry + i * 19);
+      const pt = _drawLivingBirdSprite(ctx, gk, rx + ox, ry + oy, seed, t, {
+        isHovered: isHovered && i === 0,
+        scale: birdNum === 3 && i === 0 ? 1.02 : 0.94,
+      });
+      livePoints.push(pt);
+    }
+
+    // Small, unobtrusive Stardew parchment flock count tag tucked cleanly underneath (no circular badge!)
+    const tagText = `×${count}`;
+    ctx.save();
+    ctx.font = 'bold 9.5px "Nunito", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const bw = Math.max(20, Math.ceil(ctx.measureText(tagText).width) + 8);
+    const bh = 14;
+    const bx = Math.round(rx - bw / 2);
+    const by = Math.round(ry + 17);
+    outlineRect(ctx, bx, by, bw, bh, isHovered ? '#ffe066' : '#f5e2ba', '#3b1f12');
+    ctx.fillStyle = '#2b160c';
+    ctx.fillText(tagText, bx + bw / 2, by + bh / 2 + 0.5);
+    ctx.restore();
+
+    return livePoints;
+  }
+
+  function drawBirdPreview(canvas, guildKey, lightsOn) {
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Mini Moab red-rock canyon sky backdrop inside portrait box (NO circular badge ring!)
+    ctx.fillStyle = lightsOn ? '#2c1e42' : '#7ec4e6';
+    ctx.fillRect(0, 0, canvas.width, 40);
+    ctx.fillStyle = lightsOn ? '#6e2d24' : '#db6c3f';
+    ctx.fillRect(0, 30, canvas.width, 14);
+    ctx.fillStyle = lightsOn ? '#4f1e1a' : '#a83d22';
+    ctx.fillRect(8, 22, 26, 12);
+    ctx.fillRect(52, 24, 24, 10);
+    ctx.fillStyle = guildKey === 'waterbird' ? '#40a4c4' : '#e4be84';
+    ctx.fillRect(0, 42, canvas.width, canvas.height - 42);
+
+    const frames = getLivingBirdFrames(guildKey);
+    const scale = Math.min((canvas.width - 14) / frames.a.width, (canvas.height - 14) / frames.a.height);
+    const intScale = Math.max(2, Math.floor(scale));
+    const dw = frames.a.width * intScale;
+    const dh = frames.a.height * intScale;
+    const dx = Math.round((canvas.width - dw) / 2);
+    const dy = Math.round((canvas.height - dh) / 2) + 2;
+
+    // Ground shadow inside portrait box
+    if (guildKey !== 'waterbird') {
+      ctx.fillStyle = 'rgba(43, 22, 12, 0.26)';
+      ctx.beginPath();
+      ctx.ellipse(canvas.width / 2, dy + dh - 2, dw * 0.36, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.drawImage(frames.a, dx, dy, dw, dh);
   }
 
   // Decorative Vintage Pixel Streetlamp (casts warm golden pools in Sunset & Night!)
@@ -1354,6 +2230,9 @@ window.MoabMap = window.MoabMap || {};
     }
   }
 
+  ns.BIRD_GUILDS = BIRD_GUILDS;
+  ns.BIRD_GUILD_ORDER = BIRD_GUILD_ORDER;
+
   ns.Sprites = {
     hash2,
     shadeHex,
@@ -1361,6 +2240,11 @@ window.MoabMap = window.MoabMap || {};
     outlineRect,
     getSpotSprite,
     drawSpotPreview,
+    getLivingBirdFrames,
+    computeLivingBirdPose,
+    drawBirdSightingPin,
+    drawBirdClusterPin,
+    drawBirdPreview,
     drawCottonwoodTree,
     drawDesertShrub,
     drawCactus,

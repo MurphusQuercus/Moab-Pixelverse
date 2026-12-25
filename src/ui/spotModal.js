@@ -15,6 +15,17 @@ window.MoabMap = window.MoabMap || {};
       this.priceBadge = document.getElementById('modal-price-badge');
       this.nameEl = document.getElementById('modal-spot-name');
       this.taglineEl = document.getElementById('modal-spot-tagline');
+      this.overviewRibbon = document.getElementById('modal-overview-ribbon');
+      this.birdBackBtn = document.getElementById('modal-bird-back-btn');
+      this.birdPhotoWrap = document.getElementById('modal-bird-photo-wrap');
+      this.birdPhotoImg = document.getElementById('modal-bird-photo');
+      this.birdPhotoCredit = document.getElementById('modal-bird-photo-credit');
+      this.birdFlockWrap = document.getElementById('modal-bird-flock-wrap');
+      this.infoGridEl = document.getElementById('modal-info-grid');
+      this.label1El = document.getElementById('modal-label-1');
+      this.label2El = document.getElementById('modal-label-2');
+      this.label3El = document.getElementById('modal-label-3');
+      this.label4El = document.getElementById('modal-label-4');
       this.summaryEl = document.getElementById('modal-summary-text');
       this.quickFactsEl = document.getElementById('modal-quick-facts');
       this.localTipBox = document.getElementById('modal-local-tip-box');
@@ -33,13 +44,18 @@ window.MoabMap = window.MoabMap || {};
       this.shareBtn = document.getElementById('modal-share-btn');
       this.closeBtn = document.getElementById('modal-close-btn');
       this.scroller = this.backdrop.querySelector('.modal-body-scroll');
+      this.navBar = this.backdrop.querySelector('.modal-nav-bar');
       this.overviewSection = document.getElementById('modal-overview-section');
       this.menuSection = document.getElementById('modal-menu-section');
       this.navOverviewBtn = document.getElementById('modal-nav-overview');
       this.navMenuBtn = document.getElementById('modal-nav-menu');
       this.navMapsLink = document.getElementById('modal-nav-maps');
 
+      this.currentMode = 'spot'; // 'spot' | 'bird' | 'bird-cluster'
       this.currentSpot = null;
+      this.currentBird = null;
+      this.currentCluster = null;
+      this.backCluster = null;
       this.activeSectionIdx = -1; // -1 = All Sections
       this._shareTimer = null;
 
@@ -60,10 +76,26 @@ window.MoabMap = window.MoabMap || {};
         if (ns.sfx) ns.sfx.playFavorite(isSaved);
       });
 
+      if (this.birdBackBtn) {
+        this.birdBackBtn.addEventListener('click', () => {
+          if (this.backCluster) {
+            if (ns.sfx) ns.sfx.playMenuTab();
+            this.openBirdCluster(this.backCluster);
+          }
+        });
+      }
+
       if (this.shareBtn) {
         this.shareBtn.addEventListener('click', () => {
-          if (!this.currentSpot) return;
-          const url = `${window.location.href.split('#')[0]}#spot=${encodeURIComponent(this.currentSpot.id)}`;
+          let hash = '';
+          if (this.currentMode === 'bird' && this.currentBird) {
+            hash = `#bird=${encodeURIComponent(this.currentBird.id)}`;
+          } else if (this.currentSpot) {
+            hash = `#spot=${encodeURIComponent(this.currentSpot.id)}`;
+          } else {
+            return;
+          }
+          const url = `${window.location.href.split('#')[0]}${hash}`;
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(url).catch(() => {});
           }
@@ -133,13 +165,13 @@ window.MoabMap = window.MoabMap || {};
       return 'Peak Moab dining seasons are March–May and September–October—arriving a little early beats the post-trail rush!';
     }
 
-    _renderNearby(spot) {
+    _renderNearbyForCoords(x, y, excludeId) {
       if (!this.nearbyListEl) return;
       this.nearbyListEl.innerHTML = '';
       const all = ns.ALL_SPOTS || [];
       const nearest = all
-        .filter((s) => s.id !== spot.id)
-        .map((s) => ({ spot: s, dist: Math.hypot(s.x - spot.x, s.y - spot.y) }))
+        .filter((s) => s.id !== excludeId)
+        .map((s) => ({ spot: s, dist: Math.hypot(s.x - x, s.y - y) }))
         .sort((a, b) => a.dist - b.dist)
         .slice(0, 3);
 
@@ -165,9 +197,39 @@ window.MoabMap = window.MoabMap || {};
       });
     }
 
+    _renderNearby(spot) {
+      this._renderNearbyForCoords(spot.x, spot.y, spot.id);
+    }
+
     open(spot, isFavorite) {
+      this.currentMode = 'spot';
       this.currentSpot = spot;
+      this.currentBird = null;
+      this.currentCluster = null;
+      this.backCluster = null;
       this.activeSectionIdx = -1;
+
+      // Restore standard spot modal elements & hide bird-only sections
+      if (this.birdBackBtn) this.birdBackBtn.classList.add('hidden');
+      if (this.birdPhotoWrap) this.birdPhotoWrap.classList.add('hidden');
+      if (this.birdFlockWrap) this.birdFlockWrap.classList.add('hidden');
+      if (this.menuSection) this.menuSection.style.display = '';
+      if (this.navBar) this.navBar.style.display = '';
+      if (this.navMenuBtn) this.navMenuBtn.style.display = '';
+      if (this.favBtn) this.favBtn.style.display = '';
+      if (this.shareBtn) this.shareBtn.style.display = '';
+      if (this.infoGridEl) this.infoGridEl.style.display = '';
+      if (this.overviewRibbon) this.overviewRibbon.textContent = 'ABOUT THIS SPOT';
+      if (this.label1El) this.label1El.textContent = 'Address';
+      if (this.label2El) this.label2El.textContent = 'District';
+      if (this.label3El) this.label3El.textContent = 'Typical Hours';
+      if (this.label4El) this.label4El.textContent = 'Directions';
+      if (this.mapsLinkEl) this.mapsLinkEl.textContent = 'Open in Google Maps ↗';
+      if (this.navMapsLink) this.navMapsLink.textContent = 'Maps ↗';
+      this.typeBadge.style.background = '';
+      this.typeBadge.style.borderColor = '';
+      this.taglineEl.style.fontStyle = '';
+      this.summaryEl.style.display = '';
 
       // Pixel portrait preview
       ns.Sprites.drawSpotPreview(this.spriteCanvas, spot, this.getLightsOn());
@@ -375,9 +437,227 @@ window.MoabMap = window.MoabMap || {};
       });
     }
 
+    openBird(bird, backCluster) {
+      this.currentMode = 'bird';
+      this.currentSpot = null;
+      this.currentBird = bird;
+      this.currentCluster = null;
+      this.backCluster = backCluster || null;
+
+      const guild = (ns.BIRD_GUILDS && ns.BIRD_GUILDS[bird.guild]) || {
+        key: 'songbird',
+        label: bird.guildLabel || 'Songbirds',
+        rim: '#3a84bd',
+      };
+
+      ns.Sprites.drawBirdPreview(this.spriteCanvas, guild.key, this.getLightsOn());
+
+      this.typeBadge.textContent = guild.label;
+      this.typeBadge.className = 'badge bird-guild-badge';
+      this.typeBadge.style.background = guild.rim;
+      this.typeBadge.style.borderColor = '#2b160c';
+
+      const isResearch = bird.qualityGrade === 'research';
+      this.categoryBadge.style.display = '';
+      this.categoryBadge.className = `badge ${isResearch ? 'bird-grade-research' : 'bird-grade-needs'}`;
+      this.categoryBadge.textContent = isResearch ? '★ Research Grade' : 'Needs ID';
+
+      this.priceBadge.textContent = bird.observedOn || 'Recent';
+
+      this.nameEl.textContent = bird.commonName || 'Wild Bird';
+      this.taglineEl.textContent = bird.scientificName || 'Aves · Moab Valley';
+      this.taglineEl.style.fontStyle = 'italic';
+
+      if (this.favBtn) this.favBtn.style.display = 'none';
+      if (this.shareBtn) this.shareBtn.style.display = '';
+      if (this.menuSection) this.menuSection.style.display = 'none';
+      if (this.navBar) this.navBar.style.display = '';
+      if (this.navMenuBtn) this.navMenuBtn.style.display = 'none';
+      if (this.birdFlockWrap) this.birdFlockWrap.classList.add('hidden');
+      if (this.birdBackBtn) this.birdBackBtn.classList.toggle('hidden', !backCluster);
+      if (this.overviewRibbon) this.overviewRibbon.textContent = 'iNATURALIST BIRD SIGHTING';
+
+      // Real iNaturalist wildlife photo + attribution
+      if (this.birdPhotoWrap && this.birdPhotoImg && this.birdPhotoCredit) {
+        if (bird.photoUrl) {
+          this.birdPhotoImg.src = bird.photoUrl;
+          this.birdPhotoImg.alt = `${bird.commonName} photographed near ${bird.zone || 'Moab, UT'}`;
+          this.birdPhotoCredit.textContent = bird.photoAttribution
+            ? `Photo: ${bird.photoAttribution} · iNaturalist`
+            : `Photo by @${bird.observer || 'iNaturalist observer'} · iNaturalist`;
+          this.birdPhotoWrap.classList.remove('hidden');
+        } else {
+          this.birdPhotoWrap.classList.add('hidden');
+        }
+      }
+
+      if (this.quickFactsEl) {
+        this.quickFactsEl.innerHTML = '';
+        const facts = [
+          `📍 ${bird.zone || 'Moab Valley'}`,
+          `📅 ${bird.observedOn || 'Recent'}`,
+          `👤 @${bird.observer || 'observer'}`,
+        ];
+        facts.forEach((f) => {
+          const sp = document.createElement('span');
+          sp.className = 'quick-fact-chip';
+          sp.textContent = f;
+          this.quickFactsEl.appendChild(sp);
+        });
+      }
+
+      this.summaryEl.style.display = '';
+      this.summaryEl.textContent = `Spotted in ${bird.zone || 'the Moab Valley'} and shared with open GPS coordinates by the iNaturalist community. Click below to view full field notes, audio, or confirm IDs on iNaturalist.`;
+
+      if (this.infoGridEl) this.infoGridEl.style.display = '';
+      if (this.label1El) this.label1El.textContent = 'Observed On';
+      if (this.label2El) this.label2El.textContent = 'Moab Area';
+      if (this.label3El) this.label3El.textContent = 'GPS Coordinates';
+      if (this.label4El) this.label4El.textContent = 'iNaturalist Record';
+
+      this.addressEl.textContent = bird.observedOn || 'Recent';
+      this.districtEl.textContent = bird.zone || 'Moab Valley';
+      this.hoursEl.textContent = typeof bird.lat === 'number' && typeof bird.lon === 'number'
+        ? `${bird.lat.toFixed(4)}° N, ${Math.abs(bird.lon).toFixed(4)}° W`
+        : 'Open Moab GPS';
+
+      const inatUrl = bird.inatUrl || `https://www.inaturalist.org/observations/${bird.id}`;
+      this.mapsLinkEl.href = inatUrl;
+      this.mapsLinkEl.textContent = 'View Observation on iNaturalist ↗';
+
+      const gpsMapsUrl = typeof bird.lat === 'number' && typeof bird.lon === 'number'
+        ? `https://www.google.com/maps/search/?api=1&query=${bird.lat},${bird.lon}`
+        : inatUrl;
+      if (this.navMapsLink) {
+        this.navMapsLink.href = gpsMapsUrl;
+        this.navMapsLink.textContent = 'GPS Maps ↗';
+      }
+
+      if (this.localTipBox && this.localTipText) {
+        this.localTipText.textContent = 'Respect Moab wildlife: keep a quiet distance, stay on designated trails & boardwalks, and never feed ravens or songbirds.';
+        this.localTipBox.style.display = 'block';
+      }
+
+      this.highlightsEl.innerHTML = '';
+      this._renderNearbyForCoords(bird.x, bird.y, null);
+
+      this._setActiveNav('overview');
+      this.backdrop.classList.remove('hidden');
+      if (this.scroller) {
+        this.scroller.scrollTo({ top: 0, behavior: 'instant' });
+        this.scroller.scrollTop = 0;
+      }
+    }
+
+    openBirdCluster(cluster) {
+      this.currentMode = 'bird-cluster';
+      this.currentSpot = null;
+      this.currentBird = null;
+      this.currentCluster = cluster;
+      this.backCluster = null;
+
+      const guild = (ns.BIRD_GUILDS && ns.BIRD_GUILDS[cluster.dominantGuild]) || {
+        key: 'songbird',
+        label: 'Birds',
+        rim: '#3a84bd',
+      };
+
+      ns.Sprites.drawBirdPreview(this.spriteCanvas, guild.key, this.getLightsOn());
+
+      this.typeBadge.textContent = `${cluster.items.length} Sightings`;
+      this.typeBadge.className = 'badge bird-guild-badge';
+      this.typeBadge.style.background = guild.rim;
+      this.typeBadge.style.borderColor = '#2b160c';
+
+      const uniqueSpecies = new Set(cluster.items.map((b) => b.commonName)).size;
+      this.categoryBadge.style.display = '';
+      this.categoryBadge.className = 'badge cat';
+      this.categoryBadge.textContent = `${uniqueSpecies} Species`;
+      this.priceBadge.textContent = 'Hotspot';
+
+      this.nameEl.textContent = `${cluster.zone || 'Moab'} Bird Hotspot`;
+      this.taglineEl.textContent = `${cluster.items.length} recent iNaturalist sightings spotted in this area`;
+      this.taglineEl.style.fontStyle = '';
+
+      if (this.favBtn) this.favBtn.style.display = 'none';
+      if (this.shareBtn) this.shareBtn.style.display = 'none';
+      if (this.menuSection) this.menuSection.style.display = 'none';
+      if (this.navBar) this.navBar.style.display = 'none';
+      if (this.birdBackBtn) this.birdBackBtn.classList.add('hidden');
+      if (this.birdPhotoWrap) this.birdPhotoWrap.classList.add('hidden');
+      if (this.infoGridEl) this.infoGridEl.style.display = 'none';
+      if (this.localTipBox) this.localTipBox.style.display = 'none';
+      if (this.overviewRibbon) this.overviewRibbon.textContent = 'BIRD HOTSPOT FLOCK';
+
+      // Guild breakdown quick-fact chips
+      if (this.quickFactsEl) {
+        this.quickFactsEl.innerHTML = '';
+        Object.entries(cluster.guildCounts || {})
+          .sort((a, b) => b[1] - a[1])
+          .forEach(([gk, cnt]) => {
+            const gm = (ns.BIRD_GUILDS && ns.BIRD_GUILDS[gk]) || { label: gk, rim: '#3a84bd' };
+            const sp = document.createElement('span');
+            sp.className = 'quick-fact-chip';
+            sp.innerHTML = `<span class="bird-guild-dot" style="background:${gm.rim}"></span> ${cnt} ${gm.label}`;
+            this.quickFactsEl.appendChild(sp);
+          });
+      }
+
+      this.summaryEl.style.display = '';
+      this.summaryEl.textContent = 'Tap any sighting below to inspect its full iNaturalist photo, observer credit, and exact Moab GPS location:';
+
+      if (this.birdFlockWrap) {
+        this.birdFlockWrap.innerHTML = '';
+        const sortedItems = [...cluster.items].sort((a, b) => String(b.observedOn || '').localeCompare(String(a.observedOn || '')));
+        sortedItems.forEach((b) => {
+          const gm = (ns.BIRD_GUILDS && ns.BIRD_GUILDS[b.guild]) || { rim: '#3a84bd', short: 'Bird' };
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'bird-flock-item';
+          const thumbHtml = b.thumbUrl
+            ? `<img class="bird-flock-thumb" src="${b.thumbUrl.replace(/"/g, '&quot;')}" alt="" loading="lazy" />`
+            : `<span class="bird-flock-thumb bird-flock-thumb-empty">🐦</span>`;
+          const gradeStar = b.qualityGrade === 'research' ? ' <span class="bird-star" title="Research Grade">★</span>' : '';
+          btn.innerHTML = `
+            ${thumbHtml}
+            <div class="bird-flock-meta">
+              <div class="bird-flock-name">${(b.commonName || 'Wild Bird').replace(/&/g, '&amp;').replace(/</g, '&lt;')}${gradeStar}</div>
+              <div class="bird-flock-sub">
+                <span class="bird-guild-dot" style="background:${gm.rim}"></span>
+                <span>${gm.short}</span>
+                <span>·</span>
+                <span>${b.observedOn || 'Recent'}</span>
+              </div>
+            </div>
+            <span class="bird-flock-arrow">&rsaquo;</span>
+          `;
+          btn.addEventListener('click', () => {
+            if (ns.sfx) ns.sfx.playClick();
+            this.openBird(b, cluster);
+          });
+          this.birdFlockWrap.appendChild(btn);
+        });
+        this.birdFlockWrap.classList.remove('hidden');
+      }
+
+      this.highlightsEl.innerHTML = '';
+      this._renderNearbyForCoords(cluster.x, cluster.y, null);
+
+      this.backdrop.classList.remove('hidden');
+      if (this.scroller) {
+        this.scroller.scrollTo({ top: 0, behavior: 'instant' });
+        this.scroller.scrollTop = 0;
+      }
+    }
+
     refreshPreview() {
-      if (this.currentSpot && !this.backdrop.classList.contains('hidden')) {
+      if (this.backdrop.classList.contains('hidden')) return;
+      if (this.currentMode === 'spot' && this.currentSpot) {
         ns.Sprites.drawSpotPreview(this.spriteCanvas, this.currentSpot, this.getLightsOn());
+      } else if (this.currentMode === 'bird' && this.currentBird) {
+        ns.Sprites.drawBirdPreview(this.spriteCanvas, this.currentBird.guild, this.getLightsOn());
+      } else if (this.currentMode === 'bird-cluster' && this.currentCluster) {
+        ns.Sprites.drawBirdPreview(this.spriteCanvas, this.currentCluster.dominantGuild, this.getLightsOn());
       }
     }
 
@@ -385,6 +665,9 @@ window.MoabMap = window.MoabMap || {};
       const wasOpen = !this.backdrop.classList.contains('hidden');
       this.backdrop.classList.add('hidden');
       this.currentSpot = null;
+      this.currentBird = null;
+      this.currentCluster = null;
+      this.backCluster = null;
       if (wasOpen && !silent && ns.sfx) ns.sfx.playClose();
       if (this.onClose) this.onClose();
     }

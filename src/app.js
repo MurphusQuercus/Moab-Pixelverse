@@ -31,12 +31,219 @@ window.MoabMap = window.MoabMap || {};
     return null;
   }
 
+  // ===== iNaturalist Live Fetcher & Exact 2-Zone GPS -> Canvas Projector (mirrors scripts/fetch_inat_birds.py) =====
+  const INAT_MOAB_LAT_Y = [
+    [38.4950, 3690.0],
+    [38.5235, 3465.0],
+    [38.5520, 2940.0],
+    [38.5625, 2655.0],
+    [38.5733, 1565.0],
+    [38.5845, 560.0],
+    [38.6020, 175.0],
+    [38.6080, 45.0],
+  ];
+  const INAT_MOAB_LAT_LON = [
+    [38.4950, -109.5000],
+    [38.5235, -109.5230],
+    [38.5625, -109.5468],
+    [38.5733, -109.5498],
+    [38.5845, -109.5515],
+    [38.6020, -109.5750],
+    [38.6080, -109.5800],
+  ];
+  const INAT_MOAB_LAT_X = [
+    [38.4950, 1540.0],
+    [38.5235, 1445.0],
+    [38.5625, 1125.0],
+    [38.5733, 960.0],
+    [38.5845, 955.0],
+    [38.6020, 485.0],
+    [38.6080, 428.0],
+  ];
+
+  function interpPiecewise(val, knots) {
+    if (val <= knots[0][0]) {
+      const [x0, y0] = knots[0];
+      const [x1, y1] = knots[1];
+      return y0 + ((val - x0) * (y1 - y0)) / (x1 - x0);
+    }
+    const last = knots.length - 1;
+    if (val >= knots[last][0]) {
+      const [x0, y0] = knots[last - 1];
+      const [x1, y1] = knots[last];
+      return y0 + ((val - x0) * (y1 - y0)) / (x1 - x0);
+    }
+    for (let i = 0; i < last; i++) {
+      const [x0, y0] = knots[i];
+      const [x1, y1] = knots[i + 1];
+      if (val >= x0 && val <= x1) {
+        return y0 + ((val - x0) / (x1 - x0)) * (y1 - y0);
+      }
+    }
+    return knots[0][1];
+  }
+
+  function projectBirdGps(lat, lon) {
+    const OY = ns.MOAB_OFFSET_Y || 1480;
+    const W = (ns.WORLD && ns.WORLD.width) || 1960;
+    const H = (ns.WORLD && ns.WORLD.height) || 5240;
+    if (lat >= 38.6075) {
+      const x = 140.0 + ((lon - -109.685) / (-109.495 - -109.685)) * 1670.0;
+      const y = 1410.0 - ((lat - 38.610) / (38.806 - 38.610)) * 1320.0;
+      if (x < 55 || x > W - 55 || y < 65 || y > OY - 35) return null;
+      return { x: Math.round(x), y: Math.round(y) };
+    }
+    if (lat < 38.485) return null;
+    const localY = interpPiecewise(lat, INAT_MOAB_LAT_Y);
+    const refLon = interpPiecewise(lat, INAT_MOAB_LAT_LON);
+    const refX = interpPiecewise(lat, INAT_MOAB_LAT_X);
+    const dlon = lon - refLon;
+    const avail = dlon >= 0 ? Math.max(80, (W - 68) - refX) : Math.max(80, refX - 68);
+    const coreSpan = Math.min(avail * 0.62, 520);
+    const coreDeg = coreSpan / 66000;
+    let dx;
+    if (Math.abs(dlon) <= coreDeg) {
+      dx = dlon * 66000;
+    } else {
+      const sign = dlon >= 0 ? 1 : -1;
+      const extra = Math.abs(dlon) - coreDeg;
+      dx = sign * (coreSpan + (avail - coreSpan) * (extra / (extra + 0.024)));
+    }
+    const x = Math.max(58, Math.min(W - 58, refX + dx));
+    const y = localY + OY;
+    if (y < OY + 35 || y > H - 55) return null;
+    return { x: Math.round(x), y: Math.round(y) };
+  }
+
+  function classifyBirdGuild(taxon) {
+    const anc = new Set((taxon && taxon.ancestor_ids) || []);
+    const n = String((taxon && (taxon.preferred_common_name || taxon.name)) || '').toLowerCase();
+    if (anc.has(19350) || n.includes('owl')) return 'owl';
+    if (anc.has(71261) || anc.has(67570) || anc.has(559244) || /hawk|eagle|falcon|kestrel|merlin|vulture|osprey|harrier/.test(n)) return 'raptor';
+    if ([6888, 67566, 67561, 67564, 4, 5, 4265, 2114].some((id) => anc.has(id)) || /duck|mallard|merganser|goose|heron|egret|teal|grebe|coot|killdeer|sandpiper|ibis|kingfisher|gull/.test(n)) return 'waterbird';
+    if (anc.has(7823) || /raven|crow|jay|magpie|nutcracker/.test(n)) return 'corvid';
+    if (anc.has(17550) || /woodpecker|flicker|sapsucker/.test(n)) return 'woodpecker';
+    if (anc.has(5562) || anc.has(67572) || anc.has(47126) || /hummingbird|swift/.test(n)) return 'hummingbird';
+    if (anc.has(2708) || anc.has(573) || anc.has(67562) || /dove|pigeon|quail|chukar|roadrunner|turkey|grouse/.test(n)) return 'upland';
+    return 'songbird';
+  }
+
+  function describeBirdZone(x, y) {
+    const OY = ns.MOAB_OFFSET_Y || 1480;
+    if (y < OY) {
+      if (y < 380 && x > 560) return 'Arches — Devils Garden';
+      if (x < 560 && y < 520) return 'Arches — Klondike Bluffs';
+      if (x > 1440 && y < 700) return 'Arches — Delicate Arch';
+      if (x > 1140 && y >= 680 && y <= 1040) return 'Arches — Balanced Rock & Windows';
+      if (y > 1140) return 'Arches — Park Ave & Entrance';
+      return 'Arches National Park';
+    }
+    const ly = y - OY;
+    if (ly < 320) return 'Colorado River & Lions Park';
+    if (x < 340 && ly >= 260 && ly <= 1860) return 'Matheson Wetlands Preserve';
+    if (ly > 2820) return 'Spanish Valley';
+    if (x > 1320 && ly >= 1950 && ly <= 2750) return 'Mill Creek & East Moab';
+    if (ly >= 650 && ly <= 2280 && x >= 340 && x <= 1450) return 'Downtown Moab';
+    if (ly < 900) return 'North Moab';
+    return 'South Moab';
+  }
+
+  async function fetchLiveInatBirds() {
+    const d1Date = new Date(Date.now() - 90 * 86400 * 1000).toISOString().slice(0, 10);
+    const params = new URLSearchParams({
+      taxon_id: '3',
+      swlat: '38.490',
+      swlng: '-109.685',
+      nelat: '38.808',
+      nelng: '-109.465',
+      d1: d1Date,
+      photos: 'true',
+      geoprivacy: 'open',
+      quality_grade: 'research,needs_id',
+      order_by: 'observed_on',
+      order: 'desc',
+      per_page: '200',
+    });
+    const resp = await fetch(`https://api.inaturalist.org/v1/observations?${params.toString()}`);
+    if (!resp.ok) throw new Error(`iNaturalist HTTP ${resp.status}`);
+    const data = await resp.json();
+    const used = [];
+    const out = [];
+    const W = (ns.WORLD && ns.WORLD.width) || 1960;
+    const H = (ns.WORLD && ns.WORLD.height) || 5240;
+
+    for (const obs of data.results || []) {
+      if (out.length >= 140) break;
+      if (obs.obscured || obs.geoprivacy === 'obscured' || obs.geoprivacy === 'private') continue;
+      if (!obs.location || !String(obs.location).includes(',')) continue;
+      const [latS, lonS] = String(obs.location).split(',');
+      const lat = parseFloat(latS);
+      const lon = parseFloat(lonS);
+      if (Number.isNaN(lat) || Number.isNaN(lon)) continue;
+      const proj = projectBirdGps(lat, lon);
+      if (!proj) continue;
+      let px = proj.x;
+      let py = proj.y;
+      let attempt = 0;
+      while (used.some(([ux, uy]) => Math.hypot(px - ux, py - uy) < 16) && attempt < 18) {
+        attempt++;
+        const ang = attempt * 2.39996;
+        const rad = 12 + attempt * 2.4;
+        px = Math.max(56, Math.min(W - 56, Math.round(proj.x + Math.cos(ang) * rad)));
+        py = Math.max(70, Math.min(H - 60, Math.round(proj.y + Math.sin(ang) * rad)));
+      }
+      used.push([px, py]);
+      const taxon = obs.taxon || {};
+      const guild = classifyBirdGuild(taxon);
+      const gm = (ns.BIRD_GUILDS && ns.BIRD_GUILDS[guild]) || { label: 'Songbirds' };
+      const photos = obs.photos || [];
+      const thumbUrl = photos[0] ? photos[0].url || '' : '';
+      const photoUrl = thumbUrl.includes('square.') ? thumbUrl.replace('square.', 'medium.') : thumbUrl;
+      out.push({
+        id: obs.id,
+        commonName: (taxon.preferred_common_name || taxon.name || 'Wild Bird').trim(),
+        scientificName: (taxon.name || '').trim(),
+        guild,
+        guildLabel: gm.label,
+        observedOn: obs.observed_on || String(obs.time_observed_at || '').slice(0, 10),
+        qualityGrade: obs.quality_grade || 'needs_id',
+        x: px,
+        y: py,
+        lat: Number(lat.toFixed(5)),
+        lon: Number(lon.toFixed(5)),
+        zone: describeBirdZone(px, py),
+        observer: (obs.user && (obs.user.login || obs.user.name)) || 'iNaturalist observer',
+        photoUrl,
+        thumbUrl,
+        photoAttribution: photos[0] ? (photos[0].attribution || '').trim() : '',
+        inatUrl: obs.uri || `https://www.inaturalist.org/observations/${obs.id}`,
+      });
+    }
+    return {
+      updatedAt: new Date().toISOString(),
+      observations: out,
+      isLive: true,
+    };
+  }
+
   function init() {
     const spots = ns.ALL_SPOTS;
     const favorites = loadFavorites();
     let currentTime = 'noon';
     let lastMatchedSpots = [];
     let filterState = { query: '', type: 'all', category: 'All', favoritesOnly: false };
+
+    // Living iNaturalist Bird Sightings State (ON by default, cleanly toggleable OFF!)
+    const birdState = {
+      enabled: true,
+      allBirds: [],
+      filteredBirds: [],
+      guild: 'all',
+      windowDays: 90,
+      updatedAt: '',
+      isLive: false,
+      isRefreshing: false,
+    };
 
     const canvas = document.getElementById('moab-canvas');
 
@@ -57,7 +264,8 @@ window.MoabMap = window.MoabMap || {};
       onSelectNearby: (nbSpot) => openSpotCard(nbSpot, true),
       onClose: () => {
         engine.setSelectedSpot(null);
-        if (window.location.hash.startsWith('#spot=')) {
+        engine.setSelectedBird(null);
+        if (window.location.hash.startsWith('#spot=') || window.location.hash.startsWith('#bird=')) {
           try {
             history.replaceState(null, '', window.location.pathname + window.location.search);
           } catch {
@@ -67,9 +275,17 @@ window.MoabMap = window.MoabMap || {};
       },
     });
 
+    function framePointForSidePanel(wx, wy, targetZoom) {
+      const isMobile = window.innerWidth <= 680;
+      const sideOffsetWorld = (!isMobile && window.innerWidth > 900 ? 178 : 0) / targetZoom;
+      const mobileBottomOffsetWorld = (isMobile ? Math.round(window.innerHeight * 0.24) : 0) / targetZoom;
+      engine.flyTo(wx + sideOffsetWorld, wy + mobileBottomOffsetWorld, targetZoom);
+    }
+
     function openSpotCard(spot, shouldZoom) {
       hud.closeDirectory();
       if (visitorGuide) visitorGuide.close(true);
+      engine.setSelectedBird(null);
       engine.setSelectedSpot(spot.id);
       modal.open(spot, favorites.has(spot.id));
       if (ns.sfx) ns.sfx.playOpenSpot(spot);
@@ -78,14 +294,40 @@ window.MoabMap = window.MoabMap || {};
       } catch {
         // ignore on restricted file:// origins
       }
-      // Frame the selected building cleanly in the visible map area (left of desktop side card OR above mobile bottom sheet!)
       const isMobile = window.innerWidth <= 680;
       const targetZoom = shouldZoom
         ? (spot.type === 'food-truck' ? (isMobile ? 1.15 : 1.32) : (isMobile ? 0.96 : 1.08))
         : Math.max(engine.cam.zoom, isMobile ? 0.78 : 0.85);
-      const sideOffsetWorld = (!isMobile && window.innerWidth > 900 ? 178 : 0) / targetZoom;
-      const mobileBottomOffsetWorld = (isMobile ? Math.round(window.innerHeight * 0.24) : 0) / targetZoom;
-      engine.flyTo(spot.x + sideOffsetWorld, spot.y + mobileBottomOffsetWorld, targetZoom);
+      framePointForSidePanel(spot.x, spot.y, targetZoom);
+    }
+
+    function openBirdCard(bird, backCluster, shouldZoom) {
+      hud.closeDirectory();
+      if (visitorGuide) visitorGuide.close(true);
+      engine.setSelectedSpot(null);
+      engine.setSelectedBird(bird.id);
+      modal.openBird(bird, backCluster);
+      if (ns.sfx) ns.sfx.playMenuTab();
+      try {
+        history.replaceState(null, '', `#bird=${encodeURIComponent(bird.id)}`);
+      } catch {
+        // ignore on restricted file:// origins
+      }
+      const isMobile = window.innerWidth <= 680;
+      const targetZoom = shouldZoom ? (isMobile ? 1.05 : 1.2) : Math.max(engine.cam.zoom, isMobile ? 0.85 : 0.95);
+      framePointForSidePanel(bird.x, bird.y, targetZoom);
+    }
+
+    function openBirdClusterCard(cluster) {
+      hud.closeDirectory();
+      if (visitorGuide) visitorGuide.close(true);
+      engine.setSelectedSpot(null);
+      engine.setSelectedBird(null);
+      modal.openBirdCluster(cluster);
+      if (ns.sfx) ns.sfx.playMenuTab();
+      const isMobile = window.innerWidth <= 680;
+      const targetZoom = Math.max(engine.cam.zoom, isMobile ? 0.85 : 0.95);
+      framePointForSidePanel(cluster.x, cluster.y, targetZoom);
     }
 
     const visitorGuide = ns.VisitorGuideController
@@ -99,16 +341,112 @@ window.MoabMap = window.MoabMap || {};
 
     const engine = new ns.MoabMapEngine(canvas, {
       onHover: (spot, sx, sy) => hud.updateHoverTooltip(spot, sx, sy),
+      onHoverBird: (cluster, sx, sy) => hud.updateBirdHoverTooltip(cluster, sx, sy),
       onSelectSpot: (spot) => openSpotCard(spot, false),
+      onSelectBird: (bird) => openBirdCard(bird, null, false),
+      onSelectBirdCluster: (cluster) => openBirdClusterCard(cluster),
       onZoomChange: (z) => hud.updateZoom(z),
     });
+
+    function applyBirdFilters() {
+      const q = (filterState.query || '').toLowerCase();
+      // Compute cutoff relative to newest observation date in dataset (or today) so 7d/30d/90d always feel accurate!
+      const nowMs = Date.now();
+      const cutoffMs = nowMs - birdState.windowDays * 86400 * 1000;
+
+      const inWindow = [];
+      const guildCounts = {};
+      for (const b of birdState.allBirds) {
+        if (b.observedOn) {
+          const ts = Date.parse(`${b.observedOn}T12:00:00Z`);
+          if (!Number.isNaN(ts) && ts < cutoffMs) continue;
+        }
+        if (q) {
+          const hay = `${b.commonName || ''} ${b.scientificName || ''} ${b.guildLabel || ''} ${b.zone || ''} ${b.observer || ''}`.toLowerCase();
+          if (!hay.includes(q)) continue;
+        }
+        inWindow.push(b);
+        const gk = b.guild || 'songbird';
+        guildCounts[gk] = (guildCounts[gk] || 0) + 1;
+      }
+
+      const filtered = birdState.guild === 'all'
+        ? inWindow
+        : inWindow.filter((b) => b.guild === birdState.guild);
+
+      birdState.filteredBirds = filtered;
+      engine.setBirdLayerState(birdState.enabled, filtered);
+      hud.updateBirdState({
+        enabled: birdState.enabled,
+        totalMatching: filtered.length,
+        totalLoaded: birdState.allBirds.length,
+        windowTotal: inWindow.length,
+        guildCounts,
+        activeGuild: birdState.guild,
+        windowDays: birdState.windowDays,
+        updatedAt: birdState.updatedAt,
+        isLive: birdState.isLive,
+        isRefreshing: birdState.isRefreshing,
+      });
+    }
+
+    async function loadBirdsCache() {
+      try {
+        const resp = await fetch('src/data/inatBirds.json', { cache: 'no-cache' });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        birdState.allBirds = Array.isArray(data.observations) ? data.observations : [];
+        birdState.updatedAt = data.updatedAt || '';
+        birdState.isLive = false;
+        applyBirdFilters();
+        openBirdFromHashIfNeeded();
+      } catch {
+        // Fallback for direct file:// opens or missing local cache -> query live iNaturalist API!
+        await refreshBirdsLive();
+      }
+    }
+
+    async function refreshBirdsLive() {
+      if (birdState.isRefreshing) return;
+      birdState.isRefreshing = true;
+      applyBirdFilters();
+      try {
+        const res = await fetchLiveInatBirds();
+        birdState.allBirds = res.observations;
+        birdState.updatedAt = res.updatedAt;
+        birdState.isLive = true;
+      } catch {
+        // Keep previously loaded cache if offline
+      } finally {
+        birdState.isRefreshing = false;
+        applyBirdFilters();
+        openBirdFromHashIfNeeded();
+      }
+    }
 
     const hud = new ns.HudController({
       spots,
       onFilterChange: (next) => {
         filterState = next;
         applyFilters();
+        applyBirdFilters();
       },
+      onToggleBirds: () => {
+        birdState.enabled = !birdState.enabled;
+        applyBirdFilters();
+        if (!birdState.enabled && (modal.currentMode === 'bird' || modal.currentMode === 'bird-cluster')) {
+          modal.close(true);
+        }
+      },
+      onBirdGuildChange: (guildKey) => {
+        birdState.guild = guildKey;
+        applyBirdFilters();
+      },
+      onBirdWindowChange: (days) => {
+        birdState.windowDays = days;
+        applyBirdFilters();
+      },
+      onBirdRefreshLive: () => refreshBirdsLive(),
       onTimeChange: (time) => {
         currentTime = time;
         engine.setTimeOfDay(time);
@@ -131,6 +469,8 @@ window.MoabMap = window.MoabMap || {};
       onSearchEnter: () => {
         if (lastMatchedSpots.length > 0) {
           openSpotCard(lastMatchedSpots[0], true);
+        } else if (birdState.enabled && birdState.filteredBirds.length > 0) {
+          openBirdCard(birdState.filteredBirds[0], null, true);
         }
       },
       onSelectSpotFromList: (spot) => openSpotCard(spot, true),
@@ -212,9 +552,27 @@ window.MoabMap = window.MoabMap || {};
     engine.targetCam = { x: ov.x, y: ov.y, zoom: ov.zoom };
     hud.updateZoom(ov.zoom);
     applyFilters();
+    loadBirdsCache();
 
-    // Open deep-linked spot if URL contains #spot=<id> (initial load + live hashchange!)
+    function openBirdFromHashIfNeeded() {
+      if (!window.location.hash.startsWith('#bird=')) return;
+      const bid = decodeURIComponent(window.location.hash.slice(6));
+      const found = birdState.allBirds.find((b) => String(b.id) === bid);
+      if (found) {
+        if (!birdState.enabled) {
+          birdState.enabled = true;
+          applyBirdFilters();
+        }
+        openBirdCard(found, null, true);
+      }
+    }
+
+    // Open deep-linked spot or bird if URL contains #spot=<id> or #bird=<id>
     function openFromHash() {
+      if (window.location.hash.startsWith('#bird=')) {
+        openBirdFromHashIfNeeded();
+        return;
+      }
       if (!window.location.hash.startsWith('#spot=')) return;
       const deepId = decodeURIComponent(window.location.hash.slice(6));
       const found = spots.find((s) => s.id === deepId);

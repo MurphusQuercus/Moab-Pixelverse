@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/stardew.css?v=33" />
+  <link rel="stylesheet" href="styles/stardew.css?v=35" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -59,6 +59,10 @@
               <button class="pixel-btn" data-type="civic">Civic <span id="count-civic" class="count-pill">12</span></button>
             </div>
 
+            <button id="birds-toggle-btn" class="pixel-btn bird-toggle-btn active" aria-pressed="true" title="Living iNaturalist birds ON — click to hide">
+              &#129413; Birds <span id="birds-count-pill" class="count-pill">0</span>
+            </button>
+
             <button id="favorites-filter-btn" class="pixel-btn heart-filter-btn" title="Show only saved favorites">
               <span class="heart-glyph">&#9829;</span> <span id="fav-count">0</span>
             </button>
@@ -69,6 +73,20 @@
           </div>
 
           <div id="category-bar" class="category-bar" role="group" aria-label="Filter by category"></div>
+
+          <!-- Collapsible iNaturalist Bird Sightings Filter Bar (visible only when Birds layer is ON) -->
+          <div id="bird-filter-bar" class="bird-filter-bar hidden" role="group" aria-label="Filter bird sightings by group and timeframe">
+            <div id="bird-guild-chips" class="bird-guild-chips"></div>
+            <div class="bird-meta-controls">
+              <div class="bird-window-toggle" role="group" aria-label="Bird sighting timeframe">
+                <button class="bird-win-btn" data-days="7" type="button">7d</button>
+                <button class="bird-win-btn" data-days="30" type="button">30d</button>
+                <button class="bird-win-btn active" data-days="90" type="button">90d</button>
+              </div>
+              <span id="bird-updated-label" class="bird-updated-label">iNat</span>
+              <button id="bird-refresh-btn" class="bird-refresh-btn" type="button" title="Fetch latest live sightings from iNaturalist">&#8635; Live</button>
+            </div>
+          </div>
         </div>
 
         <div class="wood-panel time-panel" role="group" aria-label="Time of day lighting and sound">
@@ -161,27 +179,38 @@
         </nav>
 
         <div class="modal-body-scroll">
-          <!-- Spot Summary Card -->
+          <!-- Spot Summary / Bird Sighting Card -->
           <section id="modal-overview-section" class="parchment-card summary-card">
-            <div class="section-ribbon">ABOUT THIS SPOT</div>
+            <button id="modal-bird-back-btn" class="bird-back-btn hidden" type="button">&larr; Back to Hotspot Flock</button>
+            <div id="modal-overview-ribbon" class="section-ribbon">ABOUT THIS SPOT</div>
+
+            <!-- Real iNaturalist Bird Photo (visible only for bird sightings) -->
+            <figure id="modal-bird-photo-wrap" class="bird-photo-wrap hidden">
+              <img id="modal-bird-photo" class="bird-photo-img" alt="Wild bird sighting photograph" loading="lazy" />
+              <figcaption id="modal-bird-photo-credit" class="bird-photo-credit"></figcaption>
+            </figure>
+
             <div id="modal-quick-facts" class="quick-facts-row"></div>
             <p id="modal-summary-text" class="summary-paragraph"></p>
 
-            <div class="info-grid">
+            <!-- Hotspot Flock Sightings List (visible only for dense bird clusters) -->
+            <div id="modal-bird-flock-wrap" class="bird-flock-wrap hidden"></div>
+
+            <div id="modal-info-grid" class="info-grid">
               <div class="info-cell">
-                <span class="info-label">Address</span>
+                <span id="modal-label-1" class="info-label">Address</span>
                 <span id="modal-address" class="info-val"></span>
               </div>
               <div class="info-cell">
-                <span class="info-label">District</span>
+                <span id="modal-label-2" class="info-label">District</span>
                 <span id="modal-district" class="info-val"></span>
               </div>
               <div class="info-cell info-cell-wide">
-                <span class="info-label">Typical Hours</span>
+                <span id="modal-label-3" class="info-label">Typical Hours</span>
                 <span id="modal-hours" class="info-val"></span>
               </div>
               <div class="info-cell info-cell-wide info-cell-link">
-                <span class="info-label">Directions</span>
+                <span id="modal-label-4" class="info-label">Directions</span>
                 <a id="modal-maps-link" class="maps-link" href="#" target="_blank" rel="noopener noreferrer">Open in Google Maps &#8599;</a>
               </div>
             </div>
@@ -239,22 +268,22 @@
   </div>
 
   <!-- Modular App Scripts (works via HTTP server OR direct file:// open!) -->
-  <script defer src="src/audio/sfx.js?v=33"></script>
-  <script defer src="src/data/landmarks.js?v=33"></script>
-  <script defer src="src/data/restaurants.js?v=33"></script>
-  <script defer src="src/data/moreRestaurants.js?v=33"></script>
-  <script defer src="src/data/civicBuildings.js?v=33"></script>
-  <script defer src="src/data/trailsAndParks.js?v=33"></script>
-  <script defer src="src/data/archesPark.js?v=33"></script>
-  <script defer src="src/data/visitorEssentials.js?v=33"></script>
-  <script defer src="src/data/foodTrucks.js?v=33"></script>
-  <script defer src="src/canvas/palette.js?v=33"></script>
-  <script defer src="src/canvas/sprites.js?v=33"></script>
-  <script defer src="src/canvas/terrain.js?v=33"></script>
-  <script defer src="src/canvas/mapEngine.js?v=33"></script>
-  <script defer src="src/ui/spotModal.js?v=33"></script>
-  <script defer src="src/ui/visitorGuide.js?v=33"></script>
-  <script defer src="src/ui/hud.js?v=33"></script>
-  <script defer src="src/app.js?v=33"></script>
+  <script defer src="src/audio/sfx.js?v=34"></script>
+  <script defer src="src/data/landmarks.js?v=34"></script>
+  <script defer src="src/data/restaurants.js?v=34"></script>
+  <script defer src="src/data/moreRestaurants.js?v=34"></script>
+  <script defer src="src/data/civicBuildings.js?v=34"></script>
+  <script defer src="src/data/trailsAndParks.js?v=34"></script>
+  <script defer src="src/data/archesPark.js?v=34"></script>
+  <script defer src="src/data/visitorEssentials.js?v=34"></script>
+  <script defer src="src/data/foodTrucks.js?v=34"></script>
+  <script defer src="src/canvas/palette.js?v=34"></script>
+  <script defer src="src/canvas/sprites.js?v=35"></script>
+  <script defer src="src/canvas/terrain.js?v=35"></script>
+  <script defer src="src/canvas/mapEngine.js?v=35"></script>
+  <script defer src="src/ui/spotModal.js?v=35"></script>
+  <script defer src="src/ui/visitorGuide.js?v=35"></script>
+  <script defer src="src/ui/hud.js?v=35"></script>
+  <script defer src="src/app.js?v=35"></script>
 </body>
 </html>

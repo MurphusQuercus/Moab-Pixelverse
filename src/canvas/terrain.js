@@ -438,10 +438,10 @@ window.MoabMap = window.MoabMap || {};
   // Sculpted Organic 360° Moab Canyon Amphitheater Surrounding All 4 Sides of the Valley!
   function drawCanyonWallEdge(ctx, W, H) {
     // ===== A. NORTHERN COLORADO RIVER GORGE & MOAB FAULT PORTAL (Connecting straight north into Arches NP!) =====
-    // Sculpted jagged sandstone promontories flanking the US-191 River Portal (clean canyon pass at x = 385..475!)
+    // Sculpted jagged sandstone promontories flanking the US-191 River Portal (wide clean canyon pass at x = 365..495!)
     const northButtes = [
-      [-18, -14, 375, 58, 44],
-      [482, -16, 285, 52, 44],
+      [-18, -14, 368, 58, 44],
+      [505, -16, 265, 52, 44],
       [765, -18, 295, 54, 44],
       [1060, -14, 285, 48, 42],
       [1345, -16, 305, 50, 42],
@@ -1350,8 +1350,8 @@ window.MoabMap = window.MoabMap || {};
     // Define the entire Moab road network cleanly by hierarchy (primary US-191, secondary arteries, local streets)
     // Using smooth curves on all diagonal corridors and unified multi-pass rendering so intersections have ZERO seams!
     const us191Smooth = [
-      { x: 422, y: -10 }, // Seamless connection north straight into Arches National Park!
-      { x: 422, y: 66 },
+      { x: 422, y: 12 },   // Seamless handoff north straight into Arches US-191 (no overlapping seam!)
+      { x: 432, y: 74 },
       { x: 454, y: 122 },
       { x: 485, y: 175 }, // exact Colorado River Bridge center!
       { x: 522, y: 235 }, // UT-128 junction
@@ -1998,19 +1998,21 @@ window.MoabMap = window.MoabMap || {};
     ctx.restore();
 
     // 3. REAL UGRC GIS ROAD NETWORK INSIDE ARCHES NATIONAL PARK!
+    // Continuous smooth US-191 climbing NW straight off the Moab Colorado River Bridge (same 42px width & white edge lines!)
     const archesUs191 = [
-      { x: 422, y: OY + 6 },    // Seamless join with Moab US-191 River Bridge!
-      { x: 492, y: 1445 },
-      { x: 565, y: 1418 },
-      { x: 680, y: 1388 },      // Arches NP Entrance Turnoff!
-      { x: 560, y: 1308 },
-      { x: 410, y: 1210 },
-      { x: 180, y: 1045 },
-      { x: -25, y: 920 },       // NW toward Canyonlands & I-70!
+      { x: 432, y: OY + 74 },   // Anchored straight into north bridge approach for zero seam!
+      { x: 422, y: OY + 12 },
+      { x: 424, y: 1432 },
+      { x: 446, y: 1378 },      // Clean T-Junction eastward into Arches National Park!
+      { x: 365, y: 1288 },
+      { x: 225, y: 1140 },
+      { x: 85, y: 1005 },
+      { x: -25, y: 915 },       // NW toward Canyonlands & I-70!
     ];
 
     const archesScenicDrive = [
-      { x: 680, y: 1388 },      // US-191 Entrance Junction
+      { x: 446, y: 1378 },      // Clean US-191 Entrance T-Junction
+      { x: 580, y: 1375 },
       { x: 705, y: 1365 },      // Arches Visitor Center
       { x: 765, y: 1395 },      // Moab Fault Switchback 1 (south climb)
       { x: 825, y: 1365 },      // Switchback Hairpin East
@@ -2034,7 +2036,7 @@ window.MoabMap = window.MoabMap || {};
     ];
 
     const pavedParkRoads = [
-      { pts: archesUs191, w: 36, walk: 6, smooth: true, doubleYellow: true },
+      { pts: archesUs191, w: 42, walk: 7, smooth: true, doubleYellow: true },
       { pts: archesScenicDrive, w: 22, walk: 4, smooth: true, dash: true },
       // The Windows Spur Rd
       { pts: [{ x: 1210, y: 778 }, { x: 1352, y: 844 }, { x: 1388, y: 816 }, { x: 1478, y: 904 }], w: 18, walk: 3, smooth: true, dash: true },
@@ -2087,7 +2089,7 @@ window.MoabMap = window.MoabMap || {};
     }
     for (const rd of pavedParkRoads) {
       traceRoadPath(ctx, rd.pts, rd.smooth);
-      ctx.strokeStyle = '#d4b488';
+      ctx.strokeStyle = P.sidewalk;
       ctx.lineWidth = rd.w + rd.walk * 2;
       ctx.stroke();
     }
@@ -2104,6 +2106,12 @@ window.MoabMap = window.MoabMap || {};
       ctx.stroke();
     }
     for (const rd of pavedParkRoads) {
+      traceRoadPath(ctx, rd.pts, rd.smooth);
+      ctx.strokeStyle = 'rgba(130, 118, 108, 0.28)';
+      ctx.lineWidth = Math.max(4, rd.w - 8);
+      ctx.stroke();
+    }
+    for (const rd of pavedParkRoads) {
       if (rd.dash) {
         traceRoadPath(ctx, rd.pts, rd.smooth);
         ctx.strokeStyle = 'rgba(240, 212, 118, 0.85)';
@@ -2113,6 +2121,14 @@ window.MoabMap = window.MoabMap || {};
         ctx.setLineDash([]);
       } else if (rd.doubleYellow) {
         traceRoadPath(ctx, rd.pts, rd.smooth);
+        ctx.strokeStyle = 'rgba(245, 236, 212, 0.42)';
+        ctx.lineWidth = rd.w - 6;
+        ctx.stroke();
+        traceRoadPath(ctx, rd.pts, rd.smooth);
+        ctx.strokeStyle = P.roadBase;
+        ctx.lineWidth = rd.w - 10;
+        ctx.stroke();
+        traceRoadPath(ctx, rd.pts, rd.smooth);
         ctx.strokeStyle = P.roadLine;
         ctx.lineWidth = 2.5;
         ctx.setLineDash([12, 12]);
@@ -2120,6 +2136,11 @@ window.MoabMap = window.MoabMap || {};
         ctx.setLineDash([]);
       }
     }
+    // Re-stamp Colorado River Bridge abutments & UT-279 junction patch cleanly on top of the seam so US-191 flows without any rounded-cap overlap!
+    ctx.save();
+    ctx.translate(0, OY);
+    drawColoradoRiverBridge(ctx, { x: 454, y: 122 }, { x: 516, y: 226 });
+    ctx.restore();
 
     // 4. REAL UGRC / NPS HIKING TRAILS (Stardew cream dashed dirt footpaths with stacked stone cairns!)
     const hikingTrails = [
@@ -2233,7 +2254,7 @@ window.MoabMap = window.MoabMap || {};
     ctx.restore();
 
     // Grand Wooden National Park Signboards!
-    drawWoodenSign(ctx, 575, 1345, '★ ARCHES NATIONAL PARK ★');
+    drawWoodenSign(ctx, 575, 1326, '★ ARCHES NATIONAL PARK ★');
     drawWoodenSign(ctx, 1725, 114, 'LA SAL MOUNTAINS (12,721 FT)');
     drawWoodenSign(ctx, 648, 108, 'DARK ANGEL SPIRE');
   }

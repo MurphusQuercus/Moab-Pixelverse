@@ -1,0 +1,37 @@
+name: Update iNaturalist Bird Sightings
+
+on:
+  schedule:
+    # Runs daily at 13:00 UTC (6:00 AM Mountain Time)
+    - cron: '0 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-birds:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Fetch latest Moab & Arches bird observations
+        run: python scripts/fetch_inat_birds.py
+
+      - name: Commit updated bird sightings if changed
+        run: |
+          if git diff --quiet src/data/inatBirds.json; then
+            echo "No new bird sightings to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/inatBirds.json
+          git commit -m "chore: update daily iNaturalist bird sightings"
+          git push

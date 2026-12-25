@@ -37,10 +37,20 @@ window.MoabMap = window.MoabMap || {};
       this.drawerSummary = document.getElementById('directory-summary');
       this.soundToggleBtn = document.getElementById('sound-toggle-btn');
 
+      // iNaturalist Bird Sightings Layer controls
+      this.birdsToggleBtn = document.getElementById('birds-toggle-btn');
+      this.birdsCountPill = document.getElementById('birds-count-pill');
+      this.birdFilterBar = document.getElementById('bird-filter-bar');
+      this.birdGuildChipsEl = document.getElementById('bird-guild-chips');
+      this.birdWindowBtns = Array.from(document.querySelectorAll('.bird-win-btn'));
+      this.birdUpdatedLabel = document.getElementById('bird-updated-label');
+      this.birdRefreshBtn = document.getElementById('bird-refresh-btn');
+
       this._initCounts();
       this._initSoundButton();
       this._buildCategoryBar();
       this._bindEvents();
+      this._bindBirdEvents();
     }
 
     _initSoundButton() {
@@ -226,6 +236,135 @@ window.MoabMap = window.MoabMap || {};
         if (ns.sfx) ns.sfx.playClose();
         this.closeDirectory();
       });
+    }
+
+    _bindBirdEvents() {
+      if (this.birdsToggleBtn) {
+        this.birdsToggleBtn.addEventListener('click', () => {
+          if (ns.sfx) ns.sfx.playClick();
+          if (this.opts.onToggleBirds) this.opts.onToggleBirds();
+        });
+      }
+      this.birdWindowBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (ns.sfx) ns.sfx.playClick();
+          const days = Number(btn.dataset.days) || 90;
+          if (this.opts.onBirdWindowChange) this.opts.onBirdWindowChange(days);
+        });
+      });
+      if (this.birdRefreshBtn) {
+        this.birdRefreshBtn.addEventListener('click', () => {
+          if (ns.sfx) ns.sfx.playClick();
+          if (this.opts.onBirdRefreshLive) this.opts.onBirdRefreshLive();
+        });
+      }
+    }
+
+    updateBirdState(info) {
+      const enabled = Boolean(info.enabled);
+      if (this.birdsToggleBtn) {
+        this.birdsToggleBtn.classList.toggle('active', enabled);
+        this.birdsToggleBtn.setAttribute('aria-pressed', String(enabled));
+        this.birdsToggleBtn.title = enabled
+          ? 'Living iNaturalist birds ON — click to hide'
+          : 'Living iNaturalist birds OFF — click to show';
+      }
+      if (this.birdsCountPill) {
+        this.birdsCountPill.textContent = enabled ? info.totalMatching : info.totalLoaded;
+      }
+      if (this.birdFilterBar) {
+        this.birdFilterBar.classList.toggle('hidden', !enabled);
+      }
+      if (this.birdWindowBtns.length) {
+        this.birdWindowBtns.forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.days) === info.windowDays);
+        });
+      }
+      if (this.birdRefreshBtn) {
+        this.birdRefreshBtn.disabled = Boolean(info.isRefreshing);
+        this.birdRefreshBtn.textContent = info.isRefreshing ? '…' : '↻ Live';
+      }
+      if (this.birdUpdatedLabel) {
+        if (info.isRefreshing) {
+          this.birdUpdatedLabel.textContent = 'Syncing…';
+        } else if (info.updatedAt) {
+          const d = new Date(info.updatedAt);
+          const dateStr = Number.isNaN(d.getTime())
+            ? 'Updated'
+            : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+          this.birdUpdatedLabel.textContent = info.isLive ? `Live · ${dateStr}` : `iNat · ${dateStr}`;
+        } else {
+          this.birdUpdatedLabel.textContent = 'iNaturalist';
+        }
+      }
+
+      // Build/update the 8 bird-group chips cleanly
+      if (this.birdGuildChipsEl) {
+        const order = ns.BIRD_GUILD_ORDER || ['raptor', 'owl', 'waterbird', 'corvid', 'woodpecker', 'hummingbird', 'upland', 'songbird'];
+        const guilds = ns.BIRD_GUILDS || {};
+        const counts = info.guildCounts || {};
+        this.birdGuildChipsEl.innerHTML = '';
+
+        const makeChip = (key, label, count, rimColor) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `bird-guild-chip${info.activeGuild === key ? ' active' : ''}${count === 0 && key !== 'all' ? ' empty' : ''}`;
+          const dot = rimColor ? `<span class="bird-guild-dot" style="background:${rimColor}"></span>` : '';
+          btn.innerHTML = `${dot}<span>${this._esc(label)}</span><span class="bird-chip-cnt">${count}</span>`;
+          btn.addEventListener('click', () => {
+            if (ns.sfx) ns.sfx.playClick();
+            if (this.opts.onBirdGuildChange) this.opts.onBirdGuildChange(key);
+          });
+          this.birdGuildChipsEl.appendChild(btn);
+        };
+
+        makeChip('all', 'All Birds', info.windowTotal || 0, null);
+        order.forEach((k) => {
+          const gm = guilds[k];
+          if (!gm) return;
+          makeChip(k, gm.short, counts[k] || 0, gm.rim);
+        });
+      }
+    }
+
+    updateBirdHoverTooltip(cluster, sx, sy) {
+      if (!cluster) {
+        this.tooltip.classList.add('hidden');
+        return;
+      }
+      if (cluster.items.length > 1) {
+        const uniqueSp = new Set(cluster.items.map((b) => b.commonName)).size;
+        const topSpecies = cluster.items.slice(0, 2).map((b) => b.commonName).join(', ');
+        const actionHint = cluster.spread > 32 ? 'Click to zoom in & spread sightings' : 'Click to browse all birds at this hotspot';
+        this.tooltip.innerHTML = `
+          <div class="tt-top">
+            <div class="tt-name">🐦 ${cluster.items.length} Bird Sightings</div>
+            <div class="tt-price">${uniqueSp} spp</div>
+          </div>
+          <div class="tt-meta">${this._esc(cluster.zone || 'Moab Valley')}</div>
+          <div class="tt-address">${this._esc(topSpecies)}${cluster.items.length > 2 ? '…' : ''}</div>
+          <div class="tt-hint">${actionHint}</div>
+        `;
+      } else {
+        const b = cluster.items[0];
+        const gm = (ns.BIRD_GUILDS && ns.BIRD_GUILDS[b.guild]) || { label: 'Wild Bird' };
+        this.tooltip.innerHTML = `
+          <div class="tt-top">
+            <div class="tt-name">${this._esc(b.commonName || 'Wild Bird')}</div>
+            <div class="tt-price">${this._esc(b.observedOn || 'Recent')}</div>
+          </div>
+          <div class="tt-meta">${this._esc(gm.label)}${b.qualityGrade === 'research' ? ' · ★ Research Grade' : ''}</div>
+          <div class="tt-address">${this._esc(b.zone || 'Moab Valley')}</div>
+          <div class="tt-hint">Click for photo &amp; iNaturalist sighting</div>
+        `;
+      }
+      const vw = window.innerWidth || 1280;
+      const clampedX = Math.max(145, Math.min(vw - 145, Math.round(sx)));
+      const showBelow = sy < 185;
+      this.tooltip.classList.toggle('below', showBelow);
+      this.tooltip.style.left = `${clampedX}px`;
+      this.tooltip.style.top = `${Math.round(sy)}px`;
+      this.tooltip.classList.remove('hidden');
     }
 
     closeDirectory() {
