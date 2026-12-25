@@ -4428,6 +4428,520 @@ window.MoabMap = window.MoabMap || {};
     }
   }
 
+  // ===== GRAND COUNTY COURTHOUSE EDITORIAL-CARTOON SATIRE & ARCHES SHUTTLE GAG SPRITES =====
+
+  // 16-Bit Suited Cartoon County Commissioner (7 distinct unnamed politicians with animated editorial-cartoon actions!)
+  function drawCommissionerSprite(ctx, x, y, opts, t) {
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    const action = opts.action || 'shovel';
+    const dir = opts.dir === -1 ? -1 : 1;
+    const ph = opts.phase || 0;
+    const suit = opts.suit || '#2f3a4f';
+    const suitLight = shadeHex(suit, 22);
+    const tie = opts.tie || '#d93848';
+    const skin = opts.skin || '#f4c7a1';
+    const hair = opts.hair || '#c8ccd4';
+
+    ctx.save();
+    ctx.translate(rx, ry);
+
+    if (action === 'coffee') {
+      // Lounging lazily in a tiny striped lawn chair with a steaming coffee mug!
+      ctx.fillStyle = 'rgba(35, 16, 8, 0.28)';
+      ctx.fillRect(-7, 3, 14, 4);
+      // Striped red-and-cream folding lawn chair
+      outlineRect(ctx, -6, -6, 12, 9, '#c83e2b', '#2b1810');
+      rect(ctx, -4, -4, 8, 2, '#fff5dc');
+      rect(ctx, -4, 0, 8, 2, '#fff5dc');
+      rect(ctx, -6, 2, 2, 4, '#cfd6df');
+      rect(ctx, 4, 2, 2, 4, '#cfd6df');
+      // Seated suited commissioner leaning back
+      outlineRect(ctx, -4, -7, 8, 7, suit, '#2b1810');
+      rect(ctx, -1, -6, 2, 5, '#ffffff');
+      rect(ctx, -1, -5, 2, 4, tie);
+      outlineRect(ctx, -3, -12, 6, 5, skin, '#2b1810');
+      rect(ctx, -3, -13, 6, 2, hair);
+      rect(ctx, -2, -10, 1, 1, '#2b1810');
+      rect(ctx, 1, -10, 1, 1, '#2b1810');
+      // Coffee mug + tiny rising steam wisp
+      const sip = Math.sin(t * 2.8 + ph) > 0.45 ? -2 : 0;
+      outlineRect(ctx, 4, -7 + sip, 4, 4, '#fff8e1', '#2b1810');
+      rect(ctx, 5, -6 + sip, 2, 1, '#6b3e26');
+      const steamY = Math.round(((t * 6 + ph) % 4));
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.fillRect(5, -10 + sip - steamY, 2, 2);
+      ctx.restore();
+      return;
+    }
+
+    const cycle = Math.sin(t * 4.8 + ph);
+    const bob = action === 'stamp' ? (cycle > 0.35 ? 1 : -1) : Math.abs(cycle) * 0.7;
+    ctx.translate(0, Math.round(-bob));
+
+    // Ground shadow
+    ctx.fillStyle = 'rgba(35, 16, 8, 0.28)';
+    ctx.fillRect(-5, 4, 10, 3);
+    // Dress trousers & shoes
+    rect(ctx, -3, 1, 2, 4, '#242936');
+    rect(ctx, 1, 1, 2, 4, '#242936');
+    // Suit jacket + crisp shirt & bright tie
+    outlineRect(ctx, -4, -5, 8, 7, suit, '#2b1810');
+    rect(ctx, -3, -4, 2, 5, suitLight);
+    rect(ctx, -1, -4, 2, 5, '#f7f4ec');
+    rect(ctx, 0, -4, 1, 4, tie);
+    // Head + distinctive politician hair / bald top + pixel eyes
+    outlineRect(ctx, -3, -10, 6, 5, skin, '#2b1810');
+    if (opts.bald) {
+      rect(ctx, -3, -10, 1, 2, hair);
+      rect(ctx, 2, -10, 1, 2, hair);
+      rect(ctx, -1, -10, 2, 1, '#ffe4c7'); // shiny bald highlight
+    } else {
+      rect(ctx, -3, -11, 6, 2, hair);
+    }
+    rect(ctx, -2, -8, 1, 1, '#2b1810');
+    rect(ctx, 1, -8, 1, 1, '#2b1810');
+
+    if (action === 'shovel') {
+      // Rhythmic two-phase shoveling & tossing cash into the Money Pit!
+      const swing = Math.sin(t * 4.6 + ph);
+      const lift = swing > 0.15 ? -3 : 1;
+      const reach = dir * (5 + Math.round(swing * 2));
+      // Shovel wooden shaft + metal scoop blade
+      ctx.strokeStyle = '#6e4020';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(dir * 2, -3);
+      ctx.lineTo(reach + dir * 4, 1 + lift);
+      ctx.stroke();
+      outlineRect(ctx, reach + (dir > 0 ? 2 : -7), lift, 5, 4, '#8b96a6', '#2b1810');
+      // Heap of bright green pixel cash on the shovel!
+      if (swing > -0.25) {
+        rect(ctx, reach + (dir > 0 ? 3 : -6), lift - 2, 4, 3, '#4fd165');
+        rect(ctx, reach + (dir > 0 ? 4 : -5), lift - 1, 2, 1, '#d7ffcf');
+      }
+    } else if (action === 'scissors') {
+      // Giant gleaming golden ribbon-cutting scissors opening & snipping!
+      const snip = Math.sin(t * 5.2 + ph) > 0.1 ? 1 : 0;
+      const sx = dir * 5;
+      rect(ctx, sx - 1, -4, 3, 3, '#ffd166'); // golden finger rings
+      rect(ctx, sx + dir * 2, -5 - snip, 6, 2, '#fff099'); // upper blade
+      rect(ctx, sx + dir * 2, -2 + snip, 6, 2, '#e0a426'); // lower blade
+      rect(ctx, sx + dir * 2, -3, 2, 1, '#2b1810'); // pivot screw
+    } else if (action === 'stamp') {
+      // Giant chunky wooden & red rubber stamp slamming down ("APPROVED!")
+      const slam = Math.sin(t * 4.2 + ph);
+      const stampY = slam > 0.35 ? 1 : -4;
+      const sx = dir * 6;
+      outlineRect(ctx, sx - 3, stampY - 4, 6, 5, '#8c4b24', '#2b1810'); // wood handle
+      outlineRect(ctx, sx - 4, stampY, 8, 3, '#d93848', '#2b1810'); // red rubber pad
+      if (slam > 0.45) {
+        rect(ctx, sx - 5, stampY + 2, 2, 2, '#ff5263');
+        rect(ctx, sx + 4, stampY + 2, 2, 2, '#ff5263');
+      }
+    } else if (action === 'megaphone') {
+      // Barking orders through a yellow & red megaphone with animated "! ? !" comic pips!
+      const mx = dir * 4;
+      outlineRect(ctx, mx, -7, 6, 4, '#ffd166', '#2b1810');
+      rect(ctx, mx + (dir > 0 ? 4 : 0), -8, 2, 6, '#e63946');
+      const pulse = ((t * 3.6 + ph) % 1 + 1) % 1;
+      const bx = mx + dir * (8 + Math.round(pulse * 7));
+      const by = -11 - Math.round(pulse * 3);
+      ctx.globalAlpha = Math.max(0.25, 1 - pulse * 0.75);
+      // Tiny comic exclamation / speech burst
+      outlineRect(ctx, bx - 2, by - 5, 7, 7, '#fff9d6', '#2b1810');
+      rect(ctx, bx + 1, by - 4, 1, 3, '#d93848');
+      rect(ctx, bx + 1, by, 1, 1, '#d93848');
+    }
+
+    ctx.restore();
+  }
+
+  // Dug-Out Sandstone "Taxpayer Money Pit" ($500K / 4-3 Vote) + TRT Cash Wheelbarrow + Rising Bills & Flames!
+  function drawCourthouseMoneyPit(ctx, x, y, t, lightsOn) {
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    ctx.save();
+    ctx.translate(rx, ry);
+
+    // Warm night/dusk glow cast by the burning pixel cash pit!
+    if (lightsOn) {
+      const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, 34);
+      grad.addColorStop(0, 'rgba(255, 166, 56, 0.45)');
+      grad.addColorStop(1, 'rgba(255, 120, 30, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, 34, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Mini wooden "4-3 $500K" signpost right behind pit rim
+    rect(ctx, -1, -18, 2, 10, '#59331c');
+    outlineRect(ctx, -19, -23, 38, 9, '#f5e6c4', '#2b1810');
+    ctx.fillStyle = '#a82323';
+    ctx.font = 'bold 6px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('4-3 $500K', 0, -16);
+
+    // Outer excavated red-earth dirt berm + shadowed oval money crater
+    ctx.fillStyle = '#a8693c';
+    ctx.beginPath();
+    ctx.ellipse(0, 1, 19, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#3b1f12';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = '#381e15';
+    ctx.beginPath();
+    ctx.ellipse(0, 1, 14, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1f100d';
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 11, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Piles of green pixel cash burning inside the pit!
+    rect(ctx, -8, 0, 5, 3, '#44b857');
+    rect(ctx, 2, 1, 6, 3, '#3ca34d');
+    rect(ctx, -3, 2, 5, 2, '#78e382');
+
+    // Animated flickering 3-tongue pixel flames inside the pit
+    const f1 = Math.round(Math.sin(t * 14) * 2);
+    const f2 = Math.round(Math.cos(t * 12 + 1.1) * 2);
+    rect(ctx, -6, -5 + f1, 4, 7 - f1, '#ff4d24');
+    rect(ctx, -5, -3 + f1, 2, 4, '#ffd166');
+    rect(ctx, -1, -7 + f2, 5, 9 - f2, '#ff6a26');
+    rect(ctx, 0, -5 + f2, 3, 5, '#fff49c');
+    rect(ctx, 5, -4 - f1, 3, 6 + f1, '#ff4d24');
+    rect(ctx, 6, -2 - f1, 1, 3, '#ffd166');
+
+    // Overflowing "TRT / BUDGET" wooden wheelbarrow of cash beside the left pit edge
+    outlineRect(ctx, -27, 4, 12, 7, '#8c532b', '#2b1810');
+    rect(ctx, -29, 7, 3, 2, '#5c311b'); // handles
+    rect(ctx, -17, 10, 4, 4, '#242936'); // wheel
+    rect(ctx, -26, 1, 10, 4, '#48c75e'); // heaped cash stacks
+    rect(ctx, -24, 0, 6, 2, '#a8f7b0');
+
+    // 5 looping fluttering green dollar bills & rising smoke puffs!
+    for (let i = 0; i < 5; i++) {
+      const u = ((t * 0.65 + i * 0.2) % 1 + 1) % 1;
+      const bx = Math.round(Math.sin(t * 3.2 + i * 1.9) * 9 + (i - 2) * 3);
+      const by = Math.round(-4 - u * 18);
+      ctx.globalAlpha = Math.sin(u * Math.PI) * 0.92;
+      if (u < 0.62) {
+        outlineRect(ctx, bx - 2, by - 1, 5, 3, '#56d468', '#1d4f28');
+        rect(ctx, bx - 1, by, 3, 1, '#e1ffdb');
+      } else {
+        ctx.fillStyle = '#9ea6b2';
+        ctx.fillRect(bx - 2, by - 2, 4, 4);
+      }
+    }
+    ctx.restore();
+  }
+
+  // Option 2 Worthless Project Gag: Gold-Plated Traffic Cone on a Red-Velvet Pedestal + Ceremonial Ribbon!
+  function drawGoldenConeMonument(ctx, x, y, t) {
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    ctx.save();
+    ctx.translate(rx, ry);
+
+    // Ground shadow
+    ctx.fillStyle = 'rgba(35, 16, 8, 0.28)';
+    ctx.fillRect(-10, 3, 21, 5);
+
+    // Stepped sandstone & crimson-velvet pedestal
+    outlineRect(ctx, -9, -3, 18, 8, '#9e2230', '#2b1810');
+    rect(ctx, -7, -2, 14, 2, '#d43b4c');
+    rect(ctx, -5, 1, 10, 3, '#f4be37'); // shiny gold donor plaque!
+    rect(ctx, -3, 2, 6, 1, '#5e3410');
+
+    // Gleaming Gold-Plated Traffic Cone mounted on top!
+    outlineRect(ctx, -6, -6, 12, 3, '#d99a1c', '#2b1810'); // heavy gold cone base
+    fillPoly(ctx, [[-4, -6], [-1, -17], [1, -17], [4, -6]], '#ffd166');
+    fillPoly(ctx, [[-2, -6], [-1, -16], [0, -16], [0, -6]], '#fff8bd'); // specular gleam
+    rect(ctx, -3, -10, 6, 2, '#fffdf0'); // reflective gold-white cone collar
+    ctx.strokeStyle = '#2b1810';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-4, -6);
+    ctx.lineTo(-1, -17);
+    ctx.lineTo(1, -17);
+    ctx.lineTo(4, -6);
+    ctx.stroke();
+
+    // Bright crimson ceremonial ribbon stretched across two tiny gold stanchions
+    rect(ctx, -13, -4, 2, 8, '#f4be37');
+    rect(ctx, 11, -4, 2, 8, '#f4be37');
+    const sag = Math.round(Math.sin(t * 5.2) * 1);
+    rect(ctx, -11, -2 + sag, 22, 2, '#e63946');
+    rect(ctx, -2, -3 + sag, 4, 4, '#ff6b78'); // center bow
+
+    // Periodic golden sparkle glints popping around the glorious golden traffic cone!
+    const sp = ((t * 2.2) % 1 + 1) % 1;
+    if (sp < 0.7) {
+      const sx = Math.round(Math.cos(t * 4) * 7);
+      const sy = -14 + Math.round(Math.sin(t * 6) * 3);
+      rect(ctx, sx, sy - 2, 1, 5, '#fffdf0');
+      rect(ctx, sx - 2, sy, 5, 1, '#ffd166');
+    }
+
+    ctx.restore();
+  }
+
+  // Overworked County Staffer (scurrying paperwork tower OR sweating desk/cart clerk + "0% COLA" memo easel!)
+  function drawOverworkedStaffSprite(ctx, x, y, opts, t) {
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    const role = opts.role || 'paperwork';
+    ctx.save();
+    ctx.translate(rx, ry);
+
+    if (role === 'easel') {
+      // Tiny wooden lawn easel displaying "0% COLA" memo sign beside the bossy commissioners!
+      ctx.fillStyle = 'rgba(35, 16, 8, 0.25)';
+      ctx.fillRect(-9, 2, 19, 3);
+      rect(ctx, -6, -1, 2, 5, '#6b3e22');
+      rect(ctx, 5, -1, 2, 5, '#6b3e22');
+      outlineRect(ctx, -14, -11, 28, 11, '#fff7e1', '#2b1810');
+      rect(ctx, -12, -9, 24, 2, '#c83e2b');
+      ctx.fillStyle = '#2b1810';
+      ctx.font = 'bold 5.5px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('0% COLA', 0, -2);
+      ctx.restore();
+      return;
+    }
+
+    if (role === 'paperwork') {
+      const stride = Math.sin(t * 11 + (opts.phase || 0));
+      const bob = Math.abs(stride) * 1.1;
+      const legL = stride > 0.2 ? -1 : 1;
+      ctx.translate(0, Math.round(-bob));
+      ctx.fillStyle = 'rgba(35, 16, 8, 0.28)';
+      ctx.fillRect(-4, 4, 8, 3);
+      rect(ctx, -3, 1 + legL, 2, 4, '#36495c');
+      rect(ctx, 1, 1 - legL, 2, 4, '#36495c');
+      outlineRect(ctx, -4, -5, 8, 7, opts.shirt || '#3a8c8f', '#2b1810');
+      rect(ctx, 0, -4, 1, 4, '#ffd166'); // county ID lanyard!
+      outlineRect(ctx, -3, -10, 6, 5, opts.skin || '#f4c7a1', '#2b1810');
+      rect(ctx, -3, -11, 6, 2, opts.hair || '#5e3c24');
+
+      // Comically towering 16px-tall wobbling stack of file folders held in front!
+      const dir = opts.dir === -1 ? -1 : 1;
+      const baseX = dir * 4;
+      const colors = ['#fffdf7', '#f5dca8', '#fff8eb', '#e8f4fa', '#f2cf96', '#fffdf7'];
+      for (let k = 0; k < colors.length; k++) {
+        const sway = Math.round(Math.sin(t * 8.2 + k * 0.75) * (0.4 + k * 0.32));
+        outlineRect(ctx, baseX - 4 + sway, -5 - k * 3, 8, 3, colors[k], '#2b1810');
+      }
+      // Tiny fluttering loose sheet drifting behind the hurrying staffer!
+      const fu = ((t * 1.1) % 1 + 1) % 1;
+      ctx.globalAlpha = 1 - fu;
+      rect(ctx, -dir * (6 + Math.round(fu * 10)), -10 + Math.round(fu * 9), 3, 2, '#ffffff');
+    } else {
+      // Sweating County Clerk behind an overflowing red-tape file cart!
+      const bounce = Math.round(Math.sin(t * 7) * 0.6);
+      ctx.fillStyle = 'rgba(35, 16, 8, 0.28)';
+      ctx.fillRect(-9, 3, 18, 4);
+      // Staffer behind cart
+      outlineRect(ctx, -7, -6 + bounce, 7, 8, opts.shirt || '#5279a6', '#2b1810');
+      outlineRect(ctx, -6, -11 + bounce, 6, 5, opts.skin || '#f2c09b', '#2b1810');
+      rect(ctx, -6, -12 + bounce, 6, 2, opts.hair || '#3a2b24');
+      // Bouncing cyan sweat-drop pixels!
+      const sw = ((t * 2.8) % 1 + 1) % 1;
+      ctx.fillStyle = '#73e2ff';
+      ctx.fillRect(-9 - Math.round(sw * 3), -13 + Math.round(sw * 5), 2, 2);
+      ctx.fillRect(1 + Math.round(sw * 2), -14 + Math.round(sw * 4), 2, 2);
+      // Overflowing gray metal file cart wrapped in bright RED TAPE!
+      outlineRect(ctx, 0, -4, 11, 8, '#8d99ae', '#2b1810');
+      rect(ctx, 1, -8, 9, 4, '#fff7e6'); // piled folders
+      rect(ctx, 2, -10, 7, 3, '#f2d398');
+      rect(ctx, 0, -2, 11, 2, '#e63946'); // literal red tape!
+      rect(ctx, 1, 3, 2, 2, '#242936');
+      rect(ctx, 8, 3, 2, 2, '#242936');
+    }
+
+    ctx.restore();
+  }
+
+  // 16-Bit Moab-Arches Shuttle Pilot Mini-Bus (empty dark windows, flashing hazards, smoking hood OR roaring rear engine fire!)
+  function drawArchesShuttleBus(ctx, x, y, opts, t, lightsOn) {
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    const mode = opts.mode || 'smoking-hood'; // 'smoking-hood' | 'on-fire' | 'ghost-crawl'
+    const dir = opts.dir === -1 ? -1 : 1;
+    const hazardOn = Math.sin(t * 9.5 + (opts.phase || 0)) > 0;
+
+    ctx.save();
+    ctx.translate(rx, ry);
+
+    if (mode === 'ghost-crawl') {
+      // Vertical top-down empty Arches Shuttle creeping slowly along Downtown Main St past Moab Info Center!
+      ctx.fillStyle = 'rgba(38, 16, 52, 0.28)';
+      ctx.fillRect(-8, -15, 18, 34);
+      // White-and-teal mini transit bus body (16x34)
+      outlineRect(ctx, -8, -17, 16, 34, '#f5f2e9', '#2b1810');
+      rect(ctx, -6, -15, 12, 30, '#ffffff');
+      // Desert-teal side stripes + dark empty side windows (zero passengers!)
+      rect(ctx, -8, -11, 2, 22, '#2a8c8f');
+      rect(ctx, 6, -11, 2, 22, '#2a8c8f');
+      rect(ctx, -6, -10, 2, 18, '#202b38');
+      rect(ctx, 4, -10, 2, 18, '#202b38');
+      // Rooftop AC unit + canyon-orange roof stripe
+      outlineRect(ctx, -4, -5, 8, 9, '#d9d6cc', '#5e5a52');
+      rect(ctx, -5, -14, 10, 2, '#df643a');
+      rect(ctx, -5, 12, 10, 2, '#df643a');
+      // Front windshield (depends on travel dir)
+      const frontY = dir > 0 ? 10 : -15;
+      const rearY = dir > 0 ? -17 : 15;
+      rect(ctx, -5, frontY, 10, 5, '#8ad2eb');
+      // Blinking 4-way amber hazard flashers!
+      if (hazardOn) {
+        rect(ctx, -8, -17, 3, 3, '#ffae24');
+        rect(ctx, 5, -17, 3, 3, '#ffae24');
+        rect(ctx, -8, 14, 3, 3, '#ffae24');
+        rect(ctx, 5, 14, 3, 3, '#ffae24');
+      }
+      // Periodic sputtery gray exhaust puffs trailing behind the empty shuttle!
+      for (let s = 0; s < 3; s++) {
+        const u = ((t * 1.2 + s * 0.33) % 1 + 1) % 1;
+        const sy = rearY - dir * (3 + Math.round(u * 14));
+        const sx = Math.round(Math.sin(t * 4 + s * 2) * 3);
+        ctx.globalAlpha = (1 - u) * 0.72;
+        ctx.fillStyle = '#9aa3b0';
+        ctx.fillRect(sx - 2, sy - 2, 4 + Math.round(u * 2), 4 + Math.round(u * 2));
+      }
+      ctx.restore();
+      return;
+    }
+
+    // Horizontal 3/4 Profile "ARCHES SHUTTLE" Mini-Bus (40x17px)
+    // Optional warm firelight glow at sunset/night
+    if (lightsOn && (mode === 'on-fire' || mode === 'smoking-hood')) {
+      const fxGlow = mode === 'on-fire' ? -15 : 14;
+      const grad = ctx.createRadialGradient(fxGlow, -5, 3, fxGlow, -5, 34);
+      grad.addColorStop(0, 'rgba(255, 130, 36, 0.50)');
+      grad.addColorStop(1, 'rgba(255, 80, 20, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(fxGlow, -5, 34, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Ground cast shadow
+    ctx.fillStyle = 'rgba(38, 16, 52, 0.30)';
+    ctx.fillRect(-19, 3, 40, 6);
+
+    // Main transit bus chassis (facing right)
+    outlineRect(ctx, -19, -11, 37, 15, '#f5f2e9', '#2b1810');
+    rect(ctx, -17, -10, 33, 2, '#ffffff'); // roof highlight
+    // Desert-teal & canyon-orange Arches Shuttle livery stripes!
+    rect(ctx, -18, -2, 35, 3, '#2a8c8f');
+    rect(ctx, -18, 1, 35, 2, '#df643a');
+
+    // Row of 4 DARK EMPTY passenger windows (zero riders!) + front windshield
+    [-15, -8, -1, 6].forEach((wx) => {
+      outlineRect(ctx, wx, -9, 6, 6, '#1f2a38', '#2b1810');
+      rect(ctx, wx + 1, -8, 2, 2, '#3d5169'); // subtle empty-glass sheen
+    });
+    outlineRect(ctx, 13, -9, 4, 6, '#8ad2eb', '#2b1810'); // driver windshield
+
+    // Tiny LED Destination Marquee on roof ("0" / empty indicator!)
+    outlineRect(ctx, -11, -15, 20, 5, '#1d1f26', '#2b1810');
+    rect(ctx, -9, -13, 16, 1, hazardOn ? '#ff6b4a' : '#ffae2b');
+
+    // Front & rear tires
+    [[-12, 1], [10, 1]].forEach(([wx, wy]) => {
+      outlineRect(ctx, wx, wy, 7, 7, '#1c1a22', '#0f0c14');
+      rect(ctx, wx + 2, wy + 2, 3, 3, '#8d99ae');
+    });
+
+    // Blinking amber 4-way hazard lights!
+    if (hazardOn) {
+      rect(ctx, -20, -2, 3, 3, '#ffae24');
+      rect(ctx, 17, -2, 3, 3, '#ffae24');
+      rect(ctx, 18, -1, 2, 2, '#fff7b0');
+    }
+
+    if (mode === 'smoking-hood') {
+      // LIONS PARK TRANSIT HUB: Popped open front hood + sputtering flames + billowing smoke + rear safety cone!
+      // Orange safety cone placed behind rear bumper
+      fillPoly(ctx, [[-26, 6], [-24, 0], [-22, 6]], '#ff6a26');
+      rect(ctx, -25, 3, 2, 1, '#ffffff');
+      rect(ctx, -27, 6, 6, 2, '#c83e2b');
+
+      // Popped-open engine hood tilted upward on right front nose
+      fillPoly(ctx, [[15, -4], [22, -11], [24, -9], [18, -2]], '#e6e1d5');
+      ctx.strokeStyle = '#2b1810';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Sputtering engine flames under popped hood
+      const fl = Math.round(Math.sin(t * 15) * 2);
+      rect(ctx, 16, -8 + fl, 4, 5 - fl, '#ff4d24');
+      rect(ctx, 17, -6 + fl, 2, 3, '#ffe066');
+
+      // 5 billowing gray-charcoal smoke clouds drifting up from engine bay!
+      for (let i = 0; i < 5; i++) {
+        const u = ((t * 0.72 + i * 0.2) % 1 + 1) % 1;
+        const sx = 18 + Math.round(Math.sin(t * 2.8 + i * 1.4) * 5 + u * 5);
+        const sy = -10 - Math.round(u * 26);
+        const sz = 4 + Math.round(u * 5);
+        ctx.globalAlpha = Math.sin(u * Math.PI) * 0.88;
+        ctx.fillStyle = u < 0.45 ? '#525866' : '#9aa3b2';
+        ctx.fillRect(sx - Math.round(sz / 2), sy - Math.round(sz / 2), sz, sz);
+      }
+    } else if (mode === 'on-fire') {
+      // ARCHES VISITOR CENTER ROUNDABOUT: Roaring rear-engine fire + thick smoke plume + shrugging tourist!
+      const f1 = Math.round(Math.sin(t * 16) * 2);
+      const f2 = Math.round(Math.cos(t * 13 + 0.9) * 2);
+      // 3 dancing flame tongues pouring out of rear engine compartment!
+      rect(ctx, -21, -14 + f1, 5, 11 - f1, '#e6341c');
+      rect(ctx, -20, -11 + f1, 3, 7, '#ffaa2b');
+      rect(ctx, -16, -18 + f2, 6, 14 - f2, '#ff4d24');
+      rect(ctx, -15, -14 + f2, 4, 9, '#fff599');
+      rect(ctx, -11, -13 - f1, 4, 9 + f1, '#ff6a26');
+      rect(ctx, -10, -10 - f1, 2, 5, '#ffd166');
+
+      // Tall billowing black-and-gray smoke column!
+      for (let i = 0; i < 6; i++) {
+        const u = ((t * 0.78 + i * 0.165) % 1 + 1) % 1;
+        const sx = -15 + Math.round(Math.sin(t * 2.5 + i * 1.6) * 6 - u * 6);
+        const sy = -16 - Math.round(u * 30);
+        const sz = 5 + Math.round(u * 6);
+        ctx.globalAlpha = Math.sin(u * Math.PI) * 0.90;
+        ctx.fillStyle = u < 0.4 ? '#343842' : '#7d8696';
+        ctx.fillRect(sx - Math.round(sz / 2), sy - Math.round(sz / 2), sz, sz);
+      }
+      ctx.globalAlpha = 1;
+
+      // Bewildered pixel tourist with suitcase shrugging right beside the burning shuttle!
+      const tx = -30;
+      const ty = 2;
+      ctx.fillStyle = 'rgba(35, 16, 8, 0.25)';
+      ctx.fillRect(tx - 4, ty + 4, 8, 3);
+      rect(ctx, tx - 2, ty + 1, 2, 4, '#354f6b');
+      rect(ctx, tx + 1, ty + 1, 2, 4, '#354f6b');
+      outlineRect(ctx, tx - 3, ty - 5, 7, 7, '#e67e22', '#2b1810');
+      outlineRect(ctx, tx - 2, ty - 10, 5, 5, '#f4c7a1', '#2b1810');
+      rect(ctx, tx - 3, ty - 11, 7, 2, '#d9b584'); // sun hat
+      // Tiny rolling suitcase beside tourist
+      outlineRect(ctx, tx - 8, ty - 1, 4, 6, '#3a86ff', '#2b1810');
+      rect(ctx, tx - 7, ty - 4, 2, 3, '#2b1810');
+      // Bobbing "?" speech pip above tourist's head!
+      const qBob = Math.round(Math.sin(t * 4.5) * 1.5);
+      outlineRect(ctx, tx - 3, ty - 20 + qBob, 7, 7, '#fff9d6', '#2b1810');
+      ctx.fillStyle = '#2b1810';
+      ctx.font = 'bold 6px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('?', tx + 0.5, ty - 14.5 + qBob);
+    }
+
+    ctx.restore();
+  }
+
   ns.BIRD_GUILDS = BIRD_GUILDS;
   ns.BIRD_GUILD_ORDER = BIRD_GUILD_ORDER;
 
@@ -4461,5 +4975,10 @@ window.MoabMap = window.MoabMap || {};
     drawPixelVehicle,
     drawMoabJeep4x4,
     drawRiverRaft,
+    drawCommissionerSprite,
+    drawCourthouseMoneyPit,
+    drawGoldenConeMonument,
+    drawOverworkedStaffSprite,
+    drawArchesShuttleBus,
   };
 })(window.MoabMap);

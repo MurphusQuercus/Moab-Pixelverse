@@ -1006,6 +1006,19 @@ window.MoabMap = window.MoabMap || {};
       for (const car of this.cruisers) {
         S.drawPixelVehicle(ctx, car.laneX, car.y, car.color, true, car.dir);
       }
+      // Empty "Ghost" Moab-Arches Shuttle creeping slowly along Downtown Main St past the Moab Information Center!
+      {
+        const OX = ns.MOAB_OFFSET_X || 680;
+        const OY = ns.MOAB_OFFSET_Y || 1480;
+        const yMin = 660 + OY;
+        const yMax = 1860 + OY;
+        const cycle = ((t * 0.042 + 0.18) % 2 + 2) % 2;
+        const goingSouth = cycle < 1;
+        const u = goingSouth ? cycle : 2 - cycle;
+        const busX = (goingSouth ? 953 : 967) + OX;
+        const busY = yMin + (yMax - yMin) * u;
+        S.drawArchesShuttleBus(ctx, busX, busY, { mode: 'ghost-crawl', dir: goingSouth ? 1 : -1, phase: 0.9 }, t, lightsOn);
+      }
       for (const tc of this.archesTourCars || []) {
         if (tc.progress === undefined) tc.progress = tc.phase;
         const prevRaw = ((tc.progress % 2) + 2) % 2;
@@ -1056,6 +1069,9 @@ window.MoabMap = window.MoabMap || {};
         const dx = goingForward ? pos.tx : -pos.tx;
         S.drawPixelCyclist(ctx, pos.x, pos.y, { ...cyc, dir: dx >= 0 ? 1 : -1 }, t);
       }
+
+      // 2b3. Grand County Courthouse North Park Editorial-Cartoon Satire Diorama (7 Commissioners + Overworked Staff!)
+      this._drawCourthouseSatireVignettes(ctx, t, lightsOn);
 
       // 3. Y-Sorted Buildings, Food Trucks & 78 Ornamental Cast-Iron Downtown Streetlamps (true 3/4 RPG depth!)
       const lamps = [...(ns.STREETLAMP_POINTS || [])].sort((a, b) => a[1] - b[1]);
@@ -1114,9 +1130,10 @@ window.MoabMap = window.MoabMap || {};
         S.drawStreetlamp(ctx, lx, ly, lightsOn, variant);
       }
 
-      // 4. Twinkling Food Truck Park String Lights + Living Building Accents (waving flags, patio lights, pool shimmer!)
+      // 4. Twinkling Food Truck Park String Lights + Living Building Accents (waving flags, patio lights, pool shimmer & Arches Shuttle gags!)
       this._drawFoodTruckStringLights(ctx, t, lightsOn);
       this._drawLivingBuildingAccents(ctx, t, lightsOn);
+      this._drawArchesShuttleGags(ctx, t, lightsOn);
 
       // 5. Chimney Woodsmoke & Cozy Café Steam Wisps
       this._drawChimneySmoke(ctx, t);
@@ -1703,6 +1720,66 @@ window.MoabMap = window.MoabMap || {};
           }
         }
       }
+    }
+
+    _drawCourthouseSatireVignettes(ctx, t, lightsOn) {
+      const OX = ns.MOAB_OFFSET_X || 680;
+      const OY = ns.MOAB_OFFSET_Y || 1480;
+
+      // VIGNETTE 1: The "$500K / 4-3" Taxpayer Money Pit + 3 Shoveling Commissioners (#1-#3)
+      S.drawCourthouseMoneyPit(ctx, 1354 + OX, 1384 + OY, t, lightsOn);
+      S.drawCommissionerSprite(ctx, 1326 + OX, 1384 + OY, {
+        action: 'shovel', dir: 1, suit: '#2b3d59', tie: '#d93848', hair: '#cfd6de', phase: 0.0,
+      }, t);
+      S.drawCommissionerSprite(ctx, 1376 + OX, 1372 + OY, {
+        action: 'shovel', dir: -1, suit: '#3a3b47', tie: '#f4be37', hair: '#8d99ae', bald: true, phase: 2.1,
+      }, t);
+      S.drawCommissionerSprite(ctx, 1382 + OX, 1392 + OY, {
+        action: 'shovel', dir: -1, suit: '#4f3a2f', tie: '#2a9d8f', hair: '#3b281c', phase: 4.0,
+      }, t);
+
+      // VIGNETTE 2 (Option 2): Gold-Plated Traffic Cone on Red Velvet Pedestal + Ribbon-Cutting & Stamping Commissioners (#4-#5)
+      S.drawGoldenConeMonument(ctx, 1432 + OX, 1384 + OY, t);
+      S.drawCommissionerSprite(ctx, 1412 + OX, 1388 + OY, {
+        action: 'scissors', dir: 1, suit: '#4a2f4d', tie: '#e63946', hair: '#f0ece1', phase: 0.7,
+      }, t);
+      S.drawCommissionerSprite(ctx, 1452 + OX, 1388 + OY, {
+        action: 'stamp', dir: -1, suit: '#324b63', tie: '#f4a261', hair: '#6b4226', phase: 1.9,
+      }, t);
+
+      // VIGNETTE 3: Hiring Freeze / "0% COLA" Megaphone & Coffee Commissioners (#6-#7) + 2 Overworked County Staffers
+      S.drawCommissionerSprite(ctx, 1324 + OX, 1418 + OY, {
+        action: 'coffee', suit: '#2d4a3e', tie: '#ffd166', hair: '#b8c0cc', phase: 0.5,
+      }, t);
+      S.drawOverworkedStaffSprite(ctx, 1341 + OX, 1415 + OY, { role: 'easel' }, t);
+      S.drawCommissionerSprite(ctx, 1357 + OX, 1419 + OY, {
+        action: 'megaphone', dir: 1, suit: '#3e2938', tie: '#ffd166', hair: '#524b47', bald: true, phase: 1.2,
+      }, t);
+
+      // Overworked Staffer #1 scurrying back & forth under a towering, wobbling stack of paperwork folders!
+      const rawWalk = ((t * 0.42) % 2 + 2) % 2;
+      const goingRight = rawWalk < 1;
+      const uWalk = goingRight ? rawWalk : 2 - rawWalk;
+      const staffX = 1384 + uWalk * 30 + OX;
+      S.drawOverworkedStaffSprite(ctx, staffX, 1421 + OY, {
+        role: 'paperwork', dir: goingRight ? 1 : -1, shirt: '#3a8c8f', hair: '#5e3c24', phase: 0.3,
+      }, t);
+
+      // Overworked Staffer #2 sweating behind an overflowing red-tape file cart!
+      S.drawOverworkedStaffSprite(ctx, 1436 + OX, 1421 + OY, {
+        role: 'desk', shirt: '#5279a6', hair: '#3a2b24',
+      }, t);
+    }
+
+    _drawArchesShuttleGags(ctx, t, lightsOn) {
+      const OX = ns.MOAB_OFFSET_X || 680;
+      const OY = ns.MOAB_OFFSET_Y || 1480;
+
+      // Shuttle #1 — Lions Park Transit Hub Pull-Off: Popped-hood smoking empty "0 RIDERS" shuttle bus + safety cone!
+      S.drawArchesShuttleBus(ctx, 752 + OX, 192 + OY, { mode: 'smoking-hood', phase: 0.4 }, t, lightsOn);
+
+      // Shuttle #2 — Arches Visitor Center Roundabout Shoulder: Roaring rear-engine fire + shrugging tourist!
+      S.drawArchesShuttleBus(ctx, 558 + OX, 1408, { mode: 'on-fire', phase: 1.7 }, t, lightsOn);
     }
 
     _drawLivingBuildingAccents(ctx, t, lightsOn) {

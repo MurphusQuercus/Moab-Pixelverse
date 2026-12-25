@@ -1698,13 +1698,16 @@ window.MoabMap = window.MoabMap || {};
 
     // 2. GRAND CIVIC CORE LAWN & FLAGSTONE CAMPUS (Uniting Courthouse -> Star Hall -> Center St Gym -> City Hall -> Library!)
     drawDetailedLawn(ctx, 1312, 1418, 448, 126);
+    // Expanded Courthouse North Civic Park Lawn (x: 1312..1464, y: 1352..1424) framing the 7-commissioner satire diorama!
+    drawDetailedLawn(ctx, 1312, 1352, 152, 74);
+    drawPaverBlock(1318, 1412, 140, 18, '#e8cfa2', '#f7e5be'); // Crisp north courthouse courtyard walkway!
     // Warm flagstone civic promenade walkways connecting all 5 civic buildings along E Center St!
     drawPaverBlock(1316, 1510, 440, 32, '#edd5aa', '#faf0d4');
     [1348, 1422, 1530, 1630, 1724].forEach((cx) => {
       S.rect(ctx, cx - 10, 1488, 20, 24, '#f2ddb4');
       S.rect(ctx, cx - 8, 1490, 16, 20, '#faf0d4');
     });
-    // Ornamental civic flowerbeds flanking the Courthouse & Star Hall front lawn!
+    // Ornamental civic flowerbeds flanking the civic core front lawn!
     [[1384, 1522], [1474, 1522], [1580, 1522], [1676, 1522]].forEach(([fx, fy]) => {
       S.outlineRect(ctx, fx - 12, fy - 4, 24, 9, '#3d824b', '#592d34');
       S.rect(ctx, fx - 9, fy - 2, 4, 4, '#ff6b6b');
@@ -1723,8 +1726,8 @@ window.MoabMap = window.MoabMap || {};
       [395, 585, 440, 245], [395, 875, 440, 250],
       // East Side Residential (100 E -> 400 E, 200 N -> 100 N)
       [1315, 875, 140, 250], [1495, 875, 160, 250], [1695, 875, 65, 250],
-      // East Civic North Residential (100 N -> Center St, 100 E -> 400 E)
-      [1315, 1225, 140, 185], [1495, 1225, 160, 185], [1695, 1225, 65, 185],
+      // East Civic North Residential (100 N -> Center St, 100 E -> 400 E — leaving Courthouse North Park 1352..1424 clear!)
+      [1315, 1225, 140, 122], [1495, 1225, 160, 185], [1695, 1225, 65, 185],
       // South-West Residential (500 W -> 100 W, Center St -> 200 S)
       [165, 1595, 190, 295], [165, 1945, 190, 235],
       // South-East Residential (100 E -> 400 E, Center St -> 300 S — leaving Ballparks 1490..1662 clear!)
@@ -1875,6 +1878,18 @@ window.MoabMap = window.MoabMap || {};
     S.drawPicnicTable(ctx, lp.x + 84, lp.y + 34, '#2a9d8f');
     S.drawCottonwoodTree(ctx, lp.x + 28, lp.y + 30, 0.85);
     S.drawCottonwoodTree(ctx, lp.x + lp.w - 28, lp.y + 30, 0.85);
+
+    // Lions Park Transit Hub Pull-Off Bay & Bus Stop Shelter (cleanly between Lions Park, River Pathway & UT-128!)
+    S.outlineRect(ctx, 730, 182, 46, 20, '#6b6661', '#382a24');
+    S.rect(ctx, 732, 184, 42, 16, '#7c7670');
+    S.rect(ctx, 734, 186, 38, 1, '#e8d7b0');
+    S.rect(ctx, 734, 197, 38, 1, '#e8d7b0');
+    // Mini teal-and-cream bus stop shelter bench + signpost on NW edge of pull-off
+    S.outlineRect(ctx, 731, 173, 18, 8, '#2a8c8f', '#2b1810');
+    S.rect(ctx, 733, 175, 14, 3, '#f5ebd1');
+    S.rect(ctx, 755, 172, 2, 10, '#4a4f59');
+    S.outlineRect(ctx, 751, 169, 10, 5, '#df643a', '#2b1810');
+    S.rect(ctx, 753, 171, 6, 1, '#fff8e1');
   }
 
   function drawMillCreek(ctx, OX, OY) {
@@ -3700,7 +3715,7 @@ window.MoabMap = window.MoabMap || {};
       [1238, 1345, 'storefront'], [1238, 1425, 'solar_annex'], // Historic 100 E commercial storefronts fronting the shared downtown lot!
       [1065, 1455, 'plaza_court'], // Cozy brick bistro courtyard between Moab Garage Co. & Dos Más!
       [1345, 1285, 'cottage'], [1415, 1285, 'ranch'], [1535, 1285, 'adobe'], [1625, 1285, 'cottage'],
-      [1385, 1365, 'pool'], [1535, 1355, 'cottage'], [1625, 1355, 'adobe'], [1720, 1355, 'garden'],
+      [1385, 1326, 'pool'], [1535, 1355, 'cottage'], [1625, 1355, 'adobe'], [1720, 1355, 'garden'],
 
       // South-West Downtown Commercial Plaza, Free Parking & Resort Inn (500 W -> Main St, Center St -> 200 S — Satellite-True!)
       [225, 1685, 'cottage'], [315, 1685, 'ranch'], [225, 1785, 'adobe'], [315, 1785, 'garden'],
@@ -3855,7 +3870,7 @@ window.MoabMap = window.MoabMap || {};
       [1085, 515], [1345, 505], [1565, 505], [1675, 575], [1195, 665], [1405, 665], [1605, 665],
       [425, 705], [625, 715], [735, 815], [515, 885], [715, 985], [425, 1005],
       [1345, 1115], [1505, 1095], [1665, 1025],
-      [1318, 1445], [1468, 1445], [1585, 1445], [1685, 1445],
+      [1314, 1466], [1468, 1445], [1585, 1445], [1685, 1445],
       [275, 1645], [275, 1835], [412, 1848], [802, 1732],
       [1092, 1858], [1268, 1858], [1445, 2155], [1665, 2065],
       [415, 2115], [556, 2056], [815, 2115], [525, 2245], [725, 2245], [1265, 2325],
@@ -4307,6 +4322,12 @@ window.MoabMap = window.MoabMap || {};
     ctx.arc(rbX, rbY, 4, 0, Math.PI * 2);
     ctx.fillStyle = '#5e9c54';
     ctx.fill();
+    // Arches Visitor Center Shuttle Turnout Shoulder + Miniature "FREE SHUTTLE" Signpost (SW of roundabout!)
+    S.outlineRect(ctx, 526, 1396, 56, 22, '#b89468', '#5e3c28');
+    S.rect(ctx, 528, 1398, 52, 18, '#cfa97a');
+    S.rect(ctx, 520, 1398, 2, 12, '#4a4f59');
+    S.outlineRect(ctx, 515, 1392, 12, 7, '#2a8c8f', '#2b1810');
+    S.rect(ctx, 517, 1394, 8, 3, '#fff5d6');
 
     // Automatic USGS 3DEP Cliffside Guardrails, Uphill Climbing Chevrons & Arches Elevation/Grade Signs!
     drawDemRoadGuardrailsAndChevrons(ctx, pavedParkRoads, ox, 0);

@@ -15,7 +15,8 @@ window.MoabMap = window.MoabMap || {};
       tagline: 'Historic Grand County seat housing Seventh District, Justice & Juvenile Courts',
       summary:
         'Anchored on the north side of East Center Street just east of N 100 East with its classic shaded lawn and civic architecture, the Grand County Courthouse serves as the heart of county government, courts, recorder, and clerk/auditor offices.',
-      highlights: ['North Side of E Center St', 'Grand County Administration', 'Seventh District & Justice Courts', 'Shaded Civic Lawn'],
+      localTip: 'Zoom in on the north Courthouse lawn to spot a cheeky 16-bit editorial cartoon of the 7-member commission—shoveling a $500K 4–3 vote into a money pit, unveiling a gold-plated traffic cone, and keeping overworked staff busy during a 0% COLA freeze (plus keep an eye out for smoking Arches Shuttle buses along the pilot route!).',
+      highlights: ['North Side of E Center St', 'Grand County Administration', 'Seventh District & Justice Courts', 'Courthouse Lawn Satire Easter Egg'],
       x: 1348,
       y: 1495,
       sprite: { kind: 'courthouse', wall: '#e8dcc4', roof: '#4e5d6c', accent: '#c9973e', trim: '#38424d', icon: 'courthouse' },
