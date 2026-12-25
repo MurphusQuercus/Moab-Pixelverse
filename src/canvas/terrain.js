@@ -4,6 +4,38 @@ window.MoabMap = window.MoabMap || {};
   const P = ns.PALETTE;
   const S = ns.Sprites;
 
+  // Eagerly preload real UGRC / USGS 3DEP Bare-Earth DEM 16-bit terrain layers (works on HTTP, GitHub Pages & file://!)
+  const DEM_ASSETS = { base: null, cliffs: null, loaded: 0, ready: false, listeners: [] };
+  (function preloadDemLayers() {
+    const specs = [
+      ['base', 'src/data/dem_relief_base.png?v=51'],
+      ['cliffs', 'src/data/dem_cliffs_depth.png?v=51'],
+    ];
+    specs.forEach(([key, src]) => {
+      const img = new Image();
+      img.onload = () => {
+        DEM_ASSETS[key] = img;
+        DEM_ASSETS.loaded += 1;
+        if (DEM_ASSETS.loaded === specs.length) {
+          DEM_ASSETS.ready = true;
+          const cbs = DEM_ASSETS.listeners.splice(0);
+          cbs.forEach((fn) => { try { fn(); } catch (_) {} });
+        }
+      };
+      img.onerror = () => {
+        // Graceful fallback to procedural cliffs if offline/missing
+        DEM_ASSETS.loaded += 1;
+      };
+      img.src = src;
+    });
+  })();
+
+  function onDemReady(cb) {
+    if (typeof cb !== 'function') return;
+    if (DEM_ASSETS.ready) cb();
+    else DEM_ASSETS.listeners.push(cb);
+  }
+
   // Build the entire 2640x6020 richly detailed 16-bit pixel-art Arches NP + West Moab + Moab Valley + Ken's Lake terrain
   // Split cleanly into 2 mobile-safe offscreen canvas tiles (~7.95M px each, half of iOS Safari's 16.77M px ceiling!)
   function buildMoabTerrain() {
@@ -13,6 +45,7 @@ window.MoabMap = window.MoabMap || {};
     const OY = ns.MOAB_OFFSET_Y || 0;
     const moabW = W - OX;
     const moabH = H - OY;
+    const hasDem = !!(DEM_ASSETS.ready && DEM_ASSETS.base && DEM_ASSETS.cliffs);
 
     // Generate the 2x-scaled 16-bit dithered desert floor once (1320x3010) and stamp cleanly onto both tiles!
     const floorOff = buildDesertFloorBuffer(W, H, OX, OY);
@@ -35,10 +68,17 @@ window.MoabMap = window.MoabMap || {};
       ctx.drawImage(floorOff, 0, 0, W, H);
       drawDesertMicroDetails(ctx, W, H, OX, OY);
 
+      // 1b. REAL UGRC / USGS 3DEP Bare-Earth DEM 16-bit Topographic Relief & Multi-Layered Terraced Cliffs!
+      if (hasDem) {
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(DEM_ASSETS.base, 0, 0, W, H);
+        ctx.drawImage(DEM_ASSETS.cliffs, 0, 0, W, H);
+      }
+
       // 2. Moab Valley, West Moab Frontier & South Spanish Valley -> Ken's Lake (native Moab coords shifted by +OX, +OY!)
       ctx.save();
       ctx.translate(OX, OY);
-      drawCanyonWallEdge(ctx, moabW, moabH, OX);
+      drawCanyonWallEdge(ctx, moabW, moabH, OX, hasDem);
       drawColoradoRiver(ctx, moabW, moabH, OX, OY);
       drawMillCreek(ctx, OX, OY);
       drawKensLakeAndFauxFalls(ctx, OX, OY);
@@ -54,7 +94,7 @@ window.MoabMap = window.MoabMap || {};
       if (OY > 0) {
         ctx.save();
         ctx.translate(OX, 0);
-        drawArchesNationalPark(ctx, moabW, OY, OX);
+        drawArchesNationalPark(ctx, moabW, OY, OX, hasDem);
         ctx.restore();
       }
 
@@ -471,9 +511,55 @@ window.MoabMap = window.MoabMap || {};
   }
 
   // Sculpted Organic 360° Moab Canyon Amphitheater Surrounding West Moab, Downtown, Spanish Valley & Ken's Lake!
-  function drawCanyonWallEdge(ctx, W, H, OX) {
+  function drawCanyonWallEdge(ctx, W, H, OX, hasDem) {
     const ox = OX || 0;
     const westEdge = -ox - 24;
+
+    // When real UGRC / 3DEP DEM 16-bit cliffs are active, let the real bare-earth topography shine unobstructed
+    // and accent it with crisp rim junipers, Hidden Valley sagebrush, Fremont petroglyphs & foothill washes!
+    if (hasDem) {
+      // Subtle winding dry arroyo washes draining east from the Moab Rim foothills across the western US-191 bench
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      [
+        [{ x: 865, y: 2865 }, { x: 965, y: 2905 }, { x: 1065, y: 2925 }, { x: 1155, y: 2955 }],
+        [{ x: 975, y: 3155 }, { x: 1085, y: 3185 }, { x: 1175, y: 3198 }, { x: 1265, y: 3222 }],
+        [{ x: 1095, y: 3565 }, { x: 1205, y: 3592 }, { x: 1305, y: 3605 }, { x: 1395, y: 3622 }],
+        [{ x: 1155, y: 3845 }, { x: 1255, y: 3875 }, { x: 1345, y: 3888 }],
+      ].forEach((wPts) => {
+        traceRoadPath(ctx, wPts, true);
+        ctx.strokeStyle = 'rgba(222, 186, 134, 0.56)';
+        ctx.lineWidth = 11;
+        ctx.stroke();
+        traceRoadPath(ctx, wPts, true);
+        ctx.strokeStyle = 'rgba(179, 126, 78, 0.34)';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // Hidden Valley lush sagebrush, rim junipers & ancient Fremont Petroglyph Alcove perched on the real DEM basin!
+      [[415, 2825], [495, 2915], [575, 2995], [665, 3095], [755, 3185], [615, 3085], [485, 2965], [535, 2935], [705, 3165]].forEach(([sx, sy]) => {
+        S.drawDesertShrub(ctx, sx, sy);
+      });
+      [
+        // Hidden Valley & Moab Rim perched pinyon-junipers
+        [355, 2755], [455, 2875], [695, 3105], [785, 3205], [525, 3025], [625, 3015],
+        [245, 2865], [165, 3045], [295, 3365], [425, 3585], [565, 3815], [615, 4055],
+        // Poison Spider, Amasa Back & East Slickrock rim junipers
+        [-385, 565], [-445, 1145], [-365, 1585], [-215, 2785], [1845, 685], [1875, 1265], [1895, 1825], [1895, 3065], [1895, 3685],
+      ].forEach(([jx, jy]) => {
+        drawRimJuniper(ctx, jx, jy);
+      });
+      // Ancient Fremont Petroglyph Alcove Boulder at the northern end of Hidden Valley!
+      S.drawRedBoulder(ctx, 372, 2748, 38, 24);
+      S.rect(ctx, 382, 2756, 5, 2, '#fff0c7');
+      S.rect(ctx, 384, 2758, 2, 4, '#fff0c7');
+      S.rect(ctx, 392, 2757, 4, 3, '#fff0c7');
+      S.rect(ctx, 399, 2756, 3, 4, '#f5d493');
+      return;
+    }
 
     // ===== A. NORTHERN COLORADO RIVER GORGE & MOAB FAULT PORTAL (Connecting straight north into Arches NP!) =====
     const northButtes = [
@@ -2438,23 +2524,25 @@ window.MoabMap = window.MoabMap || {};
   // ===================================================================================================
   // ARCHES NATIONAL PARK HIGH DESERT PLATEAU + WEST US-191 NW / MOAB BRANDS (y: 0..1480)
   // ===================================================================================================
-  function drawArchesNationalPark(ctx, W, OY, OX) {
+  function drawArchesNationalPark(ctx, W, OY, OX, hasDem) {
     const ox = OX || 0;
     const westEdge = -ox - 24;
 
-    // 1. Towering Northern Arches Rim Mesas & Snow-Capped LA SAL MOUNTAINS on NE Horizon!
-    drawSculptedMesa(ctx, -ox - 20, -22, W + ox + 40, 56, 30, { shadowX: 0, shadowY: 14, noTrees: true });
-    [
-      [-690, 10, 355, 50, 40],
-      [-345, 12, 335, 52, 42],
-      [-18, 12, 340, 52, 42],
-      [320, 8, 290, 48, 40],
-      [608, 4, 340, 46, 38],
-      [950, 8, 365, 48, 40],
-      [1315, 10, 265, 46, 38],
-    ].forEach(([bx, by, bw, bh, ch]) => {
-      drawSculptedMesa(ctx, bx, by, bw, bh, ch, { shadowX: 8, shadowY: 14 });
-    });
+    // 1. Towering Northern Arches Rim Mesas (fallback if DEM absent) & Snow-Capped LA SAL MOUNTAINS on NE Horizon!
+    if (!hasDem) {
+      drawSculptedMesa(ctx, -ox - 20, -22, W + ox + 40, 56, 30, { shadowX: 0, shadowY: 14, noTrees: true });
+      [
+        [-690, 10, 355, 50, 40],
+        [-345, 12, 335, 52, 42],
+        [-18, 12, 340, 52, 42],
+        [320, 8, 290, 48, 40],
+        [608, 4, 340, 46, 38],
+        [950, 8, 365, 48, 40],
+        [1315, 10, 265, 46, 38],
+      ].forEach(([bx, by, bw, bh, ch]) => {
+        drawSculptedMesa(ctx, bx, by, bw, bh, ch, { shadowX: 8, shadowY: 14 });
+      });
+    }
 
     // Snow-Capped LA SAL MOUNTAIN PEAKS towering majestically across the far NE horizon!
     const peaks = [
@@ -2471,43 +2559,56 @@ window.MoabMap = window.MoabMap || {};
         S.rect(ctx, pk.cx, py, halfW, 3, ratio < 0.46 ? P.mtnSnowShade : P.mtnShade);
       }
     });
-    // Sculpted red-rock foothill mesas organically anchoring the La Sal Mountain base!
-    drawSculptedMesa(ctx, 1435, 76, 265, 36, 28, { shadowX: 6, shadowY: 10 });
-    drawSculptedMesa(ctx, 1695, 74, 280, 38, 30, { shadowX: 6, shadowY: 10 });
+    if (!hasDem) {
+      // Sculpted red-rock foothill mesas organically anchoring the La Sal Mountain base!
+      drawSculptedMesa(ctx, 1435, 76, 265, 36, 28, { shadowX: 6, shadowY: 10 });
+      drawSculptedMesa(ctx, 1695, 74, 280, 38, 30, { shadowX: 6, shadowY: 10 });
 
-    // Far-Western (West of US-191 NW / Moab Brands) & Eastern Framing Canyon Escarpments!
-    drawSideCanyonWall(ctx, 'west', 85, 340, (y) => -620 + Math.sin(y * 0.012) * 16, W, 1, westEdge);
-    drawSideCanyonWall(ctx, 'west', 640, OY - 20, (y) => -610 + Math.sin(y * 0.014) * 16, W, 1, westEdge);
-    drawSideCanyonWall(ctx, 'east', 105, OY - 20, (y) => 1855 - Math.sin(y * 0.011 + 0.4) * 24 - Math.cos(y * 0.027) * 12, W, 1);
+      // Far-Western (West of US-191 NW / Moab Brands) & Eastern Framing Canyon Escarpments!
+      drawSideCanyonWall(ctx, 'west', 85, 340, (y) => -620 + Math.sin(y * 0.012) * 16, W, 1, westEdge);
+      drawSideCanyonWall(ctx, 'west', 640, OY - 20, (y) => -610 + Math.sin(y * 0.014) * 16, W, 1, westEdge);
+      drawSideCanyonWall(ctx, 'east', 105, OY - 20, (y) => 1855 - Math.sin(y * 0.011 + 0.4) * 24 - Math.cos(y * 0.027) * 12, W, 1);
 
-    // West US-191 NW / Moab Brands & Gemini Bridges Red-Rock Mesas!
-    drawSculptedMesa(ctx, -565, 145, 255, 78, 40, { shadowX: 10, shadowY: 12 });
-    drawSculptedMesa(ctx, -235, 245, 195, 72, 38, { shadowX: 8, shadowY: 12 });
-    drawSculptedMesa(ctx, -575, 965, 265, 86, 42, { shadowX: 10, shadowY: 14 });
-    drawSculptedMesa(ctx, -255, 1145, 235, 78, 40, { shadowX: 10, shadowY: 14 });
-    drawSculptedMesa(ctx, -180, 415, 155, 58, 30, { shadowX: 8, shadowY: 10 });
-    drawSculptedMesa(ctx, -45, 655, 138, 52, 28, { shadowX: 8, shadowY: 10 });
+      // West US-191 NW / Moab Brands & Gemini Bridges Red-Rock Mesas!
+      drawSculptedMesa(ctx, -565, 145, 255, 78, 40, { shadowX: 10, shadowY: 12 });
+      drawSculptedMesa(ctx, -235, 245, 195, 72, 38, { shadowX: 8, shadowY: 12 });
+      drawSculptedMesa(ctx, -575, 965, 265, 86, 42, { shadowX: 10, shadowY: 14 });
+      drawSculptedMesa(ctx, -255, 1145, 235, 78, 40, { shadowX: 10, shadowY: 14 });
+      drawSculptedMesa(ctx, -180, 415, 155, 58, 30, { shadowX: 8, shadowY: 10 });
+      drawSculptedMesa(ctx, -45, 655, 138, 52, 28, { shadowX: 8, shadowY: 10 });
 
-    // 1b. Salt Valley, Herdina Park, Willow Springs & Courthouse Pasture Red-Rock Geology (fills western Arches richly!)
-    const westArchesMesas = [
-      [155, 435, 168, 62, 32],   // Klondike south ridge
-      [425, 425, 178, 66, 34],   // Salt Valley west rim
-      [715, 465, 142, 54, 28],   // Salt Valley bench
-      [255, 615, 195, 68, 36],   // Herdina Park / Eye of the Whale mesa!
-      [545, 635, 172, 60, 32],   // Mid Salt Valley dome
-      [815, 665, 145, 56, 30],   // Panorama West butte
-      [115, 955, 185, 64, 34],   // Willow Springs south rim
-      [415, 975, 192, 68, 36],   // Courthouse Pasture mesa
-      [665, 1025, 155, 58, 30],  // Great Wall west escarpment!
-      [835, 915, 96, 76, 34],    // The Great Wall sandstone cliff flanking Petrified Dunes!
-      [1265, 1065, 195, 66, 34], // South Windows / Garden of Eden lower rim
-      [1555, 1115, 215, 72, 36], // East canyon rim bench
-    ];
-    westArchesMesas.forEach(([mx, my, mw, mh, ch]) => {
-      drawSculptedMesa(ctx, mx, my, mw, mh, ch, { shadowX: 9, shadowY: 12 });
-    });
+      // 1b. Salt Valley, Herdina Park, Willow Springs & Courthouse Pasture Red-Rock Geology (fills western Arches richly!)
+      const westArchesMesas = [
+        [155, 435, 168, 62, 32],   // Klondike south ridge
+        [425, 425, 178, 66, 34],   // Salt Valley west rim
+        [715, 465, 142, 54, 28],   // Salt Valley bench
+        [255, 615, 195, 68, 36],   // Herdina Park / Eye of the Whale mesa!
+        [545, 635, 172, 60, 32],   // Mid Salt Valley dome
+        [815, 665, 145, 56, 30],   // Panorama West butte
+        [115, 955, 185, 64, 34],   // Willow Springs south rim
+        [415, 975, 192, 68, 36],   // Courthouse Pasture mesa
+        [665, 1025, 155, 58, 30],  // Great Wall west escarpment!
+        [835, 915, 96, 76, 34],    // The Great Wall sandstone cliff flanking Petrified Dunes!
+        [1265, 1065, 195, 66, 34], // South Windows / Garden of Eden lower rim
+        [1555, 1115, 215, 72, 36], // East canyon rim bench
+      ];
+      westArchesMesas.forEach(([mx, my, mw, mh, ch]) => {
+        drawSculptedMesa(ctx, mx, my, mw, mh, ch, { shadowX: 9, shadowY: 12 });
+      });
 
-    // Organic Warm Navajo Slickrock Sandstone Benches across Arches Plateau (breaks up flat desert sand!)
+      // 2a. Moab Fault Cliff Face along the southern rim (fallback when DEM not loaded)
+      drawSculptedMesa(ctx, 735, 1340, 290, 48, 36, { shadowX: 8, shadowY: 12, noTrees: true });
+      drawSculptedMesa(ctx, 1020, 1318, 420, 66, 44, { shadowX: 10, shadowY: 14 });
+      drawSculptedMesa(ctx, 1445, 1295, 390, 82, 48, { shadowX: 10, shadowY: 16 });
+      drawSculptedMesa(ctx, 64, 1255, 295, 76, 44, { shadowX: 12, shadowY: 14 });
+
+      // 2b. Park Avenue & Courthouse Towers Monolith Walls
+      drawSculptedMesa(ctx, 748, 1225, 92, 68, 34, { shadowX: 8, shadowY: 10 });
+      drawSculptedMesa(ctx, 945, 1175, 118, 86, 40, { shadowX: 10, shadowY: 12 });
+      drawSculptedMesa(ctx, 1105, 1140, 145, 74, 38, { shadowX: 10, shadowY: 12 });
+    }
+
+    // Organic Warm Navajo Slickrock Sandstone Benches across Arches Plateau (subtle highlight over DEM!)
     const slickrockSlabs = [
       [1085, 760, 210, 95],  // Balanced Rock slickrock apron
       [1315, 775, 265, 185], // Windows & Double Arch slickrock shelf
@@ -2518,22 +2619,10 @@ window.MoabMap = window.MoabMap || {};
       [-375, 515, 195, 145], // Moab Brands (Bar M) slickrock bench
     ];
     slickrockSlabs.forEach(([sx, sy, sw, sh]) => {
-      S.rect(ctx, sx, sy, sw, sh, 'rgba(214, 128, 76, 0.30)');
-      S.rect(ctx, sx + 14, sy + 10, sw - 28, sh - 20, 'rgba(235, 160, 104, 0.34)');
-      S.rect(ctx, sx + 28, sy + 18, sw - 56, Math.max(12, sh - 44), 'rgba(247, 192, 140, 0.28)');
+      S.rect(ctx, sx, sy, sw, sh, hasDem ? 'rgba(214, 128, 76, 0.16)' : 'rgba(214, 128, 76, 0.30)');
+      S.rect(ctx, sx + 14, sy + 10, sw - 28, sh - 20, hasDem ? 'rgba(235, 160, 104, 0.18)' : 'rgba(235, 160, 104, 0.34)');
+      S.rect(ctx, sx + 28, sy + 18, sw - 56, Math.max(12, sh - 44), hasDem ? 'rgba(247, 192, 140, 0.16)' : 'rgba(247, 192, 140, 0.28)');
     });
-
-    // 2. Iconic Sculpted Arches Geological Formations (GIS-positioned!)
-    // 2a. Moab Fault Cliff Face along the southern rim (the Entrance Switchbacks climb right up this sheer wall!)
-    drawSculptedMesa(ctx, 735, 1340, 290, 48, 36, { shadowX: 8, shadowY: 12, noTrees: true });
-    drawSculptedMesa(ctx, 1020, 1318, 420, 66, 44, { shadowX: 10, shadowY: 14 });
-    drawSculptedMesa(ctx, 1445, 1295, 390, 82, 48, { shadowX: 10, shadowY: 16 });
-    drawSculptedMesa(ctx, 64, 1255, 295, 76, 44, { shadowX: 12, shadowY: 14 });
-
-    // 2b. Park Avenue & Courthouse Towers Monolith Walls (flanking the Park Ave Canyon!)
-    drawSculptedMesa(ctx, 748, 1225, 92, 68, 34, { shadowX: 8, shadowY: 10 });
-    drawSculptedMesa(ctx, 945, 1175, 118, 86, 40, { shadowX: 10, shadowY: 12 });
-    drawSculptedMesa(ctx, 1105, 1140, 145, 74, 38, { shadowX: 10, shadowY: 12 });
 
     // 2c. Petrified Dunes — Sweeping Undulating Golden-Orange Frozen Jurassic Sand Dune Waves!
     for (let i = 0; i < 9; i++) {
@@ -2548,9 +2637,11 @@ window.MoabMap = window.MoabMap || {};
     }
 
     // 2d. The Windows, Parade of Elephants & Garden of Eden Sandstone Fin Ridges!
-    drawSculptedMesa(ctx, 1545, 815, 155, 92, 42, { shadowX: 10, shadowY: 12 });
-    drawSculptedMesa(ctx, 1292, 735, 96, 46, 26, { shadowX: 8, shadowY: 10, noTrees: true });
-    drawSculptedMesa(ctx, 1495, 975, 195, 78, 38, { shadowX: 10, shadowY: 12 });
+    if (!hasDem) {
+      drawSculptedMesa(ctx, 1545, 815, 155, 92, 42, { shadowX: 10, shadowY: 12 });
+      drawSculptedMesa(ctx, 1292, 735, 96, 46, 26, { shadowX: 8, shadowY: 10, noTrees: true });
+      drawSculptedMesa(ctx, 1495, 975, 195, 78, 38, { shadowX: 10, shadowY: 12 });
+    }
     // Parade of Elephants sandstone monolith row along Windows Rd!
     for (let e = 0; e < 4; e++) {
       const ex = 1280 + e * 28;
@@ -2570,9 +2661,11 @@ window.MoabMap = window.MoabMap || {};
     // Subtle sandstone bowl rim contour lines
     S.rect(ctx, daX + 56, daY + 62, 72, 4, '#b8542c');
     S.rect(ctx, daX + 40, daY + 76, 98, 3, '#9e4422');
-    // Rugged Cache Valley mesas north of Delicate Arch
-    drawSculptedMesa(ctx, 1540, 295, 255, 82, 42, { shadowX: 10, shadowY: 14 });
-    drawSculptedMesa(ctx, 1345, 365, 155, 62, 34, { shadowX: 8, shadowY: 12 });
+    // Rugged Cache Valley mesas north of Delicate Arch (fallback only — real DEM renders Cache Valley natively!)
+    if (!hasDem) {
+      drawSculptedMesa(ctx, 1540, 295, 255, 82, 42, { shadowX: 10, shadowY: 14 });
+      drawSculptedMesa(ctx, 1345, 365, 155, 62, 34, { shadowX: 8, shadowY: 12 });
+    }
 
     // 2f. Fiery Furnace Red-Rock Labyrinth (tightly packed narrow parallel crimson sandstone fins!)
     const ffFins = [
@@ -2589,20 +2682,21 @@ window.MoabMap = window.MoabMap || {};
       S.rect(ctx, fx + fw - 7, fy + 4, 5, fh - 6, '#7a2216');
     });
 
-    // 2g. Devils Garden Parallel Sandstone Fins (flanking Landscape Arch & Double O Arch!)
-    const dgFins = [
-      [602, 92, 44, 86], [662, 78, 38, 92], [752, 86, 42, 78],
-      [818, 98, 44, 88], [895, 118, 40, 82], [978, 128, 46, 86],
-      [1048, 168, 58, 72], [1135, 225, 128, 66], [625, 205, 92, 58],
-    ];
-    dgFins.forEach(([fx, fy, fw, fh]) => {
-      drawSculptedMesa(ctx, fx, fy, fw, Math.round(fh * 0.56), Math.round(fh * 0.44), { shadowX: 6, shadowY: 8, noTrees: true });
-    });
+    // 2g & 2h. Devils Garden / Klondike filler mesas (fallback when DEM not loaded — real DEM sculpts Devils Garden & Klondike!)
+    if (!hasDem) {
+      const dgFins = [
+        [602, 92, 44, 86], [662, 78, 38, 92], [752, 86, 42, 78],
+        [818, 98, 44, 88], [895, 118, 40, 82], [978, 128, 46, 86],
+        [1048, 168, 58, 72], [1135, 225, 128, 66], [625, 205, 92, 58],
+      ];
+      dgFins.forEach(([fx, fy, fw, fh]) => {
+        drawSculptedMesa(ctx, fx, fy, fw, Math.round(fh * 0.56), Math.round(fh * 0.44), { shadowX: 6, shadowY: 8, noTrees: true });
+      });
 
-    // 2h. Klondike Bluffs & Marching Men Monoliths (NW Arches backcountry!)
-    drawSculptedMesa(ctx, 138, 128, 138, 68, 36, { shadowX: 10, shadowY: 12 });
-    drawSculptedMesa(ctx, 355, 138, 142, 64, 34, { shadowX: 8, shadowY: 12 });
-    drawSculptedMesa(ctx, 178, 286, 118, 58, 32, { shadowX: 8, shadowY: 10 });
+      drawSculptedMesa(ctx, 138, 128, 138, 68, 36, { shadowX: 10, shadowY: 12 });
+      drawSculptedMesa(ctx, 355, 138, 142, 64, 34, { shadowX: 8, shadowY: 12 });
+      drawSculptedMesa(ctx, 178, 286, 118, 58, 32, { shadowX: 8, shadowY: 10 });
+    }
     // Tiny Marching Men monolith row!
     for (let m = 0; m < 5; m++) {
       const mx = 296 + m * 14;
@@ -2973,6 +3067,7 @@ window.MoabMap = window.MoabMap || {};
 
   ns.Terrain = {
     buildMoabTerrain,
+    onDemReady,
     sampleSpline,
     samplePolyline: sampleSpline,
   };

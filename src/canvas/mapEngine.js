@@ -11,6 +11,11 @@ window.MoabMap = window.MoabMap || {};
       this.callbacks = callbacks || {};
 
       this.terrain = ns.Terrain.buildMoabTerrain();
+      if (ns.Terrain.onDemReady) {
+        ns.Terrain.onDemReady(() => {
+          this.terrain = ns.Terrain.buildMoabTerrain();
+        });
+      }
       this.spots = ns.ALL_SPOTS;
       this.matchingIds = new Set(this.spots.map((s) => s.id));
       this.hasActiveFilter = false;
