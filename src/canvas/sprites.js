@@ -1806,6 +1806,31 @@ window.MoabMap = window.MoabMap || {};
       strokeOutlinePoly(ctx, [[-25, -9], [21, -9], [14, -20], [-18, -20]], '#633a1d', P.outline);
       outlineRect(ctx, -6, -2, 10, 12, '#3b1f12', P.outline);
       rect(ctx, -24, 11, 48, 2, '#9c6234');
+    } else if (id === 'pipe-dream-trail') {
+      // PIPE DREAM TRAIL — Narrow cliff-hugging red-rock bench-cut singletrack with stacked rock garden & MTB!
+      strokeOutlinePoly(ctx, [[-34, 14], [-28, -22], [-10, -28], [-6, 14]], '#b84824', '#3b160c');
+      fillPoly(ctx, [[-30, -20], [-14, -25], [-12, 10], [-30, 10]], '#e88250');
+      // Narrow cliffside bench shelf & sage-green singletrack ribbon!
+      strokeOutlinePoly(ctx, [[-14, 14], [-8, -2], [32, 4], [30, 14]], '#d98a58', '#3b160c');
+      rect(ctx, -6, 3, 30, 3, '#9be884');
+      // Technical mountain bike poised right on the singletrack!
+      outlineRect(ctx, -2, -5, 6, 6, '#26272b', P.outline);
+      outlineRect(ctx, 12, -4, 6, 6, '#26272b', P.outline);
+      rect(ctx, 1, -7, 14, 2, '#f0b429');
+      rect(ctx, 10, -11, 2, 6, '#e63946');
+    } else if (id === 'hidden-valley-trail') {
+      // HIDDEN VALLEY — Secluded perched red-rock hanging canyon framed by twin sheer rim walls + petroglyph rock!
+      fillPoly(ctx, [[-30, 14], [30, 14], [24, 2], [-24, 2]], '#edd19f'); // sandy hanging valley floor!
+      // Left & Right sheer layered red-rock rim walls framing the hanging canyon!
+      strokeOutlinePoly(ctx, [[-36, 14], [-34, -26], [-14, -30], [-10, 12]], '#c9542b', '#3b160c');
+      rect(ctx, -31, -24, 7, 34, '#f29e68');
+      strokeOutlinePoly(ctx, [[12, 12], [16, -24], [34, -22], [36, 14]], '#b54624', '#3b160c');
+      rect(ctx, 17, -21, 6, 30, '#e67d4c');
+      // Winding cream footpath & tiny petroglyph boulder inside the valley!
+      rect(ctx, -4, 3, 8, 10, '#fff3cf');
+      rect(ctx, -18, 5, 10, 7, '#592518');
+      rect(ctx, -16, 7, 4, 2, '#f5e2ba');
+      rect(ctx, 8, 4, 6, 5, '#6a8251'); // valley sagebrush
     } else if (id === 'slickrock-bike-trail' || id === 'moab-brands-bar-m' || id === 'kane-creek-amasa-back') {
       strokeOutlinePoly(ctx, [[-30, 12], [-18, -10], [8, -18], [30, -4], [28, 12]], '#d96c3a', P.outline);
       fillPoly(ctx, [[-18, -8], [8, -16], [24, -4], [-10, 4]], '#f29f68');
@@ -1906,7 +1931,7 @@ window.MoabMap = window.MoabMap || {};
       'corona-arch-potash-rd', 'grandstaff-canyon-trail', 'wall-street-climbing',
       'poison-spider-dino-tracks', 'birthing-rock-panel', 'slickrock-bike-trail',
       'moab-brands-bar-m', 'kane-creek-amasa-back', 'courthouse-towers-viewpoint',
-      'petrified-dunes-viewpoint', 'panorama-point-arches',
+      'petrified-dunes-viewpoint', 'panorama-point-arches', 'pipe-dream-trail', 'hidden-valley-trail',
     ]);
     if (!sculpturalKinds.has(s.kind) && !sculpturalIds.has(id)) {
       drawPixelIcon(ctx, s.icon, 0, -34);
@@ -2030,14 +2055,46 @@ window.MoabMap = window.MoabMap || {};
     rect(ctx, rx - 1, ry - 12, 2, 1, '#ffe066');
   }
 
-  // Sculpted 3-Tone Red-Rock Navajo Sandstone Boulder
+  // Sculpted 16-Bit Faceted Red-Rock Navajo Sandstone Boulder (organic stepped silhouette, never a flat brick!)
   function drawRedBoulder(ctx, x, y, w, h) {
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    const rw = Math.max(18, Math.round(w));
+    const rh = Math.max(12, Math.round(h));
+    const seed = hash2(rx, ry);
+
+    // Soft tapered cast ground shadow
     ctx.fillStyle = 'rgba(43, 22, 12, 0.24)';
-    ctx.fillRect(x + 2, y + h - 3, w + 2, 6);
-    outlineRect(ctx, x, y, w, h, P.mesaFace, P.outline);
-    rect(ctx, x + 2, y + 2, w - 4, Math.max(5, Math.floor(h * 0.52)), P.mesaTop);
-    rect(ctx, x + 4, y + 3, Math.max(6, Math.floor(w * 0.45)), 3, P.mesaRim);
-    rect(ctx, x + 2, y + h - 6, w - 4, 4, P.mesaShadow);
+    ctx.fillRect(rx + 4, ry + rh - 2, rw - 2, 5);
+    ctx.fillRect(rx + 8, ry + rh + 2, rw - 10, 2);
+
+    // Organic stepped pixel-art outer contour (rounded/faceted dome top, wider grounded base!)
+    const insetTop = Math.max(4, Math.round(rw * 0.22));
+    const insetMid = Math.max(2, Math.round(rw * 0.09));
+    outlineRect(ctx, rx + insetTop, ry, rw - insetTop * 2, rh - 2, P.mesaTop, P.outline);
+    outlineRect(ctx, rx + insetMid, ry + 3, rw - insetMid * 2, rh - 4, P.mesaFace, P.outline);
+    outlineRect(ctx, rx, ry + Math.round(rh * 0.38), rw, Math.max(6, rh - Math.round(rh * 0.38)), P.mesaFace, P.outline);
+
+    // Inner fill removing interior outline seams so it reads as one solid faceted boulder
+    rect(ctx, rx + insetTop + 2, ry + 2, rw - insetTop * 2 - 4, rh - 6, P.mesaTop);
+    rect(ctx, rx + insetMid + 2, ry + 5, rw - insetMid * 2 - 4, rh - 8, P.mesaFace);
+    rect(ctx, rx + 2, ry + Math.round(rh * 0.42), rw - 4, Math.max(4, rh - Math.round(rh * 0.42) - 2), P.mesaFace);
+
+    // Sunlit NW golden sandstone crown facet & strata lip
+    rect(ctx, rx + insetTop + 2, ry + 2, Math.max(6, Math.round((rw - insetTop * 2) * 0.62)), Math.max(3, Math.round(rh * 0.28)), P.mesaHighlight);
+    rect(ctx, rx + insetTop + 3, ry + 2, Math.max(4, Math.round((rw - insetTop * 2) * 0.40)), 2, P.mesaRim);
+
+    // Deep lower-right Wingate shadow band & natural rock fissure crack
+    rect(ctx, rx + 2, ry + rh - 6, rw - 4, 4, P.mesaShadow);
+    rect(ctx, rx + Math.round(rw * 0.62), ry + Math.round(rh * 0.28), Math.max(4, Math.round(rw * 0.32)), Math.round(rh * 0.56), '#8f301b');
+    const crackX = rx + Math.round(rw * (0.38 + seed * 0.22));
+    rect(ctx, crackX, ry + 4, 2, Math.max(5, Math.round(rh * 0.48)), '#591a12');
+
+    // Tiny companion sandstone cobble perched beside the main boulder for natural talus feel!
+    const cx = seed > 0.5 ? (rx + rw - 2) : (rx - 6);
+    const cy = ry + rh - 7;
+    outlineRect(ctx, cx, cy, 8, 6, P.mesaFace, P.outline);
+    rect(ctx, cx + 2, cy + 1, 3, 2, P.mesaHighlight);
   }
 
   // Cozy Picnic Table with Checkered Cloth & Striped Patio Umbrella

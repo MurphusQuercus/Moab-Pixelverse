@@ -160,6 +160,9 @@ window.MoabMap = window.MoabMap || {};
         { x1: -260, y1: 2545, x2: -210, y2: 2565, speed: 8, phase: 0.6, shirt: '#2a9d8f', hat: '#f5e2ba', backpack: '#e06a41' },
         { x1: -500, y1: 1810, x2: -565, y2: 1732, speed: 9, phase: 1.8, shirt: '#d9483b', hat: '#e9c46a', backpack: '#3b6ea5' },
         { x1: 1645, y1: 4108, x2: 1762, y2: 4052, speed: 10, phase: 0.9, shirt: '#f0b429', hat: '#5c311b', backpack: '#4d8a4b' },
+        // Hidden Valley Trail hikers climbing the switchbacks & exploring the hanging canyon!
+        { x1: 1052, y1: 3395, x2: 882, y2: 3272, speed: 9, phase: 0.3, shirt: '#e06a41', hat: '#f5e2ba', backpack: '#2a9d8f' },
+        { x1: 795, y1: 3205, x2: 415, y2: 2815, speed: 11, phase: 1.9, shirt: '#3b6ea5', hat: '#e9c46a', backpack: '#d9483b' },
         // Extra lively downtown strollers along Main St & Center St!
         { x1: 912, y1: 1220, x2: 912, y2: 1840, speed: 15, phase: 0.5, shirt: '#e63946', hat: '#fff4d6' },
         { x1: 1008, y1: 1480, x2: 1008, y2: 2040, speed: 14, phase: 2.1, shirt: '#2f8f9d', backpack: '#f0b429' },
@@ -191,6 +194,9 @@ window.MoabMap = window.MoabMap || {};
         { path: [{ x: 1085, y: 2635 }, { x: 760, y: 2475 }, { x: 265, y: 2245 }, { x: -115, y: 2350 }, { x: -255, y: 2535 }, { x: -450, y: 2995 }], speed: 0.055, phase: 0.25, shirt: '#f4a261', helmet: '#264653', bike: '#4cc9f0' },
         { path: [{ x: 580, y: 236 }, { x: 860, y: 185 }, { x: 1260, y: 152 }, { x: 1620, y: 126 }], speed: 0.06, phase: 0.72, shirt: '#3b6ea5', helmet: '#f0b429', bike: '#e63946' },
         { path: [{ x: 1620, y: 2980 }, { x: 1640, y: 3175 }, { x: 1682, y: 3395 }, { x: 1712, y: 3615 }, { x: 1668, y: 3795 }, { x: 1575, y: 3960 }], speed: 0.058, phase: 0.4, shirt: '#e06a41', helmet: '#fffaf0', bike: '#2a9d8f' },
+        // Pipe Dream Trail technical mountain bikers riding along the western Moab Rim cliff base!
+        { path: [{ x: 1068, y: 3405 }, { x: 995, y: 3205 }, { x: 915, y: 2975 }, { x: 805, y: 2755 }, { x: 665, y: 2545 }, { x: 515, y: 2365 }], speed: 0.062, phase: 0.15, shirt: '#d93848', helmet: '#ffd166', bike: '#f0b429' },
+        { path: [{ x: 515, y: 2365 }, { x: 665, y: 2545 }, { x: 805, y: 2755 }, { x: 915, y: 2975 }, { x: 995, y: 3205 }, { x: 1068, y: 3405 }], speed: 0.056, phase: 0.65, shirt: '#2a9d8f', helmet: '#fffaf0', bike: '#4cc9f0' },
       ].map((c) => ({ ...c, path: c.path.map((pt) => ({ x: pt.x + OX, y: pt.y + OY })) }));
       // Bar M / Moab Brands Singletrack Mountain Bikers (Arches plateau y coordinates!)
       this.cyclists.push(

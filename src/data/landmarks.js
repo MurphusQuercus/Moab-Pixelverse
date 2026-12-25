@@ -139,6 +139,9 @@ window.MoabMap = window.MoabMap || {};
       { text: 'LA SAL LOOP RD', x: 1682, y: 4418, angle: 0.22 },
       { text: 'MURPHY LN', x: 1785, y: 3060, angle: 1.46 },
       { text: 'SPANISH TRAIL RD', x: 1595, y: 3395, angle: 0.02 },
+      { text: 'ANGEL ROCK RD', x: 1265, y: 3446, angle: 0.02 },
+      { text: 'PIPE DREAM TRAIL (4.7 MI)', x: 842, y: 2815, angle: 1.05 },
+      { text: 'HIDDEN VALLEY TRAIL', x: 565, y: 3015, angle: 0.78 },
     ],
     signposts: [
       { text: '↑ ARCHES NAT\'L PARK (5 MI)', x: 295, y: 68 },
@@ -146,6 +149,8 @@ window.MoabMap = window.MoabMap || {};
       { text: 'THE MOAB PORTAL', x: -82, y: 1995 },
       { text: 'WALL STREET CLIMBING', x: -355, y: 1030 },
       { text: 'AMASA BACK PENINSULA', x: -495, y: 3175 },
+      { text: 'BEHIND THE ROCKS', x: 355, y: 3745 },
+      { text: 'HIDDEN VALLEY', x: 525, y: 2875 },
       { text: 'MATHESON WETLANDS', x: 205, y: 458 },
       { text: 'KANE CREEK CANYON ←', x: 245, y: 2265 },
       { text: 'SLICKROCK TRAIL →', x: 1876, y: 2142 },

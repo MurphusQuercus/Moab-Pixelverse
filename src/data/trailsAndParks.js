@@ -582,5 +582,66 @@ window.MoabMap = window.MoabMap || {};
         },
       ],
     },
+    {
+      id: 'pipe-dream-trail',
+      name: 'Pipe Dream Trail (West 191)',
+      type: 'trail',
+      category: 'Trails & Parks',
+      district: 'West US-191 · Moab Rim',
+      address: 'Hidden Valley TH (Angel Rock Rd / Rimrock Rd) to Aspen Ave, Moab, UT',
+      hours: 'Open Daily · Dawn to Dusk',
+      priceTier: 'Free',
+      tagline: '4.7-mile technical cliff-hugging bench-cut singletrack paralleling the west side of US-191',
+      summary:
+        'Carved right into the steep red-rock slopes of the Moab Rim directly west of US-191, Pipe Dream is Moab’s famous in-town technical singletrack traverse! Riders and trail runners love its narrow bench-cuts, punchy saw-blade climbs, exposed red-rock corners, and nonstop panoramic views across Moab Valley and the La Sal Mountains.',
+      highlights: ['4.7 Miles One-Way (9.4 Mi RT)', 'Iconic In-Town Technical Singletrack', 'Sweeping Moab Valley & La Sal Views', 'Links Hidden Valley TH to Kane Creek Blvd'],
+      quickFacts: ['🚵 4.7 mi · Advanced MTB', '🏃 Great Trail Run', '🪨 Narrow Cliffside Bench', '🆓 Free BLM Trail'],
+      localTip: 'Most local riders start at the Hidden Valley Trailhead (south end off Angel Rock Rd) and ride south-to-north for the best flow—keep your eyes ahead through the tight switchbacks and test yourself on the local "no-dab" challenge!',
+      x: 915,
+      y: 2965,
+      sprite: { kind: 'trailhead', wall: '#c95c32', roof: '#4d7a42', accent: '#9be884', trim: '#3b1f12', icon: 'bike' },
+      menuTitle: 'TRAIL ACCESS & SECTIONS',
+      menuNote: 'Intermediate-to-advanced mountain biking & strenuous hiking; zero shade—carry plenty of water.',
+      menu: [
+        {
+          title: 'Trailheads & Riding Options',
+          items: [
+            { name: 'Full South-to-North Traverse (4.7 mi · Advanced)', description: 'Start at Hidden Valley TH (ample parking) and ride the exposed Moab Rim bench north to Aspen Ave / Kane Creek Blvd.', price: '1–1.5 hrs', tags: ['Popular'] },
+            { name: 'Out-and-Back "No-Dab Challenge" (9.4 mi RT)', description: 'Constant punchy climbs, rock gardens, and narrow cliffside switchbacks right above town.', price: '2–3 hrs' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'hidden-valley-trail',
+      name: 'Hidden Valley Trail & Petroglyphs',
+      type: 'trail',
+      category: 'Trails & Parks',
+      district: 'West US-191 · Moab Rim',
+      address: 'Angel Rock Rd → Rimrock Rd (3.5 mi S of Moab off US-191), Moab, UT',
+      hours: 'Open Daily · Sunrise to Sunset',
+      priceTier: 'Free',
+      tagline: 'Steep 600-ft cliff climb into a secluded perched red-rock hanging valley with ancient rock art',
+      summary:
+        'Tucked invisibly high above the west side of Spanish Valley, Hidden Valley rewards a steep 0.6-mile boulder switchback climb up the sheer Wingate cliff wall with a serene, flat hanging canyon flanked by towering red-rock rim walls! Follow the quiet sandy valley floor to impressive Basketmaker and Fremont petroglyph panels near the northern pass.',
+      highlights: ['4.9–5.6 Miles RT (Steep 600-ft Start)', 'Secluded High Perched Hanging Valley', 'Ancient Basketmaker & Fremont Petroglyphs', 'Optional 7.3-Mi Shuttle to Moab Rim'],
+      quickFacts: ['🥾 4.9–5.6 mi RT · Mod–Hard', '⛰ Steep First 0.6 Mi', '🪨 Ancient Petroglyphs', '🆓 Free BLM Trailhead'],
+      localTip: 'Don’t be intimidated by the steep boulder switchbacks in the first 25 minutes—once you top the rim notch, the trail flattens out into one of Moab’s quietest, most magical red-rock hanging valleys!',
+      x: 725,
+      y: 3155,
+      sprite: { kind: 'trailhead', wall: '#d46438', roof: '#6e321c', accent: '#f5e2ba', trim: '#3b1f12', icon: 'trail' },
+      menuTitle: 'HIKE SEGMENTS & HIGHLIGHTS',
+      menuNote: 'Ample dirt parking at the end of Rimrock Rd; please never touch or trace ancient rock art panels.',
+      menu: [
+        {
+          title: 'Along the Hike',
+          items: [
+            { name: 'Moab Rim Cliff Switchbacks (0.6 mi · +600 ft)', description: 'Strenuous rock-step climb straight up the sheer western escarpment with huge valley views.', price: '25–35 min', tags: ['Popular'] },
+            { name: 'Hanging Valley Floor & Petroglyph Panels (4.9–5.6 mi RT)', description: 'Peaceful sandy trail winding between sheer sandstone walls to prehistoric bighorn sheep & rock art.', price: '2.5–3.5 hrs', tags: ['Popular'] },
+            { name: 'Through-Hike Over Saddle to Moab Rim (7.3 mi Shuttle)', description: 'Continue north past the petroglyphs over the saddle and down the Moab Rim trail to Kane Creek Blvd.', price: '3.5–4.5 hrs' },
+          ],
+        },
+      ],
+    },
   ];
 })(window.MoabMap);

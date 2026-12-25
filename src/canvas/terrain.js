@@ -515,30 +515,264 @@ window.MoabMap = window.MoabMap || {};
     drawSculptedMesa(ctx, -255, 1695, 185, 122, 50, { shadowX: 12, shadowY: 14 });
     drawSculptedMesa(ctx, -95, 2085, 155, 72, 40, { shadowX: 10, shadowY: 12 });
 
-    // Amasa Back Peninsula & Behind-the-Rocks 2-Tier Sculpted Red-Rock Mesas (south of Kane Creek Blvd all the way down to Ken's Lake!)
-    const swMesas = [
-      [-610, 3165, 385, 148, 56],
-      [-610, 3365, 495, 156, 58],
-      [-610, 3580, 610, 162, 60],
-      [-610, 3810, 740, 168, 62],
-      [-610, 4050, 880, 172, 64],
-      [-610, 4290, 1080, 178, 64],
-      [-185, 2505, 380, 112, 50],
-      [-235, 2675, 470, 126, 54],
-      [-255, 2860, 560, 138, 58],
-      [-210, 3055, 690, 146, 60],
-      [-120, 3260, 860, 155, 62],
-      [-60, 3475, 960, 160, 64],
-      [60, 3695, 1040, 165, 64],
-      [150, 3925, 1020, 168, 66],
-      [220, 4160, 960, 172, 66],
+    // ===== B2. MULTI-LAYERED 4-TIER MOAB RIM / BEHIND-THE-ROCKS ESCARPMENT & PIXEL-SCULPTED HIDDEN VALLEY HANGING CANYON! =====
+    // Layer 0: Pixel-stepped Chinle terracotta talus apron & dry desert arroyo washes spilling east toward US-191!
+    const rimTalusPts = [
+      { x: 485, y: 2395 },
+      { x: 645, y: 2565 },
+      { x: 785, y: 2745 },
+      { x: 895, y: 2955 },
+      { x: 995, y: 3175 },
+      { x: 1065, y: 3420 }, // Hidden Valley / Pipe Dream South TH bench!
+      { x: 1125, y: 3675 },
+      { x: 1185, y: 3935 },
+      { x: 1205, y: 4225 },
+      { x: 1195, y: 4465 },
     ];
-    swMesas.forEach(([mx, my, mw, mh, ch]) => {
-      drawSculptedMesa(ctx, mx, my, mw, mh, ch, { shadowX: 14, shadowY: 14 });
-      if (mw > 340) {
-        drawSculptedMesa(ctx, mx + 14, my + 10, mw - 72, Math.max(46, mh - 52), 28, { shadowX: 8, shadowY: 8 });
+    for (let y = 2396; y <= 4460; y += 6) {
+      let edgeX = 485;
+      for (let k = 0; k < rimTalusPts.length - 1; k++) {
+        const a = rimTalusPts[k];
+        const b = rimTalusPts[k + 1];
+        if (y >= a.y && y <= b.y) {
+          const frac = (y - a.y) / Math.max(1, b.y - a.y);
+          edgeX = a.x + (b.x - a.x) * frac;
+          break;
+        }
       }
+      const jit = Math.round((Math.sin(y * 0.042) * 14 + Math.cos(y * 0.089) * 8) / 2) * 2;
+      const outerX = Math.round((edgeX + 58 + jit) / 2) * 2;
+      const innerX = Math.round((edgeX + 18 + jit * 0.6) / 2) * 2;
+      S.rect(ctx, -630, y, outerX + 630, 6, 'rgba(196, 114, 68, 0.20)');
+      S.rect(ctx, -630, y, innerX + 630, 6, 'rgba(176, 86, 46, 0.25)');
+      // Fine scattered scree pebbles along the foothills apron
+      if (y % 18 === 0) {
+        const px = outerX - 18 - Math.round(hashInt(y, 17) * 32);
+        S.rect(ctx, px, y + 1, 6, 3, 'rgba(156, 62, 34, 0.45)');
+        S.rect(ctx, px + 1, y + 1, 3, 1, 'rgba(235, 166, 114, 0.55)');
+      }
+    }
+
+    // Subtle winding dry arroyo washes draining east from the Moab Rim foothills across the western US-191 bench!
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const westWashes = [
+      [{ x: 865, y: 2865 }, { x: 965, y: 2905 }, { x: 1065, y: 2925 }, { x: 1155, y: 2955 }],
+      [{ x: 975, y: 3155 }, { x: 1085, y: 3185 }, { x: 1175, y: 3198 }, { x: 1265, y: 3222 }],
+      [{ x: 1095, y: 3565 }, { x: 1205, y: 3592 }, { x: 1305, y: 3605 }, { x: 1395, y: 3622 }],
+      [{ x: 1155, y: 3845 }, { x: 1255, y: 3875 }, { x: 1345, y: 3888 }],
+    ];
+    westWashes.forEach((wPts) => {
+      traceRoadPath(ctx, wPts, true);
+      ctx.strokeStyle = 'rgba(222, 186, 134, 0.58)';
+      ctx.lineWidth = 12;
+      ctx.stroke();
+      traceRoadPath(ctx, wPts, true);
+      ctx.strokeStyle = 'rgba(179, 126, 78, 0.36)';
+      ctx.lineWidth = 4;
+      ctx.stroke();
     });
+    ctx.restore();
+
+    // Layer 1 (Lower Wingate Escarpment — towering sheer front red-rock wall directly west of Pipe Dream Trail!)
+    const tier1Cliffs = [
+      [-185, 2465, 675, 132, 54],  // Moab Rim North (just south of Kane Creek Blvd)
+      [-215, 2610, 865, 142, 58],  // Wingate Wall above Pipe Dream North
+      [-235, 2768, 1005, 152, 62], // Wingate Wall above Pipe Dream Mid-North
+      [-205, 2938, 1085, 156, 64], // Wingate Wall (Hidden Valley East Escarpment!)
+      [-135, 3112, 1095, 162, 66], // Wingate Wall above Hidden Valley Switchbacks!
+      [-55, 3295, 1070, 164, 66],  // Angel Rock Cliff Wall (directly west of Hidden Valley TH!)
+      [25, 3485, 1065, 166, 68],   // South Spanish Valley West Rim 1
+      [115, 3685, 1035, 168, 68],  // South Spanish Valley West Rim 2
+      [185, 3895, 1005, 170, 70],  // Behind-the-Rocks Rim 3
+      [225, 4120, 965, 174, 70],   // Behind-the-Rocks Rim 4 (west of US-191 South)
+    ];
+    tier1Cliffs.forEach(([mx, my, mw, mh, ch]) => {
+      drawSculptedMesa(ctx, mx, my, mw, mh, ch, { shadowX: 16, shadowY: 16 });
+    });
+
+    // Protruding east-facing Wingate buttress spurs breaking up the cliff wall silhouette into authentic canyon headlands!
+    [
+      [445, 2505, 125, 62, 46],
+      [620, 2665, 145, 68, 50],
+      [755, 2835, 138, 72, 52],
+      [855, 3025, 104, 70, 52],
+      [890, 3215, 102, 62, 50],
+      [968, 3435, 104, 70, 54],
+      [1045, 3635, 118, 74, 54],
+      [1095, 3845, 118, 76, 56],
+      [1115, 4075, 112, 76, 56],
+    ].forEach(([mx, my, mw, mh, ch]) => {
+      drawSculptedMesa(ctx, mx, my, mw, mh, ch, { shadowX: 12, shadowY: 14, noTrees: true });
+    });
+
+    // Layer 2 (Mid Kayenta Stepped Bench & Dramatic Recessed Cliffs — creates rich multi-layered stairstep geology!)
+    const tier2Cliffs = [
+      [-610, 3165, 425, 154, 58],
+      [-610, 3365, 535, 162, 60],
+      [-610, 3580, 650, 168, 62],
+      [-610, 3810, 780, 172, 64],
+      [-610, 4050, 920, 176, 66],
+      [-610, 4290, 1080, 180, 66],
+      [-155, 2480, 560, 98, 44],
+      [-185, 2628, 725, 106, 46],
+      [-195, 2790, 560, 112, 48],  // Left flank behind Hidden Valley!
+      [-155, 2962, 520, 114, 48],  // Left flank behind Hidden Valley!
+      [-85, 3145, 620, 116, 48],   // South-west rim framing Hidden Valley!
+      [15, 3328, 885, 118, 48],
+      [95, 3518, 865, 120, 50],
+      [175, 3720, 835, 122, 50],
+      [235, 3930, 805, 124, 52],
+      [275, 4155, 765, 126, 52],
+    ];
+    tier2Cliffs.forEach(([mx, my, mw, mh, ch]) => {
+      drawSculptedMesa(ctx, mx, my, mw, mh, ch, { shadowX: 12, shadowY: 12 });
+    });
+
+    // LAYER 3: PIXEL-SCULPTED RECESSED "HIDDEN VALLEY" HANGING CANYON!
+    // Carved high up on the Moab Rim bench as a genuine stepped 16-bit canyon floor flanked by inward sheer Wingate walls!
+    (function drawHiddenValleyHangingCanyon() {
+      const yStart = 2668;
+      const yEnd = 3264;
+      const step = 4;
+
+      // Helper defining the organic jagged canyon floor bounds [leftX, rightX] at every 4px horizontal scanline!
+      function canyonSpan(y) {
+        const t = (y - yStart) / (yEnd - yStart); // 0 = NW Moab Rim pass -> 1 = SE switchback entry notch
+        // Canyon centerline curves naturally NW -> SE across the high bench
+        const cx = 315 + t * 508 + Math.sin(t * Math.PI) * 18;
+        // Organic width: narrow pass at ends, roomy hanging-valley amphitheater in center!
+        const baseHalf = 34 + Math.sin(t * Math.PI) * 76 + Math.sin(t * Math.PI * 3) * 8;
+        const jitL = Math.round((Math.sin(y * 0.055) * 8 + Math.cos(y * 0.11) * 4) / 2) * 2;
+        const jitR = Math.round((Math.cos(y * 0.048 + 1.3) * 8 + Math.sin(y * 0.095) * 4) / 2) * 2;
+        const lx = Math.round((cx - baseHalf + jitL) / 2) * 2;
+        const rx = Math.round((cx + baseHalf + jitR) / 2) * 2;
+        return { lx, rx, cx, t };
+      }
+
+      // Pass 1: Recessed sunlit Navajo sand floor + subtle stepped slickrock benches & dry canyon wash texture!
+      for (let y = yStart; y <= yEnd; y += step) {
+        const { lx, rx, cx, t } = canyonSpan(y);
+        const spanW = Math.max(12, rx - lx);
+        // Outer recessed Kayenta sandstone bench shelf rim
+        S.rect(ctx, lx - 10, y, spanW + 20, step, '#c77344');
+        S.rect(ctx, lx - 6, y, spanW + 12, step, '#d99862');
+        // Warm Moab sandy canyon floor
+        S.rect(ctx, lx, y, spanW, step, '#ebd09e');
+
+        // Subtle sunlit slickrock contour shelves & sandy wash ripples inside the valley floor!
+        const washX = Math.round((cx + Math.sin(y * 0.035) * 14) / 2) * 2;
+        S.rect(ctx, washX - 8, y, 16, step, '#f4e0b8');
+        if (y % 12 === 0 && spanW > 56) {
+          const shelfX = lx + 12 + Math.round(hashInt(y, 31) * (spanW - 38));
+          S.rect(ctx, shelfX, y, 18, step, '#dfbc84');
+          S.rect(ctx, shelfX + 2, y, 10, 2, '#f5e4c0');
+        }
+        // Canyon floor shadow falling down from the towering SW Navajo rim wall!
+        const shW = 14 + Math.round(Math.sin(t * Math.PI) * 10);
+        ctx.fillStyle = 'rgba(72, 24, 14, 0.22)';
+        ctx.fillRect(lx, y, Math.min(shW, spanW - 6), step);
+      }
+
+      // Pass 2: Dramatic inward-facing striated Wingate/Kayenta canyon walls framing the SW & upper-NE rim!
+      for (let y = yStart; y <= yEnd; y += step) {
+        const { lx, rx, t } = canyonSpan(y);
+        // SW upper canyon wall (tall sheer cliff face dropping into the canyon floor from the high western domes!)
+        const swWallW = 24;
+        S.rect(ctx, lx - swWallW - 4, y, swWallW + 4, step, '#8c2c1b');
+        S.rect(ctx, lx - swWallW, y, 5, step, '#5c1a12');
+        S.rect(ctx, lx - swWallW + 8, y, 6, step, '#b84928');
+        S.rect(ctx, lx - 6, y, 6, step, '#6e2116');
+        // Sunlit top rim bevel along the western overhang
+        S.rect(ctx, lx - swWallW - 6, y, 4, step, '#f5b07c');
+        S.rect(ctx, lx - swWallW - 8, y, 2, step, P.outline);
+        S.rect(ctx, lx - 2, y, 2, step, P.outline);
+
+        // NE front-rim sandstone lip (creates the authentic "hidden behind the front cliff rim" illusion — opens at SE notch t > 0.88!)
+        if (t < 0.88) {
+          const neWallW = 16;
+          S.rect(ctx, rx, y, neWallW, step, '#b34324');
+          S.rect(ctx, rx + 4, y, 4, step, '#7a2517');
+          S.rect(ctx, rx + 10, y, 4, step, '#d9693d');
+          S.rect(ctx, rx + neWallW, y, 4, step, '#f5b07c');
+          S.rect(ctx, rx, y, 2, step, P.outline);
+          S.rect(ctx, rx + neWallW + 4, y, 2, step, P.outline);
+        }
+      }
+
+      // Pass 3: Twin sculpted front-rim sandstone caprock buttresses perched directly along the NE lip of Hidden Valley!
+      // (Physically cradles the hanging canyon behind the Moab Rim wall!)
+      drawSculptedMesa(ctx, 515, 2742, 132, 34, 24, { shadowX: 8, shadowY: 8, noTrees: true });
+      drawSculptedMesa(ctx, 645, 2865, 138, 36, 26, { shadowX: 8, shadowY: 8, noTrees: true });
+      drawSculptedMesa(ctx, 765, 2998, 118, 34, 24, { shadowX: 8, shadowY: 8, noTrees: true });
+    })();
+
+    // Lush desert sagebrush, junipers & sculpted ancient Fremont Petroglyph Alcove inside Hidden Valley!
+    [[415, 2825], [495, 2915], [575, 2995], [665, 3095], [755, 3185], [615, 3085], [485, 2965], [535, 2935], [705, 3165]].forEach(([sx, sy]) => {
+      S.drawDesertShrub(ctx, sx, sy);
+    });
+    [[355, 2755], [455, 2875], [695, 3105], [785, 3205], [525, 3025], [625, 3015]].forEach(([jx, jy]) => {
+      drawRimJuniper(ctx, jx, jy);
+    });
+    // Ancient Fremont Petroglyph Alcove Boulder at the northern end of Hidden Valley!
+    S.drawRedBoulder(ctx, 372, 2748, 38, 24);
+    S.rect(ctx, 382, 2756, 5, 2, '#fff0c7');
+    S.rect(ctx, 384, 2758, 2, 4, '#fff0c7');
+    S.rect(ctx, 392, 2757, 4, 3, '#fff0c7');
+    S.rect(ctx, 399, 2756, 3, 4, '#f5d493');
+
+    // Layer 3b & 4 (High Sunlit Navajo Sandstone Rim Domes & Sculpted BEHIND-THE-ROCKS Sandstone Fins!)
+    const tier3Domes = [
+      [-125, 2505, 340, 56, 28],
+      [-145, 2655, 385, 62, 30],
+      [-155, 2825, 340, 66, 32],
+      [-115, 3005, 380, 68, 34],
+      [-25, 3195, 440, 72, 34],
+      [95, 3385, 620, 74, 36],
+      [185, 3575, 620, 76, 36],
+      [255, 3775, 610, 78, 38],
+      [315, 3985, 580, 78, 38],
+      [355, 4210, 540, 80, 38],
+    ];
+    tier3Domes.forEach(([mx, my, mw, mh, ch]) => {
+      drawSculptedMesa(ctx, mx, my, mw, mh, ch, { shadowX: 10, shadowY: 10 });
+    });
+
+    // Helper: Sculpted dome-topped Navajo Sandstone Fin (rounded pixel crown, sunlit rib & deep canyon shadow — zero boxy bricks!)
+    function drawSandstoneFin(fx, fy, fw, fh) {
+      const rx = Math.round(fx);
+      const ry = Math.round(fy);
+      const rw = Math.round(fw);
+      const rh = Math.round(fh);
+      ctx.fillStyle = 'rgba(46, 14, 8, 0.26)';
+      ctx.fillRect(rx + 6, ry + 8, rw, rh - 4);
+      // Tapered rounded Navajo dome fin crown
+      S.outlineRect(ctx, rx + 6, ry, rw - 12, rh, '#d45f32', P.outline);
+      S.outlineRect(ctx, rx + 2, ry + 5, rw - 4, rh - 5, '#d45f32', P.outline);
+      S.outlineRect(ctx, rx, ry + 12, rw, rh - 12, '#c44d28', P.outline);
+      // Smooth interior fill
+      S.rect(ctx, rx + 8, ry + 2, rw - 16, rh - 4, '#d96638');
+      S.rect(ctx, rx + 4, ry + 7, rw - 8, rh - 9, '#d45f32');
+      S.rect(ctx, rx + 2, ry + 14, rw - 4, rh - 16, '#c44d28');
+      // Sunlit NW golden-peach sandstone ridge
+      S.rect(ctx, rx + 8, ry + 2, Math.max(6, Math.round(rw * 0.36)), rh - 8, '#f5a874');
+      S.rect(ctx, rx + 4, ry + 8, Math.max(4, Math.round(rw * 0.24)), rh - 12, '#eb925b');
+      // Deep SE wing shadow + strata fracture
+      S.rect(ctx, rx + rw - 8, ry + 8, 6, rh - 10, '#7d2414');
+      S.rect(ctx, rx + 4, ry + Math.round(rh * 0.55), rw - 8, 3, '#8f2c1b');
+    }
+
+    // Dramatic serrated Behind-the-Rocks Navajo sandstone fins crowning the high 4th-tier skyline!
+    const behindRocksFins = [
+      [155, 3405, 36, 52], [215, 3420, 38, 56], [285, 3410, 40, 58], [365, 3415, 38, 54],
+      [245, 3595, 40, 58], [325, 3605, 42, 60], [415, 3590, 40, 56], [505, 3610, 38, 52],
+      [335, 3795, 42, 60], [425, 3810, 44, 58], [525, 3800, 40, 56], [625, 3805, 38, 54],
+      [395, 4005, 42, 60], [495, 4015, 44, 58], [595, 4010, 40, 56],
+      [435, 4230, 44, 60], [535, 4235, 42, 58], [635, 4230, 40, 56],
+      [-55, 2840, 38, 54], [25, 2860, 36, 52], [15, 3030, 40, 56], [95, 3050, 38, 54], [155, 3220, 38, 54],
+    ];
+    behindRocksFins.forEach(([fx, fy, fw, fh]) => drawSandstoneFin(fx, fy, fw, fh));
 
     // ===== C. EASTERN SLICKROCK & SAND FLATS ESCARPMENT (Towering 2-Tier Canyon Wall!) =====
     drawSideCanyonWall(
@@ -1730,6 +1964,17 @@ window.MoabMap = window.MoabMap || {};
         ],
         w: 18, walk: 3, smooth: false, dash: true,
       },
+      {
+        // Angel Rock Rd -> Rimrock Rd (west off US-191 South to Hidden Valley & Pipe Dream South Trailhead!)
+        pts: [
+          { x: 1445, y: 3442 },
+          { x: 1345, y: 3445 },
+          { x: 1175, y: 3448 },
+          { x: 1105, y: 3432 },
+          { x: 1068, y: 3405 },
+        ],
+        w: 15, walk: 3, smooth: true,
+      },
 
       // Primary Spine: US-191 / Main Street
       { pts: us191Smooth, w: 42, walk: 7, smooth: true, doubleYellow: true },
@@ -1946,21 +2191,68 @@ window.MoabMap = window.MoabMap || {};
       { pts: [{ x: -115, y: 2350 }, { x: -85, y: 2425 }, { x: -45, y: 2475 }], col: '#fff0c7' },
       { pts: [{ x: -450, y: 2995 }, { x: -515, y: 2955 }, { x: -555, y: 2880 }], col: '#fff0c7' },
       { pts: [{ x: 1732, y: 4088 }, { x: 1756, y: 4065 }, { x: 1768, y: 4046 }], col: '#fff0c7' },
+      // PIPE DREAM TRAIL (4.7-mi technical MTB singletrack hugging the western Moab Rim cliff base from Hidden Valley TH -> Aspen Ave / Kane Creek Blvd!)
+      {
+        pts: [
+          { x: 1068, y: 3405 }, // Hidden Valley / Pipe Dream South TH (Rimrock Rd)
+          { x: 1035, y: 3315 },
+          { x: 995, y: 3205 },
+          { x: 945, y: 3095 },
+          { x: 915, y: 2975 },  // Mid Pipe Dream bench cut!
+          { x: 865, y: 2865 },
+          { x: 805, y: 2755 },
+          { x: 735, y: 2645 },
+          { x: 665, y: 2545 },
+          { x: 585, y: 2455 },
+          { x: 515, y: 2365 },  // North End at Kane Creek Blvd / Aspen Ave!
+        ],
+        col: '#9be884',
+      },
+      // HIDDEN VALLEY TRAIL (Steep 600-ft cliff switchbacks climbing UP into the perched Hidden Valley hanging canyon -> Petroglyphs -> Moab Rim Pass!)
+      {
+        pts: [
+          { x: 1068, y: 3405 }, // Hidden Valley Trailhead (Rimrock Rd)
+          { x: 1018, y: 3384 }, // Steep cliff switchback 1
+          { x: 1028, y: 3352 }, // Hairpin 1 east
+          { x: 966, y: 3356 },  // Hairpin 2 west climbing Wingate wall!
+          { x: 974, y: 3312 },  // Hairpin 3 east
+          { x: 912, y: 3294 },  // Final rim push
+          { x: 855, y: 3252 },  // Topping the carved sandstone rim notch!
+          { x: 805, y: 3212 },  // Entering Hidden Valley hanging canyon!
+          { x: 725, y: 3155 },  // Winding NW through Hidden Valley floor
+          { x: 605, y: 3045 },
+          { x: 485, y: 2915 },
+          { x: 395, y: 2795 },  // Ancient Hidden Valley Petroglyphs!
+          { x: 305, y: 2705 },  // Moab Rim saddle pass!
+        ],
+        col: '#fff3cf',
+      },
     ];
     westAndLakeTrails.forEach(({ pts, col }) => {
       traceRoadPath(ctx, pts, true);
-      ctx.strokeStyle = '#5c311b';
-      ctx.lineWidth = 5.5;
-      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = col === '#9be884' ? '#264d24' : '#5c311b';
+      ctx.lineWidth = 6;
+      ctx.setLineDash([6, 5]);
       ctx.stroke();
       traceRoadPath(ctx, pts, true);
       ctx.strokeStyle = col;
-      ctx.lineWidth = 2.5;
-      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 2.8;
+      ctx.setLineDash([6, 5]);
       ctx.stroke();
     });
     ctx.setLineDash([]);
     ctx.restore();
+
+    // Hidden Valley / Pipe Dream South Trailhead gravel parking lot & parked Moab trail rigs (Rimrock Rd)!
+    S.outlineRect(ctx, 1046, 3392, 44, 24, '#c7a474', '#6e4e2d');
+    S.drawPixelVehicle(ctx, 1064, 3403, '#2a9d8f', false, -1);
+    S.drawPixelVehicle(ctx, 1080, 3408, '#e06a41', false, -1);
+    // Stacked stone cairns along Hidden Valley & Pipe Dream!
+    [[922, 3330], [848, 3242], [658, 3095], [452, 2872], [932, 3065], [768, 2705]].forEach(([cx, cy]) => {
+      S.rect(ctx, cx - 3, cy, 6, 3, '#7a301a');
+      S.rect(ctx, cx - 2, cy - 3, 4, 3, '#c7572e');
+      S.rect(ctx, cx - 1, cy - 5, 2, 2, '#f0a672');
+    });
 
     S.outlineRect(ctx, -595, 1692, 46, 28, '#c95c32', P.outline);
     S.rect(ctx, -591, 1695, 38, 10, '#eb9765');
@@ -2025,6 +2317,7 @@ window.MoabMap = window.MoabMap || {};
 
       // Spanish Valley ranches, desert homesteads & quiet neighborhoods (Grand Valley Cemetery sits at x:1656..1760, y:2925..3037!)
       [1135, 2975, 'ranch'], [1205, 3045, 'adobe'], [1045, 3055, 'cottage'], [1285, 3115, 'gas'],
+      [1018, 2945, 'adobe'], [1085, 3145, 'cottage'], [1145, 3425, 'ranch'], [1285, 3685, 'adobe'],
       [1525, 2935, 'ranch'], [1695, 2715, 'cottage'], [1635, 2825, 'adobe'],
       [1185, 3185, 'ranch'], [1275, 3245, 'cottage'], [1115, 3255, 'garden'], [1565, 3245, 'church'],
       [1745, 3325, 'ranch'], [1765, 2865, 'cottage'],
@@ -2059,6 +2352,11 @@ window.MoabMap = window.MoabMap || {};
       [255, 2060, 36, 22], [445, 2540, 46, 28], [625, 2690, 42, 26],
       [1520, 2860, 44, 26], [1220, 240, 38, 22],
       [1695, 550, 40, 24], [285, 2420, 44, 26], [1795, 2265, 38, 22],
+      // Rich red-rock talus boulders flanking Pipe Dream Trail & western US-191 foothills (cleanly off-trail!)
+      [575, 2545, 36, 22], [705, 2715, 38, 22], [818, 2895, 40, 24],
+      [925, 3165, 38, 22], [1054, 3274, 34, 20], [1085, 3615, 42, 24],
+      [1145, 3835, 40, 24], [1165, 4065, 38, 22],
+      [968, 2875, 30, 18], [1052, 3095, 32, 20], [1105, 3285, 30, 18], [1195, 3725, 34, 20],
     ];
     boulders.forEach(([x, y, w, h]) => S.drawRedBoulder(ctx, x, y, w, h));
 
@@ -2068,6 +2366,9 @@ window.MoabMap = window.MoabMap || {};
       [255, 995], [215, 1460], [1745, 1140], [545, 2115],
       [355, 2520], [735, 2740], [1745, 2140],
       [1310, 285], [1515, 350], [320, 485], [1815, 2140],
+      // Cacti & yucca along Pipe Dream, Hidden Valley & West US-191 slopes!
+      [685, 2625], [825, 2815], [965, 3015], [1055, 3225], [1095, 3515], [1145, 3745], [1225, 3965],
+      [545, 2975], [685, 3135], [1025, 2895], [1135, 3115],
     ];
     cacti.forEach(([x, y]) => S.drawCactus(ctx, x, y));
 
@@ -2076,8 +2377,16 @@ window.MoabMap = window.MoabMap || {};
       [1235, 995], [1485, 1020], [1595, 1340], [245, 1690], [565, 1745],
       [1315, 2425], [755, 2610], [1815, 2655],
       [1240, 360], [1420, 450], [1660, 745], [450, 2120], [820, 2780],
+      // Golden rabbitbrush & sagebrush filling western US-191 foothills!
+      [615, 2505], [725, 2675], [865, 2845], [975, 3045], [1045, 3235], [1115, 3495], [1165, 3715], [1215, 3915],
+      [965, 2935], [1065, 2995], [1125, 3175], [1075, 3315], [1175, 3575], [1255, 3765],
     ];
     shrubs.forEach(([x, y]) => S.drawDesertShrub(ctx, x, y));
+    // Pinyon-juniper trees dotted across the western Moab Rim foothills & Angel Rock Rd!
+    [
+      [955, 2845], [1025, 2975], [1095, 3095], [1055, 3275], [1135, 3465],
+      [1115, 3555], [1165, 3675], [1225, 3825], [1245, 3995], [875, 2755],
+    ].forEach(([jx, jy]) => drawRimJuniper(ctx, jx, jy));
 
     // 4. Lush Cottonwoods along Mill Creek, Wetlands, and Downtown / Neighborhood Shade Spots
     const trees = [
