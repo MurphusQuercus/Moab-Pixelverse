@@ -1038,15 +1038,15 @@ window.MoabMap = window.MoabMap || {};
         S.drawPixelCyclist(ctx, pos.x, pos.y, { ...cyc, dir: dx >= 0 ? 1 : -1 }, t);
       }
 
-      // 2c. Vintage Downtown Streetlamps (poles)
-      const lamps = ns.STREETLAMP_POINTS || [];
-      for (const [lx, ly] of lamps) {
-        S.drawStreetlamp(ctx, lx, ly, lightsOn);
-      }
-
-      // 3. Sorted Buildings & Food Trucks (back-to-front by Y)
+      // 3. Y-Sorted Buildings, Food Trucks & 78 Ornamental Cast-Iron Downtown Streetlamps (true 3/4 RPG depth!)
+      const lamps = [...(ns.STREETLAMP_POINTS || [])].sort((a, b) => a[1] - b[1]);
+      let lampIdx = 0;
       const sorted = [...this.spots].sort((a, b) => a.y - b.y);
       for (const spot of sorted) {
+        while (lampIdx < lamps.length && lamps[lampIdx][1] <= spot.y + 18) {
+          const [lx, ly, variant] = lamps[lampIdx++];
+          S.drawStreetlamp(ctx, lx, ly, lightsOn, variant);
+        }
         const isMatch = this.matchingIds.has(spot.id);
         const isHovered = this.hoveredSpot && this.hoveredSpot.id === spot.id;
         const isSelected = this.selectedSpotId === spot.id;
@@ -1089,6 +1089,10 @@ window.MoabMap = window.MoabMap || {};
         }
 
         ctx.restore();
+      }
+      while (lampIdx < lamps.length) {
+        const [lx, ly, variant] = lamps[lampIdx++];
+        S.drawStreetlamp(ctx, lx, ly, lightsOn, variant);
       }
 
       // 4. Twinkling Food Truck Park String Lights + Living Building Accents (waving flags, patio lights, pool shimmer!)
@@ -1155,15 +1159,44 @@ window.MoabMap = window.MoabMap || {};
 
       if (lightsOn) {
         ctx.save();
-        for (const [lx, ly] of lamps) {
-          const glow = 0.85 + 0.15 * Math.sin(t * 4 + lx);
-          const grad = ctx.createRadialGradient(lx, ly - 14, 2, lx, ly - 14, 42);
-          grad.addColorStop(0, `rgba(255, 240, 158, ${(0.50 * glow).toFixed(2)})`);
-          grad.addColorStop(0.45, `rgba(255, 196, 92, ${(0.22 * glow).toFixed(2)})`);
-          grad.addColorStop(1, 'rgba(255, 160, 64, 0)');
-          ctx.fillStyle = grad;
+        // Stage 0: Warm Golden Glowing Windows & Sidewalk Spill on ALL Downtown Storefronts, Hotels & Cottages (*Octopath II* town night!)
+        const propWins = ns.PROP_NIGHT_WINDOWS || [];
+        for (let wi = 0; wi < propWins.length; wi++) {
+          const [wx, wy, ww, wh, hasSpill, seed] = propWins[wi];
+          if ((seed * 7 + wi) % 9 === 0) continue; // ~88% lit, 12% cozy darkened windows for natural RPG life!
+          ctx.fillStyle = '#ffe58a';
+          ctx.fillRect(wx + 2, wy + 2, Math.max(2, ww - 4), Math.max(2, wh - 4));
+          ctx.fillStyle = '#fff9d6';
+          ctx.fillRect(wx + 3, wy + 3, Math.max(1, Math.floor((ww - 5) * 0.55)), Math.max(1, Math.floor((wh - 5) * 0.5)));
+          // Warm amber glow halo & storefront sidewalk light spill
+          ctx.fillStyle = 'rgba(255, 214, 102, 0.24)';
+          ctx.fillRect(wx - 3, wy - 2, ww + 6, wh + 5);
+          if (hasSpill) {
+            ctx.fillStyle = 'rgba(255, 222, 120, 0.20)';
+            ctx.fillRect(wx - 4, wy + wh, ww + 8, 9);
+          }
+        }
+        for (const [lx, ly, variant] of lamps) {
+          const glow = 0.86 + 0.14 * Math.sin(t * 3.8 + lx * 0.05 + ly * 0.03);
+          const isDouble = variant !== 'single';
+          // Stage 1: Wide warm amber reflection pool cast across the sidewalk & road asphalt (*Octopath II* HD-2D!)
+          const gFloor = ctx.createRadialGradient(lx, ly + 2, 3, lx, ly + 2, isDouble ? 54 : 40);
+          gFloor.addColorStop(0, `rgba(255, 224, 130, ${(0.34 * glow).toFixed(2)})`);
+          gFloor.addColorStop(0.5, `rgba(255, 178, 78, ${(0.16 * glow).toFixed(2)})`);
+          gFloor.addColorStop(1, 'rgba(255, 146, 52, 0)');
+          ctx.fillStyle = gFloor;
           ctx.beginPath();
-          ctx.arc(lx, ly - 14, 42, 0, Math.PI * 2);
+          ctx.arc(lx, ly + 2, isDouble ? 54 : 40, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Stage 2: Crisp luminous butter-gold lantern-globe bloom high on the cast-iron post!
+          const gTop = ctx.createRadialGradient(lx, ly - 24, 2, lx, ly - 24, isDouble ? 30 : 22);
+          gTop.addColorStop(0, `rgba(255, 250, 198, ${(0.62 * glow).toFixed(2)})`);
+          gTop.addColorStop(0.45, `rgba(255, 214, 108, ${(0.28 * glow).toFixed(2)})`);
+          gTop.addColorStop(1, 'rgba(255, 176, 72, 0)');
+          ctx.fillStyle = gTop;
+          ctx.beginPath();
+          ctx.arc(lx, ly - 24, isDouble ? 30 : 22, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
@@ -1614,6 +1647,11 @@ window.MoabMap = window.MoabMap || {};
       const lines = [
         [xL, yT - 8, xR, yT - 8],
         [xL, yB - 8, xR, yB - 8],
+        // Cozy Overhead Festoon Bistro String Lights crisscrossing Downtown Moab Brick Pocket Plazas!
+        [1032 + this.ox, 1442 + this.oy, 1098 + this.ox, 1466 + this.oy],
+        [710 + this.ox, 1720 + this.oy, 774 + this.ox, 1742 + this.oy],
+        [1112 + this.ox, 1812 + this.oy, 1180 + this.ox, 1834 + this.oy],
+        [604 + this.ox, 1824 + this.oy, 688 + this.ox, 1824 + this.oy],
       ];
       ctx.strokeStyle = lightsOn ? 'rgba(59, 31, 18, 0.7)' : 'rgba(92, 49, 27, 0.45)';
       ctx.lineWidth = 1.5;
