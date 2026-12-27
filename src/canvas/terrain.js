@@ -8,9 +8,9 @@ window.MoabMap = window.MoabMap || {};
   const DEM_ASSETS = { base: null, cliffs: null, tileset: null, loaded: 0, ready: false, listeners: [] };
   (function preloadDemLayers() {
     const specs = [
-      ['base', 'src/data/dem_relief_base.png?v=96'],
-      ['cliffs', 'src/data/dem_cliffs_depth.png?v=96'],
-      ['tileset', 'src/data/moab_downtown_tileset.png?v=96'],
+      ['base', 'src/data/dem_relief_base.png?v=100'],
+      ['cliffs', 'src/data/dem_cliffs_depth.png?v=100'],
+      ['tileset', 'src/data/moab_downtown_tileset.png?v=100'],
     ];
     specs.forEach(([key, src]) => {
       const img = new Image();
@@ -626,30 +626,30 @@ window.MoabMap = window.MoabMap || {};
       drawSculptedMesa(ctx, bx, by, bw, bh, ch, { shadowX: 8, shadowY: 14 });
     });
 
-    // ===== B. WESTERN MOAB CANYONLANDS (Poison Spider Mesa, Wall Street Cliffs, The Moab Portal & Amasa Back!) =====
-    drawSideCanyonWall(ctx, 'west', 50, 1980, (y) => -620 + Math.sin(y * 0.011) * 18 + Math.cos(y * 0.025) * 8, W, 1, westEdge);
-    drawSideCanyonWall(ctx, 'west', 2680, H - 110, (y) => -615 + Math.sin(y * 0.012) * 16 + Math.cos(y * 0.028) * 8, W, 1, westEdge);
+    // ===== B. WESTERN MOAB CANYONLANDS (Poison Spider Mesa, Wall Street Cliffs, The Moab Portal & Amasa Back — shifted -640px west!) =====
+    drawSideCanyonWall(ctx, 'west', 50, 1980, (y) => -1260 + Math.sin(y * 0.011) * 18 + Math.cos(y * 0.025) * 8, W, 1, westEdge);
+    drawSideCanyonWall(ctx, 'west', 2680, H - 110, (y) => -1255 + Math.sin(y * 0.012) * 16 + Math.cos(y * 0.028) * 8, W, 1, westEdge);
 
     // Poison Spider Mesa & Towering Wall Street Climbing Cliffs (directly north/west of UT-279 Potash Rd!)
     [
-      [-610, 145, 420, 110, 48],
-      [-595, 315, 365, 118, 52],
-      [-605, 495, 325, 124, 52],
-      [-600, 685, 290, 128, 54],
-      [-605, 895, 255, 140, 56],
-      [-610, 1110, 235, 136, 56],
-      [-615, 1330, 185, 126, 52],
-      [-625, 1545, 140, 118, 48],
+      [-1250, 145, 420, 110, 48],
+      [-1235, 315, 365, 118, 52],
+      [-1245, 495, 325, 124, 52],
+      [-1240, 685, 290, 128, 54],
+      [-1245, 895, 255, 140, 56],
+      [-1250, 1110, 235, 136, 56],
+      [-1255, 1330, 185, 126, 52],
+      [-1265, 1545, 140, 118, 48],
     ].forEach(([mx, my, mw, mh, ch]) => {
       drawSculptedMesa(ctx, mx, my, mw, mh, ch, { shadowX: 14, shadowY: 14 });
     });
 
     // Dramatic Twin Cliffs of THE MOAB PORTAL (framing the Colorado River exit between Matheson Wetlands & Kane Creek!)
-    drawSculptedMesa(ctx, -185, 165, 145, 76, 44, { shadowX: 12, shadowY: 14 });
-    drawSculptedMesa(ctx, -145, 910, 120, 115, 46, { shadowX: 12, shadowY: 14 });
-    drawSculptedMesa(ctx, -235, 1345, 155, 110, 48, { shadowX: 12, shadowY: 14 });
-    drawSculptedMesa(ctx, -255, 1695, 185, 122, 50, { shadowX: 12, shadowY: 14 });
-    drawSculptedMesa(ctx, -95, 2085, 155, 72, 40, { shadowX: 10, shadowY: 12 });
+    drawSculptedMesa(ctx, -825, 165, 145, 76, 44, { shadowX: 12, shadowY: 14 });
+    drawSculptedMesa(ctx, -785, 910, 120, 115, 46, { shadowX: 12, shadowY: 14 });
+    drawSculptedMesa(ctx, -875, 1345, 155, 110, 48, { shadowX: 12, shadowY: 14 });
+    drawSculptedMesa(ctx, -895, 1695, 185, 122, 50, { shadowX: 12, shadowY: 14 });
+    drawSculptedMesa(ctx, -735, 2085, 155, 72, 40, { shadowX: 10, shadowY: 12 });
 
     // ===== B2. MULTI-LAYERED 4-TIER MOAB RIM / BEHIND-THE-ROCKS ESCARPMENT & PIXEL-SCULPTED HIDDEN VALLEY HANGING CANYON! =====
     // Layer 0: Pixel-stepped Chinle terracotta talus apron & dry desert arroyo washes spilling east toward US-191!
@@ -1369,7 +1369,7 @@ window.MoabMap = window.MoabMap || {};
     const pavedBikeways = [
       // UGRC Mill Creek Parkway (runs cleanly SOUTH of W 100 S hugging Mill Creek & passing UNDERNEATH Moab road bridges!)
       [
-        { x: 145, y: 1962 }, { x: 280, y: 1972 }, { x: 425, y: 1986 }, { x: 605, y: 1998 },
+        { x: -176, y: 1962 }, { x: 0, y: 1966 }, { x: 200, y: 1972 }, { x: 425, y: 1986 }, { x: 605, y: 1998 },
         { x: 790, y: 1994 }, { x: 960, y: 1992 }, { x: 1145, y: 2088 }, { x: 1285, y: 2184 },
         { x: 1488, y: 2314 }, { x: 1675, y: 2404 },
       ],
@@ -1400,8 +1400,8 @@ window.MoabMap = window.MoabMap || {};
       ctx.setLineDash([]);
     });
 
-    // UGRC BoatRamps: Moab Bridge Boat Ramp (beside Lions Park!) & Gold Bar Boat Ramp (Potash Rd north bank!)
-    [[542, 160], [-374, 2318]].forEach(([rx, ry]) => {
+    // UGRC BoatRamps: Moab Bridge Boat Ramp (beside Lions Park!) & Gold Bar Boat Ramp (Potash Rd north bank, -640px west!)
+    [[542, 160], [-1014, 2318]].forEach(([rx, ry]) => {
       S.outlineRect(ctx, rx - 10, ry - 6, 20, 12, '#bfb8ac', '#473e37');
       S.rect(ctx, rx - 8, ry - 4, 16, 2, '#ede6da');
       S.rect(ctx, rx - 8, ry + 1, 16, 2, '#857d72');
@@ -1425,8 +1425,8 @@ window.MoabMap = window.MoabMap || {};
       ctx.fillText(label, bx, by + 3);
     };
     drawBywayShield(1058, 198, 'UT-128', '#2a9d8f');
-    drawBywayShield(-248, 1225, 'UT-279', '#d96b43');
-    drawBywayShield(1018, 2815, 'US-191', '#3b6ea5');
+    drawBywayShield(-888, 1225, 'UT-279', '#d96b43');
+    drawBywayShield(1188, 2875, 'US-191', '#3b6ea5');
     ctx.restore();
   }
 
@@ -1834,25 +1834,28 @@ window.MoabMap = window.MoabMap || {};
       { x: 1260, y: 112 },
       { x: 960, y: 112 },
       { x: 700, y: 114 },
-      { x: 485, y: 175 }, // US-191 Bridge
-      { x: 310, y: 205 },
-      { x: 170, y: 285 },
-      { x: 92, y: 425 },
-      { x: 74, y: 740 },
-      { x: 54, y: 1120 },
-      { x: 76, y: 1510 },
-      { x: 56, y: 1900 },  // Mill Creek confluence
-      { x: -20, y: 2045 }, // Enters The Moab Portal Gorge!
-      { x: -165, y: 2165 },
-      { x: -340, y: 2325 }, // Opposite Moonflower Canyon & sandy mid-river gravel bars!
-      { x: -485, y: 2505 }, // Flanking Echo Canyon riverfront levee!
-      { x: -585, y: 2735 }, // Sweeping south along Echo Canyon / King's Bottom bench!
-      { x: -610, y: 2895 }, // King's Bottom — real Kane Springs Creek confluence!
-      { x: -715, y: 2965 }, // Sharp westward bend around Amasa Back Peninsula!
+      { x: 485, y: 175 },   // US-191 Bridge (100% locked!)
+      { x: 310, y: 196 },
+      { x: 80, y: 214 },
+      { x: -160, y: 230 },
+      { x: -380, y: 268 },
+      { x: -565, y: 375 },
+      { x: -636, y: 525 },
+      { x: -648, y: 860 },
+      { x: -652, y: 1240 },
+      { x: -640, y: 1620 },
+      { x: -612, y: 1900 },  // Mill Creek confluence! (-640px west, wide Matheson Wetlands marsh east bank!)
+      { x: -660, y: 2045 },  // Enters The Moab Portal Gorge!
+      { x: -805, y: 2165 },
+      { x: -980, y: 2325 },  // Opposite Moonflower Canyon & sandy mid-river gravel bars!
+      { x: -1125, y: 2505 }, // Flanking Echo Canyon riverfront levee!
+      { x: -1225, y: 2735 }, // Sweeping south along Echo Canyon / King's Bottom bench!
+      { x: -1250, y: 2895 }, // King's Bottom — real Kane Springs Creek confluence!
+      { x: -1355, y: 2965 }, // Sharp westward bend around Amasa Back Peninsula!
     ];
     ns.RIVER_POINTS = riverPts.map((p) => ({ x: p.x + ox, y: p.y + oy }));
 
-    // 2. Mill Creek (flows out of eastern Mill Creek Canyon past Powerhouse Dam & expanded East Moab into Colorado River!)
+    // 2. Mill Creek (flows out of eastern Mill Creek Canyon past Powerhouse Dam & expanded East/West Moab into Colorado River!)
     const creekPts = [
       { x: 3310, y: 2610 },
       { x: 2980, y: 2548 },
@@ -1871,10 +1874,11 @@ window.MoabMap = window.MoabMap || {};
       { x: 790, y: 2012 },  // Cleanly SOUTH of W 100 S (matching real Moab satellite imagery!)
       { x: 605, y: 2014 },
       { x: 425, y: 2002 },  // Pack Creek confluence (cleanly south of 100 W / 100 S!)
-      { x: 280, y: 1988 },
-      { x: 144, y: 1978 },  // S 500 W wooden road bridge!
-      { x: 66, y: 1966 },
-      { x: 20, y: 1962 },   // Seamless Colorado River confluence!
+      { x: 200, y: 1988 },
+      { x: 0, y: 1982 },
+      { x: -176, y: 1978 }, // S 500 W wooden road bridge!
+      { x: -380, y: 1952 },
+      { x: -612, y: 1900 }, // Seamless Colorado River confluence!
     ];
     ns.CREEK_POINTS = creekPts.map((p) => ({ x: p.x + ox, y: p.y + oy }));
 
@@ -1900,17 +1904,17 @@ window.MoabMap = window.MoabMap || {};
     ];
     ns.PACK_POINTS = packPts.map((p) => ({ x: p.x + ox, y: p.y + oy }));
 
-    // 4. Real Southern Kane Springs Creek (USGS NHD FCode 46006 — Perennial):
+    // 4. Real Southern Kane Springs Creek (USGS NHD FCode 46006 — Perennial, shifted -640px west!):
     // Slim, cottonwood-shaded S-curving desert stream ONLY in the southern canyon, crossed ONCE at King's Bottom!
     const kaneCreekPts = [
-      { x: -350, y: 3645 },
-      { x: -418, y: 3485 },
-      { x: -392, y: 3330 },
-      { x: -444, y: 3205 },
-      { x: -424, y: 3080 },
-      { x: -468, y: 2982 }, // Single rustic timber crossing where paved Kane Creek Blvd -> dirt Kane Springs Rd!
-      { x: -545, y: 2936 },
-      { x: -608, y: 2898 }, // Seamless confluence into westward Colorado River bend at King's Bottom!
+      { x: -990, y: 3645 },
+      { x: -1058, y: 3485 },
+      { x: -1032, y: 3330 },
+      { x: -1084, y: 3205 },
+      { x: -1064, y: 3080 },
+      { x: -1108, y: 2982 }, // Single rustic timber crossing where paved Kane Creek Blvd -> dirt Kane Springs Rd!
+      { x: -1185, y: 2936 },
+      { x: -1248, y: 2898 }, // Seamless confluence into westward Colorado River bend at King's Bottom!
     ];
     ns.KANE_CREEK_POINTS = kaneCreekPts.map((p) => ({ x: p.x + ox, y: p.y + oy }));
 
@@ -1925,32 +1929,36 @@ window.MoabMap = window.MoabMap || {};
       { x: 2802, y: 60 }, // Seamless Colorado River confluence under UT-128!
     ];
 
-    // Scott M. Matheson Wetlands Preserve — painted directly underneath the unified river water & banks!
-    for (let y = 265; y < 1850; y += 12) {
-      const nwBasin = y < 680 ? Math.sin(Math.min(1, (y - 240) / 440) * Math.PI) * 195 : 0;
-      const sway = Math.round(Math.sin(y * 0.008) * 14);
-      const eastX = Math.min(340, 118 + Math.round(nwBasin) + sway + Math.floor(hashInt(12, y) * 14));
-      const startX = y < 380 ? Math.max(80, Math.round(280 - (y - 240) * 1.4)) : 48;
-      const w = Math.max(24, eastX - startX);
+    // Scott M. Matheson Wetlands Preserve — lush marsh corridor hugging Colorado River west of Stewart Ln & south around Old Tram!
+    for (let y = 340; y < 1885; y += 12) {
+      const sway = Math.round(Math.sin(y * 0.008) * 10);
+      const southFlare = y > 1580 ? Math.min(185, (y - 1580) * 0.85) : 0;
+      const startX = y < 480 ? Math.round(-558 - (y - 340) * 0.55) : -635;
+      const eastX = Math.round(-538 + southFlare + sway + Math.floor(hashInt(12, y) * 8));
+      const w = Math.max(36, eastX - startX);
       S.rect(ctx, startX, y, w, 14, P.grassMid);
-      S.rect(ctx, startX + 6, y + 2, Math.max(12, w - 14), 10, P.grassBase);
-      if (hashInt(4, y) > 0.48) S.rect(ctx, startX + 14, y + 3, Math.max(8, w - 30), 6, P.grassLight);
+      S.rect(ctx, startX + 6, y + 2, Math.max(12, w - 12), 10, P.grassBase);
+      if (hashInt(4, y) > 0.48) S.rect(ctx, startX + 12, y + 3, Math.max(8, w - 24), 6, P.grassLight);
     }
 
-    // Shallow 16-bit marsh slough ponds & wooden wildlife boardwalk inside Matheson Wetlands (NW basin)!
+    // Shallow 16-bit marsh slough ponds & wooden wildlife boardwalk inside Matheson Wetlands (west of Stewart Ln + South Old Tram slough)!
     const sloughPonds = [
-      [185, 360, 58, 22], [235, 425, 68, 26], [155, 495, 54, 24],
-      [112, 860, 26, 46], [108, 1280, 24, 52], [106, 1650, 28, 44],
+      [-604, 520, 38, 22], [-604, 668, 38, 26], [-610, 920, 30, 48],
+      [-610, 1310, 30, 52], [-586, 1690, 58, 30], [-512, 1758, 62, 26],
     ];
     sloughPonds.forEach(([px, py, pw, ph]) => {
       S.outlineRect(ctx, px, py, pw, ph, P.waterMid, P.grassDark);
       S.rect(ctx, px + 4, py + 4, pw - 8, ph - 8, P.waterLight);
       S.rect(ctx, px + 8, py + 6, Math.max(6, pw * 0.35), 2, P.waterFoam);
     });
-    S.outlineRect(ctx, 132, 524, 52, 10, '#96592d', P.outline);
-    for (let bx = 136; bx < 182; bx += 6) S.rect(ctx, bx, 526, 2, 6, '#5c3218');
-    S.outlineRect(ctx, 174, 468, 10, 62, '#96592d', P.outline);
-    for (let by = 472; by < 528; by += 6) S.rect(ctx, 176, by, 6, 2, '#5c3218');
+    // North Matheson Wetlands Wooden Boardwalk (branching cleanly west from Stewart Ln & W 400 N!)
+    S.outlineRect(ctx, -592, 578, 52, 10, '#96592d', P.outline);
+    for (let bx = -588; bx < -542; bx += 6) S.rect(ctx, bx, 580, 2, 6, '#5c3218');
+    S.outlineRect(ctx, -588, 584, 10, 82, '#96592d', P.outline);
+    for (let by = 588; by < 662; by += 6) S.rect(ctx, -586, by, 6, 2, '#5c3218');
+    // South Wetlands / Old Tram Overlook Wooden Boardwalk (south end of Stewart Ln!)
+    S.outlineRect(ctx, -554, 1638, 46, 10, '#96592d', P.outline);
+    for (let bx = -550; bx < -510; bx += 6) S.rect(ctx, bx, 1640, 2, 6, '#5c3218');
 
     // RENDER ALL 5 CONNECTED WATERWAYS IN UNIFIED LOCKSTEP PASSES (ZERO FORK SEAMS MAP-WIDE!)
     drawUnifiedWaterways(ctx, [
@@ -2021,10 +2029,10 @@ window.MoabMap = window.MoabMap || {};
       },
     ]);
 
-    // 2 Satellite-True Sandy Mid-River Gravel Bars / Willow Islands opposite Moonflower Canyon!
+    // 2 Satellite-True Sandy Mid-River Gravel Bars / Willow Islands opposite Moonflower Canyon (-640px west!)
     [
-      { x: -248, y: 2242, rx: 22, ry: 6.5, ang: -0.74 },
-      { x: -414, y: 2418, rx: 24, ry: 7, ang: -0.92 },
+      { x: -888, y: 2242, rx: 22, ry: 6.5, ang: -0.74 },
+      { x: -1054, y: 2418, rx: 24, ry: 7, ang: -0.92 },
     ].forEach((bar) => {
       ctx.save();
       ctx.translate(bar.x, bar.y);
@@ -2054,12 +2062,13 @@ window.MoabMap = window.MoabMap || {};
       { x: 2045, y: 72 },
       { x: 1120, y: 120 },
       { x: 640, y: 162 },
-      { x: 255, y: 230 },
-      { x: 66, y: 920 },
-      { x: 68, y: 1680 },
-      { x: -125, y: 2132 },
-      { x: -348, y: 2334 },
-      { x: -552, y: 2660 },
+      { x: 80, y: 214 },
+      { x: -340, y: 262 },
+      { x: -648, y: 920 },
+      { x: -638, y: 1680 },
+      { x: -765, y: 2132 },
+      { x: -988, y: 2334 },
+      { x: -1192, y: 2660 },
     ];
     localBoulders.forEach((rb) => {
       S.outlineRect(ctx, rb.x - 6, rb.y - 4, 12, 8, P.mesaFace, P.outline);
@@ -2067,10 +2076,10 @@ window.MoabMap = window.MoabMap || {};
     });
     ns.RIVER_BOULDERS = localBoulders.map((rb) => ({ x: rb.x + ox, y: rb.y + oy }));
 
-    // Marsh cattails & reeds along Matheson Wetlands (strictly NORTH of Mill Creek!)
-    for (let y = 340; y < 1820; y += 52) {
-      const sway = Math.round(Math.sin(y * 0.008) * 12);
-      const rx = (y < 600 ? 155 : 104) + sway + Math.floor(S.hash2(7, y) * 14);
+    // Marsh cattails & reeds along Matheson Wetlands (strictly west of Stewart Ln & south marsh!)
+    for (let y = 440; y < 1820; y += 52) {
+      const sway = Math.round(Math.sin(y * 0.008) * 6);
+      const rx = (y > 1620 ? -518 : -570) + sway + Math.floor(S.hash2(7, y) * 10);
       S.rect(ctx, rx, y, 2, 10, P.grassDark);
       S.rect(ctx, rx + 4, y + 2, 2, 8, P.grassDark);
       S.rect(ctx, rx, y - 2, 2, 3, '#6b3f22');
@@ -2424,9 +2433,9 @@ window.MoabMap = window.MoabMap || {};
       S.rect(ctx, hx + 5, hy + 5, 2, 3, '#3b1f12');
     });
 
-    // Moab Regional Hospital Northeast Helipad (painted 'H' circle on Care Campus!)
-    const hpx = 314;
-    const hpy = 1278;
+    // Moab Regional Hospital Northeast Helipad (painted 'H' circle on expanded Care Campus!)
+    const hpx = -38;
+    const hpy = 1308;
     S.outlineRect(ctx, hpx - 20, hpy - 16, 40, 32, '#919aa3', '#49525c');
     ctx.save();
     ctx.strokeStyle = '#ffd166';
@@ -3092,9 +3101,7 @@ window.MoabMap = window.MoabMap || {};
     const hasDowntownTiles = !!(ns.DOWNTOWN_TILEMAP && DEM_ASSETS.tileset);
 
     const roadSpecs = [
-      // Outer curved & DEM-sloped valley/canyon roads stay smooth procedural splines (Downtown grid renders from 16x16 Tiled layers!)
-      // Curved Williams Way connecting N 500 W -> N 100 W around Moab Regional Hospital!
-      { pts: [{ x: r.west500X, y: 1372 }, { x: 260, y: 1365 }, { x: r.west100X, y: 1385 }], w: 18, walk: 3, smooth: true, dash: true },
+      // Outer curved & DEM-sloped valley/canyon roads stay smooth procedural splines (Downtown + West Moab Williams Way render from 16x16 Tiled layers!)
       // Powerhouse Ln (Powerhouse Dam Rd) branching east off S Mill Creek Dr East across Mill Creek to the Powerhouse Dam Trailhead!
       {
         pts: [
@@ -3137,34 +3144,57 @@ window.MoabMap = window.MoabMap || {};
 
       // Smooth curved Valley Arteries & State Highways (UGRC CARTOCODE 5 & 10)
       {
-        // UT-279 (Potash Rd Scenic Byway) sweeping SW along north/west bank of Colorado River past Jaycee Park, Wall Street, Poison Spider & Corona Arch!
+        // UT-279 (Potash Rd Scenic Byway) sweeping SW along north/west bank of expanded Colorado River past Jaycee Park, Wall Street, Poison Spider & Corona Arch!
         pts: [
           { x: 434, y: 96 },
-          { x: 315, y: 134 },
-          { x: 175, y: 204 },
-          { x: 40, y: 335 },
-          { x: -65, y: 520 },
-          { x: -135, y: 745 },
-          { x: -235, y: 985 },
-          { x: -295, y: 1165 },
-          { x: -395, y: 1465 },
-          { x: -495, y: 1815 },
-          { x: -605, y: 2110 },
-          { x: -710, y: 2315 },
+          { x: 255, y: 146 },
+          { x: 20, y: 170 },
+          { x: -240, y: 186 },
+          { x: -465, y: 224 },
+          { x: -620, y: 335 },
+          { x: -705, y: 520 },
+          { x: -775, y: 745 },
+          { x: -875, y: 985 },
+          { x: -935, y: 1165 },
+          { x: -1035, y: 1465 },
+          { x: -1135, y: 1815 },
+          { x: -1245, y: 2110 },
+          { x: -1350, y: 2315 },
         ],
         w: 22, walk: 4, smooth: true, dash: true,
       },
-      {
-        // N 500 W curved north extension (connecting Tiled N 500 W up along Matheson Wetlands to US-191!)
-        pts: [
-          { x: r.west500X, y: 448 },
-          { x: r.west500X, y: 412 },
-          { x: 270, y: 378 },
-          { x: 495, y: 378 },
-          { x: 716, y: 382 },
-        ],
-        w: 16, walk: 3, smooth: true, dash: true,
-      },
+      // REAL UGRC NW MOAB BENCH ROAD NETWORK (North of y=424, connecting seamlessly to Tiled col exits & US-191!)
+      { pts: [{ x: r.west500X, y: 432 }, { x: r.west500X, y: 296 }], w: 16, walk: 3, smooth: false, dash: true }, // N 500 W north spine
+      { pts: [{ x: r.west500X, y: 296 }, { x: -300, y: 296 }, { x: -392, y: 304 }, { x: -432, y: 344 }, { x: -432, y: 432 }], w: 14, walk: 2, smooth: true }, // Westwood Ave -> Rainbow / Palisade -> River Sands Rd!
+      { pts: [{ x: r.west500X, y: 386 }, { x: -310, y: 386 }, { x: -432, y: 386 }], w: 14, walk: 2, smooth: false }, // Byrd Ave!
+      { pts: [{ x: r.west500X, y: 362 }, { x: 16, y: 362 }, { x: 272, y: 362 }, { x: 485, y: 362 }, { x: 694, y: 362 }], w: 16, walk: 3, smooth: true, dash: true }, // McGill Ave -> US-191!
+      { pts: [{ x: 16, y: 362 }, { x: 16, y: 312 }, { x: 192, y: 312 }, { x: 192, y: 362 }], w: 13, walk: 2, smooth: false }, // Hobbs St & North Mi Vida Dr loop!
+      { pts: [{ x: -80, y: 408 }, { x: 112, y: 408 }], w: 13, walk: 2, smooth: false }, // Chinle / Moenkopi Ave!
+      { pts: [{ x: -80, y: 432 }, { x: -80, y: 362 }], w: 13, walk: 2, smooth: false }, // Taylor Ave north
+      { pts: [{ x: 16, y: 432 }, { x: 16, y: 362 }], w: 13, walk: 2, smooth: false },   // McCormick Blvd north
+      { pts: [{ x: 112, y: 432 }, { x: 112, y: 362 }], w: 13, walk: 2, smooth: false }, // Cliffview Dr north
+      { pts: [{ x: 192, y: 432 }, { x: 192, y: 362 }], w: 13, walk: 2, smooth: false }, // Mi Vida Dr north
+      { pts: [{ x: 272, y: 432 }, { x: 272, y: 362 }], w: 13, walk: 2, smooth: false }, // Emma Blvd north
+      // Matheson Wetlands boardwalk entrance stub, Old Tram parking spur & S 500 W -> Kane Creek Blvd connector!
+      { pts: [{ x: -552, y: r.north400Y }, { x: -528, y: r.north400Y }], w: 14, walk: 2, smooth: false },
+      { pts: [{ x: -528, y: 1608 }, { x: -492, y: 1608 }], w: 14, walk: 2, smooth: false },
+      { pts: [{ x: r.west500X, y: 2208 }, { x: r.west500X, y: 2240 }], w: 16, walk: 3, smooth: false },
+      { pts: [{ x: -328, y: 2246 }, { x: -328, y: 2318 }], w: 13, walk: 2, smooth: false }, // Tina Ln!
+
+      // REAL UGRC SOUTHWEST MOAB RESIDENTIAL SUBDIVISION (Huntridge, Aspen, Mountain View, Doc Allen, Birch, Dogwood & David Ct!)
+      { pts: [{ x: 355, y: 2282 }, { x: 430, y: 2395 }, { x: 525, y: 2505 }, { x: 640, y: 2615 }, { x: 760, y: 2720 }, { x: 865, y: 2825 }, { x: 955, y: 2915 }], w: 15, walk: 2.5, smooth: true }, // Mountain View Dr!
+      { pts: [{ x: 475, y: 2322 }, { x: 565, y: 2430 }, { x: 670, y: 2525 }, { x: 775, y: 2625 }, { x: 875, y: 2715 }], w: 15, walk: 2.5, smooth: true }, // Huntridge Dr!
+      { pts: [{ x: 430, y: 2345 }, { x: 492, y: 2338 }], w: 12, walk: 2, smooth: false }, // McKay Pl!
+      { pts: [{ x: 492, y: 2402 }, { x: 552, y: 2424 }], w: 12, walk: 2, smooth: false }, // Huntridge Cir!
+      { pts: [{ x: 648, y: 2414 }, { x: 590, y: 2475 }, { x: 525, y: 2505 }], w: 14, walk: 2, smooth: true }, // Aspen Ave!
+      { pts: [{ x: 592, y: 2432 }, { x: 632, y: 2456 }], w: 12, walk: 2, smooth: false }, // Ute Cir!
+      { pts: [{ x: 625, y: 2528 }, { x: 670, y: 2562 }], w: 12, walk: 2, smooth: false }, // Navajo Cir!
+      { pts: [{ x: 732, y: 2460 }, { x: 705, y: 2545 }, { x: 775, y: 2625 }, { x: 850, y: 2690 }, { x: 910, y: 2770 }, { x: 865, y: 2825 }], w: 14, walk: 2, smooth: true }, // Doc Allen Dr!
+      { pts: [{ x: 705, y: 2665 }, { x: 815, y: 2655 }, { x: 882, y: 2722 }], w: 14, walk: 2, smooth: true }, // Birch Ave!
+      { pts: [{ x: 792, y: 2688 }, { x: 830, y: 2724 }], w: 12, walk: 2, smooth: false }, // Apache Cir!
+      { pts: [{ x: 865, y: 2825 }, { x: 945, y: 2810 }, { x: 1015, y: 2835 }], w: 14, walk: 2, smooth: true }, // Dogwood Ave!
+      { pts: [{ x: 955, y: 2915 }, { x: 1022, y: 2905 }], w: 12, walk: 2, smooth: false }, // David Ct!
+
       {
         // S 400 E curved south extension (connecting Tiled S 400 E across Mill Creek & Pack Creek to US-191 South!)
         pts: [
@@ -3176,8 +3206,6 @@ window.MoabMap = window.MoabMap || {};
         ],
         w: 20, walk: 4, smooth: true, dash: true,
       },
-      // W 400 N short western spur connecting west of 500 W to Matheson boardwalk!
-      { pts: [{ x: 96, y: r.north400Y }, { x: r.west500X, y: r.north400Y }], w: 16, walk: 3, smooth: false, dash: true },
       {
         pts: [
           { x: 522, y: 238 },
@@ -3192,20 +3220,22 @@ window.MoabMap = window.MoabMap || {};
         w: 24, walk: 4, smooth: true, dash: true, demMode: 'valley',
       },
       {
-        // Paved Kane Creek Blvd sweeping SW past Moab Rim, Moonflower Box Canyon & Echo Canyon -> ends cleanly at King's Bottom timber bridge!
+        // Paved Kane Creek Blvd sweeping SW across expanded West Moab past Moab Rim, Moonflower & Echo Canyon -> King's Bottom timber bridge!
         pts: [
           { x: 1125, y: 2655 },
           { x: 960, y: 2575 },
           { x: 760, y: 2475 },
           { x: 515, y: 2340 },
           { x: 265, y: 2245 },
-          { x: 145, y: 2225 },
-          { x: 10, y: 2270 },
-          { x: -115, y: 2350 },
-          { x: -255, y: 2535 },
-          { x: -355, y: 2750 },
-          { x: -418, y: 2908 },
-          { x: -468, y: 2982 }, // Seamless transition to graded red-dirt Kane Springs Rd at King's Bottom Bridge!
+          { x: 40, y: 2235 },
+          { x: -176, y: 2240 },
+          { x: -410, y: 2248 },
+          { x: -630, y: 2270 },
+          { x: -755, y: 2350 },
+          { x: -895, y: 2535 },
+          { x: -995, y: 2750 },
+          { x: -1058, y: 2908 },
+          { x: -1108, y: 2982 }, // Seamless transition to graded red-dirt Kane Springs Rd at King's Bottom Bridge!
         ],
         w: 22, walk: 4, smooth: true, dash: true, demMode: 'valley',
       },
@@ -3308,15 +3338,14 @@ window.MoabMap = window.MoabMap || {};
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    // Graded Red-Dirt Kane Springs Rd (King's Bottom Timber Bridge -> Amasa Back -> Birthing Rock -> Pritchett Canyon / Hurrah Pass!)
-    // Stays strictly on the west canyon bench (ZERO double-crossings of southern Kane Springs Creek!)
+    // Graded Red-Dirt Kane Springs Rd (shifted -640px west: King's Bottom Timber Bridge -> Amasa Back -> Birthing Rock -> Pritchett Canyon!)
     const kaneSpringsDirtPts = [
-      { x: -468, y: 2982 },
-      { x: -492, y: 3095 },
-      { x: -524, y: 3215 },
-      { x: -474, y: 3335 },
-      { x: -528, y: 3455 },
-      { x: -572, y: 3640 },
+      { x: -1108, y: 2982 },
+      { x: -1132, y: 3095 },
+      { x: -1164, y: 3215 },
+      { x: -1114, y: 3335 },
+      { x: -1168, y: 3455 },
+      { x: -1212, y: 3640 },
     ];
     traceRoadPath(ctx, kaneSpringsDirtPts, true);
     ctx.strokeStyle = 'rgba(138, 72, 46, 0.36)';
@@ -3422,7 +3451,7 @@ window.MoabMap = window.MoabMap || {};
     drawDemRoadGuardrailsAndChevrons(ctx, roadSpecs, ox, oy);
     drawDemGradeSign(ctx, 2968, 2080, 'ELEV 4,860 FT', 'elev');     // Sand Flats Slickrock plateau (+640px east!)
     drawDemGradeSign(ctx, 3170, 4374, 'ELEV 5,850 FT', 'elev');     // La Sal Foothills elevation!
-    drawDemGradeSign(ctx, -328, 1045, 'ELEV 4,160 FT', 'elev');     // UT-279 Wall St cliff shelf!
+    drawDemGradeSign(ctx, -968, 1045, 'ELEV 4,160 FT', 'elev');     // UT-279 Wall St cliff shelf (-640px west!)
 
     // ===== TILED 16x16 DOWNTOWN MOAB STREET GRID, ROUNDED BRICK CURBS, ALLEYS, CUL-DE-SACS & CROSSWALKS! =====
     // Drawn seamlessly OVER the US-191 downtown transition spine so outer curved highways blend cleanly into our 16x16 Tiled core!
@@ -3470,7 +3499,7 @@ window.MoabMap = window.MoabMap || {};
     // True 16-Bit Wooden-Plank Bridges at EVERY Mill Creek & Pack Creek road crossing (aligned to 16x16 street centers!)
     [
       // Mill Creek bridges (West -> East)
-      { x: 144, y: 1978, w: 30, h: 42, vertical: true },   // S 500 W over Mill Creek
+      { x: -176, y: 1978, w: 30, h: 42, vertical: true },  // S 500 W over Mill Creek (-176)
       { x: 960, y: 2010, w: 56, h: 42, vertical: true },   // Main St over Mill Creek
       { x: 1285, y: 2208, w: 38, h: 14, vertical: false }, // Slim Mill Creek Parkway footbridge at E 200 S
       { x: 1436, y: 2336, w: 40, h: 28, vertical: false }, // E 300 S over Mill Creek (cleanly west of S 200 E!)
@@ -3485,8 +3514,8 @@ window.MoabMap = window.MoabMap || {};
       { x: 1486, y: 3060, w: 36, h: 28, vertical: false }, // S Mill Creek Dr over Pack Creek
       { x: 1600, y: 3395, w: 34, h: 26, vertical: false }, // Spanish Trail Rd over Pack Creek
       { x: 1712, y: 3638, w: 34, h: 40, vertical: true },  // Spanish Valley Dr over Pack Creek
-      // Single rustic timber bridge crossing real southern Kane Springs Creek at King's Bottom (paved -> dirt transition!)
-      { x: -468, y: 2982, w: 30, h: 24, vertical: true },
+      // Single rustic timber bridge crossing real southern Kane Springs Creek at King's Bottom (-640px west!)
+      { x: -1108, y: 2982, w: 30, h: 24, vertical: true },
     ].forEach((b) => drawWoodenBridge(ctx, b));
 
     // Export 78 Ornamental Cast-Iron Downtown Moab Streetlamps — SQUARELY CENTERED INSIDE RAISED 16px SIDEWALKS (0px gutter overlap!)
@@ -3523,8 +3552,12 @@ window.MoabMap = window.MoabMap || {};
       // W & E 100 South Streetlamps (north walk y=1904!)
       [485, 1904, 'single'], [645, 1904, 'single'], [815, 1904, 'single'],
       [1065, 1904, 'single'], [1215, 1904, 'single'], [1375, 1904, 'single'], [1535, 1904, 'single'],
-      // Side-Street Corner Heritage Lamps (100 W walk x=352, 100 E walk x=1280, 200 E walk x=1456, 400 E walk x=1664!)
+      // Side-Street Corner Heritage Lamps (100 W walk x=352, 500 W walk x=-192, West Moab, 100 E, 200 E, 400 E!)
       [352, 1345, 'single'], [352, 1695, 'single'],
+      [176, 1534, 'double'], [295, 1534, 'double'], [240, 1584, 'single'],
+      [-192, 624, 'single'], [-192, 912, 'single'], [-192, 1184, 'single'], [-192, 1456, 'single'], [-192, 1744, 'single'],
+      [-312, 544, 'single'], [-128, 544, 'single'], [144, 544, 'single'],
+      [-320, 848, 'single'], [-36, 1232, 'single'], [-512, 848, 'single'], [-512, 1296, 'single'],
       [1280, 1365, 'single'], [1280, 1735, 'single'],
       [1456, 1735, 'single'], [1696, 1735, 'single'],
     ];
@@ -3605,8 +3638,9 @@ window.MoabMap = window.MoabMap || {};
     ctx.lineJoin = 'round';
 
     // 0b. MOAB LOCAL CONTROVERSY GROUND PADS (Expanded Riverfront Echo Canyon Floodplain, Built Lionsback Resort Grounds, UMTRA Mound & SITLA Lot!)
-    // 1. EXPANDED ECHO CANYON RIVERBANK FLOODPLAIN FILL EMBANKMENT (stretches all the way down the cleared King's Bottom bench!)
-    // Strictly +14.4px..+24.0px CLEAR west of paved Kane Creek Blvd!
+    // 1. EXPANDED ECHO CANYON RIVERBANK FLOODPLAIN FILL EMBANKMENT (shifted cleanly -640px west!)
+    ctx.save();
+    ctx.translate(-640, 0);
     const echoPoly = [
       [-376, 2450], // North tip hugging Colorado River SE shoreline!
       [-468, 2556], // Upper-NW riverbank riprap levee!
@@ -3710,6 +3744,7 @@ window.MoabMap = window.MoabMap || {};
     ctx.stroke();
     ctx.setLineDash([]);
     // (Echo Canyon protesters stand directly on natural sandy Kane Creek roadside terrain — zero rectangular pad!)
+    ctx.restore();
 
     // 2. ORGANIC LIONSBACK RESORT (WEST / NW SIDE OF SAND FLATS RD — SHIFTED +640 PX EAST UP ONTO THE SLICKROCK PLATEAU!)
     ctx.save();
@@ -3776,27 +3811,28 @@ window.MoabMap = window.MoabMap || {};
     ctx.setLineDash([]);
 
     const westAndLakeTrails = [
-      { pts: [{ x: -495, y: 1815 }, { x: -540, y: 1765 }, { x: -575, y: 1720 }], col: '#80d47e' },
-      { pts: [{ x: -135, y: 745 }, { x: -195, y: 690 }, { x: -245, y: 650 }], col: '#fff0c7' },
-      // Moab Rim Trail climbing strictly east of Kane Creek Blvd curb!
-      { pts: [{ x: -94, y: 2354 }, { x: -64, y: 2398 }, { x: -32, y: 2445 }], col: '#fff0c7' },
-      // Amasa Back / Captain Ahab singletrack climbing west above King's Bottom!
-      { pts: [{ x: -556, y: 3000 }, { x: -608, y: 2992 }, { x: -642, y: 3022 }], col: '#fff0c7' },
+      { pts: [{ x: -1135, y: 1815 }, { x: -1180, y: 1765 }, { x: -1215, y: 1720 }], col: '#80d47e' },
+      { pts: [{ x: -775, y: 745 }, { x: -835, y: 690 }, { x: -885, y: 650 }], col: '#fff0c7' },
+      // Moab Rim Trail climbing strictly east of Kane Creek Blvd curb (-640px west!)
+      { pts: [{ x: -734, y: 2354 }, { x: -704, y: 2398 }, { x: -672, y: 2445 }], col: '#fff0c7' },
+      // Amasa Back / Captain Ahab singletrack climbing west above King's Bottom (-640px west!)
+      { pts: [{ x: -1196, y: 3000 }, { x: -1248, y: 2992 }, { x: -1282, y: 3022 }], col: '#fff0c7' },
       { pts: [{ x: 1720, y: 4094 }, { x: 1752, y: 4068 }, { x: 1768, y: 4046 }], col: '#fff0c7' },
-      // PIPE DREAM TRAIL (4.7-mi technical MTB singletrack hugging the western Moab Rim cliff base from Hidden Valley TH -> Aspen Ave / Kane Creek Blvd!)
+      // PIPE DREAM TRAIL (4.7-mi technical MTB singletrack hugging western Moab Rim directly behind Mountain View Dr / SW Moab!)
       {
         pts: [
           { x: 1068, y: 3405 }, // Hidden Valley / Pipe Dream South TH (Rimrock Rd)
-          { x: 1035, y: 3315 },
-          { x: 995, y: 3205 },
-          { x: 945, y: 3095 },
-          { x: 915, y: 2975 },  // Mid Pipe Dream bench cut!
-          { x: 865, y: 2865 },
-          { x: 805, y: 2755 },
-          { x: 735, y: 2645 },
-          { x: 665, y: 2545 },
-          { x: 585, y: 2455 },
-          { x: 515, y: 2365 },  // North End at Kane Creek Blvd / Aspen Ave!
+          { x: 1025, y: 3305 },
+          { x: 975, y: 3195 },
+          { x: 930, y: 3085 },
+          { x: 895, y: 2965 },  // Mid Pipe Dream bench cut!
+          { x: 815, y: 2865 },
+          { x: 720, y: 2765 },
+          { x: 625, y: 2665 },
+          { x: 525, y: 2565 },
+          { x: 425, y: 2465 },
+          { x: 340, y: 2345 },
+          { x: 265, y: 2268 },  // North End at Kane Creek Blvd west of Mountain View Dr!
         ],
         col: '#9be884',
       },
@@ -3869,10 +3905,9 @@ window.MoabMap = window.MoabMap || {};
       S.rect(ctx, cx - 1, cy - 5, 2, 2, '#f0a672');
     });
 
-    // REAL CARVED MOONFLOWER BOX CANYON INTERIOR (38°33'17"N 109°35'12"W — strictly +19px CLEAR east of Kane Creek Blvd!)
-    // Shaded sandstone slot floor, delicate USGS NHD intermittent spring stream (FCode 46003), back-canyon emerald pool,
-    // dark-varnish north wall petroglyph panel, tiny BLM walk-in camper tent & scree boulders!
+    // REAL CARVED MOONFLOWER BOX CANYON INTERIOR (shifted cleanly -640px west!)
     ctx.save();
+    ctx.translate(-640, 0);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     const moonFloorPts = [
@@ -3929,7 +3964,6 @@ window.MoabMap = window.MoabMap || {};
     ctx.ellipse(-58, 2585, 6, 3.5, -0.5, 0, Math.PI * 2);
     ctx.fill();
     S.rect(ctx, -60, 2583, 4, 2, '#f5feff'); // tiny seasonal trickle foam highlight!
-    ctx.restore();
 
     // 4. Dark-varnish north wall Moonflower Petroglyph Panel + tiny BLM walk-in tent + canyon scree boulders!
     S.outlineRect(ctx, -152, 2497, 20, 10, '#4a2434', P.outline);
@@ -3942,11 +3976,54 @@ window.MoabMap = window.MoabMap || {};
     S.rect(ctx, -174, 2513, 4, 6, '#3b1f12');
     S.drawRedBoulder(ctx, -124, 2544, 16, 10);
     S.drawRedBoulder(ctx, -84, 2576, 18, 11);
+    ctx.restore();
 
     // 1. Rich Lived-In Moab Neighborhoods — GRID-SNAPPED cleanly inside every 16x16 fenced residential lot & aligned behind driveway aprons!
     const townProps = [
-      // North of W/E 400 N (Opal Ave, Mi Vida Dr, H.M.K. Elementary sits at x:424..560, y:448..522!)
-      [184, 492, 'cottage'], [276, 488, 'adobe'], [340, 496, 'ranch'],
+      // --- BRAND-NEW EXPANDED WEST MOAB NEIGHBORHOODS (NW Bench, West-of-500W Holiday/Bartlett/Stewart & Core West Moab!) ---
+      // NW Moab Bench north of W 400 N (rows 4..6 inside Tiled grid + curving McGill/Byrd/Hobbs yards north of y=424!)
+      [-392, 512, 'cottage'], [-312, 512, 'adobe'], [-224, 512, 'ranch'],
+      [-128, 512, 'cottage'], [-32, 512, 'adobe'], [64, 512, 'ranch'], [152, 512, 'cottage'], [232, 512, 'adobe'], [320, 512, 'ranch'],
+      [-388, 344, 'cottage'], [-360, 424, 'adobe'], [-230, 424, 'ranch'],
+      [-128, 392, 'cottage'], [-32, 386, 'adobe'], [64, 386, 'ranch'], [152, 392, 'cottage'], [232, 392, 'adobe'], [345, 392, 'ranch'],
+      [64, 336, 'cottage'], [140, 336, 'adobe'], [365, 316, 'ranch'], [440, 326, 'cottage'],
+
+      // West-of-500W District (Stewart Ln -> Portal Vista -> Holiday Dr -> Holiday Ter -> 500 W -> Bartlett!)
+      [-480, 624, 'cottage'], [-480, 688, 'adobe'], [-480, 816, 'ranch'], [-480, 912, 'cottage'], [-480, 1040, 'garden'], [-480, 1152, 'adobe'],
+      [-376, 624, 'ranch'], [-312, 624, 'cottage'], [-376, 688, 'adobe'], [-312, 688, 'garden'],
+      [-224, 624, 'cottage'], [-224, 688, 'ranch'],
+      [-392, 800, 'adobe'], [-312, 800, 'cottage'], [-224, 800, 'ranch'],
+      [-392, 920, 'cottage'], [-312, 920, 'adobe'], [-224, 920, 'garden'],
+      [-312, 1032, 'ranch'], [-224, 1032, 'cottage'],
+      [-392, 1152, 'cottage'], [-312, 1152, 'adobe'], [-224, 1152, 'ranch'],
+      [-312, 1304, 'cottage'], [-224, 1336, 'adobe'], [-224, 1448, 'ranch'],
+      [-376, 1448, 'garden'], [-312, 1448, 'cottage'],
+      [-480, 1296, 'cottage'], [-480, 1416, 'adobe'], [-392, 1608, 'cottage'],
+
+      // Core West Moab Decompressed Blocks (500 W -> Opal -> Park Rd -> Park Ln -> Park Ave -> 100 W!)
+      [-128, 624, 'cottage'], [-128, 688, 'adobe'], [72, 624, 'ranch'], [72, 688, 'cottage'], [152, 624, 'adobe'], [152, 688, 'garden'],
+      [-128, 800, 'ranch'], [-40, 800, 'cottage'], [48, 800, 'adobe'], [152, 800, 'cottage'],
+      [-128, 928, 'adobe'], [-40, 928, 'garden'], [48, 928, 'ranch'], [152, 928, 'adobe'],
+      [248, 800, 'cottage'], [312, 800, 'ranch'], [248, 928, 'adobe'], [312, 928, 'garden'],
+      [-128, 1096, 'church'], [-40, 1096, 'ranch'], [-128, 1184, 'cottage'], [-40, 1184, 'adobe'],
+      [64, 1096, 'cottage'], [144, 1096, 'adobe'], [224, 1096, 'ranch'],
+      [64, 1224, 'ranch'], [144, 1224, 'cottage'], [224, 1248, 'pool'],
+      [-128, 1464, 'cottage'], [-40, 1464, 'adobe'], [64, 1464, 'ranch'],
+      [-128, 1624, 'ranch'], [-40, 1624, 'cottage'], [64, 1624, 'adobe'],
+      [-128, 1744, 'adobe'], [-40, 1744, 'garden'], [64, 1744, 'cottage'],
+      [-128, 1848, 'cottage'], [-40, 1848, 'ranch'], [64, 1848, 'adobe'],
+      [184, 1656, 'cottage'], [184, 1784, 'adobe'], // West of Spitfire/Desert Bistro cleanly inside Shields -> 100 W!
+      [-128, 2088, 'cottage'], [-40, 2088, 'ranch'], [48, 2088, 'adobe'], [168, 2088, 'garden'], [256, 2088, 'cottage'], [320, 2088, 'ranch'],
+      [-128, 2152, 'garden'], [-40, 2152, 'cottage'], [48, 2152, 'ranch'], [168, 2152, 'cottage'], [256, 2152, 'adobe'],
+
+      // SW Moab Residential Subdivision (Huntridge, Aspen, Mountain View, Doc Allen, Birch, Dogwood, Tina Ln — >=20px clear of all roads!)
+      [-370, 2285, 'cottage'], [-288, 2288, 'adobe'],
+      [472, 2374, 'cottage'], [528, 2458, 'ranch'], [584, 2514, 'cottage'], [672, 2595, 'ranch'],
+      [752, 2530, 'cottage'], [808, 2570, 'adobe'], [864, 2626, 'ranch'], [724, 2626, 'garden'],
+      [920, 2654, 'adobe'], [976, 2682, 'cottage'], [864, 2766, 'ranch'], [948, 2738, 'cottage'],
+      [1004, 2766, 'garden'], [948, 2850, 'adobe'], [1004, 2878, 'cottage'],
+
+      // North of W/E 400 N (H.M.K. Elementary sits at x:424..560, y:448..522; locked downtown & east!)
       [652, 486, 'ranch'], [728, 486, 'gas'],
       [1116, 486, 'motel'], [1192, 494, 'pool'], [1238, 490, 'adobe'],
       [1352, 492, 'ranch'], [1416, 492, 'cottage'], [1520, 492, 'adobe'], [1624, 492, 'ranch'],
@@ -3959,11 +4036,6 @@ window.MoabMap = window.MoabMap || {};
       [1732, 718, 'cottage'], [1776, 718, 'adobe'], [1864, 756, 'cottage'],
       [1144, 788, 'garden'], [1224, 788, 'cottage'], [1352, 788, 'ranch'], [1416, 788, 'adobe'], [1520, 788, 'cottage'], [1624, 788, 'ranch'],
       [1732, 788, 'ranch'], [1776, 788, 'garden'],
-
-      // North-West residential blocks (500 W -> 100 W, Park Dr -> Walnut Ln -> Care Campus Dr — Hospital cleanly clear!)
-      [212, 810, 'cottage'], [296, 810, 'adobe'],
-      [212, 936, 'ranch'], [296, 936, 'garden'],
-      [212, 1118, 'church'], [296, 1118, 'ranch'],
 
       // West Downtown blocks (100 W -> Main St, north of Food Truck Park — Hoodoo Moab hotel & residences!)
       [448, 642, 'motel'], [548, 642, 'pool'], [650, 648, 'adobe'], [748, 640, 'gas'],
@@ -3987,16 +4059,13 @@ window.MoabMap = window.MoabMap || {};
       [1876, 1284, 'adobe'], [1932, 1284, 'ranch'],
       [1876, 1448, 'cottage'], [1932, 1448, 'adobe'], [2040, 1448, 'ranch'],
 
-      // South-West Downtown Commercial Plaza, Free Parking & Resort Inn (500 W -> Main St, Center St -> 200 S!)
-      [188, 1656, 'cottage'], [188, 1784, 'adobe'], // Cleanly west of Orchard Park Ln!
+      // South-West Downtown Commercial Plaza, Free Parking & Resort Inn (100 W -> Main St, Center St -> 200 S!)
       [568, 1632, 'solar_annex'], [638, 1646, 'storefront'], [712, 1646, 'storefront'], [786, 1646, 'storefront'],
       [742, 1732, 'plaza_court'],
       [656, 1742, 'solar_annex'],
       [485, 1848, 'storefront'], [758, 1842, 'storefront'],
-      [212, 2062, 'cottage'], [296, 2062, 'ranch'],
       [624, 2088, 'courtyard_hotel'], [624, 2154, 'pool'],
       [874, 1962, 'storefront'], [874, 2060, 'storefront'],
-      [212, 2138, 'garden'], [296, 2138, 'cottage'],
 
       // South-East Downtown Commercial Rear Plaza & Residential East of 100 E (cleanly framing Nichols, Sundial & Locust cul-de-sacs!)
       [1190, 1824, 'plaza_court'],
@@ -4010,23 +4079,22 @@ window.MoabMap = window.MoabMap || {};
       [1732, 2128, 'cottage'], [1776, 2128, 'ranch'], [1876, 2128, 'cottage'], [1932, 2128, 'adobe'], [2040, 2128, 'church'], [2144, 2128, 'ranch'], [2240, 2128, 'adobe'],
       // Walker Subdivision (Locust Ln -> Oak St) + South-of-Mill-Creek bench (Oliver St / Loveridge / Mulberry)!
       [2040, 2264, 'cottage'], [2040, 2324, 'adobe'], [2144, 2264, 'adobe'], [2144, 2324, 'garden'], [2240, 2264, 'ranch'], [2240, 2324, 'cottage'],
-      [1936, 2558, 'cottage'], [2024, 2566, 'ranch'], [2116, 2568, 'adobe'], [2208, 2562, 'cottage'], [2292, 2556, 'garden'],
+      [1936, 2566, 'cottage'], [2024, 2566, 'ranch'], [2116, 2568, 'adobe'], [2208, 2562, 'cottage'], [2292, 2578, 'garden'],
 
       // South Moab, Kane Creek & Mill Creek neighborhoods (Grand County High School occupies x:1358..1628, y:2450..2645; Rotary Park occupies x:1684..1776, y:2536..2624!)
-      [565, 2275, 'ranch'], [665, 2275, 'cottage'], [775, 2275, 'adobe'], [845, 2380, 'parking'], [455, 2275, 'adobe'],
+      [565, 2275, 'ranch'], [665, 2275, 'cottage'], [775, 2275, 'adobe'], [845, 2380, 'parking'], [422, 2248, 'adobe'],
       [1135, 2275, 'ranch'], [1225, 2275, 'cottage'], [1416, 2262, 'adobe'],
       [1220, 2405, 'pool'], [1412, 2434, 'parking'], [1528, 2276, 'cottage'],
-      [1385, 2692, 'adobe'], [1485, 2692, 'cottage'], [1595, 2692, 'garden'], [1675, 2692, 'ranch'],
-      [615, 2485, 'ranch'], [715, 2565, 'cottage'], [805, 2625, 'adobe'], [895, 2685, 'ranch'], [888, 2498, 'cottage'],
-      [915, 2785, 'cottage'], [995, 2855, 'adobe'], [1485, 2845, 'ranch'], [1575, 2845, 'cottage'], [1365, 2905, 'adobe'],
+      [1385, 2692, 'adobe'], [1485, 2692, 'cottage'], [1595, 2692, 'garden'], [1612, 2648, 'ranch'],
+      [888, 2498, 'cottage'], [1485, 2845, 'ranch'], [1575, 2845, 'cottage'], [1365, 2905, 'adobe'],
 
       // Spanish Valley ranches, desert homesteads & quiet neighborhoods (Grand Valley Cemetery sits at x:1656..1760, y:2925..3037!)
       [1135, 2975, 'ranch'], [1205, 3045, 'adobe'], [1045, 3055, 'cottage'], [1285, 3115, 'gas'],
-      [1018, 2945, 'adobe'], [1085, 3145, 'cottage'], [1145, 3425, 'ranch'], [1285, 3685, 'adobe'],
+      [1018, 2945, 'adobe'], [1085, 3145, 'cottage'], [1145, 3395, 'ranch'], [1285, 3685, 'adobe'],
       [1525, 2935, 'ranch'], [1695, 2715, 'cottage'], [1635, 2825, 'adobe'],
       [1185, 3185, 'ranch'], [1275, 3245, 'cottage'], [1115, 3255, 'garden'], [1625, 3245, 'church'],
-      [1745, 3325, 'ranch'], [1765, 2865, 'cottage'],
-      [1355, 3445, 'cottage'], [1395, 3605, 'ranch'], [1265, 3425, 'adobe'],
+      [1745, 3325, 'ranch'], [1802, 2865, 'cottage'],
+      [1355, 3478, 'cottage'], [1395, 3605, 'ranch'], [1265, 3395, 'adobe'],
       [1765, 3505, 'ranch'], [1765, 3585, 'cottage'], [1765, 3665, 'garden'],
       [1235, 3625, 'garden'], [1415, 3665, 'cottage'], [1565, 3655, 'adobe'], [1610, 3720, 'ranch'],
       // South Spanish Valley ranches & homesteads leading down to Old Airport Rd & Ken's Lake!
@@ -4039,7 +4107,7 @@ window.MoabMap = window.MoabMap || {};
     // Export World-Space Nighttime Window Light Coordinates for ALL Storefronts, Hotels, Cottages & Motels!
     // (So EVERY building in Downtown Moab glows warm *Octopath II* golden-amber at Sunset & Starry Night!)
     const propWinPts = [];
-    const propOx = OX || ns.MOAB_OFFSET_X || 680;
+    const propOx = OX || ns.MOAB_OFFSET_X || 1320;
     const propOy = ns.MOAB_OFFSET_Y || 1480;
     townProps.forEach(([px, py, style], idx) => {
       const wx = px + propOx;
@@ -4084,16 +4152,16 @@ window.MoabMap = window.MoabMap || {};
     // 2. Red-rock boulders & canyon talus (guarded cleanly off Downtown Tiled streets & yards!)
     const boulders = [
       [1120, 325, 44, 24], [1380, 385, 48, 28],
-      [255, 2060, 36, 22], [445, 2540, 46, 28], [625, 2690, 42, 26],
+      [445, 2540, 46, 28], [625, 2690, 42, 26],
       [1520, 2860, 44, 26], [1220, 240, 38, 22],
       [285, 2420, 44, 26], [1795, 2265, 38, 22],
       // Rich red-rock talus boulders flanking Pipe Dream Trail & western US-191 foothills (cleanly off-trail!)
-      [575, 2545, 36, 22], [705, 2715, 38, 22], [818, 2895, 40, 24],
+      [508, 2592, 36, 22], [705, 2715, 38, 22], [788, 2938, 40, 24],
       [925, 3165, 38, 22], [1054, 3274, 34, 20], [1085, 3615, 42, 24],
       [1145, 3835, 40, 24], [1165, 4065, 38, 22],
       [968, 2875, 30, 18], [1052, 3095, 32, 20], [1105, 3285, 30, 18], [1195, 3725, 34, 20],
-      // Natural sculpted 16-bit Moab red-rock talus boulders framing southern Kane Springs Canyon (NO flat trapezoid rock!)
-      [-376, 2962, 28, 18], [-392, 3045, 26, 16], [-348, 3165, 30, 18], [-556, 3164, 26, 16],
+      // Natural sculpted 16-bit Moab red-rock talus boulders framing southern Kane Springs Canyon (-640px west!)
+      [-1016, 2962, 28, 18], [-1032, 3045, 26, 16], [-988, 3165, 30, 18], [-1196, 3164, 26, 16],
     ];
     boulders.forEach(([x, y, w, h]) => {
       if (!isOnDowntownStreet(x, y, 16)) S.drawRedBoulder(ctx, x, y, w, h);
@@ -4107,7 +4175,7 @@ window.MoabMap = window.MoabMap || {};
       [1310, 285], [1515, 350], [320, 485], [1815, 2140],
       // Cacti & yucca along Pipe Dream, Hidden Valley & West US-191 slopes!
       [685, 2625], [825, 2815], [965, 3015], [1055, 3225], [1095, 3515], [1145, 3745], [1225, 3965],
-      [545, 2975], [685, 3135], [1025, 2895], [1135, 3115],
+      [545, 2975], [685, 3135], [1048, 2918], [1135, 3115],
     ];
     cacti.forEach(([x, y]) => {
       if (!isOnDowntownStreet(x, y, 10)) S.drawCactus(ctx, x, y);
@@ -4116,10 +4184,10 @@ window.MoabMap = window.MoabMap || {};
     const shrubs = [
       [625, 445], [580, 995],
       [1235, 995], [1485, 1020], [1595, 1340], [245, 1690], [565, 1745],
-      [1315, 2425], [755, 2610], [1815, 2655],
-      [1240, 360], [1420, 450], [1660, 745], [450, 2120], [820, 2780],
+      [1315, 2425], [732, 2642], [1832, 2655],
+      [1240, 360], [1420, 450], [1660, 745], [450, 2120], [795, 2812],
       // Golden rabbitbrush & sagebrush filling western US-191 foothills!
-      [615, 2505], [725, 2675], [865, 2845], [975, 3045], [1045, 3235], [1115, 3495], [1165, 3715], [1215, 3915],
+      [615, 2505], [695, 2705], [835, 2868], [975, 3045], [1045, 3235], [1115, 3495], [1165, 3715], [1215, 3915],
       [965, 2935], [1065, 2995], [1125, 3175], [1075, 3315], [1175, 3575], [1255, 3765],
     ];
     shrubs.forEach(([x, y]) => {
@@ -4128,7 +4196,7 @@ window.MoabMap = window.MoabMap || {};
     // Pinyon-juniper trees dotted across the western Moab Rim foothills & Angel Rock Rd!
     [
       [955, 2845], [1025, 2975], [1095, 3095], [1055, 3275], [1135, 3465],
-      [1115, 3555], [1165, 3675], [1225, 3825], [1245, 3995], [875, 2755],
+      [1115, 3555], [1165, 3675], [1225, 3825], [1245, 3995], [828, 2828],
     ].forEach(([jx, jy]) => drawRimJuniper(ctx, jx, jy));
 
     // 4. Lush Cottonwoods along Mill Creek, Wetlands, and Downtown / Neighborhood Shade Spots
@@ -4136,7 +4204,7 @@ window.MoabMap = window.MoabMap || {};
     // so MapEngine draws them live Y-sorted swaying in the Moab breeze with ZERO double-trunk ghosting!
     const liveCottonwoods = [];
     const trees = [
-      [1862, 2464], [1985, 2494], [2110, 2504], [2235, 2502], [2365, 2496], [1770, 2480], [1615, 2445], [1540, 2395],
+      [1872, 2478], [1985, 2494], [2110, 2504], [2235, 2502], [2365, 2496], [1770, 2480], [1615, 2445], [1540, 2395],
       [1345, 2265], [1165, 2140], [765, 1995], [540, 1945], [275, 1915],
       [105, 540], [95, 860], [98, 1220], [94, 1620], [102, 2060],
       [1160, 895], [1365, 1300], [1515, 1300], [1345, 2070],
@@ -4144,7 +4212,7 @@ window.MoabMap = window.MoabMap || {};
       // Extra lush neighborhood shade trees, street-corner cottonwoods & civic lawn trees (cleanly clear of parking lots & plazas!)
       [1285, 560], [1495, 665], [1295, 745], [265, 860], [265, 1075],
       [520, 800], [635, 990], [1465, 995], [1465, 1385],
-      [375, 2085], [1455, 2075], [1175, 2310], [670, 2525],
+      [375, 2085], [1455, 2075], [1175, 2310], [892, 2626],
       [1085, 515], [1345, 505], [1565, 505], [1675, 575], [1195, 665], [1405, 665], [1605, 665],
       [425, 705], [625, 715], [735, 815], [515, 885], [715, 985], [425, 1005],
       [1345, 1115], [1505, 1095], [1665, 1025],
@@ -4152,18 +4220,25 @@ window.MoabMap = window.MoabMap || {};
       [275, 1645], [275, 1835], [412, 1848], [802, 1732],
       [1092, 1858], [1268, 1858], [1445, 2155], [1665, 2065],
       [415, 2115], [556, 2056], [815, 2115], [525, 2245], [725, 2245], [1265, 2325],
-      [1185, 2865], [1325, 3045], [1515, 3165], [1645, 3265], [1375, 3365],
+      [1185, 2865], [1325, 3045], [1515, 3165], [1702, 3265], [1375, 3365],
       // Spanish Valley cottonwood groves along Pack Creek banks, ranches, Arena & Ken's Lake shoreline!
-      [1468, 3095], [1515, 3335], [1592, 3465], [1695, 3585],
+      [1458, 3115], [1515, 3335], [1592, 3465], [1655, 3585],
       [1245, 3125], [1295, 3345], [1345, 3545], [1745, 3455],
-      [1685, 3785], [1725, 3895], [1785, 3965],
+      [1645, 3785], [1725, 3895], [1785, 3965],
       [1585, 4156], [1625, 4145], [1705, 4146], [1772, 4195], [1772, 4290], [1585, 4315], [1695, 4322],
-      // West Moab Fremont cottonwoods along Potash Rd, Moonflower Box Canyon & lush southern Kane Springs Creek (ALL strictly clear of roads!)
-      [-95, 720], [-145, 795], [-235, 1185], [-345, 1525], [-435, 1865],
+      // Matheson Wetlands & expanded West Moab neighborhood shade cottonwoods (all guarded off streets!)
+      [-566, 515], [-566, 845], [-568, 1210], [-562, 1595], [-520, 1835], [-435, 1795],
+      [-482, 742], [-392, 738], [-256, 742], [-352, 1110], [-368, 1344], [-252, 1584],
+      [-420, 1520], [-340, 1640], [-260, 1660], [-380, 1730],
+      [-128, 725], [-40, 865], [72, 865], [152, 865], [-128, 1140], [-40, 1412], [64, 1412],
+      [-128, 1955], [-40, 1955], [168, 1955], [472, 2402], [556, 2582], [688, 2692], [762, 2768],
+      [-310, 442], [-128, 438], [64, 438], [232, 438],
+      // West Moab Fremont cottonwoods along Potash Rd, Moonflower Box Canyon & lush southern Kane Springs Creek (-640px west!)
+      [-735, 720], [-752, 815], [-875, 1185], [-985, 1525], [-1075, 1865],
       // Moonflower Box Canyon shaded cottonwoods (strictly east of Kane Creek Blvd!)
-      [-158, 2528], [-116, 2560], [-78, 2566],
+      [-798, 2528], [-756, 2560], [-718, 2566],
       // Real southern Kane Springs Creek cottonwood gallery (strictly along creek / clear of dirt Kane Springs Rd!)
-      [-524, 2948], [-422, 3032], [-418, 3112], [-438, 3188], [-398, 3268], [-380, 3348], [-404, 3432], [-396, 3522], [-348, 3605],
+      [-1164, 2948], [-1062, 3032], [-1058, 3112], [-1078, 3188], [-1038, 3268], [-1020, 3348], [-1044, 3432], [-1036, 3522], [-988, 3605],
     ];
     const oxOff = ns.MOAB_OFFSET_X || 0;
     const oyOff = ns.MOAB_OFFSET_Y || 0;
@@ -4448,6 +4523,8 @@ window.MoabMap = window.MoabMap || {};
       { x: -395, y: 635 },
       { x: -535, y: 530 },
       { x: -710, y: 395 },
+      { x: -960, y: 205 },
+      { x: -1245, y: -15 },
     ];
 
     const archesScenicDrive = [
@@ -4478,7 +4555,7 @@ window.MoabMap = window.MoabMap || {};
 
     const pavedParkRoads = [
       { pts: archesUs191, w: 42, walk: 7, smooth: true, doubleYellow: true, demMode: 'valley' },
-      { pts: [{ x: -535, y: 530 }, { x: -620, y: 552 }, { x: -710, y: 565 }], w: 22, walk: 4, smooth: true, dash: true },
+      { pts: [{ x: -535, y: 530 }, { x: -620, y: 552 }, { x: -780, y: 572 }, { x: -1060, y: 594 }, { x: -1350, y: 615 }], w: 22, walk: 4, smooth: true, dash: true },
       { pts: archesScenicDrive, w: 22, walk: 4, smooth: true, dash: true, archesScenic: true },
       { pts: [{ x: 1210, y: 778 }, { x: 1352, y: 844 }, { x: 1388, y: 816 }, { x: 1478, y: 904 }], w: 18, walk: 3, smooth: true, dash: true },
       { pts: [{ x: 1416, y: 614 }, { x: 1582, y: 564 }, { x: 1748, y: 578 }], w: 18, walk: 3, smooth: true, dash: true },

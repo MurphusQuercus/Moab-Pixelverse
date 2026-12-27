@@ -34,12 +34,12 @@ CACHE_DIR = pathlib.Path(tempfile.gettempdir()) / "moab_pixelverse_dem_cache"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 OUT_DATA.mkdir(parents=True, exist_ok=True)
 
-OX = 680
+OX = 1320
 OY = 1480
-WORLD_W = 3960
+WORLD_W = 4600
 WORLD_H = 6020
 SCALE = 4  # 1 DEM pixel = crisp 4x4 16-bit pixel block!
-GW = WORLD_W // SCALE  # 990
+GW = WORLD_W // SCALE  # 1150
 GH = WORLD_H // SCALE  # 1505
 
 
@@ -110,33 +110,38 @@ def eval_tps(model, xg, yg):
 
 
 def build_aligned_elevation_grid():
-    moab_tif = fetch_or_load_geotiff("moab_valley_dem_east_hq", -109.655, 38.445, -109.365, 38.628, 1160, 960)
-    arches_tif = fetch_or_load_geotiff("arches_np_dem_east2_hq", -109.710, 38.600, -109.375, 38.820, 860, 620)
+    moab_tif = fetch_or_load_geotiff("moab_valley_dem_west2_hq", -109.695, 38.445, -109.365, 38.628, 1280, 960)
+    arches_tif = fetch_or_load_geotiff("arches_np_dem_west2_hq", -109.760, 38.600, -109.375, 38.820, 960, 620)
 
     wx = (np.arange(GW, dtype=np.float64) + 0.5) * SCALE
     wy = (np.arange(GH, dtype=np.float64) + 0.5) * SCALE
     WX, WY = np.meshgrid(wx, wy)
 
+    # Shifted +640 (via +OX) so Arches NP stays 100% locked to drawArchesNationalPark's ctx.translate(OX, 0)!
     arches_anchors = [
-        (1126, 1378, 38.6166, -109.6198),
-        (1570, 1314, 38.6285, -109.5990),
-        (1566, 1228, 38.6410, -109.5950),
-        (1871,  794, 38.7010, -109.5642),
-        (2158,  904, 38.6865, -109.5355),
-        (2428,  578, 38.7436, -109.4993),
-        (1848,  516, 38.7450, -109.5665),
-        (1626,  258, 38.7825, -109.5950),
-        (1450,  135, 38.7950, -109.6100),
-        ( 860,  220, 38.7850, -109.6620),
-        ( 145,  530, 38.6890, -109.6980),
-        ( 450,  960, 38.6520, -109.6720),
-        (2520, 1260, 38.6360, -109.4960),
-        (2520,  160, 38.7950, -109.4920),
-        (3240, 1260, 38.6380, -109.4500),
-        (3240,  160, 38.7950, -109.4420),
-        (3880, 1260, 38.6400, -109.4120),
-        (3880,  160, 38.7950, -109.4020),
-        (  80, 1360, 38.6150, -109.6950),
+        ( 446 + OX, 1378, 38.6166, -109.6198),
+        ( 890 + OX, 1314, 38.6285, -109.5990),
+        ( 886 + OX, 1228, 38.6410, -109.5950),
+        (1191 + OX,  794, 38.7010, -109.5642),
+        (1478 + OX,  904, 38.6865, -109.5355),
+        (1748 + OX,  578, 38.7436, -109.4993),
+        (1168 + OX,  516, 38.7450, -109.5665),
+        ( 946 + OX,  258, 38.7825, -109.5950),
+        ( 770 + OX,  135, 38.7950, -109.6100),
+        ( 180 + OX,  220, 38.7850, -109.6620),
+        (-535 + OX,  530, 38.6890, -109.6980),
+        (-230 + OX,  960, 38.6520, -109.6720),
+        (1840 + OX, 1260, 38.6360, -109.4960),
+        (1840 + OX,  160, 38.7950, -109.4920),
+        (2560 + OX, 1260, 38.6380, -109.4500),
+        (2560 + OX,  160, 38.7950, -109.4420),
+        (3200 + OX, 1260, 38.6400, -109.4120),
+        (3200 + OX,  160, 38.7950, -109.4020),
+        (-600 + OX, 1360, 38.6150, -109.6950),
+        # Far-west Arches / UT-313 / US-191 NW continuation anchors!
+        (-960 + OX,  205, 38.7450, -109.7380),
+        (-1180 + OX, 580, 38.6850, -109.7480),
+        (-1240 + OX, 1340, 38.6140, -109.7480),
     ]
     a_xy = [(x, y) for x, y, _, _ in arches_anchors]
     a_lat = fit_tps(a_xy, [la for _, _, la, _ in arches_anchors], reg=0.015)
@@ -144,26 +149,29 @@ def build_aligned_elevation_grid():
 
     moab_anchors = [
         ( 485 + OX,  175 + OY, 38.6020, -109.5750),
-        ( 180 + OX,  210 + OY, 38.5990, -109.5920),
+        (-176 + OX,  230 + OY, 38.5960, -109.5820),
+        (-535 + OX,  365 + OY, 38.5930, -109.5930),
         (1260 + OX,  152 + OY, 38.6090, -109.5465),
         (2290 + OX,  124 + OY, 38.6150, -109.5150),
         ( 880 + OX,  245 + OY, 38.5877, -109.5553),
         (1180 + OX,  510 + OY, 38.5845, -109.5460),
         (1980 + OX,  540 + OY, 38.5815, -109.5365),
-        (-135 + OX,  745 + OY, 38.5795, -109.5985),
-        (-495 + OX, 1815 + OY, 38.5760, -109.6225),
-        # Re-anchored Kane Creek Corridor (Moab Portal -> Moonflower -> Echo Canyon -> King's Bottom River Bend -> Kane Springs Canyon!)
-        ( -20 + OX, 2045 + OY, 38.5675, -109.5785),  # Moab Portal Colorado River entrance
-        (-215 + OX, 2475 + OY, 38.5547, -109.5867),  # Moonflower Canyon real mouth (38°33'17"N 109°35'12"W)
-        (-485 + OX, 2505 + OY, 38.5555, -109.5935),  # Colorado River west of Moonflower/Echo Canyon
-        (-605 + OX, 2895 + OY, 38.5325, -109.5968),  # King's Bottom Colorado River bend & real Kane Springs Creek mouth!
-        (-360 + OX, 2905 + OY, 38.5335, -109.5885),  # Behind-the-Rocks cliff wall east of King's Bottom
-        (-445 + OX, 3210 + OY, 38.5238, -109.5985),  # Birthing Rock / Kane Springs Creek canyon floor
-        (-540 + OX, 3620 + OY, 38.5125, -109.5960),  # Pritchett Canyon / Hurrah Pass
-        (-100 + OX, 3050 + OY, 38.5380, -109.5740),  # Behind-the-Rocks grooved parallel sandstone fins!
-        ( 220 + OX,  950 + OY, 38.5795, -109.5705),
+        # Shifted -640px West Frontier anchors (Potash Rd, Moab Portal, Moonflower, Echo Canyon, King's Bottom, Kane Springs!)
+        (-775 + OX,  745 + OY, 38.5795, -109.5985),
+        (-1135 + OX, 1815 + OY, 38.5760, -109.6225),
+        (-660 + OX, 2045 + OY, 38.5675, -109.5785),  # Moab Portal Colorado River entrance
+        (-855 + OX, 2475 + OY, 38.5547, -109.5867),  # Moonflower Canyon real mouth
+        (-1125 + OX, 2505 + OY, 38.5555, -109.5935), # Colorado River west of Moonflower/Echo Canyon
+        (-1245 + OX, 2895 + OY, 38.5325, -109.5968), # King's Bottom Colorado River bend & Kane Springs Creek mouth!
+        (-1000 + OX, 2905 + OY, 38.5335, -109.5885), # Behind-the-Rocks cliff wall east of King's Bottom
+        (-1085 + OX, 3210 + OY, 38.5238, -109.5985), # Birthing Rock / Kane Springs Creek canyon floor
+        (-1180 + OX, 3620 + OY, 38.5125, -109.5960), # Pritchett Canyon / Hurrah Pass
+        (-740 + OX, 3050 + OY, 38.5380, -109.5740),  # Behind-the-Rocks grooved parallel sandstone fins!
+        # Expanded West Moab Valley true longitudes (500 W = -109.5612, Stewart Ln / Wetlands = -109.5705!)
+        (-528 + OX, 1020 + OY, 38.5775, -109.5705),
+        (-176 + OX,  950 + OY, 38.5785, -109.5612),
         ( 960 + OX, 1560 + OY, 38.5733, -109.5498),
-        # Fixed true 400 E longitude (-109.5416) + Expanded East Moab residential valley (Tusher/Walker/Crestview) + shifted +640px Sand Flats/Lionsback plateau!
+        # Fixed true 400 E longitude (-109.5416) + Expanded East Moab residential valley + shifted +640px Sand Flats/Lionsback plateau!
         (1680 + OX, 1560 + OY, 38.5733, -109.5416),
         (2048 + OX, 1880 + OY, 38.5695, -109.5372),
         (2288 + OX, 1980 + OY, 38.5685, -109.5338),
@@ -296,48 +304,49 @@ def build_soft_protection_field(WX, WY):
         for px, py in pts:
             draw.ellipse((px - r, py - r, px + r, py + r), fill=val)
 
-    # Organic wavy North Moab -> Expanded East Moab Valley (out to Crestview Dr / Hillside rim ~2320!) -> Spanish Valley basin!
+    # Organic wavy North Moab -> Expanded East Moab Valley -> Spanish Valley -> SW Moab Subdivision -> Expanded West Moab & Wetlands!
     valley_poly = [
         ( 350,  195), ( 680,  235), ( 745,  395), ( 995,  375),
         (1065,  245), (1220,  218), (1560,  208), (1860,  235),
         (1940,  580), (2060, 1060), (2180, 1480), (2290, 1860),
         (2345, 2240), (2315, 2540), (2060, 2690), (1740, 2860),
         (1780, 3450), (1750, 3980), (1775, 4340), (1305, 4440),
-        (1240, 3950), (1120, 3480), (1025, 3150), ( 870, 2790),
-        ( 650, 2520), ( 450, 2320), (  85, 2180), (  55, 1280), (  75,  440),
+        (1240, 3950), (1120, 3480), (1025, 3150), ( 960, 2945),
+        ( 815, 2850), ( 625, 2655), ( 425, 2460), ( 260, 2275),
+        (-360, 2395), (-445, 2265), (-615, 1940), (-625, 1180),
+        (-615,  480), (-490,  310), (-260,  235), (  80,  215),
     ]
     draw.polygon([((x + OX) / SCALE, (y + OY) / SCALE) for x, y in valley_poly], fill=245)
     draw.ellipse(((745 + OX) / SCALE, (185 + OY) / SCALE, (995 + OX) / SCALE, (365 + OY) / SCALE), fill=0)
 
-    poly_clear([(-710, 2315), (-495, 1815), (-295, 1165), (-135, 745), (40, 335), (175, 204), (434, 96)], 36, val=230)
+    poly_clear([(-1350, 2315), (-1135, 1815), (-935, 1165), (-775, 745), (-620, 335), (-465, 224), (-240, 186), (20, 170), (255, 146), (434, 96)], 36, val=230)
     poly_clear([(430, 80), (485, 175), (520, 230), (855, 185), (1260, 152), (1850, 124), (2540, 112), (3310, 84)], 38, val=235)
     # Seamless wide north bridge valley exit connecting Colorado River Bridge into the Arches Visitor Center Basin!
     poly_clear([(485, 175), (454, 122), (424, 24), (418, -24)], 52, val=248)
     poly_clear([(2805, 112), (2875, 290), (2960, 480), (3015, 595)], 24, val=205)  # Grandstaff Canyon floor (+640px east!)
-    # Colorado River Moab Portal -> King's Bottom westward bend around Amasa Back!
-    poly_clear([(56, 1900), (-20, 2045), (-165, 2165), (-340, 2325), (-485, 2505), (-585, 2735), (-610, 2895), (-715, 2965)], 52, val=245)
-    # Full Echo Canyon / King's Bottom riverfront floodplain bench (clears southern rock outcrop down to river bend!)
-    echo_bench = [(-360, 2410), (-490, 2515), (-590, 2740), (-605, 2880), (-428, 2912), (-360, 2760), (-255, 2525)]
+    # Colorado River Moab Portal -> King's Bottom westward bend around Amasa Back (-640px west!)
+    poly_clear([(-584, 1900), (-660, 2045), (-805, 2165), (-980, 2325), (-1125, 2505), (-1225, 2735), (-1250, 2895), (-1355, 2965)], 52, val=245)
+    # Full Echo Canyon / King's Bottom riverfront floodplain bench (-640px west!)
+    echo_bench = [(-1000, 2410), (-1130, 2515), (-1230, 2740), (-1245, 2880), (-1068, 2912), (-1000, 2760), (-895, 2525)]
     draw.polygon([((x + OX) / SCALE, (y + OY) / SCALE) for x, y in echo_bench], fill=248)
-    # Real carved SE-trending Moonflower Box Canyon starting strictly east of Kane Creek Blvd (+19px clear of road curb!)
-    poly_clear([(-184, 2492), (-140, 2520), (-96, 2552), (-58, 2586)], 19, val=236)
-    # Paved Kane Creek Blvd (tight east protection so Behind-the-Rocks & Moab Rim cliffs hug the road naturally!)
-    poly_clear([(515, 2340), (265, 2245), (10, 2270), (-115, 2350), (-255, 2535), (-355, 2750), (-418, 2908), (-462, 2978)], 26, val=230)
-    # Real meandering southern Kane Springs Creek canyon floor & graded dirt Kane Springs Rd (single mouth crossing!)
-    poly_clear([(-600, 2900), (-485, 2978), (-428, 3075), (-448, 3205), (-392, 3330), (-418, 3485), (-350, 3645)], 28, val=224)
-    poly_clear([(-462, 2978), (-486, 3095), (-524, 3215), (-474, 3335), (-528, 3455), (-572, 3640)], 24, val=218)
+    # Real carved SE-trending Moonflower Box Canyon (-640px west!)
+    poly_clear([(-824, 2492), (-780, 2520), (-736, 2552), (-698, 2586)], 19, val=236)
+    # Paved Kane Creek Blvd across expanded West Moab -> King's Bottom!
+    poly_clear([(515, 2340), (265, 2245), (-176, 2240), (-630, 2270), (-755, 2350), (-895, 2535), (-995, 2750), (-1058, 2908), (-1108, 2982)], 26, val=230)
+    # Real meandering southern Kane Springs Creek canyon floor & graded dirt Kane Springs Rd (-640px west!)
+    poly_clear([(-1240, 2900), (-1125, 2978), (-1068, 3075), (-1088, 3205), (-1032, 3330), (-1058, 3485), (-990, 3645)], 28, val=224)
+    poly_clear([(-1108, 2982), (-1132, 3095), (-1164, 3215), (-1114, 3335), (-1168, 3455), (-1212, 3640)], 24, val=218)
     poly_clear([(2395, 2418), (2528, 2406), (2552, 2324), (2585, 2220), (2705, 2110), (2960, 2115), (3310, 2120)], 30, val=195)
     poly_clear([(2485, 2472), (2685, 2498), (2980, 2545), (3310, 2595)], 26, val=210)  # Mill Creek Canyon floor (+640px east!)
     poly_clear([(1445, 3442), (1175, 3448), (1068, 3405)], 36, val=240)
-    poly_clear([(1068, 3405), (995, 3205), (915, 2975), (805, 2755), (665, 2545), (515, 2365)], 20, val=200)
+    poly_clear([(1068, 3405), (975, 3195), (895, 2965), (720, 2765), (525, 2565), (340, 2345), (265, 2268)], 22, val=205)
     poly_clear([(1665, 4235), (1665, 4236)], 125, val=250)
     poly_clear([(1772, 4035), (1742, 4088), (1568, 4130), (1515, 4325), (1315, 4395)], 36, val=230)
 
     # PHOTO-FAITHFUL MOAB CANYON VALLEY FLOOR (US-191 N) & WIDE OPEN ARCHES VISITOR CENTER BASIN!
-    # Lower Moab Canyon trough (Photo 2): wide recessed sagebrush valley floor flanked by sheer towering Wingate walls!
     poly_clear([(418, 1488), (405, 1378), (330, 1265), (210, 1135), (70, 1005)], 66, offset_y=0, val=250)
-    # Upper Moab Canyon / Bar M open valley floor (Photo 1): broad flat desert floor east of the sheer western Wingate rim!
-    poly_clear([(70, 1005), (-75, 875), (-245, 745), (-395, 635), (-535, 530), (-710, 395)], 84, offset_y=0, val=250)
+    poly_clear([(70, 1005), (-75, 875), (-245, 745), (-395, 635), (-535, 530), (-710, 395), (-960, 205), (-1245, -15)], 84, offset_y=0, val=250)
+    poly_clear([(-535, 530), (-780, 572), (-1060, 594), (-1350, 615)], 36, offset_y=0, val=195)
     # Open Arches Visitor Center Valley Basin (Photo 3): removes mesa between US-191 & Visitor Center; stops right at Moab Fault wall!
     vc_basin = [
         (375, 1475), (735, 1472), (752, 1412), (734, 1344), (585, 1330), (420, 1326), (360, 1385),

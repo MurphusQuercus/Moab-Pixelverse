@@ -402,8 +402,8 @@ window.MoabMap = window.MoabMap || {};
       summary:
         'Stationed on the north side of W Center Street just west of N 100 West, Moab Kitchen is Moab’s beloved 100% vegan and organic food truck with cozy shaded outdoor tables. Famous for the Moabetter Burger, crispy samosas, Baja bowls, gluten-free pancakes, and decadent vegan cookie pies.',
       highlights: ['North Side of W Center St', '100% Plant-Based & Organic', '4.7★ Beloved Local Truck', 'GF Pancakes & Vegan Burgers'],
-      x: 285,
-      y: 1488,
+      x: 224,
+      y: 1492,
       sprite: { kind: 'truck', body: '#63a355', roof: '#fff8e6', awningA: '#e07a5f', awningB: '#f4e3b8', icon: 'leaf' },
       menuNote: 'Seasonal organic vegan menu rotates weekly with fresh local produce.',
       menu: [

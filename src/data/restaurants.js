@@ -527,8 +527,8 @@ window.MoabMap = window.MoabMap || {};
       summary:
         'Named for pioneering Moab ranchwoman Josie Wyatt and nestled on the west side of N 100 West right by the Hoodoo Moab hotel (just south of W 100 N), this refined Western grille pairs sleek sandstone-and-leather ambiance with wood-grilled Utah steaks, Utah trout, and desert-botanical cocktails.',
       highlights: ['West Side of N 100 W (Hoodoo Moab)', 'Refined Western Steakhouse', 'Craft Cocktail Lounge', 'Breakfast & Dinner'],
-      x: 285,
-      y: 1140,
+      x: 292,
+      y: 1138,
       sprite: { kind: 'lodge', wall: '#d4b494', roof: '#4a3228', accent: '#c98a3a', trim: '#2e1d16', icon: 'steak' },
       menuNote: 'Serves upscale Southwestern breakfast daily & USDA Prime dinner steaks nightly (steaks include Yukon Gold purée & cipollini onions).',
       menu: [

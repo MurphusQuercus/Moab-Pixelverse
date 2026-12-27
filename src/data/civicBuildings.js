@@ -300,8 +300,8 @@ window.MoabMap = window.MoabMap || {};
       summary:
         'Located on the north edge of Swanny City Park right off W 400 North, the Moab Recreation & Aquatic Center (MRAC) is a favorite desert cool-down spot with an indoor lap pool, twisting water slide, hot showers for campers, and a sunny summer outdoor pool.',
       highlights: ['North Side of Swanny City Park', 'Indoor & Outdoor Pools + Slide', 'Day Passes & Hot Showers', 'Fitness & City Recreation'],
-      x: 268,
-      y: 616,
+      x: 228,
+      y: 614,
       sprite: { kind: 'aquatic', wall: '#dfeaf0', roof: '#2d7d9a', accent: '#f0b429', trim: '#1d4f63', icon: 'swim' },
       menuTitle: 'POOL & REC FACILITIES',
       menuNote: 'Affordable single-day passes & shower-only passes available for Moab travelers!',
@@ -356,8 +356,8 @@ window.MoabMap = window.MoabMap || {};
       summary:
         'Anchored on the northwest side of Williams Way near N 500 West (off Care Campus Drive), Moab Regional Hospital is a modern 17-bed non-profit Critical Access Hospital serving Moab and southeastern Utah with a 24/7 Emergency Department, walk-in Urgent Care, full CT/MRI imaging, surgery, family clinics, and an on-site northeast helipad.',
       highlights: ['24/7 Emergency Room (Level IV Trauma)', 'Walk-In Urgent Care', 'Northeast Air-Ambulance Helipad', 'CT / MRI Imaging & Family Clinics'],
-      x: 238,
-      y: 1300,
+      x: -102,
+      y: 1318,
       sprite: { kind: 'hospital', wall: '#f2f5f8', roof: '#2d689c', accent: '#d93848', trim: '#1d466b', icon: 'hospital' },
       menuTitle: 'MEDICAL & EMERGENCY SERVICES',
       menuNote: 'For life-threatening emergencies dial 911. Main phone: (435) 719-3500.',

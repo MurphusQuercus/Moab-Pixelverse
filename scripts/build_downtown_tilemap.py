@@ -26,10 +26,12 @@ ATLAS_COLS = 16
 ATLAS_ROWS = 6
 
 # Map dimensions (Moab-local coords: x = ORIGIN_X + col * 16, y = ORIGIN_Y + row * 16)
-ORIGIN_X = 88
+# Expanded +40 cols (+640px) WEST so 100 W (col 57) -> Main St (cols 93..95) -> Crestview Dr (col 177) stay 100% locked!
+D = 40
+ORIGIN_X = 88 - D * TILE_SIZE   # -552
 ORIGIN_Y = 424
-MAP_W = 148   # x: 88 .. 2456 (Downtown Main..400 E + full UGRC East Moab valley to Crestview Dr & Oak St!)
-MAP_H = 136   # y: 424 .. 2600
+MAP_W = 148 + D                 # 188 cols -> local x: -552 .. +2456 (Full West Moab + Downtown + East Moab!)
+MAP_H = 136                     # 136 rows -> local y:  424 .. +2600
 
 
 def h2(x, y):
@@ -684,167 +686,236 @@ def build_downtown_layers():
                         if mask:
                             set_c(c, r, 64 + mask)
 
-    # 1. Commercial Moab Core Plazas (Main St & Center St commercial blocks!)
-    fill_paver_block(45, 9, 63, 120)     # Main Street commercial promenade (400 N -> 300 S)
-    fill_paver_block(18, 43, 74, 52)     # W/E 100 North commercial strip
-    fill_paver_block(18, 65, 105, 76)    # W/E Center Street & Civic Core promenade
-    fill_paver_block(18, 88, 74, 96)     # W/E 100 South commercial strip
-    fill_paver_block(19, 73, 45, 91)     # SW Downtown Commercial Block (Free Parking, W Center shops, El Local!)
-    fill_paver_block(31, 86, 39, 90, brick_court=True)  # El Local warm brick taco courtyard!
-    fill_paver_block(62, 50, 74, 68)     # NE Commercial Block (Moab Garage, Post Office, Shared Lot, Dos Mas!)
-    fill_paver_block(62, 73, 74, 91)     # SE Commercial Block (Info Ctr, Sabaku, Singha, 98 Center, Rear Lot!)
-    fill_paver_block(62, 28, 74, 46)     # NE 100N-200N Commercial Hotel Block!
-    fill_paver_block(29, 102, 46, 109)   # SW Resort Inn Plaza (cleanly south of Mill Creek!)
-    fill_paver_block(62, 96, 74, 109)    # SE Moab Courtyard Motel Plaza!
+    # 1. Commercial Moab Core Plazas (Main St & Center St commercial blocks — all shifted by +D so local X is 100% locked!)
+    fill_paver_block(45 + D, 9, 63 + D, 120)     # Main Street commercial promenade (400 N -> 300 S)
+    fill_paver_block(18 + D, 43, 74 + D, 52)     # W/E 100 North commercial strip
+    fill_paver_block(18 + D, 65, 105 + D, 76)    # W/E Center Street & Civic Core promenade
+    fill_paver_block(42, 65, 56, 76)             # W Center St commercial extension west of 100 W (Moab Kitchen / Spitfire!)
+    fill_paver_block(18 + D, 88, 74 + D, 96)     # W/E 100 South commercial strip
+    fill_paver_block(19 + D, 73, 45 + D, 91)     # SW Downtown Commercial Block (Free Parking, W Center shops, El Local!)
+    fill_paver_block(31 + D, 86, 39 + D, 90, brick_court=True)  # El Local warm brick taco courtyard!
+    fill_paver_block(62 + D, 50, 74 + D, 68)     # NE Commercial Block (Moab Garage, Post Office, Shared Lot, Dos Mas!)
+    fill_paver_block(62 + D, 73, 74 + D, 91)     # SE Commercial Block (Info Ctr, Sabaku, Singha, 98 Center, Rear Lot!)
+    fill_paver_block(62 + D, 28, 74 + D, 46)     # NE 100N-200N Commercial Hotel Block!
+    fill_paver_block(29 + D, 102, 46 + D, 109)   # SW Resort Inn Plaza (cleanly south of Mill Creek!)
+    fill_paver_block(62 + D, 96, 74 + D, 109)    # SE Moab Courtyard Motel Plaza!
 
     # 2. Grid-Snapped Residential Blocks (ZERO floating sand gaps, ZERO fence straddling!)
-    # North of W 400 N (West & East of H.M.K. Elementary, plus North of E 400 N!)
-    fill_residential_block(4, 1, 7, 6, lot_cols=1, lot_rows=1)      # Opal Ave / Topaz Cir west lots
-    fill_residential_block(10, 1, 17, 6, lot_cols=2, lot_rows=1)    # Opal Ave east lots
-    fill_residential_block(33, 1, 44, 6, lot_cols=2, lot_rows=1)    # Mi Vida Dr east lots
-    fill_residential_block(62, 1, 73, 6, lot_cols=2, lot_rows=1)    # North of E 400 N (West)
-    fill_residential_block(77, 1, 84, 6, lot_cols=2, lot_rows=1)    # North of E 400 N (100 E-200 E)
-    fill_residential_block(88, 1, 91, 6, lot_cols=1, lot_rows=1)    # North of E 400 N (200 E-300 E)
-    fill_residential_block(95, 1, 97, 6, lot_cols=1, lot_rows=1)    # North of E 400 N (300 E-400 E)
-    fill_residential_block(101, 1, 106, 6, lot_cols=2, lot_rows=1)  # North-East Foothills (east of 400 E)
+    # --- BRAND-NEW EXPANDED WEST MOAB RESIDENTIAL BLOCKS (Stewart Ln col 1 -> 500 W col 23 -> 100 W col 57!) ---
+    # 2a. NW Moab Bench (North of W 400 N, between 470 N / Wingate / Maxine row 2 and W 400 N row 8!)
+    fill_residential_block(9, 4, 10, 6, lot_cols=1, lot_rows=1)     # River Sands -> 650 W (south of 470 N)
+    fill_residential_block(14, 4, 15, 6, lot_cols=1, lot_rows=1)    # 650 W -> 600 W (south of 470 N)
+    fill_residential_block(19, 4, 21, 6, lot_cols=1, lot_rows=1)    # 600 W -> 500 W (south of Hale Ave)
+    fill_residential_block(25, 4, 27, 6, lot_cols=1, lot_rows=1)    # 500 W -> Taylor Ave (south of Wingate)
+    fill_residential_block(31, 4, 33, 6, lot_cols=1, lot_rows=1)    # Taylor Ave -> McCormick Blvd
+    fill_residential_block(37, 4, 39, 6, lot_cols=1, lot_rows=1)    # McCormick Blvd -> Cliffview Dr
+    fill_residential_block(43, 4, 44, 6, lot_cols=1, lot_rows=1)    # Cliffview Dr -> Mi Vida Dr
+    fill_residential_block(48, 4, 49, 6, lot_cols=1, lot_rows=1)    # Mi Vida Dr -> Emma Blvd (south of Maxine)
+    fill_residential_block(53, 4, 55, 6, lot_cols=1, lot_rows=1)    # Emma Blvd -> N 100 W
 
-    # NE Residential Blocks (E 400 N -> E 300 N -> E 200 N, Main -> 500 E — COMPLETELY ORGANIZED!)
-    fill_residential_block(64, 10, 73, 12, lot_cols=2, lot_rows=1)  # Between 400N & 300N (Main-100E)
-    fill_residential_block(77, 10, 84, 12, lot_cols=2, lot_rows=1)  # Between 400N & 300N (100E-200E)
-    fill_residential_block(88, 10, 91, 12, lot_cols=1, lot_rows=1)  # Between 400N & 300N (200E-300E)
-    fill_residential_block(95, 10, 97, 12, lot_cols=1, lot_rows=1)  # Between 400N & 300N (300E-400E)
-    fill_residential_block(101, 10, 106, 12, lot_cols=2, lot_rows=1)# Between 400N & 300N (400E-500E)
-    fill_residential_block(64, 16, 73, 24, lot_cols=2, lot_rows=2)  # Between 300N & 200N (Main-100E)
-    fill_residential_block(77, 16, 84, 24, lot_cols=2, lot_rows=2)  # Between 300N & 200N (100E-200E)
-    fill_residential_block(88, 16, 91, 24, lot_cols=1, lot_rows=2)  # Between 300N & 200N (200E-300E)
-    fill_residential_block(95, 16, 97, 24, lot_cols=1, lot_rows=2)  # Between 300N & 200N (300E-400E)
-    fill_residential_block(101, 16, 107, 24, lot_cols=2, lot_rows=2)# Between 300N & 200N (400E-500E)
-    fill_residential_block(109, 17, 112, 24, lot_cols=1, lot_rows=1)# East of 500E north of E 200 N
+    # 2b. West-of-500W District (Stewart Ln col 1 -> Portal Vista col 7 -> Holiday Dr col 12 -> Holiday Ter col 17 -> 500 W col 23!)
+    fill_residential_block(3, 10, 5, 17, lot_cols=1, lot_rows=2)    # Stewart Ln -> Portal Vista (north)
+    fill_residential_block(3, 21, 5, 32, lot_cols=1, lot_rows=2)    # Stewart Ln -> Carmichael Loop (mid)
+    fill_residential_block(3, 36, 5, 49, lot_cols=1, lot_rows=2)    # Stewart Ln (south wetlands bench cottages)
+    fill_residential_block(9, 10, 15, 17, lot_cols=2, lot_rows=2)   # Portal Vista -> Holiday Ter (W 400 N -> Holiday Trl)
+    fill_residential_block(19, 10, 21, 17, lot_cols=1, lot_rows=2)  # Holiday Ter -> 500 W (W 400 N -> Holiday Trl)
+    fill_residential_block(9, 21, 10, 25, lot_cols=1, lot_rows=1)   # Portal Vista -> Holiday Dr (Holiday Trl -> Pkwy)
+    fill_residential_block(14, 21, 15, 25, lot_cols=1, lot_rows=1)  # Holiday Dr -> Holiday Ter (Holiday Trl -> Pkwy)
+    fill_residential_block(19, 21, 21, 25, lot_cols=1, lot_rows=1)  # Holiday Ter -> 500 W (Holiday Trl -> Pkwy)
+    fill_residential_block(9, 29, 10, 32, lot_cols=1, lot_rows=1)   # Portal Vista -> Holiday Dr (Holiday Pkwy -> Ln)
+    fill_residential_block(14, 29, 21, 32, lot_cols=2, lot_rows=1)  # Holiday Dr -> 500 W (Holiday Pkwy -> Ln)
+    fill_residential_block(14, 36, 21, 39, lot_cols=2, lot_rows=1)  # Holiday Dr -> 500 W (Holiday Ln -> Holiday Pl)
+    fill_residential_block(9, 43, 21, 49, lot_cols=3, lot_rows=1)   # Holiday Pl -> Bartlett St (cozy West Moab lots!)
+    fill_residential_block(14, 53, 15, 56, lot_cols=1, lot_rows=1)  # Inside Bartlett Cir loop
+    fill_residential_block(19, 53, 21, 68, lot_cols=1, lot_rows=2)  # Bartlett Cir E -> 500 W (west of Hospital!)
+    fill_residential_block(9, 60, 15, 68, lot_cols=2, lot_rows=1)   # South of Bartlett Cir (quiet West meadows)
+
+    # 2c. Core West Moab Decompressed Blocks (500 W col 23 -> Opal col 29 -> Park Rd col 36 -> Park Ln col 41 -> Park Ave col 46 -> 100 W col 57!)
+    # W 400 N -> Park Dr (leaving Swanny City Park cols 47..56, rows 9..18 cleanly open!)
+    fill_residential_block(25, 10, 27, 17, lot_cols=1, lot_rows=2)  # 500 W -> Opal Ave
+    fill_residential_block(31, 10, 34, 11, lot_cols=1, lot_rows=1)  # Opal Ave -> Park Rd (north of Topaz Cir)
+    fill_residential_block(31, 15, 34, 17, lot_cols=1, lot_rows=1)  # Opal Ave -> Park Rd (south of Topaz Cir)
+    fill_residential_block(38, 10, 39, 17, lot_cols=1, lot_rows=2)  # Park Rd -> Park Ln
+    fill_residential_block(43, 10, 44, 17, lot_cols=1, lot_rows=2)  # Park Ln -> Park Ave (west of Swanny Park!)
+    # Park Dr -> Walnut Ln (rows 21..35)
+    fill_residential_block(25, 21, 39, 35, lot_cols=3, lot_rows=2)  # 500 W -> Park Ln (spacious Park Dr cottages!)
+    fill_residential_block(43, 21, 44, 35, lot_cols=1, lot_rows=2)  # Park Ln -> Park Ave
+    fill_residential_block(48, 21, 55, 24, lot_cols=2, lot_rows=1)  # Park Ave -> 100 W (Park Dr -> W 200 N)
+    fill_residential_block(48, 28, 55, 35, lot_cols=2, lot_rows=1)  # Park Ave -> 100 W (W 200 N -> Walnut Ln)
+    # Walnut Ln -> Care Campus Dr / Williams Way (leaving Moab Regional Hospital Campus cols 24..34, rows 52..59 open!)
+    fill_residential_block(25, 39, 33, 49, lot_cols=2, lot_rows=2)  # 500 W -> Orchard Park Ln (north of Hospital!)
+    fill_residential_block(37, 39, 55, 55, lot_cols=4, lot_rows=2)  # Orchard Park Ln -> 100 W (Josie Wyatt's / Hoodoo block!)
+    # Williams Way -> W Center St -> W 100 S -> W 200 S
+    fill_residential_block(25, 62, 33, 68, lot_cols=2, lot_rows=1)  # 500 W -> Orchard Park (south of Williams Way)
+    fill_residential_block(37, 62, 39, 68, lot_cols=1, lot_rows=1)  # Orchard Park -> Shields Ln (south of Williams Way)
+    fill_residential_block(43, 62, 55, 64, lot_cols=3, lot_rows=1)  # Shields -> 100 W (north of W Center commercial strip)
+    fill_residential_block(25, 72, 33, 91, lot_cols=2, lot_rows=3)  # 500 W -> Orchard Park (W Center Ln -> W 100 S)
+    fill_residential_block(37, 72, 39, 91, lot_cols=1, lot_rows=3)  # Orchard Park -> Shields Ln (W Center Ln -> W 100 S)
+    fill_residential_block(43, 73, 55, 91, lot_cols=3, lot_rows=2)  # Shields -> 100 W (Spitfire / Desert Bistro / west yards!)
+    fill_residential_block(25, 95, 39, 109, lot_cols=3, lot_rows=2) # 500 W -> Shields (W 100 S -> W 200 S, north/south of Mill Creek)
+    fill_residential_block(42, 95, 55, 109, lot_cols=3, lot_rows=2) # Shields -> 100 W (W 100 S -> W 200 S)
+
+    # --- LOCKED DOWNTOWN & EAST MOAB RESIDENTIAL BLOCKS (col + D -> 100% IDENTICAL LOCAL X!) ---
+    # North of W/E 400 N (east of H.M.K. Elementary & North of E 400 N!)
+    fill_residential_block(33 + D, 1, 44 + D, 6, lot_cols=2, lot_rows=1)    # North School Dr east lots
+    fill_residential_block(62 + D, 1, 73 + D, 6, lot_cols=2, lot_rows=1)    # North of E 400 N (West)
+    fill_residential_block(77 + D, 1, 84 + D, 6, lot_cols=2, lot_rows=1)    # North of E 400 N (100 E-200 E)
+    fill_residential_block(88 + D, 1, 91 + D, 6, lot_cols=1, lot_rows=1)    # North of E 400 N (200 E-300 E)
+    fill_residential_block(95 + D, 1, 97 + D, 6, lot_cols=1, lot_rows=1)    # North of E 400 N (300 E-400 E)
+    fill_residential_block(101 + D, 1, 106 + D, 6, lot_cols=2, lot_rows=1)  # North-East Foothills (east of 400 E)
+
+    # NE Residential Blocks (E 400 N -> E 300 N -> E 200 N, Main -> 500 E)
+    fill_residential_block(64 + D, 10, 73 + D, 12, lot_cols=2, lot_rows=1)
+    fill_residential_block(77 + D, 10, 84 + D, 12, lot_cols=2, lot_rows=1)
+    fill_residential_block(88 + D, 10, 91 + D, 12, lot_cols=1, lot_rows=1)
+    fill_residential_block(95 + D, 10, 97 + D, 12, lot_cols=1, lot_rows=1)
+    fill_residential_block(101 + D, 10, 106 + D, 12, lot_cols=2, lot_rows=1)
+    fill_residential_block(64 + D, 16, 73 + D, 24, lot_cols=2, lot_rows=2)
+    fill_residential_block(77 + D, 16, 84 + D, 24, lot_cols=2, lot_rows=2)
+    fill_residential_block(88 + D, 16, 91 + D, 24, lot_cols=1, lot_rows=2)
+    fill_residential_block(95 + D, 16, 97 + D, 24, lot_cols=1, lot_rows=2)
+    fill_residential_block(101 + D, 16, 107 + D, 24, lot_cols=2, lot_rows=2)
+    fill_residential_block(109 + D, 17, 112 + D, 24, lot_cols=1, lot_rows=1)
 
     # West Downtown Residential (100 W -> Main St, 400 N -> 200 N -> 100 N)
-    fill_residential_block(19, 10, 44, 24, lot_cols=4, lot_rows=2)  # 400N-200N West
-    fill_residential_block(19, 28, 44, 45, lot_cols=4, lot_rows=2)  # 200N-100N West (Hoodoo block)
+    fill_residential_block(19 + D, 10, 44 + D, 24, lot_cols=4, lot_rows=2)  # 400N-200N West
+    fill_residential_block(19 + D, 28, 44 + D, 45, lot_cols=4, lot_rows=2)  # 200N-100N West (Hoodoo/Thai Bella block)
 
-    # NW Residential (500 W -> 100 W, Park Dr -> Walnut Ln -> Care Campus Dr)
-    fill_residential_block(5, 21, 15, 35, lot_cols=2, lot_rows=2)   # Park Dr -> Walnut Ln
-    fill_residential_block(5, 39, 15, 49, lot_cols=2, lot_rows=1)   # Walnut Ln -> Care Campus Dr
+    # East Side Residential (100 E -> 400 E -> Tusher, 200 N -> 100 N -> Center St)
+    fill_residential_block(77 + D, 28, 84 + D, 46, lot_cols=2, lot_rows=2)
+    fill_residential_block(88 + D, 28, 91 + D, 46, lot_cols=1, lot_rows=2)
+    fill_residential_block(95 + D, 28, 97 + D, 46, lot_cols=1, lot_rows=2)
+    fill_residential_block(101 + D, 28, 106 + D, 46, lot_cols=2, lot_rows=2)
+    fill_residential_block(110 + D, 28, 116 + D, 46, lot_cols=2, lot_rows=2)
+    fill_residential_block(77 + D, 50, 84 + D, 56, lot_cols=2, lot_rows=1)
+    fill_residential_block(88 + D, 50, 91 + D, 59, lot_cols=1, lot_rows=1)
+    fill_residential_block(95 + D, 50, 97 + D, 59, lot_cols=1, lot_rows=1)
+    fill_residential_block(101 + D, 50, 106 + D, 56, lot_cols=2, lot_rows=1)
+    fill_residential_block(101 + D, 60, 106 + D, 62, lot_cols=2, lot_rows=1)
+    fill_residential_block(110 + D, 50, 116 + D, 56, lot_cols=2, lot_rows=1)
+    fill_residential_block(110 + D, 60, 116 + D, 68, lot_cols=2, lot_rows=1)
+    fill_residential_block(120 + D, 60, 123 + D, 68, lot_cols=1, lot_rows=1)
 
-    # East Side Residential (100 E -> 400 E, 200 N -> 100 N -> Center St)
-    fill_residential_block(77, 28, 84, 46, lot_cols=2, lot_rows=2)  # 200N-100N (100E-200E)
-    fill_residential_block(88, 28, 91, 46, lot_cols=1, lot_rows=2)  # 200N-100N (200E-300E)
-    fill_residential_block(95, 28, 97, 46, lot_cols=1, lot_rows=2)  # 200N-100N (300E-400E)
-    fill_residential_block(101, 28, 106, 46, lot_cols=2, lot_rows=2)# 200N-100N (400E-500E)
-    fill_residential_block(110, 28, 116, 46, lot_cols=2, lot_rows=2)# 200N-100N (500E-Tusher foothill edge!)
-    # 100N -> Center St (leaving Courthouse North Satire Park cols 77..85, rows 58..63 & Grand County Library cols 100..106, rows 63..69 cleanly open!)
-    fill_residential_block(77, 50, 84, 56, lot_cols=2, lot_rows=1)
-    fill_residential_block(88, 50, 91, 59, lot_cols=1, lot_rows=1)
-    fill_residential_block(95, 50, 97, 59, lot_cols=1, lot_rows=1)
-    fill_residential_block(101, 50, 106, 56, lot_cols=2, lot_rows=1)# 400E-500E North of Rosetree Ln
-    fill_residential_block(101, 60, 106, 62, lot_cols=2, lot_rows=1)# 400E-500E South of Rosetree (north of Library!)
-    fill_residential_block(110, 50, 116, 56, lot_cols=2, lot_rows=1)# 500E-Tusher North of Rosetree Ln
-    fill_residential_block(110, 60, 116, 68, lot_cols=2, lot_rows=1)# 500E-Tusher Rosetree -> E Center St
-    fill_residential_block(120, 60, 123, 68, lot_cols=1, lot_rows=1)# Tusher-Walker north of E Center St
-
-    # South-West Residential (500 W -> 100 W, Center St -> 100 S -> 200 S)
-    fill_residential_block(5, 73, 7, 91, lot_cols=1, lot_rows=2)    # West of Orchard Park Ln
-    fill_residential_block(10, 73, 15, 91, lot_cols=1, lot_rows=2)  # East of Orchard Park Ln (Spitfire/Bistro!)
-    fill_residential_block(5, 95, 15, 109, lot_cols=2, lot_rows=2)  # 100S -> 200S West
-
-    # South-East Residential (100 E -> 400 E, Center St -> 100 S -> 200 S -> 300 S; leaving Ballparks cols 88..98, rows 76..89 clear!)
-    fill_residential_block(77, 73, 84, 91, lot_cols=2, lot_rows=2)  # Museum / Sheriff / Fire block
-    fill_residential_block(77, 95, 84, 109, lot_cols=2, lot_rows=2) # 100S-200S (100E-200E)
-    fill_residential_block(88, 95, 91, 109, lot_cols=1, lot_rows=2) # 100S-200S (200E-300E)
-    fill_residential_block(95, 95, 97, 109, lot_cols=1, lot_rows=2) # 100S-200S (300E-400E)
-    # NEW EXPANDED EAST MOAB NEIGHBORHOODS (400 E -> 500 E -> Tusher St -> Walker St -> Hillside Dr -> Crestview Dr -> Oak St!)
-    fill_residential_block(101, 73, 106, 81, lot_cols=2, lot_rows=1)# 400E-500E Center -> Nichols
-    fill_residential_block(110, 72, 116, 81, lot_cols=2, lot_rows=1)# 500E-Tusher Center -> Nichols
-    fill_residential_block(120, 72, 123, 81, lot_cols=1, lot_rows=1)# Tusher-Walker Center -> Nichols
-    fill_residential_block(101, 85, 106, 99, lot_cols=2, lot_rows=2)# 400E-500E Nichols -> Sundial
-    fill_residential_block(110, 85, 116, 99, lot_cols=2, lot_rows=2)# 500E-Tusher Nichols -> Sundial
-    fill_residential_block(120, 85, 123, 91, lot_cols=1, lot_rows=1)# Tusher-Walker Nichols -> Arches Dr
-    fill_residential_block(120, 95, 123, 99, lot_cols=1, lot_rows=1)# Tusher-Walker Arches -> Sundial
-    fill_residential_block(127, 95, 129, 99, lot_cols=1, lot_rows=1)# Walker-Hillside Arches -> Sundial
-    fill_residential_block(101, 103, 106, 109, lot_cols=2, lot_rows=1)# 400E-500E Sundial -> Locust
-    fill_residential_block(110, 103, 116, 109, lot_cols=2, lot_rows=1)# 500E-Tusher Sundial -> Locust
-    fill_residential_block(120, 103, 123, 109, lot_cols=1, lot_rows=1)# Tusher-Walker Sundial -> Locust (LDS Chapel block!)
-    fill_residential_block(127, 103, 129, 109, lot_cols=1, lot_rows=1)# Walker-Hillside Sundial -> Locust
-    fill_residential_block(133, 103, 135, 109, lot_cols=1, lot_rows=1)# Hillside-Crestview north of Locust Ln
-    # Walker Subdivision south of Locust Ln -> Oak St (Tusher -> Walker -> Hillside -> Crestview, cleanly north of Mill Creek!)
-    fill_residential_block(120, 113, 123, 120, lot_cols=1, lot_rows=2)# Tusher-Walker Locust -> Oak St
-    fill_residential_block(127, 113, 129, 120, lot_cols=1, lot_rows=2)# Walker-Hillside Locust -> Oak St
-    fill_residential_block(133, 113, 135, 120, lot_cols=1, lot_rows=2)# Hillside-Crestview Locust -> Oak St
+    # South-East Residential (100 E -> Crestview Dr, Center St -> Oak St)
+    fill_residential_block(77 + D, 73, 84 + D, 91, lot_cols=2, lot_rows=2)
+    fill_residential_block(77 + D, 95, 84 + D, 109, lot_cols=2, lot_rows=2)
+    fill_residential_block(88 + D, 95, 91 + D, 109, lot_cols=1, lot_rows=2)
+    fill_residential_block(95 + D, 95, 97 + D, 109, lot_cols=1, lot_rows=2)
+    fill_residential_block(101 + D, 73, 106 + D, 81, lot_cols=2, lot_rows=1)
+    fill_residential_block(110 + D, 72, 116 + D, 81, lot_cols=2, lot_rows=1)
+    fill_residential_block(120 + D, 72, 123 + D, 81, lot_cols=1, lot_rows=1)
+    fill_residential_block(101 + D, 85, 106 + D, 99, lot_cols=2, lot_rows=2)
+    fill_residential_block(110 + D, 85, 116 + D, 99, lot_cols=2, lot_rows=2)
+    fill_residential_block(120 + D, 85, 123 + D, 91, lot_cols=1, lot_rows=1)
+    fill_residential_block(120 + D, 95, 123 + D, 99, lot_cols=1, lot_rows=1)
+    fill_residential_block(127 + D, 95, 129 + D, 99, lot_cols=1, lot_rows=1)
+    fill_residential_block(101 + D, 103, 106 + D, 109, lot_cols=2, lot_rows=1)
+    fill_residential_block(110 + D, 103, 116 + D, 109, lot_cols=2, lot_rows=1)
+    fill_residential_block(120 + D, 103, 123 + D, 109, lot_cols=1, lot_rows=1)
+    fill_residential_block(127 + D, 103, 129 + D, 109, lot_cols=1, lot_rows=1)
+    fill_residential_block(133 + D, 103, 135 + D, 109, lot_cols=1, lot_rows=1)
+    fill_residential_block(120 + D, 113, 123 + D, 120, lot_cols=1, lot_rows=2)
+    fill_residential_block(127 + D, 113, 129 + D, 120, lot_cols=1, lot_rows=2)
+    fill_residential_block(133 + D, 113, 135 + D, 120, lot_cols=1, lot_rows=2)
 
     # -----------------------------------------------------------------
-    # B. STREETS, NEW UGRC SIDE STREETS, ALLEYS, PARKING LOTS & CUL-DE-SACS
+    # B. STREETS, FULL UGRC WEST & EAST MOAB SIDE STREETS, ALLEYS, PARKING LOTS & CUL-DE-SACS
     # -----------------------------------------------------------------
     # 1. Primary Downtown Arteries & Commercial Collectors (cls = 1 -> brick walks & ADA corners!)
-    # Main Street (3 tiles wide: cols 53..55 -> x: 936..984, center 960.0! From 400 N row 8 -> 300 S row 119!)
-    paint_road_rect(53, 8, 55, 119, cls=1, orient=1)
-    # W/E Center Street (2 tiles wide commercial rows 70..71 from Shields Ln col 8 -> 500 E col 108 past Grand County Library!)
-    paint_road_rect(8, 70, 108, 71, cls=1, orient=2)
-    # Residential E Center St continuation east of 500 E -> Walker St (row 70, cols 109..125!)
-    paint_road_rect(109, 70, 125, 70, cls=2, orient=2)
-    # W/E 100 North (1 tile wide: row 48 -> y: 1192..1208, center 1200! Commercial 100 W -> 400 E, then residential east to Tusher St col 118 -> EMS hill!)
-    paint_road_rect(17, 48, 99, 48, cls=1, orient=2)
-    paint_road_rect(100, 48, 118, 48, cls=2, orient=2)
-    # W/E 100 South (1 tile wide: row 93 -> y: 1912..1928, center 1920! From 500 W col 3 -> 400 E col 99!)
-    paint_road_rect(3, 93, 99, 93, cls=1, orient=2)
-    # N/S 100 West (1 tile wide: col 17 -> x: 360..376, center 368! From row 7 above 400 N -> row 93 100 S!)
-    paint_road_rect(17, 7, 17, 93, cls=1, orient=1)
+    # Main Street (3 tiles wide: cols 93..95 -> x: 936..984, center 960.0! From 400 N row 8 -> 300 S row 119!)
+    paint_road_rect(53 + D, 8, 55 + D, 119, cls=1, orient=1)
+    # W/E Center Street (2 tiles wide commercial rows 70..71 from Shields Ln col 41 -> 500 E col 148 past Grand County Library!)
+    paint_road_rect(41, 70, 108 + D, 71, cls=1, orient=2)
+    # Quiet residential W Center Ln continuation west of Shields Ln -> 500 W (row 70, cols 23..40) & E Center east of 500 E -> Walker St!
+    paint_road_rect(23, 70, 40, 70, cls=2, orient=2)
+    paint_road_rect(109 + D, 70, 125 + D, 70, cls=2, orient=2)
+    # W/E 100 North (row 48 -> y: 1192..1208, center 1200! Commercial 100 W -> 400 E, residential east to Tusher St!)
+    paint_road_rect(17 + D, 48, 99 + D, 48, cls=1, orient=2)
+    paint_road_rect(100 + D, 48, 118 + D, 48, cls=2, orient=2)
+    # W/E 100 South (row 93 -> y: 1912..1928, center 1920! From 500 W col 23 -> 400 E col 139!)
+    paint_road_rect(23, 93, 99 + D, 93, cls=1, orient=2)
+    # N/S 100 West (col 57 -> x: 360..376, center 368! From row 7 above 400 N -> row 93 100 S!)
+    paint_road_rect(17 + D, 7, 17 + D, 93, cls=1, orient=1)
 
-    # 2. Secondary Collectors & REAL UGRC Neighborhood Streets (cls = 2 -> concrete walk + lush grass verge!)
-    # W/E 400 North (row 8 -> y: 552..568, center 560.0 exact! Extends east past 400 E to col 106 cul-de-sac!)
-    paint_road_rect(3, 8, 106, 8, cls=2, orient=2)
-    # NEW UGRC: E 300 North (row 14 -> y: 648..664, center 656! Main St east through NE Moab to col 107 cul-de-sac!)
-    paint_road_rect(56, 14, 107, 14, cls=2, orient=2)
-    # W/E 200 North (row 26 -> y: 840..856, center 848! From 100 W east past 500 E to col 112 cul-de-sac!)
-    paint_road_rect(17, 26, 112, 26, cls=2, orient=2)
-    # Park Dr (row 19 -> y: 728..744, 500 W -> 100 W)
-    paint_road_rect(3, 19, 17, 19, cls=2, orient=2)
-    # NEW UGRC: Walnut Ln (row 37 -> y: 1016..1032, 500 W -> 100 W!)
-    paint_road_rect(3, 37, 17, 37, cls=2, orient=2)
-    # Care Campus Dr (row 51 -> y: 1240..1256, 500 W -> Hospital entry col 12)
-    paint_road_rect(3, 51, 12, 51, cls=2, orient=2)
-    # NEW UGRC: Opal Ave (col 8, rows 2..8) & Mi Vida Dr (col 31, rows 1..8) north of W 400 N!
-    paint_road_rect(8, 3, 8, 8, cls=2, orient=1)
-    paint_road_rect(31, 1, 31, 8, cls=2, orient=1)
-    # NEW UGRC: Shields Ln (col 8, rows 59..70) & Orchard Park Ln (col 8, rows 71..93) connecting Williams Way & W Center St!
-    paint_road_rect(8, 59, 8, 93, cls=2, orient=1)
-    # N/S 500 W (col 3 -> x: 136..152, center 144! Rows 0..111)
-    paint_road_rect(3, 0, 3, 111, cls=2, orient=1)
-    # N/S 100 E (col 75 -> x: 1288..1304! Extended north to E 400 N row 8, down to Mill Creek row 97, plus South 100 E rows 116..135!)
-    paint_road_rect(75, 8, 75, 97, cls=2, orient=1)
-    paint_road_rect(75, 116, 75, 135, cls=2, orient=1)
-    # NEW UGRC: Robertson Ln (row 38, cols 66..75 branching west off N 100 E!)
-    paint_road_rect(66, 38, 75, 38, cls=2, orient=2)
-    # N/S 200 E (col 86 -> x: 1464..1480! Extended north to E 400 N row 8, down to 300 S row 119!)
-    paint_road_rect(86, 8, 86, 119, cls=2, orient=1)
-    # N/S 300 E (col 93 -> x: 1576..1592! Extended north to E 400 N row 8 -> Center St row 70; resumes south of 100 S row 93 -> 300 S row 119!)
-    paint_road_rect(93, 8, 93, 70, cls=2, orient=1)
-    paint_road_rect(93, 93, 93, 119, cls=2, orient=1)
-    # N/S 400 E (col 99 -> x: 1672..1688! Extended north to E 400 N row 8 -> Mill Creek Dr row 124!)
-    paint_road_rect(99, 8, 99, 124, cls=2, orient=1)
-    # W/E 200 South / FULL UGRC LOCUST LN (row 111 -> y: 2200..2216! West 500 W -> Mill Creek footbridge -> resumes col 76 -> ALL the way east past 400 E, Bowen Cir, Tusher, Walker, Hillside to Crestview Dr col 137!)
-    paint_road_rect(3, 111, 73, 111, cls=2, orient=2)
-    paint_road_rect(76, 111, 137, 111, cls=2, orient=2)
-    # W/E 300 South (row 119 -> y: 2328..2344! Col 41 -> 400 E col 99!)
-    paint_road_rect(41, 119, 99, 119, cls=2, orient=2)
-    # NEW UGRC: Grand Ave (row 123 -> y: 2392..2408, S 100 E col 75 -> High School Parking col 82!)
-    paint_road_rect(75, 123, 82, 123, cls=2, orient=2)
-    # Uranium Ave (row 135 -> y: 2584..2600, cleanly meeting east side of diagonal South Main US-191 at col 63 -> S 100 E col 75!)
-    paint_road_rect(63, 135, 75, 135, cls=2, orient=2)
+    # 2. Secondary Collectors & REAL UGRC WEST + EAST MOAB Neighborhood Streets (cls = 2 -> concrete walk + lush grass verge!)
+    # W/E 400 North (row 8 -> y: 552..568, center 560.0 exact! Extended ALL the way west to Stewart Ln col 1 & Matheson Wetlands!)
+    paint_road_rect(1, 8, 106 + D, 8, cls=2, orient=2)
+    # E 300 North (row 14 -> y: 648..664, center 656! Main St east through NE Moab to cul-de-sac!)
+    paint_road_rect(56 + D, 14, 107 + D, 14, cls=2, orient=2)
+    # W/E 200 North (row 26 -> y: 840..856, center 848! Extended west to Park Ave col 46 per UGRC, east past 500 E!)
+    paint_road_rect(46, 26, 112 + D, 26, cls=2, orient=2)
 
-    # REAL UGRC EXPANDED EAST MOAB STREET NETWORK (500 E, Rosetree, Nichols, Arches Dr, Sundial, Bowen Cir, Tusher St, Walker St, Hillside Dr, Crestview Dr & Oak St!)
-    paint_road_rect(108, 26, 108, 115, cls=2, orient=1)   # 500 East -> Bowen Cir (E 200 N down past Library & Locust Ln!)
-    paint_road_rect(118, 48, 118, 122, cls=2, orient=1)   # Tusher St (E 100 N down to Oak St!)
-    paint_road_rect(125, 70, 125, 122, cls=2, orient=1)   # Walker St (E Center St down to Oak St!)
-    paint_road_rect(131, 93, 131, 122, cls=2, orient=1)   # Hillside Dr (Arches Dr south to Oak St!)
-    paint_road_rect(137, 101, 137, 122, cls=2, orient=1)  # Crestview Dr (Eastern valley foothill street!)
-    paint_road_rect(99, 58, 118, 58, cls=2, orient=2)     # Rosetree Ln (400 E -> 500 E -> Tusher St!)
-    paint_road_rect(99, 83, 125, 83, cls=2, orient=2)     # Nichols Ln (400 E -> 500 E -> Tusher -> Walker St!)
-    paint_road_rect(118, 93, 131, 93, cls=2, orient=2)    # Arches Dr (Tusher -> Walker -> Hillside Dr!)
-    paint_road_rect(99, 101, 137, 101, cls=2, orient=2)   # Sundial Dr (400 E -> 500 E -> Tusher -> Walker -> Hillside -> Crestview!)
-    paint_road_rect(118, 122, 141, 122, cls=2, orient=2)  # Oak St (Tusher -> Walker -> Hillside -> Crestview -> Mill Creek Dr / Sand Flats Rd!)
+    # --- REAL UGRC EXPANDED WEST MOAB STREET NETWORK (Stewart Ln col 1 -> 500 W col 23 -> 100 W col 57!) ---
+    # Major N-S 500 West (col 23 -> x: -184..-168, center -176! Rows 0..111 from NW Bench down to Kane Creek Blvd!)
+    paint_road_rect(23, 0, 23, 111, cls=2, orient=1)
+    # District C (West of 500 W): Stewart Ln, Portal Vista / River Sands, Holiday Dr/Ter/Trl/Pkwy/Ln/Pl, Bartlett St & Bartlett Cir!
+    paint_road_rect(1, 8, 1, 74, cls=2, orient=1)      # Stewart Ln (W 400 N south past Matheson Wetlands to Old Tram Entrance!)
+    paint_road_rect(7, 0, 7, 34, cls=2, orient=1)      # River Sands Rd (north of 400 N) + Portal Vista / Carmichael Loop (south!)
+    paint_road_rect(12, 2, 12, 8, cls=2, orient=1)     # 650 W (NW Bench)
+    paint_road_rect(12, 19, 12, 41, cls=2, orient=1)   # Holiday Dr / Holiday Way (Holiday Trl -> Holiday Pl!)
+    paint_road_rect(12, 51, 12, 58, cls=2, orient=1)   # Bartlett Cir (West leg)
+    paint_road_rect(17, 2, 17, 8, cls=2, orient=1)     # 600 W (NW Bench)
+    paint_road_rect(17, 8, 17, 27, cls=2, orient=1)    # Holiday Ter (W 400 N -> Holiday Pkwy)
+    paint_road_rect(17, 51, 17, 58, cls=2, orient=1)   # Bartlett Cir (East leg)
+    paint_road_rect(7, 2, 23, 2, cls=2, orient=2)      # 470 N / Hale Ave (River Sands -> 650 W -> 600 W -> 500 W!)
+    paint_road_rect(7, 19, 23, 19, cls=2, orient=2)    # Holiday Trl / Holiday Rd (Portal Vista -> 500 W!)
+    paint_road_rect(7, 27, 23, 27, cls=2, orient=2)    # Holiday Pkwy (Portal Vista -> 500 W!)
+    paint_road_rect(7, 34, 23, 34, cls=2, orient=2)    # Holiday Ln / Carmichael Loop South (Portal Vista -> 500 W!)
+    paint_road_rect(12, 41, 23, 41, cls=2, orient=2)   # Holiday Pl (Holiday Dr -> 500 W!)
+    paint_road_rect(12, 51, 23, 51, cls=2, orient=2)   # Bartlett St (Bartlett Cir -> 500 W west of Hospital!)
+    paint_road_rect(12, 58, 17, 58, cls=2, orient=2)   # Bartlett Cir (South loop!)
+
+    # District B (NW Moab Bench North of W 400 N, 500 W -> 100 W): Taylor, McCormick, Cliffview, Mi Vida, Emma, Wingate & Maxine!
+    paint_road_rect(29, 0, 29, 8, cls=2, orient=1)     # Taylor Ave (connects north to Moenkopi/McGill!)
+    paint_road_rect(35, 0, 35, 8, cls=2, orient=1)     # McCormick Blvd (connects north to McGill/Hobbs!)
+    paint_road_rect(41, 0, 41, 8, cls=2, orient=1)     # Cliffview Dr (connects north to Chinle/McGill!)
+    paint_road_rect(46, 0, 46, 8, cls=2, orient=1)     # Mi Vida Dr (connects north to North Mi Vida Dr!)
+    paint_road_rect(51, 0, 51, 8, cls=2, orient=1)     # Emma Blvd (connects north to Rosalie Ct!)
+    paint_road_rect(29, 2, 46, 2, cls=2, orient=2)     # Wingate Ave (Taylor -> McCormick -> Cliffview -> Mi Vida!)
+    paint_road_rect(46, 2, 51, 2, cls=2, orient=2)     # Maxine Ave (Mi Vida -> Emma Blvd!)
+    paint_road_rect(31 + D, 1, 31 + D, 8, cls=2, orient=1)  # North School Dr / Stewart Canyon (east of H.M.K. Elementary!)
+
+    # District A (Core West Moab 500 W -> 100 W): Park Dr, Opal, Topaz Cir, Park Rd, Park Ln, Park Ave, Walnut Ln, Care Campus, Orchard Park, Shields!
+    paint_road_rect(23, 19, 57, 19, cls=2, orient=2)   # Park Dr (500 W -> 100 W south of Swanny Park!)
+    paint_road_rect(29, 8, 29, 19, cls=2, orient=1)    # Opal Ave (W 400 N -> Park Dr)
+    paint_road_rect(29, 13, 31, 13, cls=2, orient=2)   # Topaz Cir spur east off Opal Ave (capped by landscaped cul-de-sac!)
+    paint_road_rect(36, 8, 36, 19, cls=2, orient=1)    # Park Rd (W 400 N -> Park Dr)
+    paint_road_rect(41, 8, 41, 37, cls=2, orient=1)    # Park Ln (W 400 N -> Park Dr -> Walnut Ln!)
+    paint_road_rect(46, 8, 46, 37, cls=2, orient=1)    # Park Ave (West border of Swanny Park -> W 200 N -> Walnut Ln!)
+    paint_road_rect(23, 37, 57, 37, cls=2, orient=2)   # Walnut Ln (500 W -> Orchard Park -> Park Ln -> Park Ave -> 100 W!)
+    paint_road_rect(23, 51, 35, 51, cls=2, orient=2)   # Care Campus Dr (500 W -> Orchard Park Ln north of Hospital!)
+    paint_road_rect(23, 59, 57, 59, cls=2, orient=2)   # Williams Way (500 W -> Orchard Park -> Shields -> 100 W, seamless intersections!)
+    paint_road_rect(35, 37, 35, 59, cls=2, orient=1)   # Orchard Park Ln (Walnut Ln -> Care Campus Dr -> Williams Way!)
+    paint_road_rect(35, 70, 35, 93, cls=2, orient=1)   # Orchard Park South (W Center Ln -> W 100 S!)
+    paint_road_rect(41, 59, 41, 93, cls=2, orient=1)   # Shields Ln (Williams Way -> W Center St -> W 100 S!)
+
+    # --- LOCKED DOWNTOWN & EAST MOAB STREETS (col + D -> 100% IDENTICAL LOCAL X!) ---
+    paint_road_rect(75 + D, 8, 75 + D, 97, cls=2, orient=1)
+    paint_road_rect(75 + D, 116, 75 + D, 135, cls=2, orient=1)
+    paint_road_rect(66 + D, 38, 75 + D, 38, cls=2, orient=2)
+    paint_road_rect(86 + D, 8, 86 + D, 119, cls=2, orient=1)
+    paint_road_rect(93 + D, 8, 93 + D, 70, cls=2, orient=1)
+    paint_road_rect(93 + D, 93, 93 + D, 119, cls=2, orient=1)
+    paint_road_rect(99 + D, 8, 99 + D, 124, cls=2, orient=1)
+    # W/E 200 South / FULL UGRC LOCUST LN (row 111 -> 500 W col 23 -> Mill Creek footbridge -> Crestview Dr col 177!)
+    paint_road_rect(23, 111, 73 + D, 111, cls=2, orient=2)
+    paint_road_rect(76 + D, 111, 137 + D, 111, cls=2, orient=2)
+    # W/E 300 South (row 119 -> y: 2328..2344! Col 81 -> 400 E col 139!)
+    paint_road_rect(41 + D, 119, 99 + D, 119, cls=2, orient=2)
+    paint_road_rect(75 + D, 123, 82 + D, 123, cls=2, orient=2)
+    paint_road_rect(63 + D, 135, 75 + D, 135, cls=2, orient=2)
+
+    # REAL UGRC EXPANDED EAST MOAB STREET NETWORK (100% locked!)
+    paint_road_rect(108 + D, 26, 108 + D, 115, cls=2, orient=1)   # 500 East -> Bowen Cir
+    paint_road_rect(118 + D, 48, 118 + D, 122, cls=2, orient=1)   # Tusher St
+    paint_road_rect(125 + D, 70, 125 + D, 122, cls=2, orient=1)   # Walker St
+    paint_road_rect(131 + D, 93, 131 + D, 122, cls=2, orient=1)   # Hillside Dr
+    paint_road_rect(137 + D, 101, 137 + D, 122, cls=2, orient=1)  # Crestview Dr
+    paint_road_rect(99 + D, 58, 118 + D, 58, cls=2, orient=2)     # Rosetree Ln
+    paint_road_rect(99 + D, 83, 125 + D, 83, cls=2, orient=2)     # Nichols Ln
+    paint_road_rect(118 + D, 93, 131 + D, 93, cls=2, orient=2)    # Arches Dr
+    paint_road_rect(99 + D, 101, 137 + D, 101, cls=2, orient=2)   # Sundial Dr
+    paint_road_rect(118 + D, 122, 141 + D, 122, cls=2, orient=2)  # Oak St
 
     # -----------------------------------------------------------------
     # C. AUTO-TILING: SIDEWALKS, GRASS VERGES, ROUNDED CURBS, CROSSWALKS & STOP BARS!
@@ -875,9 +946,9 @@ def build_downtown_layers():
             is_brick = (1 in adj_cls)
 
             # Skip sidewalks inside Ballparks turf / Swanny Park / Mill Creek channel!
-            if 88 <= c <= 98 and 76 <= r <= 89:
+            if (88 + D) <= c <= (98 + D) and 76 <= r <= 89:
                 continue
-            if 6 <= c <= 16 and 9 <= r <= 18:
+            if 47 <= c <= 56 and 9 <= r <= 18:
                 continue
 
             if cnt == 2:
@@ -895,12 +966,12 @@ def build_downtown_layers():
             elif cnt == 1:
                 if is_brick:
                     if e_r:
-                        set_c(c, r, 63 if (c == 52 and r in (20, 32, 42, 57, 63, 77, 87, 108)) else 17)
+                        set_c(c, r, 63 if (c == 52 + D and r in (20, 32, 42, 57, 63, 77, 87, 108)) else 17)
                     elif w_r:
-                        set_c(c, r, 64 if (c == 56 and r in (20, 32, 42, 57, 63, 77, 87, 108)) else 18)
+                        set_c(c, r, 64 if (c == 56 + D and r in (20, 32, 42, 57, 63, 77, 87, 108)) else 18)
                     elif s_r:
                         # E Center St north edge (east of Main St -> 200 E) gets dual-purpose raised brick walk + recessed angled bay!
-                        if r == 69 and (58 <= c <= 73 or 77 <= c <= 84):
+                        if r == 69 and ((58 + D) <= c <= (73 + D) or (77 + D) <= c <= (84 + D)):
                             set_c(c, r, 21)
                         else:
                             set_c(c, r, 19)
@@ -916,14 +987,15 @@ def build_downtown_layers():
                     elif w_r:
                         set_c(c, r, 35)  # East side of street
 
-    # 2. Stamp 7 Seamless Symmetric Open-Throat Landscaped Cul-de-Sacs (dead-centered on incoming East Moab foothills street ends!)
+    # 2. Stamp Seamless Symmetric Open-Throat Landscaped Cul-de-Sacs (East Moab foothills + Topaz Cir West Moab!)
     east_culdesacs = [
-        (107, 8),   # E 400 North foothill cul-de-sac!
-        (108, 14),  # E 300 North foothill cul-de-sac!
-        (113, 26),  # E 200 North foothill cul-de-sac!
-        (126, 70),  # E Center St east rim cul-de-sac!
-        (132, 93),  # Arches Dr foothill cul-de-sac!
-        (138, 111), # Locust Ln / Crestview Dr foothill cul-de-sac!
+        (32, 13),       # Topaz Cir landscaped cul-de-sac east of Opal Ave!
+        (107 + D, 8),   # E 400 North foothill cul-de-sac!
+        (108 + D, 14),  # E 300 North foothill cul-de-sac!
+        (113 + D, 26),  # E 200 North foothill cul-de-sac!
+        (126 + D, 70),  # E Center St east rim cul-de-sac!
+        (132 + D, 93),  # Arches Dr foothill cul-de-sac!
+        (138 + D, 111), # Locust Ln / Crestview Dr foothill cul-de-sac!
     ]
     for cx, cy in east_culdesacs:
         # Clear colliding verge curbs across the 2x3 bulb footprint
@@ -939,18 +1011,6 @@ def build_downtown_layers():
                 set_s(cx + dc, cy + dr, tids[k])
                 k += 1
 
-    # Topaz Cir North cul-de-sac dead-centered on Opal Ave (col 8, rows 1..2, open south throat into row 3!)
-    for dr in (0, 1):
-        for dc in (-1, 0, 1):
-            if in_bounds(8 + dc, 1 + dr) and curbs[1 + dr][8 + dc] in (33, 34, 35, 36, 37, 38, 39, 40):
-                curbs[1 + dr][8 + dc] = 0
-    ntids = [87, 88, 89, 90, 91, 92]
-    k = 0
-    for dr in (0, 1):
-        for dc in (-1, 0, 1):
-            set_s(8 + dc, 1 + dr, ntids[k])
-            k += 1
-
     # 3. Road Markings: Double-Yellow on Main St, Center Dashes, 4-Way Crosswalks, Stop Bars, Manholes & Storm Grates!
     for r in range(MAP_H):
         for c in range(MAP_W):
@@ -960,32 +1020,32 @@ def build_downtown_layers():
             is_inter = (dmask == 3)
             if is_inter:
                 # Cast-iron manhole at center of major intersections
-                if c == 54 and r in (26, 48, 70, 93, 111):
+                if c == 54 + D and r in (26, 48, 70, 93, 111):
                     set_m(c, r, 16)
                 continue
             # Main St double-yellow center + turn arrows + storm grates
-            if c == 54 and 9 <= r <= 118:
+            if c == 54 + D and 9 <= r <= 118:
                 set_m(c, r, 6)
-            elif c == 53 and r in (45, 67, 90):
+            elif c == 53 + D and r in (45, 67, 90):
                 set_m(c, r, 47)  # southbound white lane arrow
-            elif c == 55 and r in (51, 74, 96):
+            elif c == 55 + D and r in (51, 74, 96):
                 set_m(c, r, 32)  # northbound white lane arrow
-            elif c == 53 and r in (22, 38, 60, 82, 104):
+            elif c == 53 + D and r in (22, 38, 60, 82, 104):
                 set_m(c, r, 31)  # west gutter storm grate
-            elif c == 55 and r in (22, 38, 60, 82, 104):
+            elif c == 55 + D and r in (22, 38, 60, 82, 104):
                 set_m(c, r, 30)  # east gutter storm grate
-            # Center St horizontal dashed yellow centerline (2-tile bottom edge up to 500 E col 108, 1-tile centered east of 500 E!)
-            elif r == 70 and dmask == 2 and c <= 108 and c % 2 == 0:
+            # Center St horizontal dashed yellow centerline (2-tile bottom edge Shields col 41 -> 500 E col 148, 1-tile centered elsewhere!)
+            elif r == 70 and dmask == 2 and 41 <= c <= 108 + D and c % 2 == 0:
                 set_m(c, r, 8)
-            elif r == 70 and dmask == 2 and c > 108 and c % 2 == 0:
+            elif r == 70 and dmask == 2 and (c < 41 or c > 108 + D) and c % 2 == 0:
                 set_m(c, r, 9)
             # Single-tile collector center dashes
-            elif dmask == 2 and r in (8, 14, 26, 48, 58, 83, 93, 101, 111, 119, 122) and c % 2 == 0:
+            elif dmask == 2 and r in (2, 8, 14, 19, 26, 27, 37, 48, 51, 58, 83, 93, 101, 111, 119, 122) and c % 2 == 0:
                 set_m(c, r, 9)
-            elif dmask == 1 and c in (3, 17, 75, 86, 93, 99, 108, 118, 125, 131, 137) and r % 2 == 0:
+            elif dmask == 1 and c in (1, 7, 12, 17, 23, 29, 35, 36, 41, 46, 51, 17 + D, 75 + D, 86 + D, 93 + D, 99 + D, 108 + D, 118 + D, 125 + D, 131 + D, 137 + D) and r % 2 == 0:
                 set_m(c, r, 7)
 
-    # 4-Way White Zebra Crosswalks & Stop Bars at ALL Main St & Downtown Core Intersections!
+    # 4-Way White Zebra Crosswalks & Stop Bars at ALL Main St, Downtown Core & West 500 W Intersections!
     def stamp_crosswalk_box(c0, r0, c1, r1, add_stopbars=True):
         # North & South crosswalks across vertical road
         for c in range(c0, c1 + 1):
@@ -1009,11 +1069,14 @@ def build_downtown_layers():
                     set_m(c1 + 2, r, 15)
 
     for my in (8, 14, 26, 48, 93, 111, 119):
-        stamp_crosswalk_box(53, my, 55, my, add_stopbars=(my in (48, 93)))
-    stamp_crosswalk_box(53, 70, 55, 71, add_stopbars=True)  # Main & Center flagship 4-way crosswalk!
-    for cx in (17, 75, 86, 93, 99):
+        stamp_crosswalk_box(53 + D, my, 55 + D, my, add_stopbars=(my in (48, 93)))
+    stamp_crosswalk_box(53 + D, 70, 55 + D, 71, add_stopbars=True)  # Main & Center flagship 4-way crosswalk!
+    for cx in (23, 41, 46):
+        stamp_crosswalk_box(cx, 8, cx, 8, add_stopbars=False)  # 500 W / Park Ln / Park Ave @ W 400 N!
+    stamp_crosswalk_box(23, 51, 23, 51, add_stopbars=False)    # 500 W @ Care Campus Dr (Hospital Crossing)!
+    for cx in (17 + D, 75 + D, 86 + D, 93 + D, 99 + D):
         for cy in (48, 93):
-            if cx == 93 and cy == 93:
+            if cx == 93 + D and cy == 93:
                 continue
             stamp_crosswalk_box(cx, cy, cx, cy, add_stopbars=False)
         stamp_crosswalk_box(cx, 70, cx, 71, add_stopbars=False)
@@ -1021,23 +1084,23 @@ def build_downtown_layers():
     # -----------------------------------------------------------------
     # D. REAL UGRC TERRACOTTA BRICK ALLEYS & CIVIC SERVICE DRIVES + CURB-CUT APRONS!
     # -----------------------------------------------------------------
-    # 1. MAIN STREET ALLEYWAY (N-S brick alley behind East Main St: col 71, rows 50..68 + curb cuts at E 100 N & E Center St!)
+    # 1. MAIN STREET ALLEYWAY (N-S brick alley behind East Main St: col 111, rows 50..68 + curb cuts at E 100 N & E Center St!)
     for r in range(50, 69):
-        set_s(71, r, 49)
-        set_c(71, r, 0)
-    set_c(71, 49, 27)  # lowered curb cut into E 100 N!
-    set_c(71, 69, 26)  # lowered curb cut into E Center St!
+        set_s(71 + D, r, 49)
+        set_c(71 + D, r, 0)
+    set_c(71 + D, 49, 27)  # lowered curb cut into E 100 N!
+    set_c(71 + D, 69, 26)  # lowered curb cut into E Center St!
 
-    # 2. COUNTY SEAT & CITY CENTER Civic Service Drive (E-W brick service alley behind Gym & City Hall: row 61, cols 88..97!)
-    for c in range(88, 98):
-        if c == 93:
+    # 2. COUNTY SEAT & CITY CENTER Civic Service Drive (E-W brick service alley behind Gym & City Hall: row 61!)
+    for c in range(88 + D, 98 + D):
+        if c == 93 + D:
             continue
         set_s(c, 61, 50)
         set_c(c, 61, 0)
-    set_c(87, 61, 29)  # curb cut into N 200 E
-    set_c(92, 61, 28)  # curb cut into N 300 E
-    set_c(94, 61, 29)
-    set_c(98, 61, 28)  # curb cut into N 400 E
+    set_c(87 + D, 61, 29)  # curb cut into N 200 E
+    set_c(92 + D, 61, 28)  # curb cut into N 300 E
+    set_c(94 + D, 61, 29)
+    set_c(98 + D, 61, 28)  # curb cut into N 400 E
 
     # 3. SATELLITE-TRUE DOWNTOWN PARKING LOTS WITH LOWERED CURB-CUT DRIVEWAY APRONS!
     def paint_parking_lot(c0, r0, c1, r1, has_ev=False, has_island=False):
@@ -1060,53 +1123,76 @@ def build_downtown_layers():
             for ic in (mc - 1, mc, mc + 1):
                 set_m(ic, mr, 48)
 
-    # 3a. MUNICIPAL PARKING — Downtown Free Parking & EV Hub (cols 20..32, rows 77..84) + Curb Cuts to W Center St & N 100 W!
-    paint_parking_lot(20, 77, 32, 84, has_ev=True, has_island=True)
-    # North entrance apron up to W Center St (col 28, rows 72..76) — clear of Free Parking building (x=458 -> col 23)!
-    set_c(28, 72, 27)  # lowered curb-cut apron at W Center St south curb!
+    # 3a. MUNICIPAL PARKING — Downtown Free Parking & EV Hub + Curb Cuts to W Center St & N 100 W!
+    paint_parking_lot(20 + D, 77, 32 + D, 84, has_ev=True, has_island=True)
+    set_c(28 + D, 72, 27)
     for r in range(73, 77):
-        set_s(28, r, 3)
-    # West entrance apron to N 100 W (row 80, cols 18..19)!
-    set_c(18, 80, 29)
-    set_s(19, 80, 4)
+        set_s(28 + D, r, 3)
+    set_c(18 + D, 80, 29)
+    set_s(19 + D, 80, 4)
 
-    # 3b. Shared NE Commercial Rear Lot (cols 63..70, rows 55..61) + direct link into Main Street Alleyway (col 71)!
-    paint_parking_lot(63, 55, 70, 61, has_ev=False, has_island=False)
-    set_s(71, 58, 4)  # smooth driveway entry right off Main Street Alleyway!
+    # 3b. Shared NE Commercial Rear Lot + direct link into Main Street Alleyway!
+    paint_parking_lot(63 + D, 55, 70 + D, 61, has_ev=False, has_island=False)
+    set_s(71 + D, 58, 4)
 
-    # 3c. SE Center St Rear Parking Court (cols 63..73, rows 79..83) + Curb Cut directly into S 100 E (col 74)!
-    paint_parking_lot(63, 79, 73, 83, has_ev=False, has_island=True)
-    set_c(74, 81, 28)  # lowered curb cut directly into S 100 E!
-    # Also brick rear service alley connecting SE lot south to E 100 S (col 65, rows 84..91 + curb cut at row 92!)
+    # 3c. SE Center St Rear Parking Court + Curb Cut directly into S 100 E!
+    paint_parking_lot(63 + D, 79, 73 + D, 83, has_ev=False, has_island=True)
+    set_c(74 + D, 81, 28)
     for r in range(84, 92):
-        set_s(65, r, 49)
-        set_c(65, r, 0)
-    set_c(65, 92, 26)
+        set_s(65 + D, r, 49)
+        set_c(65 + D, r, 0)
+    set_c(65 + D, 92, 26)
 
-    # 3d. NE 100 N-200 N Hotel Parking Lot (cols 63..73, rows 29..33) + Curb Cut into N 100 E (col 74)!
-    paint_parking_lot(63, 29, 73, 33, has_ev=False, has_island=False)
-    set_c(74, 31, 28)
+    # 3d. NE 100 N-200 N Hotel Parking Lot + Curb Cut into N 100 E!
+    paint_parking_lot(63 + D, 29, 73 + D, 33, has_ev=False, has_island=False)
+    set_c(74 + D, 31, 28)
 
-    # 3e. SW Resort Inn Guest Lot (cols 38..45, rows 103..107) cleanly south of Mill Creek!
-    paint_parking_lot(38, 103, 45, 107, has_ev=False, has_island=False)
+    # 3e. SW Resort Inn Guest Lot cleanly south of Mill Creek!
+    paint_parking_lot(38 + D, 103, 45 + D, 107, has_ev=False, has_island=False)
 
     # -----------------------------------------------------------------
     # E. RESIDENTIAL HOME DRIVEWAY APRONS (Connecting neighborhood homes directly to streets!)
     # -----------------------------------------------------------------
-    # Pairs of (col, curb_row, home_row, dir) where residential driveways cut cleanly through the sidewalk+verge!
-    home_driveways = [
-        # NE Moab along E 400 N (row 9 south curb) & E 300 N (row 13 north curb, row 15 south curb) & E 200 N (row 25 north curb)
+    # West Moab driveways (raw cols in 0..56)
+    west_home_driveways = [
+        # NW Bench south of 470 N / Wingate / Maxine (row 7 north curb of W 400 N!)
+        (9, 7, 6, 's'), (14, 7, 6, 's'), (20, 7, 6, 's'), (26, 7, 6, 's'),
+        (32, 7, 6, 's'), (38, 7, 6, 's'), (43, 7, 6, 's'), (48, 7, 6, 's'), (54, 7, 6, 's'),
+        # West of 500 W (Holiday District + Bartlett + Portal Vista!)
+        (4, 9, 10, 'n'), (10, 9, 10, 'n'), (14, 9, 10, 'n'), (20, 9, 10, 'n'),
+        (10, 18, 17, 's'), (14, 18, 17, 's'), (20, 18, 17, 's'),
+        (9, 20, 21, 'n'), (14, 20, 21, 'n'), (20, 20, 21, 'n'),
+        (9, 26, 25, 's'), (14, 26, 25, 's'), (20, 26, 25, 's'),
+        (9, 28, 29, 'n'), (15, 28, 29, 'n'), (20, 28, 29, 'n'),
+        (15, 35, 36, 'n'), (20, 35, 36, 'n'),
+        (10, 42, 43, 'n'), (15, 42, 43, 'n'), (20, 42, 43, 'n'),
+        (15, 50, 49, 's'), (20, 50, 49, 's'),
+        (14, 52, 53, 'n'), (10, 59, 60, 'n'), (14, 59, 60, 'n'),
+        # Core West Moab (500 W -> Opal -> Park Rd -> Park Ln -> Park Ave -> 100 W!)
+        (26, 9, 10, 'n'), (32, 9, 10, 'n'), (38, 9, 10, 'n'), (43, 9, 10, 'n'),
+        (26, 18, 17, 's'), (32, 18, 17, 's'), (38, 18, 17, 's'), (43, 18, 17, 's'),
+        (27, 20, 21, 'n'), (32, 20, 21, 'n'), (37, 20, 21, 'n'), (43, 20, 21, 'n'), (50, 20, 21, 'n'), (54, 20, 21, 'n'),
+        (50, 25, 24, 's'), (54, 25, 24, 's'), (50, 27, 28, 'n'), (54, 27, 28, 'n'),
+        (27, 36, 35, 's'), (32, 36, 35, 's'), (37, 36, 35, 's'), (43, 36, 35, 's'), (50, 36, 35, 's'), (54, 36, 35, 's'),
+        (27, 38, 39, 'n'), (32, 38, 39, 'n'), (39, 38, 39, 'n'), (46, 38, 39, 'n'), (52, 38, 39, 'n'),
+        (27, 50, 49, 's'), (32, 50, 49, 's'),
+        (27, 69, 68, 's'), (32, 69, 68, 's'), (38, 69, 68, 's'),
+        (27, 71, 72, 'n'), (32, 71, 72, 'n'), (38, 71, 72, 'n'),
+        (27, 92, 91, 's'), (32, 92, 91, 's'), (38, 92, 91, 's'), (46, 92, 91, 's'), (52, 92, 91, 's'),
+        (27, 110, 109, 's'), (32, 110, 109, 's'), (37, 110, 109, 's'), (45, 110, 109, 's'), (52, 110, 109, 's'),
+    ]
+    # Existing Downtown & East Moab driveways (shifted cleanly by +D!)
+    east_home_driveways = [
+        # NE Moab along E 400 N, E 300 N & E 200 N
         (66, 9, 10, 'n'), (71, 9, 10, 'n'), (79, 9, 10, 'n'), (82, 9, 10, 'n'), (89, 9, 10, 'n'), (96, 9, 10, 'n'),
         (66, 15, 16, 'n'), (71, 15, 16, 'n'), (79, 15, 16, 'n'), (82, 15, 16, 'n'), (89, 15, 16, 'n'), (96, 15, 16, 'n'),
         (66, 25, 24, 's'), (71, 25, 24, 's'), (79, 25, 24, 's'), (82, 25, 24, 's'), (89, 25, 24, 's'), (96, 25, 24, 's'),
         # North of E 400 N (row 7 north curb)
         (65, 7, 6, 's'), (70, 7, 6, 's'), (79, 7, 6, 's'), (83, 7, 6, 's'), (89, 7, 6, 's'), (96, 7, 6, 's'), (103, 7, 6, 's'),
-        # West Downtown along W 400 N & W 200 N
+        # West Downtown (100 W -> Main St) along W 400 N & W 200 N
         (24, 9, 10, 'n'), (31, 9, 10, 'n'), (38, 9, 10, 'n'),
         (24, 25, 24, 's'), (31, 25, 24, 's'), (38, 25, 24, 's'),
         (24, 27, 28, 'n'), (31, 27, 28, 'n'), (38, 27, 28, 'n'),
-        # NW Moab along Park Dr & Walnut Ln
-        (7, 20, 21, 'n'), (12, 20, 21, 'n'), (7, 36, 35, 's'), (12, 36, 35, 's'), (7, 38, 39, 'n'), (12, 38, 39, 'n'),
         # East Side along E 200 N, E 100 N, E 100 S, E 200 S
         (79, 27, 28, 'n'), (89, 27, 28, 'n'), (96, 27, 28, 'n'),
         (79, 47, 46, 's'), (89, 47, 46, 's'), (96, 47, 46, 's'),
@@ -1124,6 +1210,7 @@ def build_downtown_layers():
         (121, 112, 113, 'n'), (128, 112, 113, 'n'), (134, 112, 113, 'n'),
         (121, 121, 120, 's'), (128, 121, 120, 's'), (134, 121, 120, 's'),
     ]
+    home_driveways = west_home_driveways + [(dc + D, cr, hr, ddir) for dc, cr, hr, ddir in east_home_driveways]
     for dc, cr, hr, ddir in home_driveways:
         if in_bounds(dc, cr) and not is_road(dc, cr):
             set_c(dc, cr, 27 if ddir == 'n' else 26)
@@ -1140,8 +1227,8 @@ def build_downtown_layers():
     creek_pts = [
         (2485, 2472), (2220, 2486), (1940, 2468), (1680, 2425), (1565, 2382),
         (1436, 2336), (1362, 2264), (1285, 2208), (1145, 2108), (1055, 2050),
-        (960, 2010), (790, 2012), (605, 2014), (425, 2002), (280, 1988),
-        (144, 1978), (66, 1966),
+        (960, 2010), (790, 2012), (605, 2014), (425, 2002), (200, 1988),
+        (0, 1982), (-176, 1978), (-380, 1952), (-584, 1900),
     ]
     pack_pts = [
         (790, 2492), (690, 2350), (572, 2208), (492, 2095), (425, 2002),
@@ -1178,35 +1265,43 @@ def build_downtown_layers():
     # -----------------------------------------------------------------
     # G. OUTER HIGHWAY & CURVED ROAD SEAM OPENINGS (ZERO CURB WALLS BLOCKING THROUGH-ROADS!)
     # -----------------------------------------------------------------
-    # 1. North US-191 diagonal flowing seamlessly into Main St & W/E 400 N (clear row 7 curb bar across cols 51..56!)
-    for c in range(51, 57):
+    # 1. North US-191 diagonal flowing seamlessly into Main St & W/E 400 N
+    for c in range(51 + D, 57 + D):
         set_c(c, 7, 0)
         set_c(c, 6, 0)
-    # 2. South US-191 diagonal flowing seamlessly out of Main St south of 300 S (clear row 120 curb bar across cols 52..56!)
-    for c in range(52, 57):
+    # 2. South US-191 diagonal flowing seamlessly out of Main St south of 300 S
+    for c in range(52 + D, 57 + D):
         set_c(c, 120, 0)
-    # 3. Uranium Ave west mouth meeting diagonal US-191 South cleanly (no west overhang!)
-    for c in range(61, 64):
+    # 3. Uranium Ave west mouth meeting diagonal US-191 South cleanly
+    for c in range(61 + D, 64 + D):
         for r in range(134, 137):
             set_c(c, r, 0)
-    # 4. Shields Ln north mouth meeting curved Williams Way cleanly
-    for c in range(7, 10):
+    # 4. Shields Ln north mouth & Orchard Park Ln south mouth meeting curved Williams Way cleanly!
+    for c in range(40, 43):
         set_c(c, 58, 0)
+    for c in range(34, 37):
+        set_c(c, 60, 0)
     # 5. S 400 E south exit rolling cleanly onto Mill Creek wooden bridge into S Mill Creek Dr
-    for c in range(98, 101):
+    for c in range(98 + D, 101 + D):
         set_c(c, 125, 0)
-    # 6. W 400 N west exit toward Matheson Wetlands & S 500 W south exit toward Kane Creek Blvd
+    # 6. W 400 N west exit to Matheson Wetlands, Stewart Ln south exit to Old Tram, S 500 W south exit to Kane Creek Blvd!
     for r in range(7, 10):
-        set_c(2, r, 0)
-    for c in range(2, 5):
+        set_c(0, r, 0)
+    for c in range(0, 3):
+        set_c(c, 75, 0)
+    for c in range(22, 25):
         set_c(c, 112, 0)
-    # 7. E 200 S footbridge bank edges (cols 74..75, row 111) — keep creek meadow crisp!
-    set_c(74, 111, 0)
-    set_c(75, 111, 0)
-    # 8. Expanded East Moab outer transition mouths: E 100 N east into steep EMS Hill Spur (col 119) & Oak St east into S Mill Creek Dr / Sand Flats Rd!
+    # 7. NW Bench north exits (row 0) flowing cleanly into curved NW Bench roads in terrain.js!
+    for nc in (7, 23, 29, 35, 41, 46, 51):
+        set_c(nc - 1, 0, 0)
+        set_c(nc + 1, 0, 0)
+    # 8. E 200 S footbridge bank edges
+    set_c(74 + D, 111, 0)
+    set_c(75 + D, 111, 0)
+    # 9. Expanded East Moab outer transition mouths: E 100 N -> EMS Hill Spur & Oak St -> S Mill Creek Dr!
     for r in range(47, 50):
-        set_c(119, r, 0)
-    for c in range(139, 145):
+        set_c(119 + D, r, 0)
+    for c in range(139 + D, 145 + D):
         for r in range(121, 124):
             set_c(c, r, 0)
 

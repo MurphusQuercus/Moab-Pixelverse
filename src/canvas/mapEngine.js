@@ -92,7 +92,7 @@ window.MoabMap = window.MoabMap || {};
         this.geologyImg = gImg;
         this.geologyReady = true;
       };
-      gImg.src = 'src/data/ugrc_geology_overlay.png?v=96';
+      gImg.src = 'src/data/ugrc_geology_overlay.png?v=100';
       this.selectedBirdId = null;
 
       // Ambient animated particles (fluffy 16-bit clouds, chimney smoke, stars, desert birds, butterflies & cruising Moab Jeeps!)
@@ -117,11 +117,11 @@ window.MoabMap = window.MoabMap || {};
         { kind: 'hawk', mode: 'circle', cx: 1150, cy: 3340, rx: 120, ry: 78, speed: 0.29, phase: 0.9 },
         { kind: 'hawk', mode: 'circle', cx: 1710, cy: 3260, rx: 95, ry: 80, speed: -0.27, phase: 2.8 },
         // Great Blue Herons & Ducks gliding along Matheson Wetlands & Colorado River
-        { kind: 'waterfowl', mode: 'drift', x: 180, y: 410, speed: 16, phase: 0.8 },
+        { kind: 'waterfowl', mode: 'drift', x: -545, y: 580, speed: 16, phase: 0.8 },
         { kind: 'waterfowl', mode: 'drift', x: 760, y: 125, speed: 18, phase: 2.4 },
         { kind: 'waterfowl', mode: 'drift', x: 1320, y: 108, speed: 15, phase: 4.5 },
-        { kind: 'waterfowl', mode: 'circle', cx: 185, cy: 445, rx: 68, ry: 48, speed: 0.42, phase: 1.1 },
-        { kind: 'waterfowl', mode: 'circle', cx: 110, cy: 1080, rx: 42, ry: 95, speed: -0.38, phase: 3.7 },
+        { kind: 'waterfowl', mode: 'circle', cx: -555, cy: 610, rx: 52, ry: 48, speed: 0.42, phase: 1.1 },
+        { kind: 'waterfowl', mode: 'circle', cx: -555, cy: 1480, rx: 42, ry: 95, speed: -0.38, phase: 3.7 },
         // Cheerful little Moab desert songbirds & mountain bluebirds across town & parks!
         { kind: 'songbird', mode: 'drift', x: 310, y: 650, speed: 24, phase: 0.2, color: '#3d85b8' },
         { kind: 'songbird', mode: 'drift', x: 328, y: 662, speed: 24, phase: 0.9, color: '#5fa3d4' },
@@ -172,9 +172,9 @@ window.MoabMap = window.MoabMap || {};
         { x1: 1474, y1: 2515, x2: 1574, y2: 2515, speed: 18, phase: 0.4, shirt: '#c83e2b', hat: '#c83e2b', pants: '#fffaf0', strideRate: 8 },
         { x1: 1482, y1: 2532, x2: 1568, y2: 2532, speed: 16, phase: 2.1, shirt: '#fffaf0', hat: '#c83e2b', pants: '#c83e2b', strideRate: 8 },
 
-        // Matheson Wetlands wooden boardwalk hikers
-        { x1: 138, y1: 528, x2: 178, y2: 528, speed: 8, phase: 0.4, shirt: '#4d8a4b', hat: '#c99b5b', backpack: '#3b6ea5' },
-        { x1: 178, y1: 472, x2: 178, y2: 524, speed: 8, phase: 2.7, shirt: '#d96b43', hat: '#e6d5b8', backpack: '#5c311b' },
+        // Matheson Wetlands wooden boardwalk hikers (west of Stewart Ln & South Old Tram!)
+        { x1: -568, y1: 588, x2: -568, y2: 658, speed: 8, phase: 0.4, shirt: '#4d8a4b', hat: '#c99b5b', backpack: '#3b6ea5' },
+        { x1: -550, y1: 1642, x2: -512, y2: 1642, speed: 8, phase: 2.7, shirt: '#d96b43', hat: '#e6d5b8', backpack: '#5c311b' },
 
         // Center St Ballparks — little baseball players on the 4 square fields!
         { x1: 1544, y1: 1705, x2: 1554, y2: 1705, speed: 5, phase: 0.3, shirt: '#d93848', hat: '#d93848', pants: '#fffaf0', strideRate: 6 },
@@ -188,7 +188,13 @@ window.MoabMap = window.MoabMap || {};
         { x1: 1180, y1: 832, x2: 1560, y2: 832, speed: 13, phase: 0.9, shirt: '#e06a41', dog: '#e8c48e' },
         { x1: 1320, y1: 1184, x2: 1640, y2: 1184, speed: 12, phase: 2.3, shirt: '#3b9ab0', hat: '#d9b478' },
         { x1: 420, y1: 544, x2: 840, y2: 544, speed: 14, phase: 3.4, shirt: '#58a346', backpack: '#f0b429' },
-        { x1: 160, y1: 820, x2: 160, y2: 1240, speed: 13, phase: 1.5, shirt: '#d9483b', dog: '#754d2b' },
+        { x1: -192, y1: 680, x2: -192, y2: 1240, speed: 13, phase: 1.5, shirt: '#d9483b', dog: '#754d2b' },
+        // Expanded West Moab, West-of-500W, NW Bench & SW Huntridge neighborhood walkers!
+        { x1: -145, y1: 720, x2: 155, y2: 720, speed: 12, phase: 0.7, shirt: '#2a9d8f', dog: '#d49a62' },
+        { x1: -415, y1: 848, x2: -200, y2: 848, speed: 12, phase: 2.4, shirt: '#f0b429', hat: '#5c311b' },
+        { x1: -512, y1: 660, x2: -512, y2: 1440, speed: 13, phase: 1.2, shirt: '#4d8a4b', backpack: '#3b6ea5' },
+        { x1: -140, y1: 354, x2: 240, y2: 354, speed: 12, phase: 3.3, shirt: '#e76f51', dog: '#a86b3e' },
+        { x1: 488, y1: 2342, x2: 752, y2: 2608, speed: 11, phase: 0.9, shirt: '#3b6ea5', dog: '#e8c48e' },
         { x1: 460, y1: 1904, x2: 840, y2: 1904, speed: 12, phase: 4.7, shirt: '#6a4c93', hat: '#f2e0c4' },
         { x1: 1320, y1: 2320, x2: 1620, y2: 2320, speed: 13, phase: 2.0, shirt: '#2a9d8f', hair: '#4a2c18' },
         { x1: 1664, y1: 1260, x2: 1664, y2: 1960, speed: 14, phase: 0.5, shirt: '#e76f51', backpack: '#354f6b' },
@@ -198,12 +204,12 @@ window.MoabMap = window.MoabMap || {};
         { x1: 1712, y1: 2192, x2: 2260, y2: 2192, speed: 12, phase: 1.8, shirt: '#4d8a4b', hat: '#f2e0c4' },
         { x1: 1968, y1: 1240, x2: 1968, y2: 2160, speed: 13, phase: 2.9, shirt: '#e06a41', backpack: '#4d8a4b' },
         { x1: 2080, y1: 1620, x2: 2080, y2: 2350, speed: 12, phase: 0.7, shirt: '#6a4c93', dog: '#a86b3e' },
-        // Hospital Care Campus, Spanish Valley, West Moab hikers & Ken's Lake / Faux Falls visitors!
-        { x1: 165, y1: 1264, x2: 278, y2: 1264, speed: 10, phase: 1.1, shirt: '#2d689c', hair: '#3b2416' },
+        // Hospital Care Campus, Spanish Valley, West Moab hikers (-640px west!) & Ken's Lake / Faux Falls visitors!
+        { x1: -160, y1: 1264, x2: -40, y2: 1264, speed: 10, phase: 1.1, shirt: '#2d689c', hair: '#3b2416' },
         { x1: 1465, y1: 3382, x2: 1665, y2: 3382, speed: 12, phase: 0.4, shirt: '#b84222', hat: '#d9b478' },
         { x1: 1625, y1: 3120, x2: 1625, y2: 3340, speed: 13, phase: 2.2, shirt: '#4d8a4b', dog: '#a86b3e' },
-        { x1: -176, y1: 2498, x2: -72, y2: 2576, speed: 8, phase: 0.6, shirt: '#2a9d8f', hat: '#f5e2ba', backpack: '#e06a41' },
-        { x1: -500, y1: 1810, x2: -565, y2: 1732, speed: 9, phase: 1.8, shirt: '#d9483b', hat: '#e9c46a', backpack: '#3b6ea5' },
+        { x1: -816, y1: 2498, x2: -712, y2: 2576, speed: 8, phase: 0.6, shirt: '#2a9d8f', hat: '#f5e2ba', backpack: '#e06a41' },
+        { x1: -1140, y1: 1810, x2: -1205, y2: 1732, speed: 9, phase: 1.8, shirt: '#d9483b', hat: '#e9c46a', backpack: '#3b6ea5' },
         { x1: 1645, y1: 4108, x2: 1762, y2: 4052, speed: 10, phase: 0.9, shirt: '#f0b429', hat: '#5c311b', backpack: '#4d8a4b' },
         // Hidden Valley Trail hikers climbing the switchbacks & exploring the hanging canyon!
         { x1: 1052, y1: 3395, x2: 882, y2: 3272, speed: 9, phase: 0.3, shirt: '#e06a41', hat: '#f5e2ba', backpack: '#2a9d8f' },
@@ -237,12 +243,12 @@ window.MoabMap = window.MoabMap || {};
         { path: [{ x: 2395, y: 2418 }, { x: 2452, y: 2436 }, { x: 2528, y: 2406 }, { x: 2562, y: 2312 }, { x: 2585, y: 2215 }, { x: 2658, y: 2145 }, { x: 2755, y: 2114 }], speed: 0.068, phase: 0.1, shirt: '#e63946', helmet: '#ffd166', bike: '#f0b429' },
         { path: [{ x: 2835, y: 1970 }, { x: 2925, y: 1855 }, { x: 3055, y: 1740 }, { x: 3158, y: 1555 }, { x: 3185, y: 1335 }, { x: 3112, y: 1195 }, { x: 3008, y: 1415 }, { x: 2915, y: 1655 }, { x: 2835, y: 1970 }], speed: 0.042, phase: 0.25, shirt: '#2a9d8f', helmet: '#fffaf0', bike: '#e76f51' },
         { path: [{ x: 2788, y: 2055 }, { x: 2835, y: 1970 }, { x: 2905, y: 1995 }, { x: 2865, y: 2065 }, { x: 2788, y: 2055 }], speed: 0.075, phase: 0.6, shirt: '#ffd166', helmet: '#264653', bike: '#4cc9f0' },
-        { path: [{ x: 1085, y: 2635 }, { x: 760, y: 2475 }, { x: 265, y: 2245 }, { x: -115, y: 2350 }, { x: -255, y: 2535 }, { x: -355, y: 2750 }, { x: -418, y: 2908 }, { x: -468, y: 2982 }], speed: 0.055, phase: 0.25, shirt: '#f4a261', helmet: '#264653', bike: '#4cc9f0' },
+        { path: [{ x: 1085, y: 2635 }, { x: 760, y: 2475 }, { x: 265, y: 2245 }, { x: -176, y: 2240 }, { x: -630, y: 2270 }, { x: -755, y: 2350 }, { x: -895, y: 2535 }, { x: -995, y: 2750 }, { x: -1058, y: 2908 }, { x: -1108, y: 2982 }], speed: 0.048, phase: 0.25, shirt: '#f4a261', helmet: '#264653', bike: '#4cc9f0' },
         { path: [{ x: 580, y: 236 }, { x: 860, y: 185 }, { x: 1260, y: 152 }, { x: 1850, y: 124 }, { x: 2815, y: 108 }], speed: 0.046, phase: 0.72, shirt: '#3b6ea5', helmet: '#f0b429', bike: '#e63946' },
         { path: [{ x: 1620, y: 2980 }, { x: 1640, y: 3175 }, { x: 1682, y: 3395 }, { x: 1712, y: 3615 }, { x: 1668, y: 3795 }, { x: 1575, y: 3960 }], speed: 0.058, phase: 0.4, shirt: '#e06a41', helmet: '#fffaf0', bike: '#2a9d8f' },
-        // Pipe Dream Trail technical mountain bikers riding along the western Moab Rim cliff base!
-        { path: [{ x: 1068, y: 3405 }, { x: 995, y: 3205 }, { x: 915, y: 2975 }, { x: 805, y: 2755 }, { x: 665, y: 2545 }, { x: 515, y: 2365 }], speed: 0.062, phase: 0.15, shirt: '#d93848', helmet: '#ffd166', bike: '#f0b429' },
-        { path: [{ x: 515, y: 2365 }, { x: 665, y: 2545 }, { x: 805, y: 2755 }, { x: 915, y: 2975 }, { x: 995, y: 3205 }, { x: 1068, y: 3405 }], speed: 0.056, phase: 0.65, shirt: '#2a9d8f', helmet: '#fffaf0', bike: '#4cc9f0' },
+        // Pipe Dream Trail technical mountain bikers riding along the western Moab Rim cliff base behind SW Moab!
+        { path: [{ x: 1068, y: 3405 }, { x: 975, y: 3195 }, { x: 895, y: 2965 }, { x: 720, y: 2765 }, { x: 525, y: 2565 }, { x: 265, y: 2268 }], speed: 0.056, phase: 0.15, shirt: '#d93848', helmet: '#ffd166', bike: '#f0b429' },
+        { path: [{ x: 265, y: 2268 }, { x: 525, y: 2565 }, { x: 720, y: 2765 }, { x: 895, y: 2965 }, { x: 975, y: 3195 }, { x: 1068, y: 3405 }], speed: 0.052, phase: 0.65, shirt: '#2a9d8f', helmet: '#fffaf0', bike: '#4cc9f0' },
       ].map((c) => ({ ...c, path: c.path.map((pt) => ({ x: pt.x + OX, y: pt.y + OY })) }));
       // Bar M / Moab Brands Singletrack Mountain Bikers (cleanly on the east-side loops!)
       this.cyclists.push(
@@ -303,11 +309,11 @@ window.MoabMap = window.MoabMap || {};
           path: [
             { x: 1125 + OX, y: 2655 + OY }, { x: 960 + OX, y: 2575 + OY },
             { x: 760 + OX, y: 2475 + OY }, { x: 515 + OX, y: 2340 + OY },
-            { x: 265 + OX, y: 2245 + OY }, { x: 145 + OX, y: 2225 + OY },
-            { x: 10 + OX, y: 2270 + OY }, { x: -115 + OX, y: 2350 + OY },
-            { x: -255 + OX, y: 2535 + OY }, { x: -355 + OX, y: 2750 + OY }, { x: -418 + OX, y: 2908 + OY },
+            { x: 265 + OX, y: 2245 + OY }, { x: -176 + OX, y: 2240 + OY },
+            { x: -630 + OX, y: 2270 + OY }, { x: -755 + OX, y: 2350 + OY },
+            { x: -895 + OX, y: 2535 + OY }, { x: -995 + OX, y: 2750 + OY }, { x: -1058 + OX, y: 2908 + OY },
           ],
-          speed: 0.034, phase: 0.72, color: '#ff661a',
+          speed: 0.030, phase: 0.72, color: '#ff661a',
         },
       ];
 
@@ -316,13 +322,13 @@ window.MoabMap = window.MoabMap || {};
         { cx: 258 + OX, cy: 635 + OY, rx: 32, ry: 22, color: '#ffd166', phase: 0.2 },
         { cx: 292 + OX, cy: 665 + OY, rx: 28, ry: 18, color: '#ff8fab', phase: 1.8 },
         { cx: 655 + OX, cy: 1365 + OY, rx: 40, ry: 26, color: '#72efdd', phase: 3.1 },
-        { cx: 182 + OX, cy: 485 + OY, rx: 38, ry: 24, color: '#ffd166', phase: 0.9 },
+        { cx: -555 + OX, cy: 620 + OY, rx: 32, ry: 24, color: '#ffd166', phase: 0.9 },
         { cx: 1725 + OX, cy: 2580 + OY, rx: 28, ry: 20, color: '#ff9f1c', phase: 2.4 },
         { cx: 1445 + OX, cy: 2545 + OY, rx: 34, ry: 22, color: '#72efdd', phase: 4.0 },
         { cx: 1205 + OX, cy: 3380 + OY, rx: 42, ry: 26, color: '#ffd166', phase: 1.5 },
         { cx: 1455 + OX, cy: 705 + OY, rx: 30, ry: 20, color: '#ff8fab', phase: 3.7 },
         { cx: 635 + OX, cy: 185 + OY, rx: 34, ry: 18, color: '#72efdd', phase: 2.9 },
-        { cx: -120 + OX, cy: 2540 + OY, rx: 22, ry: 14, color: '#72efdd', phase: 1.1 },
+        { cx: -760 + OX, cy: 2540 + OY, rx: 22, ry: 14, color: '#72efdd', phase: 1.1 },
         { cx: 1620 + OX, cy: 4265 + OY, rx: 44, ry: 24, color: '#ffd166', phase: 2.2 },
         { cx: 1035 + OX, cy: 350, rx: 34, ry: 22, color: '#ffd166', phase: 0.7 },
         { cx: 1555 + OX, cy: 585, rx: 32, ry: 22, color: '#ff9f1c', phase: 2.1 },
@@ -1582,7 +1588,7 @@ window.MoabMap = window.MoabMap || {};
       const mistSpots = [
         [2672 + ox, 2498 + oy],
         [1772 + ox, 4050 + oy],
-        [-214 + ox, 2576 + oy],
+        [-697 + ox, 2584 + oy],
         [695 + ox, 276 + oy],
       ];
       for (let m = 0; m < mistSpots.length; m++) {
@@ -1836,7 +1842,7 @@ window.MoabMap = window.MoabMap || {};
       // 2. Mill Creek lively mountain-stream current (masked under ALL 7 Mill Creek bridges!)
       const cPts = ns.CREEK_POINTS || [];
       const creekBridges = [
-        [144 + ox, 1978 + oy, 30, 34],
+        [-176 + ox, 1978 + oy, 30, 34],
         [960 + ox, 2010 + oy, 46, 32],
         [1285 + ox, 2208 + oy, 28, 18],
         [1436 + ox, 2336 + oy, 38, 28],
@@ -1887,7 +1893,7 @@ window.MoabMap = window.MoabMap || {};
           spread: 1.4,
           lineW: 1.6,
           sparkles: 10,
-          bridges: [[-468 + ox, 2982 + oy, 30, 24]],
+          bridges: [[-1108 + ox, 2982 + oy, 30, 24]],
         });
       }
 
@@ -1997,7 +2003,7 @@ window.MoabMap = window.MoabMap || {};
     }
 
     _drawCourthouseSatireVignettes(ctx, t, lightsOn) {
-      const OX = ns.MOAB_OFFSET_X || 680;
+      const OX = ns.MOAB_OFFSET_X || 1320;
       const OY = ns.MOAB_OFFSET_Y || 1480;
 
       // VIGNETTE 1: The "$500K / 4-3" Taxpayer Money Pit + 3 Shoveling Commissioners (#1-#3)
@@ -2046,7 +2052,7 @@ window.MoabMap = window.MoabMap || {};
     }
 
     _drawArchesShuttleGags(ctx, t, lightsOn) {
-      const OX = ns.MOAB_OFFSET_X || 680;
+      const OX = ns.MOAB_OFFSET_X || 1320;
       const OY = ns.MOAB_OFFSET_Y || 1480;
 
       // Shuttle #1 — Lions Park Transit Hub Pull-Off Bay (dead-center inside turnout bay, cleanly clear of UT-128 & bike path!)
@@ -2057,12 +2063,12 @@ window.MoabMap = window.MoabMap || {};
     }
 
     _drawMoabControversyVignettes(ctx, t, lightsOn) {
-      const OX = ns.MOAB_OFFSET_X || 680;
+      const OX = ns.MOAB_OFFSET_X || 1320;
       const OY = ns.MOAB_OFFSET_Y || 1480;
 
-      // 1. EXPANDED RIVERFRONT ECHO CANYON ON KANE CREEK (3 Cranes across cleared King's Bottom floodplain, NO developer sign!) + 5 Pad-Free Protesters on sunlit bench ACROSS paved Kane Creek Blvd!
-      S.drawEchoCanyonScene(ctx, -445 + OX, 2680 + OY, t, lightsOn);
-      S.drawEchoCanyonProtesters(ctx, -222 + OX, 2688 + OY, t);
+      // 1. EXPANDED RIVERFRONT ECHO CANYON ON KANE CREEK (-640px west!) + 5 Pad-Free Protesters ACROSS paved Kane Creek Blvd!
+      S.drawEchoCanyonScene(ctx, -1085 + OX, 2680 + OY, t, lightsOn);
+      S.drawEchoCanyonProtesters(ctx, -862 + OX, 2688 + OY, t);
 
       // 2. MOAB UMTRA 16M-TON URANIUM TAILINGS PILE (Real US-191 & UT-279 NW Riverfront Gateway — cleanly clear of both roads!)
       S.drawUmtraPileScene(ctx, 294 + OX, 70 + OY, t, lightsOn);
@@ -2149,9 +2155,9 @@ window.MoabMap = window.MoabMap || {};
           S.rect(ctx, Math.round(wf.x - foamW), Math.round(wf.y + 4), foamW * 2, 2, '#e8fbff');
         });
       }
-      // Subtle sparkling glint inside Moonflower Box Canyon's shaded back-canyon emerald spring pool!
+      // Subtle sparkling glint inside Moonflower Box Canyon's shaded back-canyon emerald spring pool (-640px west!)
       if (Math.sin(t * 4.5) > 0.25) {
-        S.rect(ctx, -60 + this.ox, 2583 + this.oy, 4, 2, '#f5feff');
+        S.rect(ctx, -700 + this.ox, 2583 + this.oy, 4, 2, '#f5feff');
       }
     }
 

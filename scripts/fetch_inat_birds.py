@@ -20,9 +20,9 @@ import urllib.request
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT_PATH = REPO_ROOT / "src" / "data" / "inatBirds.json"
 
-MOAB_OFFSET_X = 680
+MOAB_OFFSET_X = 1320
 MOAB_OFFSET_Y = 1480
-WORLD_W = 3960
+WORLD_W = 4600
 WORLD_H = 6020
 WINDOW_DAYS = 90
 MAX_OBSERVATIONS = 180
@@ -30,7 +30,7 @@ MAX_OBSERVATIONS = 180
 # Arches + West Moab (Potash Rd / Amasa Back) + Moab Valley + East Moab / Hell's Revenge + Spanish Valley -> Ken's Lake
 BBOX = {
     "swlat": 38.464,
-    "swlng": -109.685,
+    "swlng": -109.740,
     "nelat": 38.808,
     "nelng": -109.375,
 }
@@ -172,14 +172,15 @@ def project_gps_to_canvas(lat, lon):
             dx = core_span + rem * (extra / (extra + 0.055))
     else:
         avail = max(120.0, ref_x - 68.0)
-        core_span = min(avail * 0.56, 520.0)
-        core_deg = core_span / 66000.0
+        # Mirrors expanded West Moab scale (Main St -> 500 W -> Stewart Ln Wetlands -> Potash/Kane Creek!)
+        core_span = min(avail * 0.62, 1140.0)
+        core_deg = core_span / 76000.0
         if abs(dlon) <= core_deg:
-            dx = dlon * 66000.0
+            dx = dlon * 76000.0
         else:
             extra = abs(dlon) - core_deg
             rem = avail - core_span
-            dx = -(core_span + rem * (extra / (extra + 0.036)))
+            dx = -(core_span + rem * (extra / (extra + 0.048)))
     x = ref_x + dx
     y = local_y + MOAB_OFFSET_Y
 
@@ -209,9 +210,9 @@ def describe_zone(x, y):
     ly = y - MOAB_OFFSET_Y
     if ly >= 4080:
         return "Ken’s Lake & Faux Falls"
-    if lx < 45 and ly >= 2150:
+    if lx < -600 and ly >= 2150:
         return "Kane Creek & Amasa Back"
-    if lx < 45:
+    if lx < -600:
         return "Potash Rd & Colorado Portal"
     if lx > 2560 and ly < 780:
         return "Grandstaff Canyon & UT-128 East"
@@ -219,8 +220,10 @@ def describe_zone(x, y):
         return "Hell’s Revenge & Sand Flats"
     if ly < 320:
         return "Colorado River & Lions Park"
-    if lx < 340 and 260 <= ly <= 1860:
+    if lx < -420 and 260 <= ly <= 1880:
         return "Matheson Wetlands Preserve"
+    if lx < 368 and 260 <= ly <= 2280:
+        return "West Moab"
     if ly > 2820:
         return "Spanish Valley"
     if lx > 1680 and ly <= 2680:

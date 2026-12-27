@@ -335,5 +335,35 @@ window.MoabMap = window.MoabMap || {};
         },
       ],
     },
+    {
+      id: 'portal-rv-resort',
+      name: 'Portal RV Resort & Cabins',
+      type: 'essential',
+      category: 'Gear & Essentials',
+      district: 'Northwest Moab (N 500 W)',
+      address: '1261 N Hwy 191 / Westwood Ave (NW Moab), Moab, UT 84532',
+      hours: 'Office Daily 8:00 AM – 7:00 PM',
+      priceTier: '$$',
+      tagline: 'Resort-style NW Moab RV pads, desert casitas, pool & sunset Colorado River rim views',
+      summary:
+        'Nestled on the breezy northwest bench near N 500 West, Westwood Avenue, and the Colorado River corridor, Portal RV Resort pairs spacious paved RV sites and modern desert casitas with a heated pool, hot tub, bike wash, and effortless access to both Arches National Park and the Matheson Wetlands.',
+      highlights: ['Northwest Moab Bench (Near 500 W)', 'Heated Pool, Hot Tub & Bike Wash', 'Full-Hookup RV Pads & Casitas', '5 Min to Arches & Downtown'],
+      quickFacts: ['🏕 RV Resort & Casitas', '🏊 Pool & Hot Tub', '🚵 Bike Wash Station', '🌅 Red-Rock Rim Views'],
+      localTip: 'Hop right onto quiet N 500 West or W 400 North on a cruiser bike to reach Swanny Park, the Matheson Wetlands boardwalk, or downtown coffee shops in 5 minutes without touching highway traffic!',
+      x: -298,
+      y: 348,
+      sprite: { kind: 'camping', wall: '#e0b88a', roof: '#3c738a', accent: '#f2b84b', trim: '#2e1d10', icon: 'camp' },
+      menuTitle: 'RESORT STAYS & AMENITIES',
+      menuNote: 'Reservations recommended spring & fall; full hookups, clubhouse & laundry on site.',
+      menu: [
+        {
+          title: 'Lodging & Facilities',
+          items: [
+            { name: 'Full-Hookup Paved RV Sites & Casitas', description: 'Level sites with concrete patios, desert shade trees & sweeping Moab Rim backdrops.', price: 'Nightly', tags: ['Popular'] },
+            { name: 'Pool, Hot Tub, Clubhouse & Bike Wash', description: 'Cool off after riding Slickrock or Bar M with dedicated bike/gear wash stations.', price: 'Included' },
+          ],
+        },
+      ],
+    },
   ];
 })(window.MoabMap);

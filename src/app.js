@@ -90,9 +90,9 @@ window.MoabMap = window.MoabMap || {};
   }
 
   function projectBirdGps(lat, lon) {
-    const OX = ns.MOAB_OFFSET_X || 680;
+    const OX = ns.MOAB_OFFSET_X || 1320;
     const OY = ns.MOAB_OFFSET_Y || 1480;
-    const W = (ns.WORLD && ns.WORLD.width) || 3960;
+    const W = (ns.WORLD && ns.WORLD.width) || 4600;
     const H = (ns.WORLD && ns.WORLD.height) || 6020;
     if (lat >= 38.6075) {
       const x = OX + 140.0 + ((lon - -109.685) / (-109.495 - -109.685)) * 1670.0;
@@ -118,13 +118,13 @@ window.MoabMap = window.MoabMap || {};
       }
     } else {
       const avail = Math.max(120, refX - 68);
-      const coreSpan = Math.min(avail * 0.56, 520);
-      const coreDeg = coreSpan / 66000;
+      const coreSpan = Math.min(avail * 0.62, 1140);
+      const coreDeg = coreSpan / 76000;
       if (Math.abs(dlon) <= coreDeg) {
-        dx = dlon * 66000;
+        dx = dlon * 76000;
       } else {
         const extra = Math.abs(dlon) - coreDeg;
-        dx = -(coreSpan + (avail - coreSpan) * (extra / (extra + 0.036)));
+        dx = -(coreSpan + (avail - coreSpan) * (extra / (extra + 0.048)));
       }
     }
     const x = Math.max(58, Math.min(W - 58, refX + dx));
@@ -147,7 +147,7 @@ window.MoabMap = window.MoabMap || {};
   }
 
   function describeBirdZone(x, y) {
-    const OX = ns.MOAB_OFFSET_X || 680;
+    const OX = ns.MOAB_OFFSET_X || 1320;
     const OY = ns.MOAB_OFFSET_Y || 1480;
     const lx = x - OX;
     if (y < OY) {
@@ -161,12 +161,13 @@ window.MoabMap = window.MoabMap || {};
     }
     const ly = y - OY;
     if (ly >= 4080) return 'Ken’s Lake & Faux Falls';
-    if (lx < 45 && ly >= 2150) return 'Kane Creek & Amasa Back';
-    if (lx < 45) return 'Potash Rd & Colorado Portal';
+    if (lx < -600 && ly >= 2150) return 'Kane Creek & Amasa Back';
+    if (lx < -600) return 'Potash Rd & Colorado Portal';
     if (lx > 2560 && ly < 780) return 'Grandstaff Canyon & UT-128 East';
     if (lx > 2420 && ly >= 780 && ly <= 2380) return 'Hell’s Revenge & Sand Flats';
     if (ly < 320) return 'Colorado River & Lions Park';
-    if (lx < 340 && ly >= 260 && ly <= 1860) return 'Matheson Wetlands Preserve';
+    if (lx < -420 && ly >= 260 && ly <= 1880) return 'Matheson Wetlands Preserve';
+    if (lx < 368 && ly >= 260 && ly <= 2280) return 'West Moab';
     if (ly > 2820) return 'Spanish Valley';
     if (lx > 1680 && ly <= 2680) return 'East Moab & Mill Creek';
     if (ly >= 650 && ly <= 2280 && lx >= 340 && lx <= 1680) return 'Downtown Moab';
@@ -179,7 +180,7 @@ window.MoabMap = window.MoabMap || {};
     const params = new URLSearchParams({
       taxon_id: '3',
       swlat: '38.464',
-      swlng: '-109.685',
+      swlng: '-109.740',
       nelat: '38.808',
       nelng: '-109.375',
       d1: d1Date,
@@ -195,7 +196,7 @@ window.MoabMap = window.MoabMap || {};
     const data = await resp.json();
     const used = [];
     const out = [];
-    const W = (ns.WORLD && ns.WORLD.width) || 3960;
+    const W = (ns.WORLD && ns.WORLD.width) || 4600;
     const H = (ns.WORLD && ns.WORLD.height) || 6020;
 
     for (const obs of data.results || []) {
