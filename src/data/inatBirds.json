@@ -1,17 +1,36 @@
 {
   "source": "iNaturalist API v1 (taxon_id=3, Aves)",
-  "updatedAt": "2026-12-25T19:11:05Z",
+  "updatedAt": "2026-12-26T17:55:04Z",
   "windowDays": 90,
   "totalCount": 160,
   "guildCounts": {
-    "raptor": 4,
     "corvid": 55,
+    "raptor": 4,
     "woodpecker": 8,
     "songbird": 67,
     "waterbird": 23,
     "upland": 3
   },
   "observations": [
+    {
+      "id": 421842645,
+      "commonName": "Common Raven",
+      "scientificName": "Corvus corax",
+      "guild": "corvid",
+      "guildLabel": "Corvids",
+      "observedOn": "2026-12-25",
+      "qualityGrade": "research",
+      "x": 2265,
+      "y": 564,
+      "lat": 38.73563,
+      "lon": -109.52058,
+      "zone": "Arches — Delicate Arch",
+      "observer": "fishylouu",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/777900218/medium.jpg",
+      "thumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/777900218/square.jpg",
+      "photoAttribution": "(c) Piper Lou, some rights reserved (CC BY-NC)",
+      "inatUrl": "https://www.inaturalist.org/observations/421842645"
+    },
     {
       "id": 421778821,
       "commonName": "Hawks, Eagles, and Kites",
@@ -1863,8 +1882,8 @@
       "guildLabel": "Corvids",
       "observedOn": "2026-11-19",
       "qualityGrade": "research",
-      "x": 2263,
-      "y": 562,
+      "x": 2264,
+      "y": 545,
       "lat": 38.7359,
       "lon": -109.52085,
       "zone": "Arches — Delicate Arch",
@@ -3032,25 +3051,6 @@
       "thumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/748155690/square.jpg",
       "photoAttribution": "(c) ajsherman, some rights reserved (CC BY-NC)",
       "inatUrl": "https://www.inaturalist.org/observations/407150683"
-    },
-    {
-      "id": 407018432,
-      "commonName": "Woodhouse's Scrub-Jay",
-      "scientificName": "Aphelocoma woodhouseii",
-      "guild": "corvid",
-      "guildLabel": "Corvids",
-      "observedOn": "2026-10-09",
-      "qualityGrade": "research",
-      "x": 1941,
-      "y": 1394,
-      "lat": 38.61244,
-      "lon": -109.55741,
-      "zone": "Arches — Park Ave & Entrance",
-      "observer": "abby_wines",
-      "photoUrl": "https://static.inaturalist.org/photos/747892967/medium.jpg",
-      "thumbUrl": "https://static.inaturalist.org/photos/747892967/square.jpg",
-      "photoAttribution": "(c) Abby Wines, all rights reserved",
-      "inatUrl": "https://www.inaturalist.org/observations/407018432"
     }
   ]
 }
