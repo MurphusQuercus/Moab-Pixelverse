@@ -3260,6 +3260,27 @@ window.MoabMap = window.MoabMap || {};
   function drawPixelPerson(ctx, x, y, person, t) {
     const rx = Math.round(x);
     const ry = Math.round(y);
+    // Use crisp 4-frame Pixelorama walk-cycle sprite sheet when loaded (with graceful procedural fallback!)
+    if (ns.SpriteSheets && ns.SpriteSheets.isReady('hiker')) {
+      const shirtHex = String(person.shirt || '').toLowerCase();
+      let row = 0;
+      if (shirtHex.includes('2f8') || shirtHex.includes('2a9') || shirtHex.includes('3b9') || shirtHex.includes('3b6')) row = 1;
+      else if (shirtHex.includes('f0b') || shirtHex.includes('f4a') || shirtHex.includes('ffd')) row = 2;
+      else if (shirtHex.includes('6a4') || shirtHex.includes('457')) row = 3;
+      else if (shirtHex.includes('4d8') || shirtHex.includes('58a')) row = 4;
+      else if (shirtHex.includes('d94') || shirtHex.includes('e63') || shirtHex.includes('c83') || shirtHex.includes('b84')) row = 5;
+      const moving = person.moving !== false;
+      const animT = moving ? t : 0;
+      const fps = Math.max(5, Math.min(10, Math.round((person.strideRate || 7))));
+      ns.SpriteSheets.drawAnimated(ctx, 'hiker', row, animT, person.phase || 0, rx, ry + 5, { scale: 0.84, fps });
+      if (person.dog) {
+        const dogBob = Math.round(Math.abs(Math.sin(t * 11 + (person.phase || 0))));
+        rect(ctx, rx + 7, ry + 1 - dogBob, 5, 3, person.dog);
+        rect(ctx, rx + 11, ry - 1 - dogBob, 3, 3, person.dog);
+        rect(ctx, rx + 6, ry - dogBob, 1, 2, '#fff4d6');
+      }
+      return;
+    }
     const moving = person.moving !== false;
     const stride = moving ? Math.sin(t * (person.strideRate || 9) + (person.phase || 0)) : 0;
     const bob = moving ? Math.abs(stride) * 1.2 : Math.sin(t * 2.5 + (person.phase || 0)) * 0.4;
@@ -3303,6 +3324,15 @@ window.MoabMap = window.MoabMap || {};
   function drawPixelCyclist(ctx, x, y, rider, t) {
     const rx = Math.round(x);
     const ry = Math.round(y);
+    if (ns.SpriteSheets && ns.SpriteSheets.isReady('cyclist')) {
+      const sh = String(rider.shirt || '').toLowerCase();
+      const row = sh.includes('2a9') ? 1 : (sh.includes('3b6') || sh.includes('3b9') ? 2 : 0);
+      ns.SpriteSheets.drawAnimated(ctx, 'cyclist', row, t, rider.phase || 0, rx, ry + 4, {
+        scale: 0.86,
+        flipX: rider.dir < 0,
+      });
+      return;
+    }
     const bounce = Math.round(Math.sin(t * 12 + (rider.phase || 0)) * 0.8);
     ctx.save();
     ctx.translate(rx, ry + bounce);
@@ -3328,6 +3358,23 @@ window.MoabMap = window.MoabMap || {};
     const by = Math.round(y);
     const guild = bird.guild || (bird.kind === 'hawk' ? 'raptor' : bird.kind === 'waterfowl' ? 'waterbird' : 'songbird');
     const phase = bird.phase || 0;
+
+    if (ns.SpriteSheets && ns.SpriteSheets.isReady('birds')) {
+      const rowMap = (ns.SPRITE_MANIFEST && ns.SPRITE_MANIFEST.birds && ns.SPRITE_MANIFEST.birds.rowByGuild) || {};
+      const row = rowMap[guild] != null ? rowMap[guild] : 4;
+      if (guild === 'raptor' || guild === 'corvid') {
+        ctx.fillStyle = isNight ? 'rgba(20, 14, 34, 0.10)' : 'rgba(43, 18, 10, 0.14)';
+        ctx.fillRect(bx + 6, by + 24, 12, 4);
+      }
+      const flipX = typeof bird.vx === 'number' ? bird.vx < 0 : (Math.cos(t * (bird.speed || 0.3) + phase) < 0 && bird.mode === 'circle');
+      const sc = guild === 'raptor' ? 0.96 : (guild === 'waterbird' ? 0.92 : (guild === 'songbird' ? 0.72 : 0.86));
+      ns.SpriteSheets.drawAnimated(ctx, 'birds', row, t, phase, bx, by, {
+        scale: sc,
+        flipX,
+        alpha: isNight ? 0.72 : 1,
+      });
+      return;
+    }
 
     if (guild === 'raptor') {
       // Soaring Golden Eagle / Red-Tailed Hawk with wide wings & subtle canyon shadow below!
@@ -4401,7 +4448,17 @@ window.MoabMap = window.MoabMap || {};
   }
 
   // Bespoke 16-Bit Lifted Moab 4x4 Jeep Wrangler Rock-Crawler (chunky mud tires, roll-cage, spare tire & KC roof lights!)
-  function drawMoabJeep4x4(ctx, x, y, color, isVertical, dir) {
+  function drawMoabJeep4x4(ctx, x, y, color, isVertical, dir, t) {
+    if (ns.SpriteSheets && ns.SpriteSheets.isReady('jeep4x4')) {
+      const colL = String(color || '').toLowerCase();
+      const row = colL.includes('f0b') ? 1 : (colL.includes('2a9') || colL.includes('3b9') ? 2 : 0);
+      if (isVertical && ns.SpriteSheets.isReady('jeepV')) {
+        ns.SpriteSheets.drawAnimated(ctx, 'jeepV', row, t || 0, 0, x, y, { scale: 0.96, flipY: dir < 0 });
+        return;
+      }
+      ns.SpriteSheets.drawAnimated(ctx, 'jeep4x4', row, t || 0, 0, x, y + 3, { scale: 0.94, flipX: dir < 0 });
+      return;
+    }
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
     if (isVertical) ctx.rotate(dir >= 0 ? Math.PI / 2 : -Math.PI / 2);
@@ -4436,6 +4493,13 @@ window.MoabMap = window.MoabMap || {};
   function drawRiverRaft(ctx, x, y, color, t, phase) {
     const rx = Math.round(x);
     const ry = Math.round(y);
+    if (ns.SpriteSheets && ns.SpriteSheets.isReady('raft')) {
+      const colL = String(color || '').toLowerCase();
+      const row = colL.includes('e63') ? 1 : (colL.includes('38b') || colL.includes('38a') ? 2 : 0);
+      const bob = Math.sin((t || 0) * 4.5 + (phase || 0)) * 1.1;
+      ns.SpriteSheets.drawAnimated(ctx, 'raft', row, t || 0, phase || 0, rx, ry + bob, { scale: 0.88 });
+      return;
+    }
     const bob = Math.sin(t * 4.5 + (phase || 0)) * 1.1;
     const stroke = Math.sin(t * 7 + (phase || 0)) > 0 ? 1 : -1;
     ctx.save();
@@ -4926,17 +4990,30 @@ window.MoabMap = window.MoabMap || {};
       return;
     }
 
-    // Horizontal 3/4 Profile "ARCHES SHUTTLE" Mini-Bus (40x17px)
-    // Optional warm firelight glow at sunset/night
+    // Horizontal 3/4 Profile "ARCHES SHUTTLE" Mini-Bus (Pixelorama 6-frame animated sheet w/ procedural fallback!)
     if (lightsOn && (mode === 'on-fire' || mode === 'smoking-hood')) {
-      const fxGlow = mode === 'on-fire' ? -15 : 14;
-      const grad = ctx.createRadialGradient(fxGlow, -5, 3, fxGlow, -5, 34);
-      grad.addColorStop(0, 'rgba(255, 130, 36, 0.50)');
+      const fxGlow = mode === 'on-fire' ? 0 : 16;
+      const grad = ctx.createRadialGradient(fxGlow, -8, 3, fxGlow, -8, 38);
+      grad.addColorStop(0, 'rgba(255, 130, 36, 0.52)');
       grad.addColorStop(1, 'rgba(255, 80, 20, 0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(fxGlow, -5, 34, 0, Math.PI * 2);
+      ctx.arc(fxGlow, -8, 38, 0, Math.PI * 2);
       ctx.fill();
+    }
+    if (ns.SpriteSheets && ns.SpriteSheets.isReady('shuttle') && (mode === 'smoking-hood' || mode === 'on-fire')) {
+      const row = mode === 'on-fire' ? 1 : 0;
+      ns.SpriteSheets.drawAnimated(ctx, 'shuttle', row, t || 0, opts.phase || 0, 0, 4, { scale: 1.0 });
+      // Keep unmistakable crisp satire placard directly under the smoking/burning Arches Shuttle!
+      const tag = mode === 'on-fire' ? 'ARCHES SHUTTLE ($500K)' : 'TRANSPORT PLAN BUS';
+      ctx.font = 'bold 5.5px monospace';
+      const tw = Math.max(54, ctx.measureText(tag).width + 8);
+      outlineRect(ctx, -Math.round(tw / 2), 14, Math.round(tw), 9, mode === 'on-fire' ? '#8c231c' : '#2a5f6b', '#2a1830');
+      ctx.fillStyle = '#fff8dc';
+      ctx.textAlign = 'center';
+      ctx.fillText(tag, 0, 20.5);
+      ctx.restore();
+      return;
     }
 
     // Ground cast shadow

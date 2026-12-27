@@ -328,7 +328,7 @@ window.MoabMap = window.MoabMap || {};
       summary:
         'Perched up on the steep East 100 North foothill bench east of 400 East overlooking Moab Valley, the modern Grand County EMS headquarters houses full-time ambulance bays, paramedic crew quarters, and 24/7 emergency medical response serving town, highways, and desert trailheads.',
       highlights: ['Atop Steep E 100 N Hill (East of 400 E)', '24/7 Paramedic & Ambulance Bays', 'Backcountry Medical Support', 'Overlooking Moab Valley'],
-      x: 1830,
+      x: 2132,
       y: 1214,
       sprite: { kind: 'ems', wall: '#f0f2f5', roof: '#2c5d8f', accent: '#d93848', trim: '#1c3b5c', icon: 'ems' },
       menuTitle: 'EMERGENCY MEDICAL SERVICES',

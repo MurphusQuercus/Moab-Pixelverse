@@ -134,7 +134,7 @@ window.MoabMap = window.MoabMap || {};
         'A longtime bohemian Moab favorite on the east side of North Main known for eclectic art, vintage finds, and a shaded garden porch serving inventive scrambles, lemon-ricotta pancakes, hearty vegan bowls, and espresso drinks.',
       highlights: ['Shaded Garden Porch', 'Creative Breakfast & Lunch', 'Vegetarian Friendly', 'East Side of North Main'],
       x: 1048,
-      y: 705,
+      y: 712,
       sprite: { kind: 'cottage', wall: '#d8b4e2', roof: '#5b4b7a', accent: '#f4a261', trim: '#4b2d44', icon: 'coffee' },
       menuNote: 'Breakfast served all day (pancakes until 11 AM); tofu scrambles & vegan swaps available across the menu.',
       menu: [
@@ -1123,7 +1123,7 @@ window.MoabMap = window.MoabMap || {};
       summary:
         'Anchored at the southwest corner of E Center Street & 100 East (across from the Moab Museum), 98 Center is one of Moab’s coolest dining rooms—mixing rich 24-hour Vietnamese pho broths, crisp banh mi baguettes, inventive Philly cheesesteaks, and bold craft cocktails.',
       highlights: ['SW Corner of E Center & 100 E', 'House-Simmered Pho', 'Creative Banh Mi & Nachos', 'Standout Vegan Options'],
-      x: 1255,
+      x: 1248,
       y: 1632,
       sprite: { kind: 'modern', wall: '#d6e3dc', roof: '#2d5a4c', accent: '#e76f51', trim: '#1d362e', icon: 'bowl' },
       menuNote: 'Sandwiches include kettle chips (upgrade to a cup of house pho broth for dipping!); Konjac GF noodles available.',

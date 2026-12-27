@@ -518,7 +518,7 @@ window.MoabMap = window.MoabMap || {};
         'Anchored on the east side of S Main Street between E 100 South and Mill Creek, El Tapatio is a longtime Moab crowd-pleaser offering an extensive traditional Mexican menu, complimentary warm chips & salsa, hearty enchilada combos, and giant margaritas.',
       highlights: ['East Side of S Main (North of Mill Creek)', '1,750+ Reviews', 'Open Until 10 PM', 'Great for Families & Groups'],
       x: 1048,
-      y: 1962,
+      y: 1970,
       sprite: { kind: 'adobe', wall: '#e89e5a', roof: '#b83c2a', accent: '#3d8f66', trim: '#4b2316', icon: 'taco' },
       menuNote: 'Complimentary warm chips & house salsa served with dine-in; customizable Chico, Mediano & Grande combos available.',
       menu: [
@@ -903,7 +903,7 @@ window.MoabMap = window.MoabMap || {};
       summary:
         'Right down S Mill Creek Drive just past Milt’s Stop & Eat, La Dueña Mexican Kitchen is a cherished local neighborhood gem serving scratch-made Mexican breakfasts (chilaquiles and huevos rancheros), tender slow-cooked birria, and freshly pressed tortillas.',
       highlights: ['Along S Mill Creek Dr (Near Milt’s)', 'Scratch-Made Mexican Kitchen', 'Chilaquiles & Fresh Tortillas', 'Local Neighborhood Gem'],
-      x: 1852,
+      x: 1880,
       y: 2378,
       sprite: { kind: 'adobe', wall: '#f0b884', roof: '#8c3424', accent: '#4d9462', trim: '#4b2316', icon: 'taco' },
       menuNote: 'Michoacán & Guerrero homestyle kitchen with fresh hand-pressed tortillas & vegan pastor options! Call ahead for daily specials.',

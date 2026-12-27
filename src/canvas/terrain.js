@@ -4,12 +4,13 @@ window.MoabMap = window.MoabMap || {};
   const P = ns.PALETTE;
   const S = ns.Sprites;
 
-  // Eagerly preload real UGRC / USGS 3DEP Bare-Earth DEM 16-bit terrain layers (works on HTTP, GitHub Pages & file://!)
-  const DEM_ASSETS = { base: null, cliffs: null, loaded: 0, ready: false, listeners: [] };
+  // Eagerly preload real UGRC / USGS 3DEP Bare-Earth DEM 16-bit terrain layers + 16x16 Moab Downtown Tileset Atlas!
+  const DEM_ASSETS = { base: null, cliffs: null, tileset: null, loaded: 0, ready: false, listeners: [] };
   (function preloadDemLayers() {
     const specs = [
-      ['base', 'src/data/dem_relief_base.png?v=92'],
-      ['cliffs', 'src/data/dem_cliffs_depth.png?v=92'],
+      ['base', 'src/data/dem_relief_base.png?v=96'],
+      ['cliffs', 'src/data/dem_cliffs_depth.png?v=96'],
+      ['tileset', 'src/data/moab_downtown_tileset.png?v=96'],
     ];
     specs.forEach(([key, src]) => {
       const img = new Image();
@@ -102,7 +103,7 @@ window.MoabMap = window.MoabMap || {};
         ctx.restore();
       }
 
-    // 4. Real 10-Year iNaturalist Botanical Vegetation Layer (Colorado Plateau flora in Octopath / Sea of Stars pixel style!)
+      // 4. Real 10-Year iNaturalist Botanical Vegetation Layer (guarded off Downtown Tiled streets & sidewalks!)
       if (ns.INAT_PLANTS && Array.isArray(ns.INAT_PLANTS.plants) && S.drawInatPlant) {
         const plants = ns.INAT_PLANTS.plants;
         for (let i = 0; i < plants.length; i++) {
@@ -110,6 +111,7 @@ window.MoabMap = window.MoabMap || {};
           const py = p[1];
           // Quick vertical tile cull (with generous margin for tall cottonwoods/junipers)
           if (py < t.y - 45 || py > t.y + t.h + 45) continue;
+          if (isOnDowntownStreet(p[0] - OX, py - OY, 10)) continue;
           S.drawInatPlant(ctx, p[0], py, p[2], p[3]);
         }
       }
@@ -1039,9 +1041,11 @@ window.MoabMap = window.MoabMap || {};
     // (Steep hill road label removed per user preference)
   }
 
-  // ELEVATED EASTERN FOOTHILL BENCH & STEEP E 100 N HILL CLIMB FOR GRAND COUNTY EMS (520 E 100 N!)
+  // ELEVATED EASTERN FOOTHILL BENCH & STEEP E 100 N HILL CLIMB FOR GRAND COUNTY EMS (perched east of expanded Tusher St & E 100 N!)
   function drawEmsHillBench(ctx) {
-    // 1. Long cool royal-plum drop shadow spilling west toward 400 E to emphasize real +50 ft hillside bench height!
+    ctx.save();
+    ctx.translate(302, 0); // Ties steep E 100 N climb directly into expanded Tusher St (1984, 1200) -> EMS perched at (2132, 1214)!
+    // 1. Long cool royal-plum drop shadow spilling west toward East Moab valley to emphasize real +50 ft hillside bench height!
     ctx.fillStyle = 'rgba(42, 18, 54, 0.28)';
     ctx.fillRect(1724, 1160, 206, 158);
     ctx.fillRect(1714, 1182, 22, 126);
@@ -1138,10 +1142,14 @@ window.MoabMap = window.MoabMap || {};
     });
 
     // (Steep hill road label removed per user preference)
+    ctx.restore();
   }
 
   // HELL'S REVENGE 4x4 SLICKROCK DOMES, LION'S BACK, SLICKROCK BIKE TRAIL, FINS & THINGS, SAND FLATS CAMPS & GRANDSTAFF CANYON!
   function drawHellsRevengeAndSandFlats(ctx) {
+    // Shifted cleanly +640 px east onto the expanded Sand Flats slickrock plateau (preserving 100% of verified relative geometry!)
+    ctx.save();
+    ctx.translate(640, 0);
     // 1. Sweeping Golden-Apricot Navajo Slickrock Petrified Dunes & Fins across Sand Flats (subtle painterly highlight over real DEM!)
     const slickrockDomes = [
       [1965, 1840, 215, 145], [2025, 1480, 245, 225], [2085, 1020, 295, 210],
@@ -1312,21 +1320,6 @@ window.MoabMap = window.MoabMap || {};
     ctx.setLineDash([6, 6]);
     ctx.stroke();
 
-    // 10f. UGRC PRITCHETT CANYON 4x4 TRAIL (Branches cleanly west/south off dirt Kane Springs Rd south of Birthing Rock!)
-    const pritchettPts = [
-      { x: -540, y: 3466 }, { x: -556, y: 3538 }, { x: -512, y: 3616 }, { x: -435, y: 3678 },
-    ];
-    traceRoadPath(ctx, pritchettPts, true);
-    ctx.strokeStyle = 'rgba(54, 24, 42, 0.72)';
-    ctx.lineWidth = 6.5;
-    ctx.setLineDash([]);
-    ctx.stroke();
-    traceRoadPath(ctx, pritchettPts, true);
-    ctx.strokeStyle = '#ff9f43';
-    ctx.lineWidth = 2.5;
-    ctx.setLineDash([7, 6]);
-    ctx.stroke();
-
     ctx.setLineDash([]);
     ctx.restore();
 
@@ -1343,6 +1336,27 @@ window.MoabMap = window.MoabMap || {};
     [[2045, 1665], [2195, 1395], [2395, 1585], [2475, 1955], [2215, 2325], [2485, 2365], [2355, 3425]].forEach(([cx, cy]) => {
       S.drawCactus(ctx, cx, cy);
     });
+    ctx.restore(); // End +640 px Eastern Sand Flats plateau shift!
+
+    // 10f. UGRC PRITCHETT CANYON 4x4 TRAIL (West Moab — stays strictly in West Kane Creek!)
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const pritchettPts = [
+      { x: -540, y: 3466 }, { x: -556, y: 3538 }, { x: -512, y: 3616 }, { x: -435, y: 3678 },
+    ];
+    traceRoadPath(ctx, pritchettPts, true);
+    ctx.strokeStyle = 'rgba(54, 24, 42, 0.72)';
+    ctx.lineWidth = 6.5;
+    ctx.setLineDash([]);
+    ctx.stroke();
+    traceRoadPath(ctx, pritchettPts, true);
+    ctx.strokeStyle = '#ff9f43';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([7, 6]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
   }
 
   // OFFICIAL UGRC OPEN SGID PAVED MOAB BIKE PATHWAYS (Mill Creek Parkway, Colorado River Parkway, Moab Canyon Pathway),
@@ -1361,7 +1375,7 @@ window.MoabMap = window.MoabMap || {};
       ],
       // UGRC Colorado River Parkway (car-free paved river path hugging the north riverbank of UT-128!)
       [
-        { x: 648, y: 184 }, { x: 855, y: 162 }, { x: 1260, y: 132 }, { x: 1650, y: 104 }, { x: 2114, y: 92 },
+        { x: 648, y: 184 }, { x: 855, y: 162 }, { x: 1260, y: 132 }, { x: 1850, y: 106 }, { x: 2420, y: 96 }, { x: 2754, y: 92 },
       ],
       // UGRC Moab Canyon Pathway (connects seamlessly across y=0 into Arches / Moab Canyon!)
       [
@@ -1667,14 +1681,102 @@ window.MoabMap = window.MoabMap || {};
     drawUnifiedWaterways(ctx, [{ pts, cfg }]);
   }
 
+  // ===== TILED 16x16 DOWNTOWN MOAB TILEMAP RENDERER & ROAD-CLEARANCE GUARD =====
+  let _downtownRoadMask = null;
+
+  function decodeRleLayer(rle, total) {
+    const out = new Uint8Array(total);
+    let idx = 0;
+    for (let i = 0; i < rle.length; i += 2) {
+      const gid = rle[i];
+      const cnt = rle[i + 1];
+      if (gid !== 0) {
+        for (let k = 0; k < cnt && idx + k < total; k++) out[idx + k] = gid;
+      }
+      idx += cnt;
+    }
+    return out;
+  }
+
+  function ensureDowntownRoadMask() {
+    if (_downtownRoadMask) return _downtownRoadMask;
+    const tm = ns.DOWNTOWN_TILEMAP;
+    if (!tm || !tm.layers) return null;
+    const total = tm.width * tm.height;
+    const st = decodeRleLayer(tm.layers.Streets_Asphalt || [], total);
+    const cb = decodeRleLayer(tm.layers.Sidewalks_Curbs || [], total);
+    const mask = new Uint8Array(total);
+    for (let i = 0; i < total; i++) {
+      // Mark paved asphalt, alleys, parking lots & raised sidewalks (exclude lot fence overlays >= 65!)
+      if (st[i] !== 0 || (cb[i] !== 0 && cb[i] < 65)) mask[i] = 1;
+    }
+    _downtownRoadMask = mask;
+    return mask;
+  }
+
+  function isOnDowntownStreet(mx, my, pad) {
+    const tm = ns.DOWNTOWN_TILEMAP;
+    const mask = ensureDowntownRoadMask();
+    if (!tm || !mask) return false;
+    const p = pad || 0;
+    const ts = tm.tileSize || 16;
+    const c0 = Math.floor((mx - p - tm.originX) / ts);
+    const c1 = Math.floor((mx + p - tm.originX) / ts);
+    const r0 = Math.floor((my - p - tm.originY) / ts);
+    const r1 = Math.floor((my + p - tm.originY) / ts);
+    if (c1 < 0 || r1 < 0 || c0 >= tm.width || r0 >= tm.height) return false;
+    for (let r = Math.max(0, r0); r <= Math.min(tm.height - 1, r1); r++) {
+      const rowOff = r * tm.width;
+      for (let c = Math.max(0, c0); c <= Math.min(tm.width - 1, c1); c++) {
+        if (mask[rowOff + c]) return true;
+      }
+    }
+    return false;
+  }
+
+  function drawDowntownTilemap(ctx, layerNames) {
+    const tm = ns.DOWNTOWN_TILEMAP;
+    const atlas = DEM_ASSETS.tileset;
+    if (!tm || !atlas || !tm.layers) return false;
+    const ts = tm.tileSize || 16;
+    const cols = tm.width;
+    const atlasCols = tm.atlasCols || 16;
+    const ox = tm.originX;
+    const oy = tm.originY;
+
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    for (let li = 0; li < layerNames.length; li++) {
+      const rle = tm.layers[layerNames[li]];
+      if (!rle) continue;
+      let cell = 0;
+      for (let i = 0; i < rle.length; i += 2) {
+        const gid = rle[i];
+        const cnt = rle[i + 1];
+        if (gid !== 0) {
+          const sx = ((gid - 1) % atlasCols) * ts;
+          const sy = Math.floor((gid - 1) / atlasCols) * ts;
+          for (let k = 0; k < cnt; k++) {
+            const idx = cell + k;
+            const dx = ox + (idx % cols) * ts;
+            const dy = oy + Math.floor(idx / cols) * ts;
+            ctx.drawImage(atlas, sx, sy, ts, ts, dx, dy, ts, ts);
+          }
+        }
+        cell += cnt;
+      }
+    }
+    ctx.restore();
+    return true;
+  }
+
   // ===== RICH *EASTWARD* / *SEA OF STARS* DOWNTOWN & NEIGHBORHOOD GROUND DETAIL =====
-  // Breaks up flat desert sand across Downtown Moab, Civic Core, Main St, Center St & residential blocks
-  // with cobblestone/sandstone paver plazas, mowed fenced yards, desert xeriscape patios, dirt alleys & corner flowerbeds!
+  // Renders Layer 0 (Ground_Blocks) from our 16x16 Tiled Downtown Moab tilemap underneath waterways,
+  // plus the Grand Civic Core Campus Lawn, South Main commercial apron & corner pocket flowerbeds!
   function drawDowntownGroundDetail(ctx) {
-    // Helper: Warm 16-bit Moab sandstone cobblestone / flagstone plaza texture!
+    // Helper: Warm 16-bit Moab sandstone cobblestone / flagstone plaza texture (used for Civic Core promenade & South Main apron!)
     const drawPaverBlock = (x, y, w, h, baseCol, lightCol, groutCol) => {
       S.rect(ctx, x, y, w, h, baseCol || '#e8cea0');
-      // Subtle crisp sandstone paver grid (12x8 staggered blocks — pure *Eastward* town craft!)
       for (let py = y + 2; py < y + h - 4; py += 8) {
         S.rect(ctx, x + 2, py + 7, w - 4, 1, groutCol || 'rgba(138, 86, 86, 0.22)');
         const rowOff = ((py - y) / 8) % 2 === 0 ? 0 : 6;
@@ -1685,183 +1787,34 @@ window.MoabMap = window.MoabMap || {};
           S.rect(ctx, px + 10, py, 1, 7, groutCol || 'rgba(138, 86, 86, 0.20)');
         }
       }
-      // Soft royal-plum inner border rim framing the city block cleanly
       ctx.strokeStyle = 'rgba(72, 34, 68, 0.24)';
       ctx.lineWidth = 2;
       ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
     };
 
-    // Helper: Lush fenced Moab residential yard lawn with wooden picket fence & tiny flowerbed!
-    const drawYardLot = (x, y, w, h, fenced) => {
-      S.rect(ctx, x, y, w, h, '#78ba54');
-      for (let ly = y + 4; ly < y + h - 4; ly += 10) {
-        S.rect(ctx, x + 2, ly, w - 4, 4, '#8ed45e');
-      }
-      // Cool pine-teal grass shading along southern & eastern edges
-      S.rect(ctx, x, y + h - 4, w, 4, '#3a7a4c');
-      S.rect(ctx, x + w - 4, y, 4, h, '#3a7a4c');
-      // Tiny lawn grass tufts & blossoms
-      for (let ly = y + 6; ly < y + h - 6; ly += 12) {
-        for (let lx = x + 6; lx < x + w - 6; lx += 14) {
-          const r = hashInt(lx, ly);
-          if (r > 0.65) S.rect(ctx, lx, ly, 2, 2, '#b8eb6c');
-          else if (r < 0.14) S.rect(ctx, lx, ly, 2, 2, r < 0.07 ? '#ffe066' : '#ff7b8a');
-        }
-      }
-      if (fenced) {
-        ctx.strokeStyle = '#8c4e38';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
-        // Subtle royal-plum fence drop shadow
-        S.rect(ctx, x + 2, y + h, w, 2, 'rgba(42, 18, 54, 0.22)');
-      }
-    };
+    // 1. TILED 16x16 DOWNTOWN GROUND BLOCKS (Commercial Flagstone Plazas, Brick Courtyards, Fenced Residential Yards & Xeriscape Lots!)
+    drawDowntownTilemap(ctx, ['Ground_Blocks']);
 
-    // Helper: Warm red-sandstone desert xeriscape garden courtyard (stone border, gravel, stepping stones)
-    const drawXeriscapeYard = (x, y, w, h) => {
-      S.outlineRect(ctx, x, y, w, h, '#e3ba88', '#a36458');
-      S.rect(ctx, x + 4, y + 4, w - 8, h - 8, '#edd0a2');
-      // Flagstone stepping stones across xeriscape courtyard
-      for (let sx = x + 10; sx < x + w - 14; sx += 14) {
-        S.rect(ctx, sx, y + Math.round(h / 2) - 3, 8, 6, '#d1a484');
-        S.rect(ctx, sx + 1, y + Math.round(h / 2) - 3, 5, 2, '#f7e4bc');
-      }
-    };
-
-    // Helper: Satellite-Accurate Downtown Paved Asphalt Parking Lot with White Stalls, Curb Islands & Shade Trees!
-    const drawDowntownParkingLot = (x, y, w, h, hasEvBay) => {
-      S.outlineRect(ctx, x, y, w, h, '#69606b', '#3a2b3d'); // cool weathered Moab asphalt + plum curb!
-      S.rect(ctx, x + 3, y + 3, w - 6, h - 6, '#756b75');
-      // Subtle weathered asphalt speckle
-      for (let py = y + 6; py < y + h - 6; py += 12) {
-        for (let px = x + 6; px < x + w - 6; px += 16) {
-          if (hashInt(px, py) > 0.62) S.rect(ctx, px, py, 4, 2, '#857b84');
-        }
-      }
-      // Crisp white painted parking stall stripes along top & bottom rows!
-      for (let sx = x + 16; sx < x + w - 16; sx += 16) {
-        S.rect(ctx, sx, y + 5, 2, 16, '#f2ead8');
-        if (h >= 72) S.rect(ctx, sx, y + h - 21, 2, 16, '#f2ead8');
-      }
-      // Optional EV green charging stalls & blue ADA stall
-      if (hasEvBay) {
-        S.rect(ctx, x + 19, y + 6, 12, 14, 'rgba(64, 184, 120, 0.35)');
-        S.rect(ctx, x + 35, y + 6, 12, 14, 'rgba(64, 184, 120, 0.35)');
-        S.rect(ctx, x + 51, y + 6, 12, 14, 'rgba(56, 148, 224, 0.38)');
-      }
-      // Central concrete parking lot median island with desert planter & shade bush!
-      if (w >= 96 && h >= 68) {
-        const ix = x + Math.round(w / 2) - 22;
-        const iy = y + Math.round(h / 2) - 5;
-        S.outlineRect(ctx, ix, iy, 44, 10, '#e3cfa6', '#543c4a');
-        S.rect(ctx, ix + 4, iy + 2, 36, 6, '#52964c');
-        S.rect(ctx, ix + 10, iy + 3, 6, 4, '#ffd166');
-        S.rect(ctx, ix + 28, iy + 3, 6, 4, '#ff6b6b');
-      }
-    };
-
-    // 1. GRAND DOWNTOWN COMMERCIAL COBBLESTONE PLAZAS (Main St & Center St core — zero plain sand!)
-    drawPaverBlock(840, 575, 245, 1745, '#e6cc9e', '#f4e0b8'); // Entire Main Street commercial promenade (400 N -> 300 S)!
-    drawPaverBlock(395, 1130, 900, 126, '#e5c898', '#f2dab0'); // W/E 100 North promenade!
-    drawPaverBlock(395, 1495, 1365, 148, '#e6ca9c', '#f5e0b8'); // E/W Center Street promenade -> Civic Core!
-    drawPaverBlock(395, 1852, 895, 122, '#e3c492', '#f0d6a8'); // W/E 100 South promenade!
-    drawPaverBlock(845, 2345, 420, 420, '#e2c290', '#eed4a6'); // South Main (Brewery / Blu Pig / City Market) corridor!
-
-    // 1b. SATELLITE-TRUE DOWNTOWN MOAB COMMERCIAL BLOCKS, BRICK COURTYARDS & PAVED PARKING COURTS!
-    // (Matching real USGS/Maxar Downtown Moab satellite imagery — replacing empty grass in commercial core!)
-    // Block SW of Main & Center (395..835, 1605..1875): Free Parking & EV Asphalt Plaza + Main St Commercial Rear Plaza + El Local Patio!
-    drawPaverBlock(395, 1605, 440, 278, '#e3c596', '#f0d7ac');
-    drawDowntownParkingLot(408, 1666, 206, 126, true); // Real satellite Downtown Free Parking & EV Asphalt Lot!
-    drawPaverBlock(590, 1812, 116, 66, '#d9b082', '#ebcaa0', 'rgba(128, 62, 54, 0.25)'); // El Local brick taco courtyard!
-    // Block NE of Main & Center (1085..1275, 1225..1525): Shared Downtown Commercial Rear Parking Court + Brick Bistro Alley!
-    drawPaverBlock(1085, 1225, 192, 298, '#e3c596', '#f2dbae');
-    drawDowntownParkingLot(1098, 1310, 116, 114, false); // Satellite-accurate Downtown Shared Rear Lot (between Post Office & Dos Más)!
-    // Block SE of Main & Center (1085..1275, 1605..1880): Center St Rear Parking Court + Historic Sandstone Plaza!
-    drawPaverBlock(1085, 1605, 192, 278, '#e3c596', '#f0d7ac');
-    drawDowntownParkingLot(1098, 1680, 164, 86, false); // Satellite-accurate Center St Rear Parking Court!
-    // Block NE of Main & 100 N (1085..1275, 875..1125): Downtown Main St Hotel & Commercial Plaza!
-    drawPaverBlock(1085, 875, 192, 245, '#e4c798', '#f2dcb2');
-    drawDowntownParkingLot(1100, 892, 162, 74, false);
-    // Block SW of Main & 100 S (568..836, 2042..2180): Iconic Terracotta Resort Courtyard & Guest Lot cleanly SOUTH of Mill Creek & EAST of Pack Creek!
-    drawPaverBlock(568, 2042, 268, 138, '#e2c494', '#f0d7ac');
-    drawDowntownParkingLot(704, 2064, 120, 86, false);
-    // Block SE of Main & 100 S (1085..1275, 1955..2175): Moab Courtyard Motel & Mill Creek Plaza!
-    drawPaverBlock(1085, 1955, 192, 215, '#e2c494', '#f0d7ac');
+    // South Main (Brewery / Blu Pig / City Market) commercial plaza extending cleanly south of 300 S!
+    drawPaverBlock(845, 2348, 420, 415, '#e2c290', '#eed4a6');
 
     // 2. GRAND CIVIC CORE LAWN & FLAGSTONE CAMPUS (Uniting Courthouse -> Star Hall -> Center St Gym -> City Hall -> Library!)
-    drawDetailedLawn(ctx, 1312, 1418, 448, 126);
-    // Expanded Courthouse North Civic Park Lawn (x: 1312..1464, y: 1352..1424) framing the 7-commissioner satire diorama!
-    drawDetailedLawn(ctx, 1312, 1352, 152, 74);
+    drawDetailedLawn(ctx, 1312, 1424, 448, 104);
+    // Expanded Courthouse North Civic Park Lawn (x: 1312..1464, y: 1352..1426) framing the 7-commissioner satire diorama!
+    drawDetailedLawn(ctx, 1312, 1352, 152, 76);
     drawPaverBlock(1318, 1412, 140, 18, '#e8cfa2', '#f7e5be'); // Crisp north courthouse courtyard walkway!
     // Warm flagstone civic promenade walkways connecting all 5 civic buildings along E Center St!
-    drawPaverBlock(1316, 1510, 440, 32, '#edd5aa', '#faf0d4');
+    drawPaverBlock(1316, 1506, 440, 22, '#edd5aa', '#faf0d4');
     [1348, 1422, 1530, 1630, 1724].forEach((cx) => {
-      S.rect(ctx, cx - 10, 1488, 20, 24, '#f2ddb4');
-      S.rect(ctx, cx - 8, 1490, 16, 20, '#faf0d4');
+      S.rect(ctx, cx - 10, 1488, 20, 20, '#f2ddb4');
+      S.rect(ctx, cx - 8, 1490, 16, 16, '#faf0d4');
     });
     // Ornamental civic flowerbeds flanking the civic core front lawn!
-    [[1384, 1522], [1474, 1522], [1580, 1522], [1676, 1522]].forEach(([fx, fy]) => {
+    [[1384, 1518], [1474, 1518], [1580, 1518], [1676, 1518]].forEach(([fx, fy]) => {
       S.outlineRect(ctx, fx - 12, fy - 4, 24, 9, '#3d824b', '#592d34');
       S.rect(ctx, fx - 9, fy - 2, 4, 4, '#ff6b6b');
       S.rect(ctx, fx - 2, fy - 2, 4, 4, '#ffe066');
       S.rect(ctx, fx + 5, fy - 2, 4, 4, '#ff9eb8');
-    });
-
-    // 3. LUSH RESIDENTIAL BLOCK LAWNS, FENCED YARDS, XERISCAPE PATIOS & BACK ALLEYS (True Residential Blocks Only!)
-    const yardZones = [
-      // North Moab & 400 N -> 200 N neighborhoods
-      [1015, 585, 260, 245], [1315, 585, 140, 245], [1495, 585, 160, 245], [1695, 585, 65, 245],
-      [1045, 435, 635, 105],
-      // NW Residential (500 W -> 100 W, Park Dr -> Care Campus Dr)
-      [165, 745, 190, 440],
-      // West Downtown Residential / Hotel Buffer (100 W -> Main St, 400 N -> 100 N)
-      [395, 585, 440, 245], [395, 875, 440, 250],
-      // East Side Residential (100 E -> 400 E, 200 N -> 100 N)
-      [1315, 875, 140, 250], [1495, 875, 160, 250], [1695, 875, 65, 250],
-      // East Civic North Residential (100 N -> Center St, 100 E -> 400 E — leaving Courthouse North Park 1352..1424 clear!)
-      [1315, 1225, 140, 122], [1495, 1225, 160, 185], [1695, 1225, 65, 185],
-      // South-West Residential (500 W -> 100 W, Center St -> 200 S)
-      [165, 1595, 190, 295], [165, 1945, 190, 235],
-      // South-East Residential (100 E -> 400 E, Center St -> 300 S — leaving Ballparks 1490..1662 clear!)
-      [1315, 1605, 140, 240],
-      [1315, 1945, 140, 235], [1495, 1945, 160, 235], [1695, 1945, 65, 235],
-    ];
-
-    yardZones.forEach(([bx, by, bw, bh]) => {
-      // Packed warm alley strip slicing quietly through larger blocks
-      if (bw >= 180) {
-        S.rect(ctx, bx + 6, by + Math.round(bh / 2) - 5, bw - 12, 10, 'rgba(184, 134, 98, 0.34)');
-      }
-      // Tile organic mosaic of mowed fenced lawns & warm sandstone xeriscape yards inside each city block!
-      const cols = Math.max(1, Math.floor(bw / 86));
-      const rows = Math.max(1, Math.floor(bh / 82));
-      const cw = Math.floor((bw - 10) / cols);
-      const ch = Math.floor((bh - 10) / rows);
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const lx = bx + 6 + c * cw;
-          const ly = by + 6 + r * ch;
-          const hVal = hashInt(lx, ly);
-          if (hVal < 0.48) {
-            drawYardLot(lx + 4, ly + 4, cw - 10, ch - 10, hVal < 0.30);
-          } else if (hVal < 0.78) {
-            drawXeriscapeYard(lx + 4, ly + 4, cw - 10, ch - 10);
-          } else {
-            drawPaverBlock(lx + 4, ly + 4, cw - 10, ch - 10, '#e5c696', '#f2dbae');
-          }
-        }
-      }
-    });
-
-    // 4. Downtown Corner Street Planters & Pocket Flowerbeds at Main St & Center St!
-    [
-      [918, 1162], [1002, 1162], [918, 1528], [1002, 1528],
-      [918, 1602], [1002, 1602], [918, 1882], [1002, 1882],
-      [1256, 1528], [1334, 1528], [412, 1528], [412, 1162],
-    ].forEach(([px, py]) => {
-      S.outlineRect(ctx, px - 8, py - 5, 16, 10, '#468f4d', '#592d34');
-      S.rect(ctx, px - 5, py - 3, 4, 3, '#ffe066');
-      S.rect(ctx, px + 1, py - 2, 4, 3, '#ff6b6b');
     });
   }
 
@@ -1874,9 +1827,10 @@ window.MoabMap = window.MoabMap || {};
     // 1. Colorado River: Smooth SSW curve through Moab Portal, past Moonflower & Echo Canyon, to sharp westward bend at King's Bottom!
     const riverPts = [
       { x: W + 30, y: 42 },
-      { x: 2220, y: 66 },
-      { x: 1860, y: 78 },
-      { x: 1620, y: 86 },
+      { x: 2860, y: 58 },
+      { x: 2220, y: 74 },
+      { x: 1860, y: 82 },
+      { x: 1620, y: 88 },
       { x: 1260, y: 112 },
       { x: 960, y: 112 },
       { x: 700, y: 114 },
@@ -1898,17 +1852,19 @@ window.MoabMap = window.MoabMap || {};
     ];
     ns.RIVER_POINTS = riverPts.map((p) => ({ x: p.x + ox, y: p.y + oy }));
 
-    // 2. Mill Creek (meets Colorado River cleanly inside the river centerline at Moab Portal!)
+    // 2. Mill Creek (flows out of eastern Mill Creek Canyon past Powerhouse Dam & expanded East Moab into Colorado River!)
     const creekPts = [
-      { x: 2670, y: 2610 },
-      { x: 2340, y: 2548 },
-      { x: 2045, y: 2498 },
-      { x: 1845, y: 2472 },
-      { x: 1675, y: 2425 }, // S 400 E bridge
-      { x: 1575, y: 2385 },
-      { x: 1488, y: 2335 }, // E 300 S bridge
-      { x: 1410, y: 2285 }, // S 200 E bridge
-      { x: 1285, y: 2205 }, // E 200 S bridge
+      { x: 3310, y: 2610 },
+      { x: 2980, y: 2548 },
+      { x: 2685, y: 2498 },
+      { x: 2485, y: 2472 }, // Powerhouse Dam / Sand Flats east canyon mouth!
+      { x: 2220, y: 2486 },
+      { x: 1940, y: 2468 },
+      { x: 1680, y: 2425 }, // S 400 E bridge
+      { x: 1565, y: 2382 },
+      { x: 1436, y: 2336 }, // E 300 S bridge (cleanly west of S 200 E — real Moab crossing!)
+      { x: 1362, y: 2264 },
+      { x: 1285, y: 2208 }, // E 200 S bridge
       { x: 1145, y: 2108 },
       { x: 1055, y: 2050 },
       { x: 960, y: 2010 },  // Main St bridge
@@ -1916,7 +1872,7 @@ window.MoabMap = window.MoabMap || {};
       { x: 605, y: 2014 },
       { x: 425, y: 2002 },  // Pack Creek confluence (cleanly south of 100 W / 100 S!)
       { x: 280, y: 1988 },
-      { x: 145, y: 1978 },  // S 500 W wooden road bridge!
+      { x: 144, y: 1978 },  // S 500 W wooden road bridge!
       { x: 66, y: 1966 },
       { x: 20, y: 1962 },   // Seamless Colorado River confluence!
     ];
@@ -1938,7 +1894,7 @@ window.MoabMap = window.MoabMap || {};
       { x: 920, y: 2635 },
       { x: 790, y: 2492 },  // Clean perpendicular bridge crossing under Kane Creek Blvd!
       { x: 690, y: 2350 },
-      { x: 572, y: 2205 },  // W 200 S bridge
+      { x: 572, y: 2208 },  // W 200 S bridge
       { x: 492, y: 2095 },
       { x: 425, y: 2002 },  // Seamless Mill Creek confluence!
     ];
@@ -1958,15 +1914,15 @@ window.MoabMap = window.MoabMap || {};
     ];
     ns.KANE_CREEK_POINTS = kaneCreekPts.map((p) => ({ x: p.x + ox, y: p.y + oy }));
 
-    // 5. Grandstaff Creek (flowing NW from Morning Glory Natural Bridge seamlessly into Colorado River!)
+    // 5. Grandstaff Creek (flowing NW from Morning Glory Natural Bridge seamlessly into Colorado River, shifted +640 px east!)
     const grandstaffPts = [
-      { x: 2430, y: 610 },
-      { x: 2368, y: 542 },
-      { x: 2315, y: 452 },
-      { x: 2255, y: 332 },
-      { x: 2205, y: 215 },
-      { x: 2168, y: 112 },
-      { x: 2162, y: 70 }, // Seamless Colorado River confluence under UT-128!
+      { x: 3070, y: 610 },
+      { x: 3008, y: 542 },
+      { x: 2955, y: 452 },
+      { x: 2895, y: 332 },
+      { x: 2845, y: 215 },
+      { x: 2808, y: 112 },
+      { x: 2802, y: 60 }, // Seamless Colorado River confluence under UT-128!
     ];
 
     // Scott M. Matheson Wetlands Preserve — painted directly underneath the unified river water & banks!
@@ -3133,54 +3089,51 @@ window.MoabMap = window.MoabMap || {};
       { x: 1295, y: H + 30 },
     ];
 
+    const hasDowntownTiles = !!(ns.DOWNTOWN_TILEMAP && DEM_ASSETS.tileset);
+
     const roadSpecs = [
-      // Local / Neighborhood streets (UGRC UtahRoads GIS-verified)
-      { pts: [{ x: r.west500X, y: r.parkDrY }, { x: r.west100X, y: r.parkDrY }], w: 14, walk: 3, smooth: false }, // Park Dr
-      { pts: [{ x: r.west500X, y: 1246 }, { x: 295, y: 1246 }], w: 15, walk: 3, smooth: false }, // Care Campus Dr (Moab Regional Hospital!)
-      { pts: [{ x: 242, y: r.centerY }, { x: r.west100X, y: r.centerY }], w: 16, walk: 3, smooth: false }, // W Center St (stops west of 100 W near Shields Ln, serving Moab Kitchen!)
-      { pts: [{ x: r.east100X, y: r.north200Y }, { x: r.east100X, y: 1985 }], w: 16, walk: 3, smooth: false }, // N/S 100 E (north of Mill Creek)
-      { pts: [{ x: r.east100X, y: 2275 }, { x: r.east100X, y: 2588 }], w: 16, walk: 3, smooth: false }, // S 100 E (south of Mill Creek -> High School / City Market)
-      { pts: [{ x: 1086, y: 2588 }, { x: r.east100X, y: 2588 }], w: 15, walk: 3, smooth: false }, // Uranium Ave (S Main -> S 100 E)
-      { pts: [{ x: r.east200X, y: r.north200Y }, { x: r.east200X, y: r.south300Y }], w: 16, walk: 3, smooth: false }, // 200 E
-      { pts: [{ x: r.east300X, y: r.north200Y }, { x: r.east300X, y: r.centerY }], w: 16, walk: 3, smooth: false }, // N 300 E (stops at Ballparks!)
-      { pts: [{ x: r.east300X, y: r.south100Y }, { x: r.east300X, y: r.south300Y }], w: 16, walk: 3, smooth: false }, // S 300 E
-      // Powerhouse Ln (Powerhouse Dam Rd) branching east off S Mill Creek Dr up to the Powerhouse Dam / Mill Creek Falls Trailhead!
+      // Outer curved & DEM-sloped valley/canyon roads stay smooth procedural splines (Downtown grid renders from 16x16 Tiled layers!)
+      // Curved Williams Way connecting N 500 W -> N 100 W around Moab Regional Hospital!
+      { pts: [{ x: r.west500X, y: 1372 }, { x: 260, y: 1365 }, { x: r.west100X, y: 1385 }], w: 18, walk: 3, smooth: true, dash: true },
+      // Powerhouse Ln (Powerhouse Dam Rd) branching east off S Mill Creek Dr East across Mill Creek to the Powerhouse Dam Trailhead!
       {
         pts: [
-          { x: 1824, y: 2552 },
-          { x: 1852, y: 2548 },
-          { x: 1882, y: 2540 },
+          { x: 2468, y: 2434 },
+          { x: 2480, y: 2524 },
+          { x: 2500, y: 2546 },
+          { x: 2522, y: 2540 },
         ],
         w: 15, walk: 3, smooth: true, dash: false,
       },
-      // Sand Flats Rd climbing NE from S Mill Creek Dr past Lion's Back, Fee Booth, Hell's Revenge, Slickrock & Fins & Things!
+      // S Mill Creek Dr East -> Sand Flats Rd climbing NE past Lionsback Resort (2514), Fee Booth, Hell's Revenge, Slickrock & Fins & Things!
       {
         pts: [
-          { x: 1812, y: 2436 },
-          { x: 1888, y: 2406 },
-          { x: 1922, y: 2312 },
-          { x: 1945, y: 2215 },
-          { x: 2018, y: 2145 },
-          { x: 2115, y: 2114 },
-          { x: 2285, y: 2116 },
-          { x: 2465, y: 2112 },
+          { x: 1845, y: 2448 },
+          { x: 2040, y: 2446 },
+          { x: 2245, y: 2436 },
+          { x: 2384, y: 2384 }, // Seamless junction with Oak St (Walker / Hillside / Crestview)!
+          { x: 2468, y: 2430 }, // Seamless junction with Powerhouse Dam Rd!
+          { x: 2528, y: 2406 },
+          { x: 2562, y: 2312 },
+          { x: 2585, y: 2215 },
+          { x: 2658, y: 2145 },
+          { x: 2755, y: 2114 },
+          { x: 2925, y: 2116 },
+          { x: 3105, y: 2112 },
           { x: W + 25, y: 2092 },
         ],
         w: 18, walk: 3, smooth: true, dash: true,
       },
-
-      // Secondary Downtown & Valley Arteries (UGRC CARTOCODE=10 Collectors)
-      { pts: [{ x: 96, y: r.north400Y }, { x: r.mainX, y: r.north400Y }], w: 20, walk: 4, smooth: false, dash: true }, // W 400 N
-      { pts: [{ x: 275, y: r.north200Y }, { x: r.east400X, y: r.north200Y }], w: 18, walk: 4, smooth: false, dash: true }, // W/E 200 N
-      { pts: [{ x: r.west100X, y: r.north100Y }, { x: r.east400X, y: r.north100Y }], w: 24, walk: 5, smooth: false, dash: true }, // W/E 100 N (flat downtown to 400 E; climbs steeply east in drawEmsHillBench!)
-      { pts: [{ x: r.west500X, y: 1372 }, { x: 260, y: 1365 }, { x: r.west100X, y: 1385 }], w: 20, walk: 4, smooth: true, dash: true }, // Williams Way (UGRC collector: 500 W -> 100 W!)
-      { pts: [{ x: r.west100X, y: r.centerY }, { x: r.east400X + 94, y: r.centerY }], w: 26, walk: 5, smooth: false, dash: true }, // E Center St (extends past City Hall & Library to 500 E!)
-      { pts: [{ x: r.west100X, y: r.south100Y }, { x: r.east400X, y: r.south100Y }], w: 20, walk: 4, smooth: false, dash: true }, // W/E 100 S
-      // 200 S: W 200 S connects all the way to S 500 W; E 200 S pauses at Mill Creek (no car bridge!) and continues east past 400 E!
-      { pts: [{ x: r.west500X, y: 2195 }, { x: 375, y: r.south200Y }, { x: 1215, y: r.south200Y }], w: 18, walk: 3, smooth: false, dash: true },
-      { pts: [{ x: 1345, y: r.south200Y }, { x: 1760, y: r.south200Y }], w: 18, walk: 3, smooth: false, dash: true },
-      { pts: [{ x: 740, y: r.south300Y }, { x: r.east400X, y: r.south300Y }], w: 18, walk: 3, smooth: false, dash: true }, // W/E 300 S
-      { pts: [{ x: r.west100X, y: r.north400Y - 22 }, { x: r.west100X, y: r.south100Y }], w: 20, walk: 4, smooth: false, dash: true }, // N/S 100 W
+      // Real UGRC South-of-Mill-Creek neighborhood lane (Oliver St / Loveridge Dr / Mulberry Ln) cleanly south of Mill Creek!
+      {
+        pts: [
+          { x: 1826, y: 2544 },
+          { x: 2045, y: 2536 },
+          { x: 2265, y: 2536 },
+          { x: 2350, y: 2568 },
+        ],
+        w: 14, walk: 2, smooth: true, dash: false,
+      },
 
       // Smooth curved Valley Arteries & State Highways (UGRC CARTOCODE 5 & 10)
       {
@@ -3202,37 +3155,38 @@ window.MoabMap = window.MoabMap || {};
         w: 22, walk: 4, smooth: true, dash: true,
       },
       {
-        // N/S 500 W (runs straight N-S past W 400 N along east edge of Matheson Wetlands up to ~1000 N US-191!)
+        // N 500 W curved north extension (connecting Tiled N 500 W up along Matheson Wetlands to US-191!)
         pts: [
-          { x: r.west500X, y: 2225 },
-          { x: r.west500X, y: 1200 },
-          { x: r.west500X, y: 560 },
+          { x: r.west500X, y: 448 },
           { x: r.west500X, y: 412 },
           { x: 270, y: 378 },
           { x: 495, y: 378 },
           { x: 716, y: 382 },
         ],
-        w: 18, walk: 3, smooth: true, dash: true,
+        w: 16, walk: 3, smooth: true, dash: true,
       },
       {
+        // S 400 E curved south extension (connecting Tiled S 400 E across Mill Creek & Pack Creek to US-191 South!)
         pts: [
-          { x: r.east400X, y: r.north200Y - 12 },
-          { x: r.east400X, y: 1650 },
+          { x: r.east400X, y: 2392 },
           { x: r.east400X, y: 2610 },
           { x: 1645, y: 2715 },
           { x: 1515, y: 2775 },
           { x: 1205, y: 2812 },
         ],
-        w: 22, walk: 4, smooth: true, dash: true,
+        w: 20, walk: 4, smooth: true, dash: true,
       },
+      // W 400 N short western spur connecting west of 500 W to Matheson boardwalk!
+      { pts: [{ x: 96, y: r.north400Y }, { x: r.west500X, y: r.north400Y }], w: 16, walk: 3, smooth: false, dash: true },
       {
         pts: [
           { x: 522, y: 238 },
           { x: 660, y: 242 },
           { x: 855, y: 185 },
           { x: 1260, y: 152 },
-          { x: 1650, y: 124 },
-          { x: 2175, y: 108 },
+          { x: 1850, y: 124 },
+          { x: 2450, y: 112 },
+          { x: 2815, y: 108 },
           { x: W + 25, y: 84 },
         ],
         w: 24, walk: 4, smooth: true, dash: true, demMode: 'valley',
@@ -3466,180 +3420,65 @@ window.MoabMap = window.MoabMap || {};
 
     // PASS 7 (USGS 3DEP DEM Guardrails, Climbing Chevrons & Landmark Elevation Shoulder Plaques — steep grade signs removed!)
     drawDemRoadGuardrailsAndChevrons(ctx, roadSpecs, ox, oy);
-    drawDemGradeSign(ctx, 2328, 2080, 'ELEV 4,860 FT', 'elev');     // Sand Flats Slickrock plateau!
-    drawDemGradeSign(ctx, 2530, 4374, 'ELEV 5,850 FT', 'elev');     // La Sal Foothills elevation!
+    drawDemGradeSign(ctx, 2968, 2080, 'ELEV 4,860 FT', 'elev');     // Sand Flats Slickrock plateau (+640px east!)
+    drawDemGradeSign(ctx, 3170, 4374, 'ELEV 5,850 FT', 'elev');     // La Sal Foothills elevation!
     drawDemGradeSign(ctx, -328, 1045, 'ELEV 4,160 FT', 'elev');     // UT-279 Wall St cliff shelf!
 
-    // ===== OCTOPATH II / REAL DOWNTOWN MOAB WIDE FLAGGED SIDEWALKS, BRICK CURBS, CROSSWALKS & STREETSCAPE! =====
-    // 1. Wide 15px Raised Sandstone & Red-Brick-Trimmed Boulevard Sidewalks along BOTH sides of Main Street (400 N -> 300 S)!
-    const mainWalkSegments = [
-      [576, 838], [872, 1175], [1215, 1544], [1586, 1897], [1933, 1988], [2036, 2188], [2222, 2318],
-    ];
-    mainWalkSegments.forEach(([y0, y1]) => {
-      const h = y1 - y0;
-      // West Main St Promenade Sidewalk (x: 922..937)
-      S.rect(ctx, 922, y0, 15, h, '#edd8b4');
-      S.rect(ctx, 922, y0, 2, h, '#fbf0d4'); // sunlit butter-cream inner lip
-      S.rect(ctx, 933, y0, 4, h, '#b85c44'); // authentic Moab Main St red-brick curb edging strip!
-      S.rect(ctx, 937, y0, 2, h, '#3a2234'); // crisp 2.5D raised curb drop-shadow into road gutter!
-      // East Main St Promenade Sidewalk (x: 983..998)
-      S.rect(ctx, 983, y0, 15, h, '#edd8b4');
-      S.rect(ctx, 983, y0, 4, h, '#b85c44'); // red-brick curb edging strip!
-      S.rect(ctx, 981, y0, 2, h, '#3a2234'); // crisp 2.5D raised curb shadow!
-      S.rect(ctx, 996, y0, 2, h, '#c7a476'); // outer stone edge
-      // Crisp 12px flagstone sidewalk joints & alternating red brick pavers!
-      for (let sy = y0 + 6; sy < y1 - 4; sy += 12) {
-        S.rect(ctx, 923, sy, 10, 1, 'rgba(92, 56, 58, 0.30)');
-        S.rect(ctx, 987, sy, 10, 1, 'rgba(92, 56, 58, 0.30)');
-        S.rect(ctx, 933, sy, 4, 2, '#964234');
-        S.rect(ctx, 983, sy, 4, 2, '#964234');
-      }
-      // Tactile yellow ADA corner curb-ramp pads at top & bottom of each block!
-      S.rect(ctx, 931, y0 + 2, 5, 4, '#f2c94c');
-      S.rect(ctx, 984, y0 + 2, 5, 4, '#f2c94c');
-      S.rect(ctx, 931, y1 - 6, 5, 4, '#f2c94c');
-      S.rect(ctx, 984, y1 - 6, 5, 4, '#f2c94c');
-    });
+    // ===== TILED 16x16 DOWNTOWN MOAB STREET GRID, ROUNDED BRICK CURBS, ALLEYS, CUL-DE-SACS & CROSSWALKS! =====
+    // Drawn seamlessly OVER the US-191 downtown transition spine so outer curved highways blend cleanly into our 16x16 Tiled core!
+    if (hasDowntownTiles) {
+      drawDowntownTilemap(ctx, ['Streets_Asphalt', 'Sidewalks_Curbs', 'Road_Markings']);
+    }
 
-    // 2. Wide Flagged Concrete Sidewalks along E/W Center St, 100 N, 100 S & 200 N with Curb Shadow & Expansion Joints!
-    // Note: On E Center St north side (Main -> 200 E), the raised red-brick sidewalk sits cleanly at y:1532..1542 ABOVE the recessed angled parking bays (y:1543..1552)!
-    const horizWalkCorridors = [
-      { y: r.centerY, halfRoad: 13, xSegs: [[392, 922], [998, 1280], [1310, 1460], [1490, 1570], [1600, 1658], [1692, 1762]] },
-      { y: r.north100Y, halfRoad: 12, xSegs: [[392, 922], [998, 1280], [1310, 1460], [1490, 1570], [1600, 1658]] },
-      { y: r.south100Y, halfRoad: 10, xSegs: [[392, 922], [998, 1280], [1310, 1460], [1490, 1570], [1600, 1658]] },
-      { y: r.north200Y, halfRoad: 9, xSegs: [[392, 922], [998, 1280], [1310, 1460], [1490, 1570], [1600, 1658]] },
-    ];
-    horizWalkCorridors.forEach(({ y, halfRoad, xSegs }) => {
-      const sTop = y + halfRoad + 1;
-      xSegs.forEach(([x0, x1]) => {
-        const w = x1 - x0;
-        const hasAngledBay = y === r.centerY && (x0 === 998 || x0 === 1310);
-        const nTop = hasAngledBay ? y - halfRoad - 19 : y - halfRoad - 10;
-        // North Sidewalk
-        S.rect(ctx, x0, nTop, w, 9, '#edd8b4');
-        S.rect(ctx, x0, nTop, w, 2, '#faf0d6');
-        S.rect(ctx, x0, nTop + 7, w, 2, y === r.centerY ? '#b85c44' : '#c9ae82'); // brick trim on Center St!
-        S.rect(ctx, x0, nTop + 9, w, 2, '#3a2234'); // raised curb shadow
-        // South Sidewalk
-        S.rect(ctx, x0, sTop, w, 9, '#edd8b4');
-        S.rect(ctx, x0, sTop, w, 2, y === r.centerY ? '#b85c44' : '#faf0d6');
-        S.rect(ctx, x0, sTop + 8, w, 2, '#b09166');
-        // Expansion slab joints every 14px
-        for (let sx = x0 + 8; sx < x1 - 4; sx += 14) {
-          S.rect(ctx, sx, nTop + 1, 1, 6, 'rgba(92, 56, 58, 0.28)');
-          S.rect(ctx, sx, sTop + 2, 1, 6, 'rgba(92, 56, 58, 0.28)');
-        }
-        // Corner ADA tactile curb ramps
-        S.rect(ctx, x0 + 2, nTop + 5, 4, 3, '#f2c94c');
-        S.rect(ctx, x1 - 6, nTop + 5, 4, 3, '#f2c94c');
-        S.rect(ctx, x0 + 2, sTop + 1, 4, 3, '#f2c94c');
-        S.rect(ctx, x1 - 6, sTop + 1, 4, 3, '#f2c94c');
-      });
-    });
-
-    // 3. Satellite-Verified Recessed Angled Downtown Parking Bays along E Center St (tucked cleanly BELOW the raised north brick sidewalk!)
-    const drawAngledCenterStBays = (x0, x1, yEdge) => {
-      S.rect(ctx, x0, yEdge - 9, x1 - x0, 9, '#69606b');
-      for (let bx = x0 + 10; bx < x1 - 10; bx += 16) {
-        ctx.strokeStyle = 'rgba(245, 236, 212, 0.85)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(bx, yEdge);
-        ctx.lineTo(bx + 5, yEdge - 8);
-        ctx.stroke();
-      }
-    };
-    drawAngledCenterStBays(1012, 1268, r.centerY - 12); // North E Center St angled parking bay!
-    drawAngledCenterStBays(1322, 1456, r.centerY - 12); // Courthouse / Star Hall angled parking bay!
-    // Subtle *Eastward* / *Octopath II* Downtown Asphalt Micro-Craft: cast-iron manholes, curb storm grates & white turn arrows on Main St!
-    [760, 1040, 1360, 1740, 2100].forEach((my) => {
-      S.outlineRect(ctx, r.mainX - 3, my - 3, 6, 6, '#524954', '#2e2633');
-      S.rect(ctx, r.mainX - 1, my - 1, 2, 2, '#7d7280');
-      // Curb storm-drain grates tucked neatly in the Main St gutter!
-      S.rect(ctx, r.mainX - 20, my + 24, 3, 6, '#362d38');
-      S.rect(ctx, r.mainX + 17, my + 24, 3, 6, '#362d38');
-    });
-    // Crisp painted white lane arrows approaching Main St & Center St!
-    [[950, 1515, -1], [970, 1615, 1], [950, 1148, -1], [970, 1244, 1]].forEach(([ax, ay, dy]) => {
-      S.rect(ctx, ax, ay - 4, 2, 9, 'rgba(247, 240, 220, 0.72)');
-      S.rect(ctx, ax - 2, ay + (dy > 0 ? 2 : -4), 6, 2, 'rgba(247, 240, 220, 0.72)');
-    });
-
-    // 4. Full 4-Way White Zebra Pedestrian Crosswalks & Stop Bars at ALL Main St & Downtown Cross-Street Intersections!
-    const draw4WayCrosswalk = (ix, iy, halfW, halfH) => {
-      S.rect(ctx, ix - halfW + 1, iy - halfH + 1, halfW * 2 - 2, halfH * 2 - 2, P.roadBase);
-      // North & South zebra bars
-      for (let sx = ix - halfW + 3; sx <= ix + halfW - 6; sx += 7) {
-        S.rect(ctx, sx, iy - halfH - 7, 4, 7, '#f7f0dc');
-        S.rect(ctx, sx, iy + halfH, 4, 7, '#f7f0dc');
-      }
-      // East & West zebra bars
-      for (let sy = iy - halfH + 3; sy <= iy + halfH - 6; sy += 7) {
-        S.rect(ctx, ix - halfW - 7, sy, 7, 4, '#f7f0dc');
-        S.rect(ctx, ix + halfW, sy, 7, 4, '#f7f0dc');
-      }
-    };
-    // Main Street primary intersections (400 N, 200 N, 100 N, Center St, 100 S, 200 S, 300 S)
-    [r.north400Y, r.north200Y, r.north100Y, r.centerY, r.south100Y, r.south200Y, r.south300Y].forEach((cy) => {
-      draw4WayCrosswalk(r.mainX, cy, 20, 14);
-    });
-    // Downtown cross-street intersections (100 W, 100 E, 200 E, 300 E, 400 E × 100 N / Center St / 100 S)!
-    [r.west100X, r.east100X, r.east200X, r.east300X, r.east400X].forEach((cx) => {
-      [r.north100Y, r.centerY, r.south100Y].forEach((cy) => {
-        if (cx === r.east300X && cy === r.south100Y) return;
-        draw4WayCrosswalk(cx, cy, 10, 12);
-      });
-    });
-
-    // 5. Downtown Moab Streetscape Furniture on the Raised Sidewalks (Tree Grates, Benches, Bike Racks, Hydrants, Traffic Signals!)
+    // 5. Downtown Moab Streetscape Furniture on the Raised Sidewalks (strictly centered inside 16px sidewalk tiles!)
     const sidewalkFurniture = [
-      // Main St 4-corner Intersection Traffic Signals (Main & 100 N, Main & Center St, Main & 100 S)
-      [931, 1179, 'traffic_signal'], [989, 1212, 'traffic_signal'],
-      [931, 1546, 'traffic_signal'], [989, 1584, 'traffic_signal'],
-      [931, 1900, 'traffic_signal'], [989, 1930, 'traffic_signal'],
+      // Main St Intersection Traffic Signals (Main & 100 N, Main & Center St, Main & 100 S)
+      [928, 1184, 'traffic_signal'], [992, 1216, 'traffic_signal'],
+      [928, 1536, 'traffic_signal'], [992, 1584, 'traffic_signal'],
+      [928, 1904, 'traffic_signal'], [992, 1936, 'traffic_signal'],
       // Red-Brick Tree Grates with Compact Downtown Shade Trees along Main St & Center St!
-      [928, 742, 'tree_grate'], [992, 742, 'tree_grate'],
-      [928, 950, 'tree_grate'], [992, 950, 'tree_grate'],
-      [928, 1102, 'tree_grate'], [992, 1090, 'tree_grate'],
-      [928, 1335, 'tree_grate'], [992, 1326, 'tree_grate'],
-      [928, 1442, 'tree_grate'], [992, 1438, 'tree_grate'],
-      [928, 1665, 'tree_grate'], [992, 1672, 'tree_grate'],
-      [928, 1824, 'tree_grate'], [992, 1828, 'tree_grate'],
-      [928, 2195, 'tree_grate'], [992, 2195, 'tree_grate'],
-      // E Center St Civic & Restaurant Row Shade Tree Grates (elevated onto raised north brick promenade above angled bays!)
-      [1062, 1536, 'tree_grate'], [1218, 1536, 'tree_grate'],
-      [1385, 1536, 'tree_grate'], [1495, 1543, 'tree_grate'], [1708, 1543, 'tree_grate'],
-      [620, 1546, 'tree_grate'], [775, 1546, 'tree_grate'],
+      [926, 744, 'tree_grate'], [994, 744, 'tree_grate'],
+      [926, 944, 'tree_grate'], [994, 944, 'tree_grate'],
+      [926, 1104, 'tree_grate'], [994, 1104, 'tree_grate'],
+      [926, 1344, 'tree_grate'], [994, 1344, 'tree_grate'],
+      [926, 1440, 'tree_grate'], [994, 1440, 'tree_grate'],
+      [926, 1664, 'tree_grate'], [994, 1664, 'tree_grate'],
+      [926, 1824, 'tree_grate'], [994, 1824, 'tree_grate'],
+      [926, 2160, 'tree_grate'], [994, 2160, 'tree_grate'],
+      // Center St Civic & Restaurant Row Shade Tree Grates (centered cleanly on raised north brick walk y=1531!)
+      [1064, 1531, 'tree_grate'], [1206, 1531, 'tree_grate'],
+      [1384, 1531, 'tree_grate'], [1496, 1534, 'tree_grate'], [1708, 1534, 'tree_grate'],
+      [620, 1534, 'tree_grate'], [775, 1534, 'tree_grate'],
       // Cozy Cedar Sidewalk Benches, Moab Bike Racks, Trash Bins & Red Fire Hydrants!
-      [928, 1255, 'bench'], [992, 1476, 'bench'], [928, 1742, 'bench'], [992, 1748, 'bench'],
-      [1130, 1536, 'bench'], [1345, 1536, 'bench'], [1516, 1544, 'bench'], [728, 1546, 'bench'],
-      [926, 1515, 'bike_rack'], [994, 1358, 'bike_rack'], [994, 1608, 'bike_rack'],
-      [1078, 1584, 'bike_rack'], [1218, 1584, 'bike_rack'], [545, 1584, 'bike_rack'],
-      [932, 875, 'hydrant'], [988, 1222, 'hydrant'], [932, 1592, 'hydrant'], [988, 1894, 'hydrant'],
-      [1278, 1546, 'hydrant'], [1458, 1546, 'hydrant'], [394, 1546, 'hydrant'],
-      [930, 1030, 'trash_bin'], [990, 1412, 'trash_bin'], [930, 1806, 'trash_bin'], [990, 1682, 'trash_bin'],
-      [1160, 1584, 'trash_bin'], [1396, 1584, 'trash_bin'],
+      [926, 1264, 'bench'], [994, 1480, 'bench'], [926, 1744, 'bench'], [994, 1744, 'bench'],
+      [1132, 1531, 'bench'], [1348, 1531, 'bench'], [1516, 1534, 'bench'], [728, 1534, 'bench'],
+      [924, 1512, 'bike_rack'], [996, 1376, 'bike_rack'], [996, 1612, 'bike_rack'],
+      [1078, 1584, 'bike_rack'], [1210, 1584, 'bike_rack'], [560, 1584, 'bike_rack'],
+      [930, 880, 'hydrant'], [990, 1228, 'hydrant'], [930, 1594, 'hydrant'], [990, 1898, 'hydrant'],
+      [1276, 1534, 'hydrant'], [1456, 1534, 'hydrant'], [392, 1534, 'hydrant'],
+      [928, 1024, 'trash_bin'], [992, 1412, 'trash_bin'], [928, 1796, 'trash_bin'], [992, 1696, 'trash_bin'],
+      [1156, 1584, 'trash_bin'], [1396, 1584, 'trash_bin'],
       // Sidewalk Bistro Patio Umbrellas outside Main St & Center St Cafes!
-      [914, 1656, 'cafe_patio', 0], [914, 1742, 'cafe_patio', 1], [1008, 1750, 'cafe_patio', 0],
-      [1008, 1326, 'cafe_patio', 1], [1115, 1495, 'cafe_patio', 0], [1198, 1495, 'cafe_patio', 1],
+      [912, 1656, 'cafe_patio', 0], [912, 1742, 'cafe_patio', 1], [1008, 1750, 'cafe_patio', 0],
+      [1008, 1326, 'cafe_patio', 1], [1115, 1495, 'cafe_patio', 0], [1192, 1495, 'cafe_patio', 1],
     ];
     sidewalkFurniture.forEach(([px, py, kind, v]) => S.drawSidewalkProp(ctx, px, py, kind, v || 0));
 
     // HEROIC, MATHEMATICALLY ALIGNED US-191 COLORADO RIVER STEEL-GIRDER BRIDGE!
     drawColoradoRiverBridge(ctx, { x: 454, y: 122 }, { x: 516, y: 226 });
 
-    // True 16-Bit Wooden-Plank Bridges at EVERY Mill Creek & Pack Creek road crossing (zero water over asphalt!)
+    // True 16-Bit Wooden-Plank Bridges at EVERY Mill Creek & Pack Creek road crossing (aligned to 16x16 street centers!)
     [
       // Mill Creek bridges (West -> East)
-      { x: 145, y: 1978, w: 30, h: 42, vertical: true },   // S 500 W over Mill Creek
+      { x: 144, y: 1978, w: 30, h: 42, vertical: true },   // S 500 W over Mill Creek
       { x: 960, y: 2010, w: 56, h: 42, vertical: true },   // Main St over Mill Creek
-      { x: 1285, y: 2205, w: 38, h: 14, vertical: false }, // Slim Mill Creek Parkway footbridge at E 200 S
-      { x: 1475, y: 2326, w: 26, h: 36, vertical: true },  // S 200 E over Mill Creek
-      { x: 1495, y: 2335, w: 36, h: 28, vertical: false }, // E 300 S over Mill Creek
-      { x: 1675, y: 2425, w: 34, h: 44, vertical: true },  // S 400 E over Mill Creek
-      { x: 1839, y: 2471, w: 32, h: 40, vertical: true },  // S Mill Creek Dr over Mill Creek
+      { x: 1285, y: 2208, w: 38, h: 14, vertical: false }, // Slim Mill Creek Parkway footbridge at E 200 S
+      { x: 1436, y: 2336, w: 40, h: 28, vertical: false }, // E 300 S over Mill Creek (cleanly west of S 200 E!)
+      { x: 1680, y: 2425, w: 34, h: 44, vertical: true },  // S 400 E over Mill Creek
+      { x: 1839, y: 2471, w: 32, h: 40, vertical: true },  // S Mill Creek Dr south leg over Mill Creek
+      { x: 2476, y: 2472, w: 32, h: 40, vertical: true },  // Powerhouse Dam Rd over Mill Creek (+640px east!)
       // Pack Creek bridges (West -> South-East)
-      { x: 572, y: 2205, w: 36, h: 26, vertical: false },  // W 200 S over Pack Creek
+      { x: 572, y: 2208, w: 36, h: 26, vertical: false },  // W 200 S over Pack Creek
       { x: 790, y: 2492, w: 38, h: 30, vertical: false },  // Kane Creek Blvd over Pack Creek
       { x: 1132, y: 2658, w: 54, h: 44, vertical: true },  // US-191 South over Pack Creek
       { x: 1384, y: 2792, w: 36, h: 28, vertical: false }, // 400 E over Pack Creek
@@ -3650,45 +3489,44 @@ window.MoabMap = window.MoabMap || {};
       { x: -468, y: 2982, w: 30, h: 24, vertical: true },
     ].forEach((b) => drawWoodenBridge(ctx, b));
 
-    // Export 78 Ornamental Cast-Iron Downtown Moab Streetlamps (World Coords + Style Variant!)
-    // Placed squarely on the raised sidewalk curb clear of intersections & building doorways!
+    // Export 78 Ornamental Cast-Iron Downtown Moab Streetlamps — SQUARELY CENTERED INSIDE RAISED 16px SIDEWALKS (0px gutter overlap!)
     const localLamps = [
-      // Main Street Boulevard Twin-Globe Banner Lamps (both sides, 400 N -> 300 S!)
-      [930, 616, 'banner'], [990, 616, 'banner'],
-      [930, 704, 'double'], [990, 704, 'double'],
-      [930, 796, 'banner'], [990, 796, 'banner'],
-      [930, 902, 'double'], [990, 902, 'double'],
-      [930, 994, 'banner'], [990, 994, 'banner'],
-      [930, 1068, 'double'], [990, 1068, 'double'],
-      [930, 1146, 'banner'], [990, 1146, 'banner'],
-      [930, 1288, 'banner'], [990, 1288, 'banner'],
-      [930, 1388, 'double'], [990, 1388, 'double'],
-      [930, 1492, 'banner'], [990, 1492, 'banner'],
-      [930, 1624, 'banner'], [990, 1624, 'banner'],
-      [930, 1708, 'double'], [990, 1708, 'double'],
-      [930, 1784, 'banner'], [990, 1784, 'banner'],
-      [930, 1864, 'double'], [990, 1864, 'double'],
-      [930, 1966, 'banner'], [990, 1966, 'banner'],
-      [930, 2074, 'double'], [990, 2074, 'double'],
-      [930, 2152, 'banner'], [990, 2152, 'banner'],
-      [930, 2262, 'double'], [990, 2262, 'double'],
-      // E & W Center Street Twin-Globe Heritage Streetlamps (100 W -> 400 E, Civic Core & Restaurant Row!)
-      [440, 1546, 'double'], [565, 1546, 'double'], [695, 1546, 'double'], [825, 1546, 'double'],
+      // Main Street Boulevard Twin-Globe Banner Lamps (west walk x=928, east walk x=992!)
+      [928, 608, 'banner'], [992, 608, 'banner'],
+      [928, 704, 'double'], [992, 704, 'double'],
+      [928, 796, 'banner'], [992, 796, 'banner'],
+      [928, 902, 'double'], [992, 902, 'double'],
+      [928, 994, 'banner'], [992, 994, 'banner'],
+      [928, 1068, 'double'], [992, 1068, 'double'],
+      [928, 1146, 'banner'], [992, 1146, 'banner'],
+      [928, 1288, 'banner'], [992, 1288, 'banner'],
+      [928, 1388, 'double'], [992, 1388, 'double'],
+      [928, 1492, 'banner'], [992, 1492, 'banner'],
+      [928, 1624, 'banner'], [992, 1624, 'banner'],
+      [928, 1708, 'double'], [992, 1708, 'double'],
+      [928, 1784, 'banner'], [992, 1784, 'banner'],
+      [928, 1864, 'double'], [992, 1864, 'double'],
+      [928, 1966, 'banner'], [992, 1966, 'banner'],
+      [928, 2074, 'double'], [992, 2074, 'double'],
+      [928, 2152, 'banner'], [992, 2152, 'banner'],
+      [928, 2262, 'double'], [992, 2262, 'double'],
+      // E & W Center Street Heritage Streetlamps (north walk y=1533, south walk y=1584 — NEVER in asphalt gutter!)
+      [440, 1534, 'double'], [565, 1534, 'double'], [695, 1534, 'double'], [825, 1534, 'double'],
       [495, 1584, 'single'], [655, 1584, 'single'], [805, 1584, 'single'],
-      [1045, 1536, 'double'], [1175, 1536, 'double'], [1255, 1536, 'double'],
+      [1045, 1531, 'double'], [1175, 1531, 'double'], [1255, 1531, 'double'],
       [1055, 1584, 'double'], [1185, 1584, 'double'],
-      [1330, 1536, 'double'], [1435, 1536, 'double'], [1535, 1545, 'double'], [1625, 1545, 'double'], [1725, 1545, 'double'],
+      [1330, 1531, 'double'], [1435, 1531, 'double'], [1535, 1534, 'double'], [1625, 1534, 'double'], [1725, 1534, 'double'], [1872, 1534, 'single'],
       [1370, 1584, 'single'], [1535, 1584, 'single'], [1635, 1584, 'single'],
-      // W & E 100 North Streetlamps (Food Truck Park, Trailhead, Moonflower, MARC!)
-      [455, 1178, 'double'], [595, 1178, 'double'], [735, 1178, 'double'], [855, 1178, 'double'],
-      [1045, 1178, 'double'], [1175, 1178, 'double'], [1345, 1178, 'single'], [1535, 1178, 'single'],
-      // W & E 100 South Streetlamps (Zax, Cafe Italiano, Fire Station, Ballparks South!)
-      [485, 1900, 'single'], [645, 1900, 'single'], [815, 1900, 'single'],
-      [1065, 1900, 'single'], [1215, 1900, 'single'], [1375, 1900, 'single'], [1535, 1900, 'single'],
-      // Side-Street Corner Heritage Lamps (100 W, 100 E, 200 E, 400 E)
-      [359, 1345, 'single'], [359, 1695, 'single'],
-      [1281, 1365, 'single'], [1281, 1735, 'single'],
-      [1461, 1735, 'single'], [1660, 1735, 'single'],
+      // W & E 100 North Streetlamps (north walk y=1184!)
+      [455, 1184, 'double'], [595, 1184, 'double'], [735, 1184, 'double'], [855, 1184, 'double'],
+      [1045, 1184, 'double'], [1175, 1184, 'double'], [1345, 1184, 'single'], [1535, 1184, 'single'],
+      // W & E 100 South Streetlamps (north walk y=1904!)
+      [485, 1904, 'single'], [645, 1904, 'single'], [815, 1904, 'single'],
+      [1065, 1904, 'single'], [1215, 1904, 'single'], [1375, 1904, 'single'], [1535, 1904, 'single'],
+      // Side-Street Corner Heritage Lamps (100 W walk x=352, 100 E walk x=1280, 200 E walk x=1456, 400 E walk x=1664!)
+      [352, 1345, 'single'], [352, 1695, 'single'],
+      [1280, 1365, 'single'], [1280, 1735, 'single'],
+      [1456, 1735, 'single'], [1696, 1735, 'single'],
     ];
     ns.STREETLAMP_POINTS = localLamps.map(([lx, ly, variant]) => [lx + ox, ly + oy, variant || 'double']);
   }
@@ -3873,8 +3711,10 @@ window.MoabMap = window.MoabMap || {};
     ctx.setLineDash([]);
     // (Echo Canyon protesters stand directly on natural sandy Kane Creek roadside terrain — zero rectangular pad!)
 
-    // 2. ORGANIC LIONSBACK RESORT (WEST / NW SIDE OF SAND FLATS RD — NO BOXY SLAB, ZERO ROAD OVERLAP!)
-    // Slender curved private desert resort lane stopping cleanly at the NW curb of Sand Flats Rd (1956, 2180)!
+    // 2. ORGANIC LIONSBACK RESORT (WEST / NW SIDE OF SAND FLATS RD — SHIFTED +640 PX EAST UP ONTO THE SLICKROCK PLATEAU!)
+    ctx.save();
+    ctx.translate(640, 0);
+    // Slender curved private desert resort lane stopping cleanly at the NW curb of Sand Flats Rd (1956+640=2596, 2180)!
     const lbLanePts = [
       { x: 1954, y: 2176 }, // Meets NW shoulder of Sand Flats Rd cleanly without entering lanes!
       { x: 1924, y: 2144 },
@@ -3912,6 +3752,7 @@ window.MoabMap = window.MoabMap || {};
       S.rect(ctx, lx + 1, 2089, 4, 3, '#e07a5f');
     });
     // (Disdainful Moab locals now stand directly on the open natural red-rock terrain across Sand Flats Rd — zero pad!)
+    ctx.restore();
 
     // 3. Moab UMTRA 16M-Ton Uranium Tailings Mound Base & Mini DOE Rail Spur (cleanly tucked NW of US-191 & UT-279!)
     ctx.fillStyle = 'rgba(42, 18, 54, 0.25)';
@@ -3978,13 +3819,13 @@ window.MoabMap = window.MoabMap || {};
         ],
         col: '#fff3cf',
       },
-      // Mill Creek Falls Canyon Trail (from Powerhouse Dam Trailhead lot up along Mill Creek to the Waterfall & Swimming Hole!)
+      // Mill Creek Falls Canyon Trail (from Powerhouse Dam Trailhead lot up along Mill Creek to the Waterfall & Swimming Hole, +640px east!)
       {
         pts: [
-          { x: 1884, y: 2536 },
-          { x: 1924, y: 2518 },
-          { x: 1978, y: 2504 },
-          { x: 2028, y: 2498 },
+          { x: 2524, y: 2536 },
+          { x: 2564, y: 2518 },
+          { x: 2618, y: 2504 },
+          { x: 2668, y: 2498 },
         ],
         col: '#fff3cf',
       },
@@ -4004,7 +3845,9 @@ window.MoabMap = window.MoabMap || {};
     ctx.setLineDash([]);
     ctx.restore();
 
-    // Powerhouse Dam Trailhead gravel parking lot, parked hiker rigs & historic masonry dam weir on Mill Creek!
+    // Powerhouse Dam Trailhead gravel parking lot, parked hiker rigs & historic masonry dam weir on Mill Creek (+640px east!)
+    ctx.save();
+    ctx.translate(640, 0);
     S.outlineRect(ctx, 1872, 2530, 34, 20, '#c7a474', '#6e4e2d');
     S.rect(ctx, 1875, 2533, 28, 14, '#dbb98a');
     S.drawPixelVehicle(ctx, 1882, 2540, '#3b9ab0', true, 1);
@@ -4013,6 +3856,7 @@ window.MoabMap = window.MoabMap || {};
     S.outlineRect(ctx, 1880, 2480, 12, 22, '#9c9288', P.outline);
     S.rect(ctx, 1882, 2482, 8, 4, '#d9d2c7');
     S.rect(ctx, 1883, 2487, 6, 12, '#82e6e2'); // foaming spillway over old dam!
+    ctx.restore();
 
     // Hidden Valley / Pipe Dream South Trailhead gravel parking lot & parked Moab trail rigs (Rimrock Rd)!
     S.outlineRect(ctx, 1046, 3392, 44, 24, '#c7a474', '#6e4e2d');
@@ -4099,65 +3943,79 @@ window.MoabMap = window.MoabMap || {};
     S.drawRedBoulder(ctx, -124, 2544, 16, 10);
     S.drawRedBoulder(ctx, -84, 2576, 18, 11);
 
-    // 1. Rich Lived-In Moab Neighborhoods & Satellite-Guided Town Fill (170+ Stardew cottages, adobes, parking lots, gas stations, churches, hotel pools & gardens!)
+    // 1. Rich Lived-In Moab Neighborhoods — GRID-SNAPPED cleanly inside every 16x16 fenced residential lot & aligned behind driveway aprons!
     const townProps = [
-      // North Moab & US-191 hotel / gas / residential corridor (H.M.K. Elementary sits at x:424..560, y:448..522!)
-      [355, 455, 'motel'], [602, 475, 'ranch'], [678, 485, 'gas'], [265, 485, 'cottage'], [355, 515, 'adobe'],
-      [1125, 455, 'motel'], [1048, 515, 'pool'], [1195, 515, 'adobe'], [1290, 495, 'ranch'], [1395, 515, 'cottage'], [1505, 515, 'adobe'], [1615, 515, 'ranch'], [1705, 515, 'cottage'],
-      [1145, 615, 'cottage'], [1235, 615, 'adobe'], [1335, 615, 'ranch'], [1435, 615, 'cottage'], [1545, 615, 'adobe'], [1635, 615, 'garden'], [1065, 635, 'adobe'],
-      [1145, 705, 'ranch'], [1245, 705, 'cottage'], [1355, 705, 'adobe'], [1455, 705, 'garden'], [1555, 705, 'ranch'], [1635, 705, 'pool'], [1065, 735, 'cottage'],
-      [1185, 790, 'cottage'], [1385, 790, 'adobe'], [1535, 790, 'cottage'], [1625, 790, 'ranch'], [1105, 795, 'garden'], [1325, 795, 'ranch'],
-      [1720, 650, 'cottage'], [1720, 745, 'adobe'], [1720, 845, 'garden'], [1720, 585, 'ranch'],
+      // North of W/E 400 N (Opal Ave, Mi Vida Dr, H.M.K. Elementary sits at x:424..560, y:448..522!)
+      [184, 492, 'cottage'], [276, 488, 'adobe'], [340, 496, 'ranch'],
+      [652, 486, 'ranch'], [728, 486, 'gas'],
+      [1116, 486, 'motel'], [1192, 494, 'pool'], [1238, 490, 'adobe'],
+      [1352, 492, 'ranch'], [1416, 492, 'cottage'], [1520, 492, 'adobe'], [1624, 492, 'ranch'],
+      [1732, 492, 'cottage'], [1776, 492, 'adobe'],
 
-      // North-West residential blocks (500 W -> 100 W, Park Dr -> Care Campus Dr — leaving 1240..1360 open for Moab Regional Hospital!)
-      [225, 800, 'cottage'], [305, 800, 'adobe'], [265, 865, 'garden'],
-      [225, 925, 'ranch'], [305, 925, 'garden'], [265, 975, 'cottage'],
-      [225, 1025, 'adobe'], [305, 1025, 'cottage'], [315, 1115, 'ranch'],
-      [225, 1118, 'church'],
+      // NE Moab Grid (E 400 N -> E 300 N -> E 200 N, Main St -> 500 E — every home inside its fenced 16x16 lot!)
+      [1144, 606, 'cottage'], [1224, 606, 'adobe'], [1352, 606, 'ranch'], [1416, 606, 'cottage'], [1520, 606, 'adobe'], [1624, 606, 'garden'],
+      [1732, 606, 'ranch'], [1776, 606, 'cottage'],
+      [1144, 718, 'ranch'], [1224, 718, 'cottage'], [1352, 718, 'adobe'], [1416, 718, 'garden'], [1520, 718, 'ranch'], [1624, 718, 'pool'],
+      [1732, 718, 'cottage'], [1776, 718, 'adobe'], [1864, 756, 'cottage'],
+      [1144, 788, 'garden'], [1224, 788, 'cottage'], [1352, 788, 'ranch'], [1416, 788, 'adobe'], [1520, 788, 'cottage'], [1624, 788, 'ranch'],
+      [1732, 788, 'ranch'], [1776, 788, 'garden'],
 
-      // West Downtown blocks (100 W -> Main St, north of Food Truck Park — Hoodoo Moab hotel & downtown parking!)
-      [465, 650, 'motel'], [555, 650, 'pool'], [655, 655, 'adobe'], [745, 645, 'gas'],
-      [465, 765, 'cottage'], [575, 765, 'adobe'], [685, 765, 'cottage'], [765, 765, 'garden'],
-      [465, 935, 'cottage'], [565, 935, 'ranch'], [675, 935, 'adobe'], [765, 935, 'cottage'], [515, 995, 'garden'], [625, 995, 'cottage'],
-      [465, 1055, 'motel'], [565, 1055, 'pool'], [675, 1055, 'parking'], [765, 1055, 'cottage'], // Hoodoo Moab courtyard!
+      // North-West residential blocks (500 W -> 100 W, Park Dr -> Walnut Ln -> Care Campus Dr — Hospital cleanly clear!)
+      [212, 810, 'cottage'], [296, 810, 'adobe'],
+      [212, 936, 'ranch'], [296, 936, 'garden'],
+      [212, 1118, 'church'], [296, 1118, 'ranch'],
 
-      // East Side Commercial Hotel & Retail Plaza (Main St -> 100 E, 200 N -> 100 N) + Residential East of 100 E!
-      [1048, 624, 'storefront'], [1048, 790, 'storefront'], // Continuous East Main St historic brick storefronts!
-      [1048, 945, 'storefront'], [1048, 1025, 'storefront'], // Main St retail strip opposite Love Muffin / Rooted Vine / Doughbird!
-      [1185, 1015, 'courtyard_hotel'], [1142, 1068, 'pool'], // Satellite-true Downtown Main St Hotel & Pool!
-      [1385, 945, 'ranch'], [1535, 945, 'cottage'], [1625, 945, 'adobe'],
-      [1385, 1060, 'church'], [1535, 1060, 'adobe'], [1625, 1060, 'cottage'],
-      [1335, 1005, 'cottage'], [1575, 1005, 'garden'], [1385, 1125, 'adobe'], [1545, 1125, 'ranch'], [1635, 1125, 'cottage'],
+      // West Downtown blocks (100 W -> Main St, north of Food Truck Park — Hoodoo Moab hotel & residences!)
+      [448, 642, 'motel'], [548, 642, 'pool'], [650, 648, 'adobe'], [748, 640, 'gas'],
+      [448, 768, 'cottage'], [548, 768, 'adobe'], [650, 768, 'cottage'], [748, 768, 'garden'],
+      [448, 936, 'cottage'], [548, 936, 'ranch'], [650, 936, 'adobe'], [748, 936, 'cottage'],
+      [448, 1072, 'motel'], [548, 1072, 'pool'], [650, 1072, 'garden'], [748, 1072, 'cottage'],
 
-      // East Side Commercial Core North of Center St (100 N -> Center St, Main -> 100 E) & Residential East of 100 E!
-      [1238, 1345, 'storefront'], [1238, 1425, 'solar_annex'], // Historic 100 E commercial storefronts fronting the shared downtown lot!
+      // East Side Commercial Hotel & Retail Plaza (Main St -> 100 E) + Residential East of 100 E (200 N -> 100 N)!
+      [1048, 606, 'storefront'], [1048, 790, 'storefront'], // East Main St brick storefronts cleanly framing E 300 N & Eklecticafe!
+      [1048, 945, 'storefront'], [1048, 1025, 'storefront'],
+      [1184, 1094, 'courtyard_hotel'], [1108, 1094, 'pool'], // Cleanly south of Robertson Ln!
+      [1352, 944, 'ranch'], [1416, 944, 'cottage'], [1520, 944, 'cottage'], [1624, 944, 'adobe'],
+      [1352, 1096, 'church'], [1416, 1096, 'adobe'], [1520, 1096, 'adobe'], [1624, 1096, 'ranch'],
+      [1732, 944, 'adobe'], [1776, 944, 'cottage'], [1732, 1092, 'ranch'], [1776, 1092, 'garden'],
+      [1876, 944, 'ranch'], [1932, 944, 'adobe'], [1876, 1092, 'cottage'], [1932, 1092, 'pool'],
+
+      // East Side Commercial Core North of Center St (Main -> Main St Alleyway -> 100 E) & Residential East of 100 E!
       [1065, 1455, 'plaza_court'], // Cozy brick bistro courtyard between Moab Garage Co. & Dos Más!
-      [1345, 1285, 'cottage'], [1415, 1285, 'ranch'], [1535, 1285, 'adobe'], [1625, 1285, 'cottage'],
-      [1385, 1326, 'pool'], [1535, 1355, 'cottage'], [1625, 1355, 'adobe'], [1720, 1355, 'garden'],
+      [1352, 1280, 'cottage'], [1416, 1280, 'ranch'], [1520, 1300, 'adobe'], [1624, 1300, 'cottage'],
+      [1732, 1284, 'cottage'], [1776, 1284, 'garden'],
+      [1876, 1284, 'adobe'], [1932, 1284, 'ranch'],
+      [1876, 1448, 'cottage'], [1932, 1448, 'adobe'], [2040, 1448, 'ranch'],
 
-      // South-West Downtown Commercial Plaza, Free Parking & Resort Inn (500 W -> Main St, Center St -> 200 S — Satellite-True!)
-      [225, 1685, 'cottage'], [315, 1685, 'ranch'], [225, 1785, 'adobe'], [315, 1785, 'garden'],
-      [568, 1632, 'solar_annex'], [638, 1646, 'storefront'], [712, 1646, 'storefront'], [786, 1646, 'storefront'], // Continuous 4-building W Center St Commercial Row!
-      [742, 1732, 'plaza_court'], // Shaded Downtown Brick Pocket Plaza & Fountain behind Pasta Jay's & Peace Tree!
-      [656, 1742, 'solar_annex'], // Moab Outdoor Gear & Bike Rental Courtyard connecting Free Parking to the Brick Plaza!
-      [485, 1842, 'storefront'], [758, 1838, 'storefront'], // W 100 S shops flanking El Local!
-      [225, 2062, 'cottage'], [315, 2062, 'ranch'],
-      [624, 2088, 'courtyard_hotel'], [624, 2154, 'pool'], // Satellite-true terracotta Moab Resort Inn & Pool cleanly SOUTH of Mill Creek & EAST of Pack Creek!
-      [874, 1962, 'storefront'], [874, 2060, 'storefront'], // Continuous West Main St historic storefronts cleanly framing Mill Creek!
-      [225, 2138, 'garden'], [315, 2138, 'cottage'],
+      // South-West Downtown Commercial Plaza, Free Parking & Resort Inn (500 W -> Main St, Center St -> 200 S!)
+      [188, 1656, 'cottage'], [188, 1784, 'adobe'], // Cleanly west of Orchard Park Ln!
+      [568, 1632, 'solar_annex'], [638, 1646, 'storefront'], [712, 1646, 'storefront'], [786, 1646, 'storefront'],
+      [742, 1732, 'plaza_court'],
+      [656, 1742, 'solar_annex'],
+      [485, 1848, 'storefront'], [758, 1842, 'storefront'],
+      [212, 2062, 'cottage'], [296, 2062, 'ranch'],
+      [624, 2088, 'courtyard_hotel'], [624, 2154, 'pool'],
+      [874, 1962, 'storefront'], [874, 2060, 'storefront'],
+      [212, 2138, 'garden'], [296, 2138, 'cottage'],
 
-      // South-East Downtown Commercial Rear Plaza (Main -> 100 E) & Residential East of 100 E (Center St -> 300 S)
-      [1146, 1824, 'plaza_court'], [1232, 1824, 'storefront'], // Shaded Center St rear brick courtyard & historic 100 E gallery!
-      [1190, 2002, 'courtyard_hotel'], [1190, 2066, 'pool'], // Satellite-true U-shaped Sandstone Courtyard Motel & Pool cleanly north of Mill Creek!
-      [1365, 2025, 'cottage'], [1435, 2025, 'garden'], [1530, 2025, 'adobe'], [1625, 2025, 'ranch'],
-      [1385, 2115, 'ranch'], [1530, 2115, 'cottage'], [1625, 2115, 'pool'],
-      [1720, 995, 'adobe'], [1720, 1095, 'cottage'], [1720, 1665, 'adobe'], [1720, 1795, 'cottage'], [1720, 1995, 'cottage'],
-      [1720, 2105, 'garden'], [1720, 2245, 'ranch'],
+      // South-East Downtown Commercial Rear Plaza & Residential East of 100 E (cleanly framing Nichols, Sundial & Locust cul-de-sacs!)
+      [1190, 1824, 'plaza_court'],
+      [1190, 2002, 'courtyard_hotel'], [1190, 2066, 'pool'],
+      [1352, 2025, 'cottage'], [1416, 2025, 'garden'], [1520, 2025, 'adobe'], [1624, 2025, 'ranch'],
+      [1384, 2115, 'ranch'], [1520, 2115, 'cottage'], [1624, 2115, 'pool'],
+      // Expanded East Moab Neighborhoods (400 E -> 500 E -> Tusher St -> Walker St -> Hillside Dr -> Crestview Dr -> Oak St!)
+      [1732, 1664, 'adobe'], [1776, 1664, 'cottage'], [1876, 1664, 'ranch'], [1932, 1664, 'garden'], [2040, 1664, 'cottage'],
+      [1732, 1852, 'cottage'], [1776, 1852, 'ranch'], [1876, 1852, 'adobe'], [1932, 1852, 'cottage'], [2040, 1840, 'adobe'],
+      [1732, 1956, 'adobe'], [1776, 1956, 'garden'], [1876, 1956, 'ranch'], [1932, 1956, 'pool'], [2040, 1984, 'garden'], [2144, 1984, 'cottage'],
+      [1732, 2128, 'cottage'], [1776, 2128, 'ranch'], [1876, 2128, 'cottage'], [1932, 2128, 'adobe'], [2040, 2128, 'church'], [2144, 2128, 'ranch'], [2240, 2128, 'adobe'],
+      // Walker Subdivision (Locust Ln -> Oak St) + South-of-Mill-Creek bench (Oliver St / Loveridge / Mulberry)!
+      [2040, 2264, 'cottage'], [2040, 2324, 'adobe'], [2144, 2264, 'adobe'], [2144, 2324, 'garden'], [2240, 2264, 'ranch'], [2240, 2324, 'cottage'],
+      [1936, 2558, 'cottage'], [2024, 2566, 'ranch'], [2116, 2568, 'adobe'], [2208, 2562, 'cottage'], [2292, 2556, 'garden'],
 
       // South Moab, Kane Creek & Mill Creek neighborhoods (Grand County High School occupies x:1358..1628, y:2450..2645; Rotary Park occupies x:1684..1776, y:2536..2624!)
-      [565, 2275, 'ranch'], [665, 2275, 'cottage'], [775, 2275, 'adobe'], [845, 2365, 'parking'], [455, 2275, 'adobe'],
-      [1135, 2275, 'ranch'], [1225, 2275, 'cottage'], [1335, 2275, 'adobe'],
-      [1220, 2405, 'pool'], [1385, 2398, 'parking'], [1565, 2318, 'cottage'],
+      [565, 2275, 'ranch'], [665, 2275, 'cottage'], [775, 2275, 'adobe'], [845, 2380, 'parking'], [455, 2275, 'adobe'],
+      [1135, 2275, 'ranch'], [1225, 2275, 'cottage'], [1416, 2262, 'adobe'],
+      [1220, 2405, 'pool'], [1412, 2434, 'parking'], [1528, 2276, 'cottage'],
       [1385, 2692, 'adobe'], [1485, 2692, 'cottage'], [1595, 2692, 'garden'], [1675, 2692, 'ranch'],
       [615, 2485, 'ranch'], [715, 2565, 'cottage'], [805, 2625, 'adobe'], [895, 2685, 'ranch'], [888, 2498, 'cottage'],
       [915, 2785, 'cottage'], [995, 2855, 'adobe'], [1485, 2845, 'ranch'], [1575, 2845, 'cottage'], [1365, 2905, 'adobe'],
@@ -4206,38 +4064,29 @@ window.MoabMap = window.MoabMap || {};
     });
     ns.PROP_NIGHT_WINDOWS = propWinPts;
 
-    // Tiny parked Moab Jeeps, Subarus & camper vans in Downtown Parking Lots, Angled E Center St Bays & Trailheads!
+    // Tiny parked Moab Jeeps, Subarus & camper vans in Downtown Parking Lots & Trailheads (zero yard/road stray cars!)
     [
-      [715, 628, '#d9483b', false, 1],
-      [1622, 1980, '#2a9d8f', true, 1],
-      [425, 2292, '#f0b429', false, 1],
-      [615, 420, '#457b9d', false, -1],
-      [510, 695, '#e76f51', false, 1],
-      [1295, 665, '#4d8a4b', false, -1],
-      [265, 865, '#3b9ab0', false, 1],
-      [1435, 2075, '#d9483b', false, 1],
-      [1878, 2225, '#2a9d8f', true, -1], // Slickrock Trailhead Jeep!
-      // Downtown Free Parking & EV Asphalt Plaza (408..614, 1666..1792) parked rigs!
-      [432, 1680, '#4ea352', true, 1], [464, 1680, '#3b9ab0', true, 1], [528, 1680, '#e06a41', true, 1], [576, 1680, '#f0b429', true, 1],
-      [448, 1776, '#d9483b', true, -1], [512, 1776, '#457b9d', true, -1], [576, 1776, '#f2e8d5', true, -1],
-      // Shared Downtown Rear Parking Court (1098..1214, 1310..1424) parked cars!
-      [1122, 1324, '#e63946', true, 1], [1154, 1324, '#2a9d8f', true, 1], [1186, 1324, '#f0b429', true, 1],
-      [1138, 1408, '#457b9d', true, -1], [1186, 1408, '#e06a41', true, -1],
-      // Center St Rear Parking Court (1098..1262, 1680..1766) parked cars!
-      [1122, 1694, '#4d8a4b', true, 1], [1170, 1694, '#d9483b', true, 1], [1234, 1694, '#f0b429', true, 1],
-      [1154, 1752, '#3b6ea5', true, -1], [1218, 1752, '#e76f51', true, -1],
-      // NE Main & 100 N Hotel Lot + SW Resort Lot (cleanly south of Mill Creek!) parked cars!
-      [1126, 906, '#2a9d8f', true, 1], [1190, 906, '#d9483b', true, 1], [1238, 906, '#f2e8d5', true, 1],
-      [682, 2082, '#e06a41', true, 1], [746, 2082, '#457b9d', true, 1], [778, 2136, '#f0b429', true, -1],
+      [2518, 2225, '#2a9d8f', true, -1], // Slickrock Trailhead Jeep (+640px east!)
+      // Downtown Free Parking & EV Asphalt Plaza (cols 20..32, y: 1656..1784) parked rigs!
+      [432, 1666, '#4ea352', true, 1], [464, 1666, '#3b9ab0', true, 1], [528, 1666, '#e06a41', true, 1], [576, 1666, '#f0b429', true, 1],
+      [448, 1774, '#d9483b', true, -1], [512, 1774, '#457b9d', true, -1], [576, 1774, '#f2e8d5', true, -1],
+      // Shared Downtown Rear Parking Court (cols 63..70, y: 1304..1416) parked cars!
+      [1120, 1314, '#e63946', true, 1], [1152, 1314, '#2a9d8f', true, 1], [1184, 1314, '#f0b429', true, 1],
+      [1136, 1406, '#457b9d', true, -1], [1184, 1406, '#e06a41', true, -1],
+      // Center St Rear Parking Court (cols 63..73, y: 1688..1768) parked cars!
+      [1120, 1698, '#4d8a4b', true, 1], [1168, 1698, '#d9483b', true, 1], [1232, 1698, '#f0b429', true, 1],
+      [1152, 1758, '#3b6ea5', true, -1], [1216, 1758, '#e76f51', true, -1],
+      // NE Main & 100 N Hotel Lot + SW Resort Lot parked cars!
+      [1120, 898, '#2a9d8f', true, 1], [1184, 898, '#d9483b', true, 1], [1232, 898, '#f2e8d5', true, 1],
+      [720, 2082, '#e06a41', true, 1], [768, 2082, '#457b9d', true, 1], [784, 2142, '#f0b429', true, -1],
     ].forEach(([x, y, col, vert, dir]) => S.drawPixelVehicle(ctx, x, y, col, vert, dir));
 
-    // 2. Red-rock boulders & canyon talus (strictly clear of H.M.K. Elementary, Matheson Wetlands & High School!)
+    // 2. Red-rock boulders & canyon talus (guarded cleanly off Downtown Tiled streets & yards!)
     const boulders = [
-      [1120, 325, 44, 24], [1380, 385, 48, 28], [1610, 460, 44, 26],
-      [1745, 920, 38, 24], [1764, 1368, 38, 22],
+      [1120, 325, 44, 24], [1380, 385, 48, 28],
       [255, 2060, 36, 22], [445, 2540, 46, 28], [625, 2690, 42, 26],
       [1520, 2860, 44, 26], [1220, 240, 38, 22],
-      [1695, 550, 40, 24], [285, 2420, 44, 26], [1795, 2265, 38, 22],
+      [285, 2420, 44, 26], [1795, 2265, 38, 22],
       // Rich red-rock talus boulders flanking Pipe Dream Trail & western US-191 foothills (cleanly off-trail!)
       [575, 2545, 36, 22], [705, 2715, 38, 22], [818, 2895, 40, 24],
       [925, 3165, 38, 22], [1054, 3274, 34, 20], [1085, 3615, 42, 24],
@@ -4246,9 +4095,11 @@ window.MoabMap = window.MoabMap || {};
       // Natural sculpted 16-bit Moab red-rock talus boulders framing southern Kane Springs Canyon (NO flat trapezoid rock!)
       [-376, 2962, 28, 18], [-392, 3045, 26, 16], [-348, 3165, 30, 18], [-556, 3164, 26, 16],
     ];
-    boulders.forEach(([x, y, w, h]) => S.drawRedBoulder(ctx, x, y, w, h));
+    boulders.forEach(([x, y, w, h]) => {
+      if (!isOnDowntownStreet(x, y, 16)) S.drawRedBoulder(ctx, x, y, w, h);
+    });
 
-    // 3. Desert Cacti & Flowering Rabbitbrush
+    // 3. Desert Cacti & Flowering Rabbitbrush (guarded off Downtown streets!)
     const cacti = [
       [1185, 380], [1450, 470], [1615, 540], [535, 610],
       [255, 995], [215, 1460], [1714, 1146], [545, 2115],
@@ -4258,10 +4109,12 @@ window.MoabMap = window.MoabMap || {};
       [685, 2625], [825, 2815], [965, 3015], [1055, 3225], [1095, 3515], [1145, 3745], [1225, 3965],
       [545, 2975], [685, 3135], [1025, 2895], [1135, 3115],
     ];
-    cacti.forEach(([x, y]) => S.drawCactus(ctx, x, y));
+    cacti.forEach(([x, y]) => {
+      if (!isOnDowntownStreet(x, y, 10)) S.drawCactus(ctx, x, y);
+    });
 
     const shrubs = [
-      [625, 445], [1120, 560], [1340, 560], [1510, 560], [580, 995],
+      [625, 445], [580, 995],
       [1235, 995], [1485, 1020], [1595, 1340], [245, 1690], [565, 1745],
       [1315, 2425], [755, 2610], [1815, 2655],
       [1240, 360], [1420, 450], [1660, 745], [450, 2120], [820, 2780],
@@ -4269,7 +4122,9 @@ window.MoabMap = window.MoabMap || {};
       [615, 2505], [725, 2675], [865, 2845], [975, 3045], [1045, 3235], [1115, 3495], [1165, 3715], [1215, 3915],
       [965, 2935], [1065, 2995], [1125, 3175], [1075, 3315], [1175, 3575], [1255, 3765],
     ];
-    shrubs.forEach(([x, y]) => S.drawDesertShrub(ctx, x, y));
+    shrubs.forEach(([x, y]) => {
+      if (!isOnDowntownStreet(x, y, 10)) S.drawDesertShrub(ctx, x, y);
+    });
     // Pinyon-juniper trees dotted across the western Moab Rim foothills & Angel Rock Rd!
     [
       [955, 2845], [1025, 2975], [1095, 3095], [1055, 3275], [1135, 3465],
@@ -4278,7 +4133,7 @@ window.MoabMap = window.MoabMap || {};
 
     // 4. Lush Cottonwoods along Mill Creek, Wetlands, and Downtown / Neighborhood Shade Spots
     const trees = [
-      [1862, 2464], [1770, 2480], [1615, 2445], [1540, 2395],
+      [1862, 2464], [1985, 2494], [2110, 2504], [2235, 2502], [2365, 2496], [1770, 2480], [1615, 2445], [1540, 2395],
       [1345, 2265], [1165, 2140], [765, 1995], [540, 1945], [275, 1915],
       [105, 540], [95, 860], [98, 1220], [94, 1620], [102, 2060],
       [1160, 895], [1365, 1300], [1515, 1300], [1345, 2070],
@@ -4307,7 +4162,9 @@ window.MoabMap = window.MoabMap || {};
       // Real southern Kane Springs Creek cottonwood gallery (strictly along creek / clear of dirt Kane Springs Rd!)
       [-524, 2948], [-422, 3032], [-418, 3112], [-438, 3188], [-398, 3268], [-380, 3348], [-404, 3432], [-396, 3522], [-348, 3605],
     ];
-    trees.forEach(([x, y]) => S.drawCottonwoodTree(ctx, x, y, 0.9));
+    trees.forEach(([x, y]) => {
+      if (!isOnDowntownStreet(x, y, 14)) S.drawCottonwoodTree(ctx, x, y, 0.9);
+    });
 
     // 5. Crisp Street Name Labels
     ctx.save();

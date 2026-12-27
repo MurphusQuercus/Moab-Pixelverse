@@ -1,0 +1,136 @@
+{
+  "name": "Moab Pixelverse 32",
+  "comment": "Hue-shifted Octopath II / Sea of Stars Moab desert, sandstone, water & town palette.",
+  "width": 8,
+  "height": 4,
+  "colors": [
+    {
+      "data": "#2a1830",
+      "index": 0
+    },
+    {
+      "data": "#45203f",
+      "index": 1
+    },
+    {
+      "data": "#6b2945",
+      "index": 2
+    },
+    {
+      "data": "#9c383a",
+      "index": 3
+    },
+    {
+      "data": "#c7533b",
+      "index": 4
+    },
+    {
+      "data": "#df7547",
+      "index": 5
+    },
+    {
+      "data": "#f2a663",
+      "index": 6
+    },
+    {
+      "data": "#ffebb5",
+      "index": 7
+    },
+    {
+      "data": "#1f3a52",
+      "index": 8
+    },
+    {
+      "data": "#2b6f8f",
+      "index": 9
+    },
+    {
+      "data": "#38a3b8",
+      "index": 10
+    },
+    {
+      "data": "#6ed3de",
+      "index": 11
+    },
+    {
+      "data": "#c4f5f5",
+      "index": 12
+    },
+    {
+      "data": "#204a32",
+      "index": 13
+    },
+    {
+      "data": "#3d7a47",
+      "index": 14
+    },
+    {
+      "data": "#6cb85c",
+      "index": 15
+    },
+    {
+      "data": "#a3de76",
+      "index": 16
+    },
+    {
+      "data": "#4e4856",
+      "index": 17
+    },
+    {
+      "data": "#675f6b",
+      "index": 18
+    },
+    {
+      "data": "#a89f96",
+      "index": 19
+    },
+    {
+      "data": "#e6d8be",
+      "index": 20
+    },
+    {
+      "data": "#fff8e8",
+      "index": 21
+    },
+    {
+      "data": "#c83e2b",
+      "index": 22
+    },
+    {
+      "data": "#e63946",
+      "index": 23
+    },
+    {
+      "data": "#f0b429",
+      "index": 24
+    },
+    {
+      "data": "#ffd966",
+      "index": 25
+    },
+    {
+      "data": "#2a9d8f",
+      "index": 26
+    },
+    {
+      "data": "#457b9d",
+      "index": 27
+    },
+    {
+      "data": "#6a4c93",
+      "index": 28
+    },
+    {
+      "data": "#d97b38",
+      "index": 29
+    },
+    {
+      "data": "#8c4e38",
+      "index": 30
+    },
+    {
+      "data": "#5c311b",
+      "index": 31
+    }
+  ]
+}

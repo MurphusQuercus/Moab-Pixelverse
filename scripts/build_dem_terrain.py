@@ -36,10 +36,10 @@ OUT_DATA.mkdir(parents=True, exist_ok=True)
 
 OX = 680
 OY = 1480
-WORLD_W = 3320
+WORLD_W = 3960
 WORLD_H = 6020
 SCALE = 4  # 1 DEM pixel = crisp 4x4 16-bit pixel block!
-GW = WORLD_W // SCALE  # 830
+GW = WORLD_W // SCALE  # 990
 GH = WORLD_H // SCALE  # 1505
 
 
@@ -111,7 +111,7 @@ def eval_tps(model, xg, yg):
 
 def build_aligned_elevation_grid():
     moab_tif = fetch_or_load_geotiff("moab_valley_dem_east_hq", -109.655, 38.445, -109.365, 38.628, 1160, 960)
-    arches_tif = fetch_or_load_geotiff("arches_np_dem_east_hq", -109.710, 38.600, -109.420, 38.820, 740, 620)
+    arches_tif = fetch_or_load_geotiff("arches_np_dem_east2_hq", -109.710, 38.600, -109.375, 38.820, 860, 620)
 
     wx = (np.arange(GW, dtype=np.float64) + 0.5) * SCALE
     wy = (np.arange(GH, dtype=np.float64) + 0.5) * SCALE
@@ -132,8 +132,10 @@ def build_aligned_elevation_grid():
         ( 450,  960, 38.6520, -109.6720),
         (2520, 1260, 38.6360, -109.4960),
         (2520,  160, 38.7950, -109.4920),
-        (3240, 1260, 38.6380, -109.4360),
-        (3240,  160, 38.7950, -109.4280),
+        (3240, 1260, 38.6380, -109.4500),
+        (3240,  160, 38.7950, -109.4420),
+        (3880, 1260, 38.6400, -109.4120),
+        (3880,  160, 38.7950, -109.4020),
         (  80, 1360, 38.6150, -109.6950),
     ]
     a_xy = [(x, y) for x, y, _, _ in arches_anchors]
@@ -144,10 +146,10 @@ def build_aligned_elevation_grid():
         ( 485 + OX,  175 + OY, 38.6020, -109.5750),
         ( 180 + OX,  210 + OY, 38.5990, -109.5920),
         (1260 + OX,  152 + OY, 38.6090, -109.5465),
-        (1650 + OX,  124 + OY, 38.6150, -109.5150),
+        (2290 + OX,  124 + OY, 38.6150, -109.5150),
         ( 880 + OX,  245 + OY, 38.5877, -109.5553),
         (1180 + OX,  510 + OY, 38.5845, -109.5460),
-        (1580 + OX,  540 + OY, 38.5815, -109.5375),
+        (1980 + OX,  540 + OY, 38.5815, -109.5365),
         (-135 + OX,  745 + OY, 38.5795, -109.5985),
         (-495 + OX, 1815 + OY, 38.5760, -109.6225),
         # Re-anchored Kane Creek Corridor (Moab Portal -> Moonflower -> Echo Canyon -> King's Bottom River Bend -> Kane Springs Canyon!)
@@ -160,11 +162,14 @@ def build_aligned_elevation_grid():
         (-540 + OX, 3620 + OY, 38.5125, -109.5960),  # Pritchett Canyon / Hurrah Pass
         (-100 + OX, 3050 + OY, 38.5380, -109.5740),  # Behind-the-Rocks grooved parallel sandstone fins!
         ( 220 + OX,  950 + OY, 38.5795, -109.5705),
-        ( 960 + OX, 1565 + OY, 38.5733, -109.5498),
-        (1675 + OX, 1565 + OY, 38.5733, -109.5345),
-        (1906 + OX, 2195 + OY, 38.5785, -109.5175),
-        (1845 + OX, 2448 + OY, 38.5570, -109.5155),
-        (1940 + OX,  950 + OY, 38.5900, -109.5080),
+        ( 960 + OX, 1560 + OY, 38.5733, -109.5498),
+        # Fixed true 400 E longitude (-109.5416) + Expanded East Moab residential valley (Tusher/Walker/Crestview) + shifted +640px Sand Flats/Lionsback plateau!
+        (1680 + OX, 1560 + OY, 38.5733, -109.5416),
+        (2048 + OX, 1880 + OY, 38.5695, -109.5372),
+        (2288 + OX, 1980 + OY, 38.5685, -109.5338),
+        (2546 + OX, 2195 + OY, 38.5785, -109.5175),
+        (2485 + OX, 2448 + OY, 38.5570, -109.5155),
+        (2580 + OX,  950 + OY, 38.5900, -109.5080),
         (1125 + OX, 2655 + OY, 38.5625, -109.5468),
         ( 915 + OX, 2975 + OY, 38.5485, -109.5355),
         ( 725 + OX, 3155 + OY, 38.5345, -109.5315),
@@ -180,17 +185,17 @@ def build_aligned_elevation_grid():
         (1772 + OX, 4035 + OY, 38.4795, -109.4465),
         (1315 + OX, 4395 + OY, 38.4625, -109.4457),
         (1930 + OX, 4380 + OY, 38.4660, -109.4220),
-        # Eastern Sand Flats, Hell's Revenge, Grandstaff Canyon, Mill Creek Canyon & La Sal Foothills!
-        (2180 + OX,  118 + OY, 38.6110, -109.4940),
-        (2620 + OX,   88 + OY, 38.6225, -109.4520),
-        (2340 + OX,  540 + OY, 38.5905, -109.4720),
-        (2195 + OX, 1020 + OY, 38.5960, -109.4900),
-        (2340 + OX, 1480 + OY, 38.5835, -109.4720),
-        (2120 + OX, 2060 + OY, 38.5750, -109.5060),
-        (2460 + OX, 1980 + OY, 38.5715, -109.4520),
-        (2480 + OX, 2560 + OY, 38.5540, -109.4480),
-        (2580 + OX, 3450 + OY, 38.5240, -109.4050),
-        (2580 + OX, 4420 + OY, 38.4640, -109.3750),
+        # Eastern Sand Flats, Hell's Revenge, Grandstaff Canyon, Mill Creek Canyon & La Sal Foothills (shifted +640px east!)
+        (2820 + OX,  118 + OY, 38.6110, -109.4940),
+        (3260 + OX,   88 + OY, 38.6225, -109.4520),
+        (2980 + OX,  540 + OY, 38.5905, -109.4720),
+        (2835 + OX, 1020 + OY, 38.5960, -109.4900),
+        (2980 + OX, 1480 + OY, 38.5835, -109.4720),
+        (2760 + OX, 2060 + OY, 38.5750, -109.5060),
+        (3100 + OX, 1980 + OY, 38.5715, -109.4520),
+        (3120 + OX, 2560 + OY, 38.5540, -109.4480),
+        (3220 + OX, 3450 + OY, 38.5240, -109.4050),
+        (3220 + OX, 4420 + OY, 38.4640, -109.3750),
     ]
     m_xy = [(x, y) for x, y, _, _ in moab_anchors]
     m_lat = fit_tps(m_xy, [la for _, _, la, _ in moab_anchors], reg=0.012)
@@ -291,24 +296,24 @@ def build_soft_protection_field(WX, WY):
         for px, py in pts:
             draw.ellipse((px - r, py - r, px + r, py + r), fill=val)
 
-    # Organic wavy North Moab -> Spanish Valley basin (add natural edge wobble so ZERO straight mask lines appear!)
+    # Organic wavy North Moab -> Expanded East Moab Valley (out to Crestview Dr / Hillside rim ~2320!) -> Spanish Valley basin!
     valley_poly = [
         ( 350,  195), ( 680,  235), ( 745,  395), ( 995,  375),
-        (1065,  245), (1220,  218), (1390,  238), (1560,  208),
-        (1715,  235), (1748,  680), (1732, 1280), (1755, 1860),
-        (1748, 2240), (1735, 2650), (1685, 2860), (1780, 3450),
-        (1750, 3980), (1775, 4340), (1305, 4440), (1240, 3950),
-        (1120, 3480), (1025, 3150), ( 870, 2790), ( 650, 2520),
-        ( 450, 2320), (  85, 2180), (  55, 1280), (  75,  440),
+        (1065,  245), (1220,  218), (1560,  208), (1860,  235),
+        (1940,  580), (2060, 1060), (2180, 1480), (2290, 1860),
+        (2345, 2240), (2315, 2540), (2060, 2690), (1740, 2860),
+        (1780, 3450), (1750, 3980), (1775, 4340), (1305, 4440),
+        (1240, 3950), (1120, 3480), (1025, 3150), ( 870, 2790),
+        ( 650, 2520), ( 450, 2320), (  85, 2180), (  55, 1280), (  75,  440),
     ]
     draw.polygon([((x + OX) / SCALE, (y + OY) / SCALE) for x, y in valley_poly], fill=245)
     draw.ellipse(((745 + OX) / SCALE, (185 + OY) / SCALE, (995 + OX) / SCALE, (365 + OY) / SCALE), fill=0)
 
     poly_clear([(-710, 2315), (-495, 1815), (-295, 1165), (-135, 745), (40, 335), (175, 204), (434, 96)], 36, val=230)
-    poly_clear([(430, 80), (485, 175), (520, 230), (855, 185), (1260, 152), (1650, 124), (2180, 110), (2665, 86)], 38, val=235)
+    poly_clear([(430, 80), (485, 175), (520, 230), (855, 185), (1260, 152), (1850, 124), (2540, 112), (3310, 84)], 38, val=235)
     # Seamless wide north bridge valley exit connecting Colorado River Bridge into the Arches Visitor Center Basin!
     poly_clear([(485, 175), (454, 122), (424, 24), (418, -24)], 52, val=248)
-    poly_clear([(2165, 112), (2235, 290), (2320, 480), (2375, 595)], 24, val=205)  # Grandstaff Canyon floor
+    poly_clear([(2805, 112), (2875, 290), (2960, 480), (3015, 595)], 24, val=205)  # Grandstaff Canyon floor (+640px east!)
     # Colorado River Moab Portal -> King's Bottom westward bend around Amasa Back!
     poly_clear([(56, 1900), (-20, 2045), (-165, 2165), (-340, 2325), (-485, 2505), (-585, 2735), (-610, 2895), (-715, 2965)], 52, val=245)
     # Full Echo Canyon / King's Bottom riverfront floodplain bench (clears southern rock outcrop down to river bend!)
@@ -321,8 +326,8 @@ def build_soft_protection_field(WX, WY):
     # Real meandering southern Kane Springs Creek canyon floor & graded dirt Kane Springs Rd (single mouth crossing!)
     poly_clear([(-600, 2900), (-485, 2978), (-428, 3075), (-448, 3205), (-392, 3330), (-418, 3485), (-350, 3645)], 28, val=224)
     poly_clear([(-462, 2978), (-486, 3095), (-524, 3215), (-474, 3335), (-528, 3455), (-572, 3640)], 24, val=218)
-    poly_clear([(1755, 2418), (1888, 2406), (1912, 2324), (1945, 2220), (2065, 2110), (2320, 2115), (2665, 2120)], 30, val=195)
-    poly_clear([(1845, 2472), (2045, 2498), (2340, 2545), (2665, 2595)], 26, val=210)  # Mill Creek Canyon floor
+    poly_clear([(2395, 2418), (2528, 2406), (2552, 2324), (2585, 2220), (2705, 2110), (2960, 2115), (3310, 2120)], 30, val=195)
+    poly_clear([(2485, 2472), (2685, 2498), (2980, 2545), (3310, 2595)], 26, val=210)  # Mill Creek Canyon floor (+640px east!)
     poly_clear([(1445, 3442), (1175, 3448), (1068, 3405)], 36, val=240)
     poly_clear([(1068, 3405), (995, 3205), (915, 2975), (805, 2755), (665, 2545), (515, 2365)], 20, val=200)
     poly_clear([(1665, 4235), (1665, 4236)], 125, val=250)

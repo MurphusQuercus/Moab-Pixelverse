@@ -48,14 +48,15 @@ def build_canyon_road_bench_mask(WX, WY):
         for px, py in pts:
             draw.ellipse((px - r, py - r, px + r, py + r), fill=val)
 
-    # Flat Moab Downtown + Spanish Valley central floor (excludes Sunset Grill bluff & EMS east bench!)
+    # Flat Moab Downtown + Expanded East Moab Valley (out to Crestview Dr ~2320!) + Spanish Valley floor (excludes Sunset Grill bluff & EMS east bench!)
     valley_floor = [
         ( 350,  195), ( 670,  235), ( 740,  395), ( 995,  375),
-        (1065,  245), (1710,  245), (1735,  980), (1700, 1140),
-        (1725, 1340), (1745, 2240), (1735, 2650), (1685, 2860),
-        (1745, 3450), (1715, 3980), (1730, 4340), (1305, 4440),
-        (1240, 3950), (1120, 3480), (1025, 3150), ( 870, 2790),
-        ( 650, 2520), ( 450, 2320), (  85, 2180), (  55, 1280), (  75,  440),
+        (1065,  245), (1850,  245), (1940,  620), (2060, 1080),
+        (2160, 1460), (2290, 1860), (2340, 2240), (2305, 2540),
+        (2060, 2690), (1735, 2860), (1745, 3450), (1715, 3980),
+        (1730, 4340), (1305, 4440), (1240, 3950), (1120, 3480),
+        (1025, 3150), ( 870, 2790), ( 650, 2520), ( 450, 2320),
+        (  85, 2180), (  55, 1280), (  75,  440),
     ]
     draw.polygon([((x + OX) / SCALE, (y + OY) / SCALE) for x, y in valley_floor], fill=235)
     # Keep Sunset Grill bluff (+220 ft!) completely unflattened!
@@ -63,7 +64,7 @@ def build_canyon_road_bench_mask(WX, WY):
 
     # River-level gorges (UT-279 Potash Rd, UT-128 River Rd, Colorado River, Echo Canyon floodplain & Kane Springs Creek floor)
     poly_bench([(-710, 2315), (-495, 1815), (-295, 1165), (-135, 745), (40, 335), (175, 204), (434, 96)], 28, val=235)
-    poly_bench([(430, 80), (485, 175), (520, 230), (855, 185), (1260, 152), (1650, 124), (2180, 110), (2665, 86)], 30, val=235)
+    poly_bench([(430, 80), (485, 175), (520, 230), (855, 185), (1260, 152), (1850, 124), (2540, 112), (3310, 84)], 30, val=235)
     poly_bench([(56, 1900), (-20, 2045), (-165, 2165), (-340, 2325), (-485, 2505), (-585, 2735), (-610, 2895), (-715, 2965)], 44, val=238)
     echo_bench = [(-360, 2410), (-490, 2515), (-590, 2740), (-605, 2880), (-428, 2912), (-360, 2760), (-255, 2525)]
     draw.polygon([((x + OX) / SCALE, (y + OY) / SCALE) for x, y in echo_bench], fill=236)
@@ -103,7 +104,7 @@ def main():
     # Inject true real-world +50ft EMS foothill bench & +220ft Sunset Grill bluff relief so roads match drawn hills!
     lx = WX - dem.OX
     ly = WY - dem.OY
-    ems_hill = np.exp(-(((lx - 1845.0) / 72.0) ** 2 + ((ly - 1195.0) / 78.0) ** 2)) * 22.0
+    ems_hill = np.exp(-(((lx - 2268.0) / 76.0) ** 2 + ((ly - 1214.0) / 78.0) ** 2)) * 26.0
     sunset_hill = np.exp(-(((lx - 865.0) / 88.0) ** 2 + ((ly - 275.0) / 74.0) ** 2)) * 68.0
     Z_matched = np.maximum(Z_matched, Z_floor + ems_hill + sunset_hill)
 
