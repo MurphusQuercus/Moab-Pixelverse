@@ -22,17 +22,17 @@ OUT_PATH = REPO_ROOT / "src" / "data" / "inatBirds.json"
 
 MOAB_OFFSET_X = 680
 MOAB_OFFSET_Y = 1480
-WORLD_W = 2640
+WORLD_W = 3960
 WORLD_H = 6020
 WINDOW_DAYS = 90
-MAX_OBSERVATIONS = 160
+MAX_OBSERVATIONS = 180
 
-# Arches + West Moab (Potash Rd / Amasa Back) + Moab Valley + Spanish Valley -> Ken's Lake geographic bounding box
+# Arches + West Moab (Potash Rd / Amasa Back) + Moab Valley + East Moab / Hell's Revenge + Spanish Valley -> Ken's Lake
 BBOX = {
-    "swlat": 38.466,
+    "swlat": 38.464,
     "swlng": -109.685,
     "nelat": 38.808,
-    "nelng": -109.410,
+    "nelng": -109.375,
 }
 
 # 8-group biological taxonomy classifier using iNaturalist ancestor_ids
@@ -141,9 +141,9 @@ MOAB_LAT_TO_MAIN_X = [
 
 
 def project_gps_to_canvas(lat, lon):
-    """Project real GPS (lat, lon) onto the expanded 2-zone Moab Pixelverse canvas (2640 x 6020)."""
+    """Project real GPS (lat, lon) onto the expanded 2-zone Moab Pixelverse canvas (3960 x 6020)."""
     if lat >= 38.6075:
-        # Zone A: Arches National Park & West US-191 NW / Moab Brands Plateau
+        # Zone A: Arches National Park & West US-191 NW / Moab Brands Plateau (extended east to -109.375!)
         lon_min, lon_max = -109.685, -109.495
         lat_min, lat_max = 38.610, 38.806
         x = MOAB_OFFSET_X + 140.0 + ((lon - lon_min) / (lon_max - lon_min)) * 1670.0
@@ -152,7 +152,7 @@ def project_gps_to_canvas(lat, lon):
             return None
         return (round(x), round(y))
 
-    # Zone B: West Moab, Moab Valley, Spanish Valley & Ken's Lake (shifted by +MOAB_OFFSET_X, +MOAB_OFFSET_Y)
+    # Zone B: West Moab, Downtown + Expanded East Moab, Sand Flats/Hell's Revenge, Spanish Valley & Ken's Lake
     if lat < 38.464:
         return None
     local_y = _interp_piecewise(lat, MOAB_LAT_TO_Y)
@@ -161,17 +161,25 @@ def project_gps_to_canvas(lat, lon):
     dlon = lon - ref_lon
     if dlon >= 0:
         avail = max(90.0, (WORLD_W - 68.0) - ref_x)
+        # Matches true expanded East Moab scale (Main St -109.5498 -> 400 E -109.5416 = ~720px -> ~87,800 px/deg!)
+        core_span = min(avail * 0.62, 1180.0)
+        core_deg = core_span / 76000.0
+        if dlon <= core_deg:
+            dx = dlon * 76000.0
+        else:
+            extra = dlon - core_deg
+            rem = avail - core_span
+            dx = core_span + rem * (extra / (extra + 0.055))
     else:
         avail = max(120.0, ref_x - 68.0)
-    core_span = min(avail * 0.56, 520.0)
-    core_deg = core_span / 66000.0
-    if abs(dlon) <= core_deg:
-        dx = dlon * 66000.0
-    else:
-        sign = 1.0 if dlon >= 0 else -1.0
-        extra = abs(dlon) - core_deg
-        rem = avail - core_span
-        dx = sign * (core_span + rem * (extra / (extra + 0.036)))
+        core_span = min(avail * 0.56, 520.0)
+        core_deg = core_span / 66000.0
+        if abs(dlon) <= core_deg:
+            dx = dlon * 66000.0
+        else:
+            extra = abs(dlon) - core_deg
+            rem = avail - core_span
+            dx = -(core_span + rem * (extra / (extra + 0.036)))
     x = ref_x + dx
     y = local_y + MOAB_OFFSET_Y
 
@@ -205,15 +213,19 @@ def describe_zone(x, y):
         return "Kane Creek & Amasa Back"
     if lx < 45:
         return "Potash Rd & Colorado Portal"
+    if lx > 2560 and ly < 780:
+        return "Grandstaff Canyon & UT-128 East"
+    if lx > 2420 and 780 <= ly <= 2380:
+        return "Hell’s Revenge & Sand Flats"
     if ly < 320:
         return "Colorado River & Lions Park"
     if lx < 340 and 260 <= ly <= 1860:
         return "Matheson Wetlands Preserve"
     if ly > 2820:
         return "Spanish Valley"
-    if lx > 1320 and 1950 <= ly <= 2750:
-        return "Mill Creek & East Moab"
-    if 650 <= ly <= 2280 and 340 <= lx <= 1450:
+    if lx > 1680 and ly <= 2680:
+        return "East Moab & Mill Creek"
+    if 650 <= ly <= 2280 and 340 <= lx <= 1680:
         return "Downtown Moab"
     if ly < 900:
         return "North Moab"

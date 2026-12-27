@@ -200,10 +200,10 @@ window.MoabMap = window.MoabMap || {};
       });
 
       this.timeBtns.forEach((btn) => {
-        if (btn.id === 'sound-toggle-btn') return;
+        if (!btn.dataset.time) return;
         btn.addEventListener('click', () => {
           this.timeBtns.forEach((b) => {
-            if (b.id !== 'sound-toggle-btn') b.classList.remove('active');
+            if (b.dataset.time) b.classList.remove('active');
           });
           btn.classList.add('active');
           if (ns.sfx) ns.sfx.playTimeSwitch(btn.dataset.time);

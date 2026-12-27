@@ -105,16 +105,27 @@ window.MoabMap = window.MoabMap || {};
     const refLon = interpPiecewise(lat, INAT_MOAB_LAT_LON);
     const refX = interpPiecewise(lat, INAT_MOAB_LAT_X) + OX;
     const dlon = lon - refLon;
-    const avail = dlon >= 0 ? Math.max(90, (W - 68) - refX) : Math.max(120, refX - 68);
-    const coreSpan = Math.min(avail * 0.56, 520);
-    const coreDeg = coreSpan / 66000;
     let dx;
-    if (Math.abs(dlon) <= coreDeg) {
-      dx = dlon * 66000;
+    if (dlon >= 0) {
+      const avail = Math.max(90, (W - 68) - refX);
+      const coreSpan = Math.min(avail * 0.62, 1180);
+      const coreDeg = coreSpan / 76000;
+      if (dlon <= coreDeg) {
+        dx = dlon * 76000;
+      } else {
+        const extra = dlon - coreDeg;
+        dx = coreSpan + (avail - coreSpan) * (extra / (extra + 0.055));
+      }
     } else {
-      const sign = dlon >= 0 ? 1 : -1;
-      const extra = Math.abs(dlon) - coreDeg;
-      dx = sign * (coreSpan + (avail - coreSpan) * (extra / (extra + 0.036)));
+      const avail = Math.max(120, refX - 68);
+      const coreSpan = Math.min(avail * 0.56, 520);
+      const coreDeg = coreSpan / 66000;
+      if (Math.abs(dlon) <= coreDeg) {
+        dx = dlon * 66000;
+      } else {
+        const extra = Math.abs(dlon) - coreDeg;
+        dx = -(coreSpan + (avail - coreSpan) * (extra / (extra + 0.036)));
+      }
     }
     const x = Math.max(58, Math.min(W - 58, refX + dx));
     const y = localY + OY;
@@ -152,11 +163,13 @@ window.MoabMap = window.MoabMap || {};
     if (ly >= 4080) return 'Ken’s Lake & Faux Falls';
     if (lx < 45 && ly >= 2150) return 'Kane Creek & Amasa Back';
     if (lx < 45) return 'Potash Rd & Colorado Portal';
+    if (lx > 2560 && ly < 780) return 'Grandstaff Canyon & UT-128 East';
+    if (lx > 2420 && ly >= 780 && ly <= 2380) return 'Hell’s Revenge & Sand Flats';
     if (ly < 320) return 'Colorado River & Lions Park';
     if (lx < 340 && ly >= 260 && ly <= 1860) return 'Matheson Wetlands Preserve';
     if (ly > 2820) return 'Spanish Valley';
-    if (lx > 1320 && ly >= 1950 && ly <= 2750) return 'Mill Creek & East Moab';
-    if (ly >= 650 && ly <= 2280 && lx >= 340 && lx <= 1450) return 'Downtown Moab';
+    if (lx > 1680 && ly <= 2680) return 'East Moab & Mill Creek';
+    if (ly >= 650 && ly <= 2280 && lx >= 340 && lx <= 1680) return 'Downtown Moab';
     if (ly < 900) return 'North Moab';
     return 'South Moab';
   }
@@ -165,10 +178,10 @@ window.MoabMap = window.MoabMap || {};
     const d1Date = new Date(Date.now() - 90 * 86400 * 1000).toISOString().slice(0, 10);
     const params = new URLSearchParams({
       taxon_id: '3',
-      swlat: '38.466',
+      swlat: '38.464',
       swlng: '-109.685',
       nelat: '38.808',
-      nelng: '-109.410',
+      nelng: '-109.375',
       d1: d1Date,
       photos: 'true',
       geoprivacy: 'open',
@@ -375,6 +388,41 @@ window.MoabMap = window.MoabMap || {};
       onSelectBirdCluster: (cluster) => openBirdClusterCard(cluster),
       onZoomChange: (z) => hud.updateZoom(z),
     });
+    ns.engine = engine;
+
+    // HD-2D WebGL Normal-Mapped Lighting & River Reflections Toggle (ON by default!)
+    let hd2dEnabled = true;
+    const hd2dToggleBtn = document.getElementById('hd2d-toggle-btn');
+    function syncHd2dButton() {
+      if (!hd2dToggleBtn) return;
+      const supported = Boolean(engine.hd2d && engine.hd2d.ready);
+      const active = supported && hd2dEnabled;
+      hd2dToggleBtn.classList.toggle('active', active);
+      hd2dToggleBtn.setAttribute('aria-pressed', String(active));
+      hd2dToggleBtn.title = !supported
+        ? 'HD-2D WebGL unavailable on this browser (Canvas 2D fallback active)'
+        : active
+          ? 'HD-2D WebGL Normal-Mapped Lighting & River Reflections ON (click to toggle)'
+          : 'HD-2D WebGL Lighting OFF (click to enable)';
+    }
+    if (hd2dToggleBtn) {
+      syncHd2dButton();
+      hd2dToggleBtn.addEventListener('click', () => {
+        hd2dEnabled = !hd2dEnabled;
+        if (engine.setHd2dEnabled) engine.setHd2dEnabled(hd2dEnabled);
+        syncHd2dButton();
+        if (ns.sfx) ns.sfx.playClick();
+      });
+    }
+
+    // Live National Weather Service (api.weather.gov) Moab Weather & Desert Alerts HUD!
+    if (ns.NwsWeatherController) {
+      ns.weatherController = new ns.NwsWeatherController({
+        onWeatherChange: (w) => {
+          if (engine.setWeatherState) engine.setWeatherState(w);
+        },
+      });
+    }
 
     // Real UGRC Open SGID / Utah Geological Survey Moab Geology Strata Explorer
     let geologyEnabled = false;

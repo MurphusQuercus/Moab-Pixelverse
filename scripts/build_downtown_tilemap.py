@@ -831,8 +831,8 @@ def build_downtown_layers():
     paint_road_rect(41, 119, 99, 119, cls=2, orient=2)
     # NEW UGRC: Grand Ave (row 123 -> y: 2392..2408, S 100 E col 75 -> High School Parking col 82!)
     paint_road_rect(75, 123, 82, 123, cls=2, orient=2)
-    # Uranium Ave (row 135 -> y: 2584..2600, South Main US-191 col 61 -> S 100 E col 75!)
-    paint_road_rect(61, 135, 75, 135, cls=2, orient=2)
+    # Uranium Ave (row 135 -> y: 2584..2600, cleanly meeting east side of diagonal South Main US-191 at col 63 -> S 100 E col 75!)
+    paint_road_rect(63, 135, 75, 135, cls=2, orient=2)
 
     # REAL UGRC EXPANDED EAST MOAB STREET NETWORK (500 E, Rosetree, Nichols, Arches Dr, Sundial, Bowen Cir, Tusher St, Walker St, Hillside Dr, Crestview Dr & Oak St!)
     paint_road_rect(108, 26, 108, 115, cls=2, orient=1)   # 500 East -> Bowen Cir (E 200 N down past Library & Locust Ln!)
@@ -1185,9 +1185,10 @@ def build_downtown_layers():
     # 2. South US-191 diagonal flowing seamlessly out of Main St south of 300 S (clear row 120 curb bar across cols 52..56!)
     for c in range(52, 57):
         set_c(c, 120, 0)
-    # 3. Uranium Ave west mouth meeting diagonal US-191 South cleanly
-    for r in range(134, 137):
-        set_c(60, r, 0)
+    # 3. Uranium Ave west mouth meeting diagonal US-191 South cleanly (no west overhang!)
+    for c in range(61, 64):
+        for r in range(134, 137):
+            set_c(c, r, 0)
     # 4. Shields Ln north mouth meeting curved Williams Way cleanly
     for c in range(7, 10):
         set_c(c, 58, 0)

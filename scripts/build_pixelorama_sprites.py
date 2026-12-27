@@ -598,6 +598,648 @@ def build_cyclist_sheet():
     print(f"Saved animated cyclist sheet: {path} ({sheet.size})")
 
 
+# =====================================================================
+# 7. DOWNTOWN MOAB FLICKERING NEON MARQUEE SIGNS (4 frames x 4 signs @ 48x32)
+#    Row 0: MOAB DINER crimson/cream retro rooftop neon
+#    Row 1: MOAB BREWERY / ZAX amber-gold & turquoise pub neon
+#    Row 2: BLU PIG / SPITFIRE electric-blue & coral BBQ neon
+#    Row 3: ROUTE-191 VINTAGE MOTEL / CAFE turquoise arrow neon
+# =====================================================================
+def build_neon_signs_sheet():
+    fw, fh = 48, 32
+    cols, rows = 4, 4
+    sheet = Image.new('RGBA', (fw * cols, fh * rows), (0, 0, 0, 0))
+
+    # Row configs: (frame_bg, tube_main, tube_hi, accent, glow_rgba, label_pattern)
+    signs = [
+        ('#24182e', '#ff4757', '#fff2cc', '#ffd166', (255, 78, 92, 66), 'diner'),
+        ('#1e2436', '#ffb703', '#fff7d6', '#38d9c0', (255, 196, 64, 62), 'brew'),
+        ('#1c1e38', '#4cc9f0', '#e8feff', '#ff6b6b', (76, 201, 240, 62), 'bbq'),
+        ('#221c33', '#2ec4b6', '#e0fbfc', '#ff9f1c', (46, 196, 182, 60), 'motel'),
+    ]
+
+    for r_idx, (bg, main_c, hi_c, acc_c, glow_c, kind) in enumerate(signs):
+        for f_idx in range(cols):
+            tile = Image.new('RGBA', (fw, fh), (0, 0, 0, 0))
+            d = ImageDraw.Draw(tile)
+            # Soft breathing neon halo
+            pulse_pad = 1 if f_idx in (1, 3) else 0
+            flicker_off = (f_idx == 2)
+            glow_a = glow_c[3] + (14 if f_idx == 1 else (-12 if flicker_off else 0))
+            d.rounded_rectangle(
+                (3 - pulse_pad, 5 - pulse_pad, 44 + pulse_pad, 25 + pulse_pad),
+                radius=5,
+                fill=(glow_c[0], glow_c[1], glow_c[2], max(20, glow_a)),
+            )
+
+            # Support steel rooftop struts
+            box(d, 13, 23, 2, 7, '#3b2e3d')
+            box(d, 33, 23, 2, 7, '#3b2e3d')
+
+            # Outer sign marquee housing
+            d.rounded_rectangle((6, 7, 41, 23), radius=3, fill=bg, outline=OUTLINE)
+
+            # Chasing border bulbs / neon tube perimeter!
+            rim_col = main_c if not flicker_off else '#b83546'
+            d.rounded_rectangle((8, 9, 39, 21), radius=2, outline=rim_col)
+            # Chasing corner / edge incandescent marquee bulbs
+            for bi, (bx, by) in enumerate([
+                (7, 8), (15, 7), (23, 7), (31, 7), (40, 8),
+                (40, 15), (40, 22), (31, 23), (23, 23), (15, 23), (7, 22), (7, 15),
+            ]):
+                lit = (bi + f_idx) % 2 == 0
+                px(d, bx, by, hi_c if lit else acc_c)
+
+            if kind == 'diner':
+                # Crisp 5-letter pixel-neon "DINER" bar + classic flickering 'E' on frame 2!
+                letters_x = [11, 17, 22, 28, 34]
+                for li, lx in enumerate(letters_x):
+                    dim = flicker_off and li == 3
+                    lc = '#7d2938' if dim else (hi_c if f_idx in (0, 1) else '#ffe699')
+                    sc = '#521a28' if dim else main_c
+                    box(d, lx, 12, 3, 6, sc)
+                    box(d, lx, 12, 2, 5, lc)
+                    if li == 1:  # 'I' slim center
+                        box(d, lx, 12, 3, 6, bg)
+                        box(d, lx + 1, 12, 1, 6, lc)
+                # Little steaming neon coffee cup crest atop marquee!
+                box(d, 21, 3, 6, 4, acc_c)
+                px(d, 23, 1 + (f_idx % 2), hi_c)
+                px(d, 25, 2 - (f_idx % 2), hi_c)
+            elif kind == 'brew':
+                # Glowing neon foaming pint mug on left + crisp amber neon text bars!
+                box(d, 10, 12, 5, 7, main_c)
+                box(d, 10, 11, 5, 2, hi_c)
+                px(d, 15, 14, main_c)
+                px(d, 15, 16, main_c)
+                box(d, 18, 12, 18, 2, acc_c if not flicker_off else '#2a7a75')
+                box(d, 18, 16, 15, 2, hi_c if f_idx % 2 == 0 else main_c)
+            elif kind == 'bbq':
+                # Sizzling neon pig/flame emblem + electric cyan underline!
+                flame_h = 4 + (f_idx % 2)
+                box(d, 11, 18 - flame_h, 4, flame_h, acc_c)
+                box(d, 12, 18 - flame_h + 1, 2, max(2, flame_h - 2), '#fff5b8')
+                box(d, 18, 12, 18, 2, main_c if not flicker_off else '#2c6c8a')
+                box(d, 18, 16, 16, 2, hi_c)
+                box(d, 18, 19, 14, 1, acc_c)
+            else:
+                # Vintage Route-191 neon arrow pointing along Main St!
+                box(d, 11, 14, 19, 3, main_c if not flicker_off else '#1c7872')
+                d.polygon([(29, 11), (37, 15), (29, 19)], fill=acc_c)
+                box(d, 13 + (f_idx * 3) % 12, 15, 4, 1, hi_c)
+
+            sheet.paste(tile, (f_idx * fw, r_idx * fh))
+
+    path = os.path.join(SPRITE_DIR, 'moab_neon_signs.png')
+    sheet.save(path)
+    print(f"Saved flickering Moab neon signs sheet: {path} ({sheet.size})")
+
+
+# =====================================================================
+# 8. ANIMATED DESERT WATERFALLS (6 frames x 2 waterfalls @ 64x64)
+#    Row 0: Mill Creek Falls (sculpted 3-tier red-rock amphitheater & turquoise pool)
+#    Row 1: Faux Falls (Sheley Tunnel sandstone chute cascade & emerald plunge pool)
+# =====================================================================
+def build_waterfall_sheet():
+    fw, fh = 64, 64
+    cols, rows = 6, 2
+    sheet = Image.new('RGBA', (fw * cols, fh * rows), (0, 0, 0, 0))
+
+    for r_idx, variant in enumerate(('mill_creek', 'faux_falls')):
+        for f_idx in range(cols):
+            tile = Image.new('RGBA', (fw, fh), (0, 0, 0, 0))
+            d = ImageDraw.Draw(tile)
+            cx = 32
+
+            # Soft royal-plum amphitheater base shadow
+            d.ellipse((3, 47, 61, 61), fill=(42, 18, 54, 72))
+
+            if variant == 'mill_creek':
+                # Sculpted 3/4 red-rock sandstone amphitheater walls
+                d.polygon([(52, 10), (59, 6), (59, 40), (52, 45)], fill='#6e2636', outline=OUTLINE)
+                d.polygon([(6, 44), (8, 10), (54, 10), (56, 44)], fill='#c95334', outline=OUTLINE)
+                # Glowing sunlit caprock top lip + horizontal Wingate/Kayenta strata ledges
+                box(d, 9, 11, 44, 5, '#f7b27a')
+                box(d, 10, 11, 42, 2, '#ffebb5')
+                box(d, 9, 21, 44, 3, '#7d2838')
+                box(d, 9, 32, 44, 2, '#9e3a4e')
+                # Sculpted flanking sandstone facets
+                box(d, 10, 16, 8, 25, '#df7547')
+                box(d, 44, 16, 8, 25, '#8f303d')
+                # Deep shaded wet cavern directly behind falling curtain!
+                box(d, 20, 14, 24, 29, '#3a1a36')
+                # Upper stream crest feeding the falls
+                box(d, 23, 9, 18, 5, '#2b88a8')
+                box(d, 25, 10, 14, 3, '#82f0eb')
+                # Animated 6-frame crystal aqua-mint falling water curtain!
+                box(d, 23, 14, 18, 29, '#2fa8bd')
+                box(d, 25, 14, 14, 29, '#6ee3e8')
+                # Falling animated whitewater vertical foam ribbons (scroll down smoothly across 6 frames!)
+                for ri, (rx_off, r_len, spd_off) in enumerate([(-6, 9, 0), (-2, 12, 2), (2, 10, 4), (5, 8, 1)]):
+                    drop = ((f_idx * 5 + spd_off * 4) % 28)
+                    wy1 = 14 + drop
+                    wy2 = min(42, wy1 + r_len)
+                    if wy2 > wy1:
+                        box(d, cx + rx_off, wy1, 2 if ri in (1, 2) else 1, wy2 - wy1, '#f5feff')
+                    # Wrap-around top portion for seamless 6-frame loop
+                    if wy1 + r_len > 42:
+                        wrap_h = (wy1 + r_len) - 42
+                        box(d, cx + rx_off, 14, 2 if ri in (1, 2) else 1, wrap_h, '#e6fcff')
+
+                # Sparkling emerald-turquoise swimming hole pool
+                d.rounded_rectangle((6, 40, 58, 56), radius=6, fill='#1d6b8f', outline=OUTLINE)
+                d.rounded_rectangle((9, 42, 55, 53), radius=5, fill='#38b2c4')
+                d.rounded_rectangle((13, 43, 51, 50), radius=4, fill='#6de0e3')
+
+                # Expanding concentric plunge-pool ripples!
+                rip_w = 10 + (f_idx % 3) * 6
+                d.arc((cx - rip_w, 43, cx + rip_w, 53), start=0, end=180, fill='#e8feff', width=1)
+                rip_w2 = 10 + ((f_idx + 2) % 3) * 6
+                d.arc((cx - rip_w2, 44, cx + rip_w2, 52), start=10, end=170, fill='#b8f5ee', width=1)
+
+                # Billowing frothy splash cloud & dancing mist droplets at impact!
+                puff = 1 if f_idx % 2 == 0 else -1
+                d.ellipse((19 - puff, 38, 33, 46), fill='#f5feff')
+                d.ellipse((30, 38, 45 + puff, 46), fill='#f5feff')
+                d.ellipse((24, 36 + (f_idx % 2), 40, 45), fill='#ffffff')
+                # Airborne water mist droplets
+                for k in range(4):
+                    mx = 18 + ((k * 9 + f_idx * 3) % 28)
+                    my = 35 - ((f_idx + k * 2) % 6)
+                    px(d, mx, my, '#f5feff')
+
+                # Lush canyon ferns & emerald moss flanking the pool
+                for fx_f, fy_f, col1, col2 in [(7, 36, '#266b46', '#74cf63'), (50, 36, '#1f5944', '#63ba58')]:
+                    box(d, fx_f, fy_f, 7, 6, col1)
+                    box(d, fx_f + 1, fy_f - 2, 5, 4, col2)
+                    px(d, fx_f + 2, fy_f - 2, '#b8eb6c')
+            else:
+                # Faux Falls — dramatic tall V-notch sandstone cliff chute + roaring plunge pool!
+                d.polygon([(8, 45), (10, 6), (26, 6), (27, 22), (37, 22), (38, 6), (54, 6), (56, 45)], fill='#c7533b', outline=OUTLINE)
+                box(d, 11, 7, 14, 4, '#ffebb5')
+                box(d, 39, 7, 14, 4, '#f2a663')
+                box(d, 25, 16, 14, 28, '#3a1a36')
+                # Pouring chute curtain
+                box(d, 27, 16, 10, 28, '#38b5c9')
+                box(d, 29, 16, 6, 28, '#9bf7f2')
+                for ri, rx_off in enumerate((-3, 0, 2)):
+                    drop = (f_idx * 5 + ri * 7) % 26
+                    box(d, cx + rx_off, 16 + drop, 2, min(9, 43 - (16 + drop)), '#ffffff')
+                # Emerald plunge pool + animated foam rings
+                d.rounded_rectangle((10, 41, 54, 56), radius=6, fill='#1d6b8f', outline=OUTLINE)
+                d.rounded_rectangle((13, 43, 51, 53), radius=5, fill='#3fc2cf')
+                rip = 8 + (f_idx % 3) * 5
+                d.arc((cx - rip, 44, cx + rip, 53), start=0, end=180, fill='#ffffff', width=1)
+                d.ellipse((23, 39, 41, 46), fill='#f5feff')
+                px(d, 21 + (f_idx % 4) * 5, 36 - (f_idx % 3), '#ffffff')
+
+            sheet.paste(tile, (f_idx * fw, r_idx * fh))
+
+    path = os.path.join(SPRITE_DIR, 'waterfall_cascade.png')
+    sheet.save(path)
+    print(f"Saved animated waterfall cascade sheet: {path} ({sheet.size})")
+
+
+# =====================================================================
+# 9. COURTHOUSE TAXPAYER MONEY PIT (6 frames x 1 row @ 56x56)
+#    Excavated crater + half-sunk Arches Shuttle + roaring flames + flying $ bills!
+# =====================================================================
+def build_moneypit_sheet():
+    fw, fh = 56, 56
+    cols = 6
+    sheet = Image.new('RGBA', (fw * cols, fh), (0, 0, 0, 0))
+
+    for f_idx in range(cols):
+        tile = Image.new('RGBA', (fw, fh), (0, 0, 0, 0))
+        d = ImageDraw.Draw(tile)
+        cx, cy = 28, 36
+
+        # Excavated red-earth crater berm & dark pit interior
+        d.ellipse((cx - 21, cy - 9, cx + 21, cy + 11), fill='#a8693c', outline=OUTLINE)
+        d.ellipse((cx - 19, cy - 8, cx + 19, cy + 7), fill='#c9844e')
+        d.ellipse((cx - 15, cy - 6, cx + 15, cy + 7), fill='#381e15', outline=OUTLINE)
+        d.ellipse((cx - 12, cy - 4, cx + 12, cy + 5), fill='#1f100d')
+
+        # Piles of green pixel cash burning inside the pit
+        box(d, cx - 12, cy - 1, 6, 3, '#44b857')
+        box(d, cx - 11, cy - 1, 4, 1, '#9bf5a2')
+        box(d, cx + 5, cy, 7, 3, '#3ca34d')
+        box(d, cx + 6, cy, 4, 1, '#78e382')
+        box(d, cx - 5, cy + 1, 6, 3, '#4ec961')
+
+        # Half-sunk miniature Arches Shuttle bus nose poking out of the cash pit!
+        obox(d, cx - 5, cy - 5, 11, 7, '#f5f2e9', OUTLINE)
+        box(d, cx - 4, cy - 4, 9, 2, '#ff9f43' if f_idx % 2 == 0 else '#8ad2eb')
+        box(d, cx - 4, cy - 1, 9, 2, '#2a8c8f')
+        box(d, cx - 4, cy - 2, 2, 1, '#fff399')
+        box(d, cx + 3, cy - 2, 2, 1, '#fff399')
+
+        # 6-frame multi-layered roaring flames licking upward!
+        flames = [
+            (cx - 8, 12, 0),
+            (cx - 2, 17, 2),
+            (cx + 5, 14, 4),
+            (cx + 10, 10, 1),
+        ]
+        for fx_p, base_h, ph in flames:
+            sway = int(math.sin((f_idx + ph) * 1.05) * 2.5)
+            h_cur = base_h + ((f_idx + ph) % 3) * 2
+            d.polygon([(fx_p - 4, cy + 1), (fx_p + sway, cy - h_cur), (fx_p + 4, cy + 1)], fill='#d93848')
+            d.polygon([(fx_p - 3, cy + 1), (fx_p + sway // 2, cy - int(h_cur * 0.72)), (fx_p + 3, cy + 1)], fill='#ff8c24')
+            d.polygon([(fx_p - 2, cy + 1), (fx_p, cy - int(h_cur * 0.44)), (fx_p + 2, cy + 1)], fill='#fff4a8')
+
+        # Fluttering burning green dollar bills ($) swirling upward out of the pit!
+        for bi in range(3):
+            prog = ((f_idx + bi * 2) % 6) / 5.0
+            bx = int(cx - 8 + bi * 8 + math.sin(prog * 6.28 + bi) * 5)
+            by = int(cy - 10 - prog * 21)
+            if by >= 3:
+                obox(d, bx - 3, by - 2, 7, 4, '#56d168', '#1d4d2c')
+                px(d, bx, by, '#e8ffe6')
+                # Burning orange tip on highest bill!
+                if prog > 0.65:
+                    px(d, bx + 2, by - 1, '#ff9f1c')
+        # Floating hot sparks
+        px(d, cx - 10 + (f_idx * 4) % 20, cy - 16 - (f_idx % 3) * 3, '#fff5b8')
+        px(d, cx + 8 - (f_idx * 3) % 16, cy - 13 - ((f_idx + 1) % 3) * 3, '#ff9f1c')
+
+        sheet.paste(tile, (f_idx * fw, 0))
+
+    path = os.path.join(SPRITE_DIR, 'courthouse_moneypit.png')
+    sheet.save(path)
+    print(f"Saved Courthouse Money Pit sheet: {path} ({sheet.size})")
+
+
+# =====================================================================
+# 10. WIND-SWAYING FREMONT COTTONWOOD TREES (4 frames x 2 morphs @ 64x64)
+#     GUARANTEED ZERO HOLE between trunk & canopy! Broad billowing 8-lobe crown!
+# =====================================================================
+def build_cottonwood_sheet():
+    fw, fh = 64, 64
+    cols, rows = 4, 2
+    sheet = Image.new('RGBA', (fw * cols, fh * rows), (0, 0, 0, 0))
+
+    # Row 0: Lush emerald Moab cottonwood | Row 1: Sun-kissed golden-green cottonwood
+    palettes = [
+        ('#1e524a', '#357a4c', '#63b34f', '#a6de64', '#e0f598'),
+        ('#245448', '#468548', '#89ba4d', '#d6cf5c', '#fff0a3'),
+    ]
+    sway_offsets = [-1, 0, 1, 0]
+
+    for r_idx, (c_deep, c_mid, c_lit, c_hi, c_spark) in enumerate(palettes):
+        for f_idx, sw in enumerate(sway_offsets):
+            tile = Image.new('RGBA', (fw, fh), (0, 0, 0, 0))
+            d = ImageDraw.Draw(tile)
+            cx, by = 32, 50  # anchor ground center (32, 50)
+
+            # 1. Soft dappled royal-plum ground shadow
+            d.ellipse((cx - 21 + sw, by + 2, cx + 21 + sw, by + 11), fill=(42, 18, 54, 72))
+
+            # 2. Gnarled pale silver-gray Fremont cottonwood trunk extending SOLIDLY up into canopy (ZERO holes!)
+            box(d, cx - 8, by + 1, 4, 4, '#24192b')
+            box(d, cx + 4, by + 1, 4, 4, '#24192b')
+            box(d, cx - 5, by - 18, 10, 23, '#24192b')  # extends high inside canopy!
+            box(d, cx - 10, by - 18, 6, 6, '#24192b')   # solid left V-bough
+            box(d, cx + 4, by - 18, 6, 6, '#24192b')    # solid right V-bough
+            # Bark shading
+            box(d, cx - 7, by + 2, 4, 2, '#9c9186')
+            box(d, cx + 4, by + 2, 3, 2, '#635558')
+            box(d, cx - 4, by - 17, 8, 21, '#7a6f68')
+            box(d, cx - 4, by - 17, 3, 20, '#bfb4a6')   # sunlit silver-gray bark ridge
+            box(d, cx - 1, by - 14, 1, 16, '#4a3b44')   # bark furrow
+            box(d, cx + 2, by - 16, 2, 19, '#59484f')
+            # Connected forked bough fills
+            box(d, cx - 9, by - 17, 6, 4, '#9c9186')
+            box(d, cx - 8, by - 15, 5, 2, '#6b5f5c')
+            box(d, cx + 3, by - 17, 6, 4, '#59484f')
+            box(d, cx + 3, by - 15, 5, 2, '#4a3b44')
+
+            # 3. Broad billowing 8-lobe umbrella crown (lower lobes stay anchored over trunk fork, upper sway cleanly!)
+            s_low = 0 if sw == 0 else (1 if sw > 0 else -1)
+            s_top = sw * 2 if abs(sw) == 1 else 0
+            # Build canopy on separate layer for crisp unified royal-plum outline around silhouette!
+            canopy = Image.new('RGBA', (fw, fh), (0, 0, 0, 0))
+            dc = ImageDraw.Draw(canopy)
+
+            # Deep shaded continuous under-canopy bridging SOLIDLY over trunk & boughs (y = by-26..by-11!)
+            dc.ellipse((cx - 24 + s_low, by - 27, cx - 4 + s_low, by - 11), fill=c_deep)
+            dc.ellipse((cx + 4 + s_low, by - 26, cx + 24 + s_low, by - 11), fill=c_deep)
+            dc.ellipse((cx - 16, by - 25, cx + 16, by - 11), fill=c_deep)  # LOCKED solid bridge over trunk fork!
+            dc.ellipse((cx - 20 + sw, by - 35, cx + 20 + sw, by - 16), fill=c_deep)
+
+            # Rich mid-canopy foliage clusters
+            dc.ellipse((cx - 22 + s_low, by - 28, cx - 4 + s_low, by - 15), fill=c_mid)
+            dc.ellipse((cx + 5 + s_low, by - 27, cx + 22 + s_low, by - 15), fill=c_mid)
+            dc.ellipse((cx - 15 + sw, by - 26, cx + 15 + sw, by - 15), fill=c_mid)
+            dc.ellipse((cx - 19 + sw, by - 36, cx + 3 + sw, by - 20), fill=c_mid)
+            dc.ellipse((cx - 2 + sw, by - 35, cx + 19 + sw, by - 20), fill=c_mid)
+            dc.ellipse((cx - 13 + s_top, by - 42, cx + 13 + s_top, by - 26), fill=c_mid)
+
+            # Sunlit upper-left billowing leaf domes (*Sea of Stars* layered foliage clusters!)
+            dc.ellipse((cx - 20 + sw, by - 34, cx - 2 + sw, by - 22), fill=c_lit)
+            dc.ellipse((cx - 10 + s_top, by - 41, cx + 10 + s_top, by - 28), fill=c_lit)
+            dc.ellipse((cx + 2 + sw, by - 33, cx + 16 + sw, by - 23), fill=c_lit)
+            dc.ellipse((cx - 18 + s_low, by - 26, cx - 7 + s_low, by - 18), fill=c_lit)
+
+            # Bright sunlit chartreuse-gold leaf highlights & twinkling breeze speckles!
+            dc.ellipse((cx - 16 + sw, by - 33, cx - 5 + sw, by - 26), fill=c_hi)
+            dc.ellipse((cx - 8 + s_top, by - 40, cx + 6 + s_top, by - 32), fill=c_hi)
+            dc.ellipse((cx + 4 + sw, by - 31, cx + 12 + sw, by - 26), fill=c_hi)
+
+            # Shimmering individual cottonwood leaf sparkles shifting gently in the wind
+            for sx_l, sy_l in [(-13, -31), (-4, -38), (2, -36), (-15, -23), (7, -29)]:
+                px(dc, cx + sx_l + s_top, by + sy_l + (f_idx % 2), c_spark)
+
+            canopy = add_outline(canopy, '#24192b')
+            tile.alpha_composite(canopy)
+
+            # Crisp under-canopy cast shadow band right across the top of the trunk!
+            d2 = ImageDraw.Draw(tile)
+            box(d2, cx - 4, by - 11, 8, 2, '#382a38')
+
+            sheet.paste(tile, (f_idx * fw, r_idx * fh))
+
+    path = os.path.join(SPRITE_DIR, 'cottonwood_sway.png')
+    sheet.save(path)
+    print(f"Saved animated Fremont Cottonwood sheet: {path} ({sheet.size})")
+
+
+# =====================================================================
+# 11. COZY MOAB DESERT CAMPFIRE (6 frames x 1 row @ 32x32)
+#     Sandstone fire ring, split juniper logs, dancing flames & rising sparks!
+# =====================================================================
+def build_campfire_sheet():
+    fw, fh = 32, 32
+    cols = 6
+    sheet = Image.new('RGBA', (fw * cols, fh), (0, 0, 0, 0))
+
+    for f_idx in range(cols):
+        tile = Image.new('RGBA', (fw, fh), (0, 0, 0, 0))
+        d = ImageDraw.Draw(tile)
+        cx, cy = 16, 23
+
+        # Soft ground ash ring
+        d.ellipse((cx - 10, cy - 3, cx + 10, cy + 5), fill=(42, 18, 54, 80))
+        # Red sandstone fire-ring cobbles!
+        stones = [(-8, 1), (-5, 3), (0, 4), (5, 3), (8, 1), (-7, -2), (7, -2)]
+        for sx, sy in stones:
+            obox(d, cx + sx - 2, cy + sy - 1, 4, 3, '#c96f4b' if sx < 0 else '#8f3f3a', OUTLINE)
+        # Glowing ember bed + crossed split juniper logs
+        d.ellipse((cx - 6, cy - 2, cx + 6, cy + 3), fill='#4a1c1a')
+        d.line((cx - 6, cy + 2, cx + 6, cy - 1), fill='#6b3b24', width=2)
+        d.line((cx - 6, cy - 1, cx + 6, cy + 2), fill='#8c5030', width=2)
+        px(d, cx - 2, cy + 1, '#ff6b2b')
+        px(d, cx + 2, cy + 1, '#ffb703')
+
+        # 6-frame lively dancing campfire flames!
+        sway = int(math.sin(f_idx * 1.05) * 2.2)
+        fh_cur = 9 + (f_idx % 3) * 2
+        d.polygon([(cx - 5, cy + 1), (cx + sway, cy - fh_cur), (cx + 5, cy + 1)], fill='#e0422f')
+        d.polygon([(cx - 4, cy + 1), (cx - 2 + sway // 2, cy - fh_cur + 2), (cx + 1, cy + 1)], fill='#ff7b29')
+        d.polygon([(cx - 3, cy + 1), (cx + sway // 2, cy - int(fh_cur * 0.72)), (cx + 3, cy + 1)], fill='#ffad2e')
+        d.polygon([(cx - 2, cy + 1), (cx, cy - int(fh_cur * 0.45)), (cx + 2, cy + 1)], fill='#fff7bf')
+
+        # Rising golden spark embers!
+        ey1 = cy - 9 - ((f_idx * 2) % 10)
+        ex1 = cx + int(math.sin(f_idx * 1.4) * 3)
+        ey2 = cy - 7 - (((f_idx + 3) * 2) % 10)
+        ex2 = cx - int(math.cos(f_idx * 1.2) * 4)
+        px(d, ex1, max(2, ey1), '#fff5b8')
+        px(d, ex2, max(2, ey2), '#ff9f1c')
+
+        sheet.paste(tile, (f_idx * fw, 0))
+
+    path = os.path.join(SPRITE_DIR, 'desert_campfire.png')
+    sheet.save(path)
+    print(f"Saved animated desert campfire sheet: {path} ({sheet.size})")
+
+
+# =====================================================================
+# 12. ICONIC ARCHES NATIONAL PARK HERO LANDMARKS (3 frames x 3 landmarks @ 128x112)
+#     Row 0: Delicate Arch (iconic freestanding asymmetrical arch + slickrock bowl)
+#     Row 1: Balanced Rock (128-ft stratified boulder on pinched mudstone neck)
+#     Row 2: Landscape Arch (306-ft ultra-slender soaring sandstone ribbon span)
+# =====================================================================
+def build_arches_hero_sheet():
+    fw, fh = 128, 112
+    cols, rows = 3, 3
+    sheet = Image.new('RGBA', (fw * cols, fh * rows), (0, 0, 0, 0))
+
+    def draw_delicate_arch(tile, f_idx):
+        d = ImageDraw.Draw(tile)
+        cx, by = 64, 80
+
+        # Sloping sculpted Entrada slickrock amphitheater bowl
+        d.polygon([(14, by + 16), (34, by + 3), (98, by + 4), (114, by + 16), (22, by + 21)], fill='#c9623b', outline=OUTLINE)
+        d.polygon([(22, by + 14), (40, by + 5), (90, by + 6), (104, by + 14), (30, by + 17)], fill='#eb955d')
+        d.polygon([(32, by + 11), (46, by + 6), (82, by + 7), (90, by + 12), (38, by + 14)], fill='#ffdfa3')
+
+        # Dramatic angled royal-plum arch cast shadow stretching across slickrock bowl!
+        d.polygon([(40, by + 13), (56, by + 6), (86, by + 7), (102, by + 14), (82, by + 14), (72, by + 10), (54, by + 11)], fill=(54, 22, 62, 118))
+
+        # Sculpt the unmistakable asymmetrical freestanding Delicate Arch silhouette!
+        # Back 3/4 shaded depth plane (shifted +7, -4)
+        outer_back = [
+            (cx - 27, by + 10), (cx - 29, by - 12), (cx - 25, by - 36), (cx - 12, by - 55),
+            (cx + 8, by - 58), (cx + 26, by - 46), (cx + 35, by - 22), (cx + 36, by + 8),
+            (cx + 24, by + 8), (cx + 21, by - 22), (cx + 12, by - 39), (cx - 3, by - 41),
+            (cx - 13, by - 28), (cx - 13, by + 10),
+        ]
+        d.polygon(outer_back, fill='#6e233b', outline=OUTLINE)
+
+        # Front sunlit Entrada sandstone arch body (iconic bowed left leg, flared foot, slender curved right buttress!)
+        outer_front = [
+            (cx - 38, by + 12), (cx - 35, by - 8), (cx - 31, by - 34), (cx - 19, by - 53),
+            (cx + 1, by - 57), (cx + 18, by - 46), (cx + 27, by - 22), (cx + 29, by + 10),
+            (cx + 18, by + 10), (cx + 16, by - 21), (cx + 7, by - 39), (cx - 6, by - 41),
+            (cx - 15, by - 25), (cx - 18, by + 12),
+        ]
+        # Draw arch onto temporary alpha mask so bedding planes & sunlit rim stay cleanly clipped!
+        arch_im = Image.new('RGBA', (fw, fh), (0, 0, 0, 0))
+        da = ImageDraw.Draw(arch_im)
+        da.polygon(outer_front, fill='#df6b3b')
+        # Warm backlit golden-apricot highlight along upper-left curve & crown!
+        da.polygon([
+            (cx - 35, by + 8), (cx - 34, by - 12), (cx - 30, by - 36), (cx - 17, by - 54),
+            (cx + 3, by - 56), (cx + 16, by - 47), (cx + 8, by - 43), (cx - 10, by - 45),
+            (cx - 21, by - 32), (cx - 24, by - 8), (cx - 26, by + 10),
+        ], fill='#f7ad6e')
+        # Luminous sunlit butter-cream top rim bevel!
+        da.line([(cx - 30, by - 35), (cx - 17, by - 53), (cx + 3, by - 55), (cx + 17, by - 46)], fill='#ffe9b5', width=3)
+        # Shaded cool-sienna lower-right face & inner arch overhang shade!
+        da.polygon([
+            (cx + 8, by - 37), (cx + 21, by - 44), (cx + 29, by - 20), (cx + 30, by + 10),
+            (cx + 19, by + 10), (cx + 17, by - 20),
+        ], fill='#b84434')
+        # Characteristic horizontal Entrada sandstone bedding strata lines!
+        src_a = arch_im.load()
+        for sy in (by - 46, by - 34, by - 22, by - 10, by + 2):
+            for sx in range(cx - 36, cx + 32):
+                if 0 <= sx < fw and 0 <= sy < fh and src_a[sx, sy][3] > 200:
+                    r, g, b, a = src_a[sx, sy]
+                    src_a[sx, sy] = (max(0, r - 34), max(0, g - 24), max(0, b - 10), a)
+        # Characteristic flared left sandstone pedestal foot!
+        da.polygon([(cx - 41, by + 13), (cx - 35, by + 1), (cx - 22, by + 3), (cx - 18, by + 14)], fill='#d15c34')
+        da.polygon([(cx - 37, by + 10), (cx - 33, by + 3), (cx - 27, by + 4), (cx - 29, by + 11)], fill='#ffd494')
+
+        arch_im = add_outline(arch_im, OUTLINE)
+        tile.alpha_composite(arch_im)
+
+        # 3-frame sunlit golden glint & tiny hikers admiring the arch from the slickrock bowl!
+        d2 = ImageDraw.Draw(tile)
+        glint_pts = [(cx - 16, by - 52), (cx + 1, by - 55), (cx - 28, by - 33)]
+        gx, gy = glint_pts[f_idx]
+        box(d2, gx - 2, gy, 5, 1, '#fffef0')
+        box(d2, gx, gy - 2, 1, 5, '#fffef0')
+        # Two tiny silhouetted hikers for breathtaking scale (subtle arm wave on frame 1!)
+        box(d2, cx - 5, by + 7, 2, 5, '#2a1830')
+        box(d2, cx - 5, by + 5, 2, 2, '#ffd166')
+        if f_idx == 1:
+            px(d2, cx - 3, by + 6, '#f5d0a9')  # taking photo / waving!
+        box(d2, cx + 3, by + 8, 2, 4, '#2a1830')
+        box(d2, cx + 3, by + 6, 2, 2, '#38b5c9')
+
+    def draw_balanced_rock(tile, f_idx):
+        d = ImageDraw.Draw(tile)
+        cx, by = 64, 82
+
+        # Ground cast shadow
+        d.ellipse((cx - 38, by + 6, cx + 44, by + 20), fill=(52, 20, 60, 108))
+
+        rock_im = Image.new('RGBA', (fw, fh), (0, 0, 0, 0))
+        dr = ImageDraw.Draw(rock_im)
+
+        # Eroded ribbed red-ochre Dewey Bridge conical talus pedestal
+        dr.polygon([(cx - 42, by + 14), (cx - 19, by - 6), (cx + 19, by - 6), (cx + 42, by + 14)], fill='#b8482e')
+        dr.polygon([(cx - 35, by + 12), (cx - 15, by - 4), (cx + 4, by - 4), (cx + 12, by + 12)], fill='#df7343')
+        dr.polygon([(cx + 6, by - 5), (cx + 19, by - 6), (cx + 42, by + 14), (cx + 14, by + 14)], fill='#7d2b3c')
+        # Vertical erosion scree ribs on talus cone
+        for rx_s in (-26, -14, -2, 10, 22):
+            dr.line([(cx + rx_s, by + 12), (cx + int(rx_s * 0.45), by - 3)], fill='#5c1e34', width=1)
+
+        # Dramatically NARROW pinched Dewey Bridge mudstone neck!
+        dr.polygon([(cx - 11, by - 4), (cx - 8, by - 22), (cx + 8, by - 22), (cx + 11, by - 4)], fill='#c7533b')
+        dr.polygon([(cx - 9, by - 5), (cx - 7, by - 21), (cx - 1, by - 21), (cx - 2, by - 5)], fill='#f2a366')
+        dr.polygon([(cx + 2, by - 21), (cx + 8, by - 21), (cx + 10, by - 5), (cx + 3, by - 5)], fill='#75263a')
+
+        # Monumental overhanging 3,600-ton Slick Rock cap boulder (organic weathered red-sandstone silhouette!)
+        boulder = [
+            (cx - 14, by - 20), (cx - 24, by - 23), (cx - 32, by - 31), (cx - 34, by - 42),
+            (cx - 30, by - 54), (cx - 20, by - 63), (cx - 6, by - 67), (cx + 10, by - 65),
+            (cx + 24, by - 58), (cx + 31, by - 47), (cx + 32, by - 34), (cx + 26, by - 24),
+            (cx + 15, by - 19), (cx + 9, by - 20),
+        ]
+        dr.polygon(boulder, fill='#db6738')
+        # Sunlit golden-apricot NW cap + luminous cream rim!
+        dr.polygon([
+            (cx - 29, by - 29), (cx - 33, by - 40), (cx - 27, by - 56), (cx - 10, by - 65),
+            (cx + 13, by - 63), (cx + 16, by - 52), (cx - 6, by - 48), (cx - 22, by - 37),
+        ], fill='#f7b274')
+        dr.line([(cx - 27, by - 55), (cx - 10, by - 64), (cx + 13, by - 62)], fill='#ffebb5', width=3)
+        # Deep cool-plum SE shadow & overhang shadow directly under boulder belly!
+        dr.polygon([
+            (cx + 12, by - 61), (cx + 29, by - 51), (cx + 32, by - 34), (cx + 23, by - 21),
+            (cx + 8, by - 20), (cx + 6, by - 42),
+        ], fill='#80283d')
+        dr.polygon([(cx - 26, by - 26), (cx + 24, by - 23), (cx + 18, by - 19), (cx - 18, by - 19)], fill='#4d1a36')
+        # Crisp cross-bedded Navajo/Entrada sandstone strata bands across the boulder!
+        src_r = rock_im.load()
+        for sy in (by - 52, by - 42, by - 32):
+            for sx in range(cx - 34, cx + 34):
+                if 0 <= sx < fw and 0 <= sy < fh and src_r[sx, sy][3] > 200:
+                    r, g, b, a = src_r[sx, sy]
+                    src_r[sx, sy] = (max(0, r - 36), max(0, g - 24), max(0, b - 10), a)
+
+        rock_im = add_outline(rock_im, OUTLINE)
+        tile.alpha_composite(rock_im)
+
+        # Tiny loop-trail hikers + subtle sunlight sparkle on boulder crest!
+        d2 = ImageDraw.Draw(tile)
+        glint_x = cx - 12 + f_idx * 10
+        box(d2, glint_x - 2, by - 63, 5, 1, '#fffef0')
+        box(d2, glint_x, by - 65, 1, 5, '#fffef0')
+        hx = cx - 24 + f_idx * 2
+        box(d2, hx, by + 11, 2, 5, '#2a1830')
+        box(d2, hx, by + 9, 2, 2, '#e63946')
+        box(d2, cx + 22, by + 12, 2, 4, '#2a1830')
+        box(d2, cx + 22, by + 10, 2, 2, '#ffd166')
+
+    def draw_landscape_arch(tile, f_idx):
+        d = ImageDraw.Draw(tile)
+        cx, by = 64, 80
+
+        # Long slender curved cast shadow across Devils Garden desert floor
+        d.ellipse((cx - 48, by + 6, cx + 52, by + 18), fill=(52, 20, 60, 88))
+        # Open sunlit light patch right through the arch center shadow!
+        d.ellipse((cx - 26, by + 8, cx + 26, by + 15), fill=(235, 185, 126, 75))
+
+        arch_im = Image.new('RGBA', (fw, fh), (0, 0, 0, 0))
+        da = ImageDraw.Draw(arch_im)
+
+        # Back 3/4 shaded depth plane of the colossal 306-ft ultra-slender Landscape Arch ribbon!
+        back_span = [
+            (cx - 57, by + 10), (cx - 55, by - 22), (cx - 42, by - 34), (cx - 18, by - 41),
+            (cx + 16, by - 41), (cx + 42, by - 34), (cx + 56, by - 20), (cx + 59, by + 10),
+            (cx + 41, by + 10), (cx + 39, by - 20), (cx + 26, by - 31), (cx + 8, by - 35),
+            (cx - 16, by - 35), (cx - 35, by - 26), (cx - 39, by + 10),
+        ]
+        da.polygon(back_span, fill='#6e233b')
+
+        # Front monumental abutments & breathtakingly SLENDER gravity-defying 306-ft sandstone ribbon!
+        front_span = [
+            (cx - 61, by + 12), (cx - 59, by - 20), (cx - 44, by - 33), (cx - 20, by - 40),
+            (cx + 14, by - 40), (cx + 39, by - 32), (cx + 53, by - 18), (cx + 56, by + 12),
+            (cx + 38, by + 12), (cx + 37, by - 19), (cx + 24, by - 30), (cx + 8, by - 35),
+            (cx - 18, by - 35), (cx - 35, by - 25), (cx - 41, by + 12),
+        ]
+        da.polygon(front_span, fill='#df6e3e')
+
+        # Warm sunlit Navajo apricot top edge along entire 306-ft ribbon!
+        da.line([(cx - 57, by - 20), (cx - 43, by - 32), (cx - 20, by - 39), (cx + 14, by - 39), (cx + 38, by - 31), (cx + 52, by - 18)], fill='#f7b578', width=3)
+        da.line([(cx - 41, by - 33), (cx - 20, by - 40), (cx + 14, by - 40), (cx + 36, by - 32)], fill='#ffebb5', width=2)
+        # Shaded right abutment & sculpted vertical sandstone fin flutes
+        da.polygon([(cx + 37, by - 19), (cx + 53, by - 18), (cx + 56, by + 12), (cx + 38, by + 12)], fill='#9c3442')
+        da.polygon([(cx - 60, by + 10), (cx - 58, by - 18), (cx - 49, by - 26), (cx - 47, by + 10)], fill='#f09c60')
+        # Subtle natural horizontal fracture seams in abutments
+        for sy in (by - 12, by - 2, by + 5):
+            da.line([(cx - 58, sy), (cx - 42, sy)], fill='#7d2838', width=1)
+            da.line([(cx + 38, sy), (cx + 54, sy)], fill='#5c1c30', width=1)
+
+        arch_im = add_outline(arch_im, OUTLINE)
+        tile.alpha_composite(arch_im)
+
+        # Desert sagebrush tufts & tiny Devils Garden trail hikers far below the soaring ribbon!
+        d2 = ImageDraw.Draw(tile)
+        sw = 1 if f_idx == 1 else 0
+        box(d2, cx - 22 + sw, by + 8, 8, 4, '#3d7d4d')
+        box(d2, cx - 20 + sw, by + 6, 5, 2, '#88cf59')
+        box(d2, cx + 14 - sw, by + 9, 7, 4, '#3d7d4d')
+        box(d2, cx + 15 - sw, by + 7, 4, 2, '#88cf59')
+        # Tiny awestruck hiker & glint across the paper-thin ribbon center!
+        box(d2, cx - 2, by + 7, 2, 5, '#2a1830')
+        box(d2, cx - 2, by + 5, 2, 2, '#38b5c9')
+        glx = cx - 14 + f_idx * 14
+        box(d2, glx - 2, by - 40, 5, 1, '#fffef0')
+        box(d2, glx, by - 42, 1, 5, '#fffef0')
+
+    for f_idx in range(cols):
+        t0 = Image.new('RGBA', (fw, fh), (0, 0, 0, 0))
+        draw_delicate_arch(t0, f_idx)
+        sheet.paste(t0, (f_idx * fw, 0 * fh))
+
+        t1 = Image.new('RGBA', (fw, fh), (0, 0, 0, 0))
+        draw_balanced_rock(t1, f_idx)
+        sheet.paste(t1, (f_idx * fw, 1 * fh))
+
+        t2 = Image.new('RGBA', (fw, fh), (0, 0, 0, 0))
+        draw_landscape_arch(t2, f_idx)
+        sheet.paste(t2, (f_idx * fw, 2 * fh))
+
+    path = os.path.join(SPRITE_DIR, 'arches_hero_landmarks.png')
+    sheet.save(path)
+    print(f"Saved Arches hero landmarks sheet: {path} ({sheet.size})")
+
+
 if __name__ == '__main__':
     export_pixelorama_palette()
     build_birds_sheet()
@@ -606,4 +1248,10 @@ if __name__ == '__main__':
     build_shuttle_sheet()
     build_hiker_sheet()
     build_cyclist_sheet()
-    print("ALL Pixelorama sprite sheets & Moab palette built cleanly!")
+    build_neon_signs_sheet()
+    build_waterfall_sheet()
+    build_moneypit_sheet()
+    build_cottonwood_sheet()
+    build_campfire_sheet()
+    build_arches_hero_sheet()
+    print("ALL 13 Pixelorama sprite sheets & Moab palette built cleanly!")

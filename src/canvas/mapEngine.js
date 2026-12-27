@@ -14,13 +14,36 @@ window.MoabMap = window.MoabMap || {};
       if (ns.Terrain.onDemReady) {
         ns.Terrain.onDemReady(() => {
           this.terrain = ns.Terrain.buildMoabTerrain();
+          this._sortedLamps = null;
+          this._sortedCottonwoods = null;
         });
       }
       this.spots = ns.ALL_SPOTS;
+      this.sortedSpots = [...this.spots].sort((a, b) => a.y - b.y);
       this.matchingIds = new Set(this.spots.map((s) => s.id));
       this.hasActiveFilter = false;
       this.favoriteIds = new Set();
       this.timeOfDay = 'noon';
+
+      // HD-2D WebGL Normal-Mapped Lighting & Real-Time Shader Water Reflections Engine (ON by default!)
+      this.hd2d = ns.MoabHd2dWebGL ? new ns.MoabHd2dWebGL() : null;
+      this.hd2dEnabled = true;
+
+      // Live NWS Moab Weather state (modulates cloud speed, cottonwood sway & subtle desert gusts/rain!)
+      this.weather = {
+        tempF: null,
+        windMph: 6,
+        gustMph: 0,
+        kind: 'clear',
+        isWindy: false,
+        isRain: false,
+        isSnow: false,
+        isCloudy: false,
+        hasAlert: false,
+      };
+      this.fps = 60;
+      this._fpsFrames = 0;
+      this._fpsLast = performance.now();
 
       // Camera state (world coords at viewport center + zoom)
       const OX = ns.MOAB_OFFSET_X || 0;
@@ -347,6 +370,28 @@ window.MoabMap = window.MoabMap || {};
       ]
         .map((id) => this.spotById.get(id))
         .filter(Boolean);
+      this.neonLightSpots = [
+        { id: 'moab-diner',          cr: 1.00, cg: 0.36, cb: 0.36 },
+        { id: 'moab-brewery',        cr: 1.00, cg: 0.78, cb: 0.30 },
+        { id: 'zax-restaurant',      cr: 1.00, cg: 0.76, cb: 0.34 },
+        { id: 'the-blu-pig',         cr: 0.36, cg: 0.84, cb: 1.00 },
+        { id: 'spitfire-smokehouse', cr: 1.00, cg: 0.46, cb: 0.32 },
+        { id: 'moab-grill',          cr: 0.32, cg: 0.88, cb: 0.82 },
+        { id: 'pasta-jays',          cr: 1.00, cg: 0.80, cb: 0.42 },
+      ]
+        .map((cfg) => {
+          const sp = this.spotById.get(cfg.id);
+          return sp ? { ...cfg, spot: sp } : null;
+        })
+        .filter(Boolean);
+      this.campfireCoords = [
+        [2878 + OX, 2158 + OY], // Sand Flats Camp Loop A
+        [2972 + OX, 2162 + OY], // Sand Flats Camp Loop D
+        [1598 + OX, 4076 + OY], // Ken's Lake BLM Campground
+        [3175 + OX, 146 + OY],  // Big Bend Riverside Campground
+        [1062 + OX, 238],       // Devils Garden Campground (Arches NP!)
+        [-318 + OX, 2665 + OY], // Kane Creek Riverside Camp!
+      ];
       this.stars = Array.from({ length: 85 }, (_, i) => ({
         x: Math.floor(S.hash2(i, 11) * ns.WORLD.width),
         y: Math.floor(S.hash2(i, 29) * 340),
@@ -439,6 +484,16 @@ window.MoabMap = window.MoabMap || {};
 
     setTimeOfDay(time) {
       this.timeOfDay = time;
+    }
+
+    setHd2dEnabled(enabled) {
+      this.hd2dEnabled = Boolean(enabled);
+      if (this.hd2d) this.hd2d.enabled = this.hd2dEnabled;
+    }
+
+    setWeatherState(weather) {
+      if (!weather) return;
+      this.weather = { ...this.weather, ...weather };
     }
 
     setShowGeology(enabled) {
@@ -955,10 +1010,17 @@ window.MoabMap = window.MoabMap || {};
         this._syncBirdClustersAndFlocks(false);
       }
 
-      // Advance clouds, desert hawks, hotspot bird flocks & Main St Moab Jeeps
+      // Advance clouds (subtly modulated by live NWS Moab wind speed!), desert hawks, hotspot bird flocks & Main St Moab Jeeps
+      const windMul = Math.max(0.7, Math.min(2.4, (this.weather.windMph || 6) / 8.0));
       for (const cl of this.clouds) {
-        cl.x += cl.speed * dt;
+        cl.x += cl.speed * windMul * dt;
         if (cl.x > ns.WORLD.width + 200) cl.x = -200;
+      }
+      this._fpsFrames += 1;
+      if (now - this._fpsLast >= 500) {
+        this.fps = Math.round((this._fpsFrames * 1000) / Math.max(1, now - this._fpsLast));
+        this._fpsFrames = 0;
+        this._fpsLast = now;
       }
       for (const b of this.birds) {
         if (b.mode === 'circle') {
@@ -1007,11 +1069,28 @@ window.MoabMap = window.MoabMap || {};
       ctx.translate(-this.cam.x, -this.cam.y);
 
       // 1. Pre-rendered Mobile-Safe 2-Tile Moab Valley + West Moab + Arches + Ken's Lake Pixel Terrain!
-      const visTop = this.cam.y - this.viewH / (2 * this.cam.zoom) - 120;
-      const visBot = this.cam.y + this.viewH / (2 * this.cam.zoom) + 120;
+      const halfVisW = this.viewW / (2 * this.cam.zoom);
+      const halfVisH = this.viewH / (2 * this.cam.zoom);
+      const visLeft = this.cam.x - halfVisW - 140;
+      const visRight = this.cam.x + halfVisW + 140;
+      const visTop = this.cam.y - halfVisH - 140;
+      const visBot = this.cam.y + halfVisH + 140;
       for (const tile of this.terrain.tiles) {
         if (tile.y + tile.h >= visTop && tile.y <= visBot) {
           ctx.drawImage(tile.canvas, 0, tile.y);
+        }
+      }
+
+      // 1a. HD-2D WebGL Real-Time Shader Water Reflections & Caustic Shimmer (cleanly under rafts, sparkles & bridges!)
+      const windFactor = Math.max(0.75, Math.min(2.2, (this.weather.windMph || 6) / 8.0));
+      if (this.hd2d && this.hd2d.ready && this.hd2dEnabled && !this.showGeology) {
+        const waterCanvas = this.hd2d.renderWater(this.cam, this.viewW, this.viewH, t, this.timeOfDay, windFactor);
+        if (waterCanvas) {
+          ctx.save();
+          ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(waterCanvas, 0, 0, this.viewW, this.viewH);
+          ctx.restore();
         }
       }
 
@@ -1122,15 +1201,39 @@ window.MoabMap = window.MoabMap || {};
       // 2b3. Grand County Courthouse North Park Editorial-Cartoon Satire Diorama (7 Commissioners + Overworked Staff!)
       this._drawCourthouseSatireVignettes(ctx, t, lightsOn);
 
-      // 3. Y-Sorted Buildings, Food Trucks & 78 Ornamental Cast-Iron Downtown Streetlamps (true 3/4 RPG depth!)
-      const lamps = [...(ns.STREETLAMP_POINTS || [])].sort((a, b) => a[1] - b[1]);
+      // 3. Y-Sorted Buildings, Hero Pixelorama Landmarks, Live Wind-Swaying Cottonwoods & 78 Streetlamps (frustum-culled for 60 FPS!)
+      if (!this._sortedLamps && ns.STREETLAMP_POINTS) {
+        this._sortedLamps = [...ns.STREETLAMP_POINTS].sort((a, b) => a[1] - b[1]);
+      }
+      if (!this._sortedCottonwoods && ns.LIVE_COTTONWOODS) {
+        this._sortedCottonwoods = [...ns.LIVE_COTTONWOODS].sort((a, b) => a.y - b.y);
+      }
+      const lamps = this._sortedLamps || [];
+      const liveTrees = this._sortedCottonwoods || [];
       let lampIdx = 0;
-      const sorted = [...this.spots].sort((a, b) => a.y - b.y);
-      for (const spot of sorted) {
-        while (lampIdx < lamps.length && lamps[lampIdx][1] <= spot.y + 18) {
-          const [lx, ly, variant] = lamps[lampIdx++];
+      let treeIdx = 0;
+      const sorted = this.sortedSpots;
+      const drawLampIfVis = (lamp) => {
+        const [lx, ly, variant] = lamp;
+        if (lx >= visLeft && lx <= visRight && ly >= visTop && ly <= visBot) {
           S.drawStreetlamp(ctx, lx, ly, lightsOn, variant);
         }
+      };
+      const drawTreeIfVis = (tr) => {
+        if (tr.x >= visLeft && tr.x <= visRight && tr.y >= visTop && tr.y <= visBot) {
+          S.drawAnimatedCottonwood(ctx, tr.x, tr.y, tr.scale, tr.variant, t, windFactor, tr.phase);
+        }
+      };
+
+      for (const spot of sorted) {
+        while (lampIdx < lamps.length && lamps[lampIdx][1] <= spot.y + 18) {
+          drawLampIfVis(lamps[lampIdx++]);
+        }
+        while (treeIdx < liveTrees.length && liveTrees[treeIdx].y <= spot.y + 16) {
+          drawTreeIfVis(liveTrees[treeIdx++]);
+        }
+        if (spot.x < visLeft || spot.x > visRight || spot.y < visTop || spot.y > visBot) continue;
+
         const isMatch = this.matchingIds.has(spot.id);
         const isHovered = this.hoveredSpot && this.hoveredSpot.id === spot.id;
         const isSelected = this.selectedSpotId === spot.id;
@@ -1157,9 +1260,12 @@ window.MoabMap = window.MoabMap || {};
           ctx.restore();
         }
 
-        const sprite = S.getSpotSprite(spot, lightsOn);
         const bounceY = isHovered ? Math.sin(t * 8) * 2.5 - 2 : 0;
-        ctx.drawImage(sprite, Math.round(spot.x - 58), Math.round(spot.y - 66 + bounceY));
+        const drewHero = S.drawAnimatedHeroSpot && S.drawAnimatedHeroSpot(ctx, spot, t, lightsOn, bounceY);
+        if (!drewHero) {
+          const sprite = S.getSpotSprite(spot, lightsOn);
+          ctx.drawImage(sprite, Math.round(spot.x - 58), Math.round(spot.y - 66 + bounceY));
+        }
 
         // Bouncing golden Stardew indicator arrow if filtered match or hovered
         if ((this.hasActiveFilter && isMatch) || isHovered) {
@@ -1174,14 +1280,20 @@ window.MoabMap = window.MoabMap || {};
 
         ctx.restore();
       }
-      while (lampIdx < lamps.length) {
-        const [lx, ly, variant] = lamps[lampIdx++];
-        S.drawStreetlamp(ctx, lx, ly, lightsOn, variant);
-      }
+      while (lampIdx < lamps.length) drawLampIfVis(lamps[lampIdx++]);
+      while (treeIdx < liveTrees.length) drawTreeIfVis(liveTrees[treeIdx++]);
 
-      // 4. Twinkling Food Truck Park String Lights + Living Building Accents + Arches Shuttle & Moab Controversy Gags!
+      // 4. Twinkling Food Truck Park String Lights + Living Building Accents + Flickering Pixelorama Neon + Gags!
       this._drawFoodTruckStringLights(ctx, t, lightsOn);
       this._drawLivingBuildingAccents(ctx, t, lightsOn);
+      if (lightsOn && S.drawNeonMarquee) {
+        for (const n of this.neonLightSpots || []) {
+          const sp = n.spot;
+          if (sp.x >= visLeft && sp.x <= visRight && sp.y >= visTop && sp.y <= visBot) {
+            S.drawNeonMarquee(ctx, sp, t, lightsOn);
+          }
+        }
+      }
       this._drawArchesShuttleGags(ctx, t, lightsOn);
       this._drawMoabControversyVignettes(ctx, t, lightsOn);
 
@@ -1231,8 +1343,27 @@ window.MoabMap = window.MoabMap || {};
         }
       }
 
-      // 7. Time-of-Day Atmospheric Grading + Warm Streetlamp Light Pools!
-      if (preset.tint !== 'rgba(255, 255, 255, 0)') {
+      // 7. Time-of-Day HD-2D WebGL Normal-Mapped Directional Sunlight & Dynamic GPU Point Lights (with Canvas 2D fallback!)
+      const useHd2d = Boolean(this.hd2d && this.hd2d.ready && this.hd2dEnabled && !this.showGeology);
+      if (useHd2d) {
+        const gpuLights = this._collectVisiblePointLights(lamps, lightsOn, visLeft, visRight, visTop, visBot);
+        const mulCanvas = this.hd2d.renderLightPass(0, this.cam, this.viewW, this.viewH, t, this.timeOfDay, gpuLights);
+        if (mulCanvas) {
+          ctx.save();
+          ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+          ctx.globalCompositeOperation = 'multiply';
+          ctx.drawImage(mulCanvas, 0, 0, this.viewW, this.viewH);
+          ctx.restore();
+        }
+        const bloomCanvas = this.hd2d.renderLightPass(1, this.cam, this.viewW, this.viewH, t, this.timeOfDay, gpuLights);
+        if (bloomCanvas) {
+          ctx.save();
+          ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.drawImage(bloomCanvas, 0, 0, this.viewW, this.viewH);
+          ctx.restore();
+        }
+      } else if (preset.tint !== 'rgba(255, 255, 255, 0)') {
         ctx.save();
         ctx.fillStyle = preset.tint;
         ctx.fillRect(0, 0, ns.WORLD.width, ns.WORLD.height);
@@ -1245,16 +1376,16 @@ window.MoabMap = window.MoabMap || {};
 
       if (lightsOn) {
         ctx.save();
-        // Stage 0: Warm Golden Glowing Windows & Sidewalk Spill on ALL Downtown Storefronts, Hotels & Cottages (*Octopath II* town night!)
+        // Stage 0: Warm Golden Glowing Windows & Sidewalk Spill on Visible Downtown Storefronts, Hotels & Cottages!
         const propWins = ns.PROP_NIGHT_WINDOWS || [];
         for (let wi = 0; wi < propWins.length; wi++) {
           const [wx, wy, ww, wh, hasSpill, seed] = propWins[wi];
-          if ((seed * 7 + wi) % 9 === 0) continue; // ~88% lit, 12% cozy darkened windows for natural RPG life!
+          if (wx < visLeft || wx > visRight || wy < visTop || wy > visBot) continue;
+          if ((seed * 7 + wi) % 9 === 0) continue;
           ctx.fillStyle = '#ffe58a';
           ctx.fillRect(wx + 2, wy + 2, Math.max(2, ww - 4), Math.max(2, wh - 4));
           ctx.fillStyle = '#fff9d6';
           ctx.fillRect(wx + 3, wy + 3, Math.max(1, Math.floor((ww - 5) * 0.55)), Math.max(1, Math.floor((wh - 5) * 0.5)));
-          // Warm amber glow halo & storefront sidewalk light spill
           ctx.fillStyle = 'rgba(255, 214, 102, 0.24)';
           ctx.fillRect(wx - 3, wy - 2, ww + 6, wh + 5);
           if (hasSpill) {
@@ -1262,34 +1393,38 @@ window.MoabMap = window.MoabMap || {};
             ctx.fillRect(wx - 4, wy + wh, ww + 8, 9);
           }
         }
+        // Crisp lantern globe pinpoint highlights (wide ground pools already handled by GPU when HD-2D is ON!)
         for (const [lx, ly, variant] of lamps) {
+          if (lx < visLeft || lx > visRight || ly < visTop || ly > visBot) continue;
           const glow = 0.86 + 0.14 * Math.sin(t * 3.8 + lx * 0.05 + ly * 0.03);
           const isDouble = variant !== 'single';
-          // Stage 1: Wide warm amber reflection pool cast across the sidewalk & road asphalt (*Octopath II* HD-2D!)
-          const gFloor = ctx.createRadialGradient(lx, ly + 2, 3, lx, ly + 2, isDouble ? 54 : 40);
-          gFloor.addColorStop(0, `rgba(255, 224, 130, ${(0.34 * glow).toFixed(2)})`);
-          gFloor.addColorStop(0.5, `rgba(255, 178, 78, ${(0.16 * glow).toFixed(2)})`);
-          gFloor.addColorStop(1, 'rgba(255, 146, 52, 0)');
-          ctx.fillStyle = gFloor;
-          ctx.beginPath();
-          ctx.arc(lx, ly + 2, isDouble ? 54 : 40, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Stage 2: Crisp luminous butter-gold lantern-globe bloom high on the cast-iron post!
-          const gTop = ctx.createRadialGradient(lx, ly - 24, 2, lx, ly - 24, isDouble ? 30 : 22);
-          gTop.addColorStop(0, `rgba(255, 250, 198, ${(0.62 * glow).toFixed(2)})`);
-          gTop.addColorStop(0.45, `rgba(255, 214, 108, ${(0.28 * glow).toFixed(2)})`);
+          if (!useHd2d) {
+            const gFloor = ctx.createRadialGradient(lx, ly + 2, 3, lx, ly + 2, isDouble ? 54 : 40);
+            gFloor.addColorStop(0, `rgba(255, 224, 130, ${(0.34 * glow).toFixed(2)})`);
+            gFloor.addColorStop(0.5, `rgba(255, 178, 78, ${(0.16 * glow).toFixed(2)})`);
+            gFloor.addColorStop(1, 'rgba(255, 146, 52, 0)');
+            ctx.fillStyle = gFloor;
+            ctx.beginPath();
+            ctx.arc(lx, ly + 2, isDouble ? 54 : 40, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          const gTop = ctx.createRadialGradient(lx, ly - 24, 2, lx, ly - 24, isDouble ? 24 : 18);
+          gTop.addColorStop(0, `rgba(255, 250, 198, ${(0.58 * glow).toFixed(2)})`);
+          gTop.addColorStop(0.5, `rgba(255, 214, 108, ${(0.24 * glow).toFixed(2)})`);
           gTop.addColorStop(1, 'rgba(255, 176, 72, 0)');
           ctx.fillStyle = gTop;
           ctx.beginPath();
-          ctx.arc(lx, ly - 24, isDouble ? 30 : 22, 0, Math.PI * 2);
+          ctx.arc(lx, ly - 24, isDouble ? 24 : 18, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
       }
 
-      // 7b. Animated Cozy Flickering Campfires (Sand Flats, Devils Garden, Ken's Lake & Big Bend) + Rising Waterfall Mist!
-      this._drawCampfiresAndMist(ctx, t, lightsOn);
+      // 7b. Animated Pixelorama Campfires (Sand Flats, Devils Garden, Ken's Lake, Big Bend, Kane Creek) + Waterfall Mist!
+      this._drawCampfiresAndMist(ctx, t, lightsOn, visLeft, visRight, visTop, visBot);
+
+      // 7c. Subtle Live-Weather Moab Desert Gusts / Rain Streaks (only when NWS reports windy/rainy/snowy conditions!)
+      this._drawLiveWeatherParticles(ctx, t);
 
       // Twinkling Pastel-Gold & Ice-Blue Desert Stars at Night (*Octopath II* starlight!)
       if (preset.stars) {
@@ -1320,39 +1455,127 @@ window.MoabMap = window.MoabMap || {};
       this._drawCompassRose(ctx);
     }
 
-    _drawCampfiresAndMist(ctx, t, lightsOn) {
+    _collectVisiblePointLights(lamps, lightsOn, visLeft, visRight, visTop, visBot) {
+      const lights = [];
+      const pad = 160;
+      const inView = (x, y) => x >= visLeft - pad && x <= visRight + pad && y >= visTop - pad && y <= visBot + pad;
+      const isNight = this.timeOfDay === 'night';
+      const fireBoost = lightsOn ? (isNight ? 1.25 : 0.85) : 0.35;
+
+      // Priority 1: Always-alive flickering fire sources (Courthouse Money Pit, Burning Arches Shuttle, Campfires!)
+      const fireSources = [
+        { x: 1354 + this.ox, y: 1384 + this.oy, r: isNight ? 118 : 88, intensity: fireBoost, cr: 1.0, cg: 0.54, cb: 0.22, seed: 3.1 },
+        { x: 558 + this.ox,  y: 1418,           r: isNight ? 115 : 85, intensity: fireBoost, cr: 1.0, cg: 0.46, cb: 0.18, seed: 5.7 },
+      ];
+      for (const f of fireSources) {
+        if (inView(f.x, f.y)) lights.push(f);
+      }
+      for (let i = 0; i < (this.campfireCoords || []).length; i++) {
+        const [fx, fy] = this.campfireCoords[i];
+        if (inView(fx, fy)) {
+          lights.push({
+            x: fx, y: fy,
+            r: isNight ? 112 : 76,
+            intensity: lightsOn ? (isNight ? 1.15 : 0.72) : 0.25,
+            cr: 1.0, cg: 0.58, cb: 0.22,
+            seed: 1.7 + i * 2.3,
+          });
+        }
+      }
+      if (!lightsOn) return lights;
+
+      // Priority 2: Glowing Downtown Moab Neon Marquees at Sunset & Night!
+      for (let i = 0; i < (this.neonLightSpots || []).length; i++) {
+        const n = this.neonLightSpots[i];
+        if (inView(n.spot.x, n.spot.y)) {
+          lights.push({
+            x: n.spot.x, y: n.spot.y - 16,
+            r: isNight ? 128 : 96,
+            intensity: isNight ? 0.92 : 0.56,
+            cr: n.cr, cg: n.cg, cb: n.cb,
+            seed: 2.5 + i * 1.9,
+          });
+        }
+      }
+
+      // Priority 3: Nearest visible ornamental Downtown Moab streetlamps (up to GPU cap of 36 lights!)
+      const visLamps = [];
+      for (let i = 0; i < lamps.length; i++) {
+        const [lx, ly, variant] = lamps[i];
+        if (!inView(lx, ly)) continue;
+        const d2 = (lx - this.cam.x) ** 2 + (ly - this.cam.y) ** 2;
+        visLamps.push({ lx, ly, isDouble: variant !== 'single', d2, idx: i });
+      }
+      visLamps.sort((a, b) => a.d2 - b.d2);
+      for (let i = 0; i < visLamps.length && lights.length < 36; i++) {
+        const l = visLamps[i];
+        lights.push({
+          x: l.lx,
+          y: l.ly - 10,
+          r: l.isDouble ? (isNight ? 118 : 88) : (isNight ? 92 : 70),
+          intensity: isNight ? 0.88 : 0.48,
+          cr: 1.0,
+          cg: 0.76,
+          cb: 0.36,
+          seed: 0.4 + l.idx * 0.7,
+        });
+      }
+      return lights;
+    }
+
+    _drawLiveWeatherParticles(ctx, t) {
+      const w = this.weather;
+      if (!w || (!w.isWindy && !w.isRain && !w.isSnow)) return;
+      ctx.save();
+      ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      const vw = this.viewW;
+      const vh = this.viewH;
+      if (w.isRain) {
+        ctx.strokeStyle = 'rgba(186, 228, 255, 0.38)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (let i = 0; i < 42; i++) {
+          const rx = ((i * 97 + t * 240) % (vw + 80)) - 40;
+          const ry = ((i * 61 + t * 480) % (vh + 60)) - 30;
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx - 5, ry + 14);
+        }
+        ctx.stroke();
+      } else if (w.isSnow) {
+        ctx.fillStyle = 'rgba(245, 250, 255, 0.65)';
+        for (let i = 0; i < 36; i++) {
+          const sx = ((i * 89 + t * 28 + Math.sin(t * 2 + i) * 18) % vw + vw) % vw;
+          const sy = ((i * 73 + t * 52) % vh + vh) % vh;
+          ctx.fillRect(Math.round(sx), Math.round(sy), 2, 2);
+        }
+      } else if (w.isWindy) {
+        ctx.fillStyle = 'rgba(245, 210, 158, 0.24)';
+        for (let i = 0; i < 24; i++) {
+          const dx = ((i * 113 + t * 185) % (vw + 60)) - 30;
+          const dy = ((i * 83 + Math.sin(t * 1.8 + i) * 18) % vh + vh) % vh;
+          ctx.fillRect(Math.round(dx), Math.round(dy), 8, 2);
+        }
+      }
+      ctx.restore();
+    }
+
+    _drawCampfiresAndMist(ctx, t, lightsOn, visLeft, visRight, visTop, visBot) {
       const ox = this.ox;
       const oy = this.oy;
-      // Flickering 16-bit Moab desert campfires (glow warmly at Sunset & Night! Eastern Sand Flats & Big Bend shifted +640px!)
-      const campfires = [
-        [2878 + ox, 2158 + oy], // Sand Flats Camp Loop A
-        [2972 + ox, 2162 + oy], // Sand Flats Camp Loop D
-        [1598 + ox, 4076 + oy], // Ken's Lake BLM Campground
-        [3175 + ox, 146 + oy],  // Big Bend Riverside Campground
-        [1062 + ox, 238],       // Devils Garden Campground (Arches NP!)
+      // Flickering 6-frame Pixelorama Moab desert campfires (glow warmly at Sunset & Night!)
+      const campfires = this.campfireCoords || [
+        [2878 + ox, 2158 + oy],
+        [2972 + ox, 2162 + oy],
+        [1598 + ox, 4076 + oy],
+        [3175 + ox, 146 + oy],
+        [1062 + ox, 238],
       ];
       for (let i = 0; i < campfires.length; i++) {
         const [fx, fy] = campfires[i];
-        const flick = 0.82 + 0.18 * Math.sin(t * 9.5 + i * 2.3);
-        if (lightsOn) {
-          const rad = 34 * flick;
-          const g = ctx.createRadialGradient(fx, fy - 2, 2, fx, fy - 2, rad);
-          g.addColorStop(0, `rgba(255, 198, 92, ${(0.62 * flick).toFixed(2)})`);
-          g.addColorStop(0.5, `rgba(242, 108, 48, ${(0.28 * flick).toFixed(2)})`);
-          g.addColorStop(1, 'rgba(210, 60, 30, 0)');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(fx, fy - 2, rad, 0, Math.PI * 2);
-          ctx.fill();
+        if (visLeft != null && (fx < visLeft || fx > visRight || fy < visTop || fy > visBot)) continue;
+        if (S.drawAnimatedCampfire) {
+          S.drawAnimatedCampfire(ctx, fx, fy, t, i * 0.21, lightsOn);
         }
-        const fh = 4 + Math.round(Math.abs(Math.sin(t * 11 + i)) * 3);
-        S.rect(ctx, fx - 2, fy - fh, 4, fh, '#ff7b29');
-        S.rect(ctx, fx - 1, fy - Math.max(2, fh - 2), 2, Math.max(2, fh - 2), '#ffe875');
-        // Rising glowing spark ember
-        const emberY = fy - 6 - ((t * 14 + i * 7) % 14);
-        const emberX = fx + Math.sin(t * 4 + i) * 3;
-        ctx.fillStyle = 'rgba(255, 224, 120, 0.72)';
-        ctx.fillRect(Math.round(emberX), Math.round(emberY), 2, 2);
       }
 
       // Shimmering animated spray mist at Mill Creek Falls (+640px east!), Faux Falls, Moonflower Canyon & Matrimony Spring!
@@ -1364,6 +1587,7 @@ window.MoabMap = window.MoabMap || {};
       ];
       for (let m = 0; m < mistSpots.length; m++) {
         const [mx, my] = mistSpots[m];
+        if (visLeft != null && (mx < visLeft || mx > visRight || my < visTop || my > visBot)) continue;
         for (let k = 0; k < 3; k++) {
           const phase = (t * 0.9 + m * 0.37 + k * 0.33) % 1;
           const px = mx + (k - 1) * 7 + Math.sin(phase * 6.28 + m) * 2;
@@ -1915,14 +2139,16 @@ window.MoabMap = window.MoabMap || {};
         const sx = Math.round(rrb.x - 28 + spIdx * 13);
         S.rect(ctx, sx, Math.round(rrb.y - 23), 4, 2, '#d9f4ff');
       }
-      ['mill-creek-waterfall', 'faux-falls-waterfall'].forEach((wid, idx) => {
-        const wf = this.spotById.get(wid);
-        if (!wf) return;
-        const drop = Math.round((t * 26 + idx * 7) % 16);
-        S.rect(ctx, Math.round(wf.x - 3), Math.round(wf.y - 16 + drop), 3, 4, '#ffffff');
-        const foamW = 6 + Math.round(Math.sin(t * 6 + idx) * 2);
-        S.rect(ctx, Math.round(wf.x - foamW), Math.round(wf.y + 4), foamW * 2, 2, '#e8fbff');
-      });
+      if (!(ns.SpriteSheets && ns.SpriteSheets.isReady('waterfall'))) {
+        ['mill-creek-waterfall', 'faux-falls-waterfall'].forEach((wid, idx) => {
+          const wf = this.spotById.get(wid);
+          if (!wf) return;
+          const drop = Math.round((t * 26 + idx * 7) % 16);
+          S.rect(ctx, Math.round(wf.x - 3), Math.round(wf.y - 16 + drop), 3, 4, '#ffffff');
+          const foamW = 6 + Math.round(Math.sin(t * 6 + idx) * 2);
+          S.rect(ctx, Math.round(wf.x - foamW), Math.round(wf.y + 4), foamW * 2, 2, '#e8fbff');
+        });
+      }
       // Subtle sparkling glint inside Moonflower Box Canyon's shaded back-canyon emerald spring pool!
       if (Math.sin(t * 4.5) > 0.25) {
         S.rect(ctx, -60 + this.ox, 2583 + this.oy, 4, 2, '#f5feff');

@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: update-inat-birds
+  cancel-in-progress: false
+
 jobs:
   fetch-birds:
     runs-on: ubuntu-latest
@@ -19,10 +23,37 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
-      - name: Fetch latest Moab & Arches bird observations
-        run: python scripts/fetch_inat_birds.py
+      - name: Fetch latest Moab & Arches bird observations (3960x6020 valley)
+        run: |
+          for attempt in 1 2 3; do
+            if python scripts/fetch_inat_birds.py; then
+              break
+            fi
+            echo "Attempt $attempt failed; retrying in 15s..."
+            sleep 15
+          done
+
+      - name: Write workflow summary
+        run: |
+          python - <<'PY'
+          import json, os, pathlib
+          p = pathlib.Path("src/data/inatBirds.json")
+          data = json.loads(p.read_text(encoding="utf-8"))
+          guilds = ", ".join(f"{k}: {v}" for k, v in sorted(data.get("guildCounts", {}).items()))
+          summary = (
+              f"### 🦅 Moab Pixelverse Daily iNaturalist Sync\n"
+              f"- **Updated:** `{data.get('updatedAt')}`\n"
+              f"- **Observations:** `{data.get('totalCount')}` (last `{data.get('windowDays')}` days)\n"
+              f"- **Guild breakdown:** {guilds}\n"
+          )
+          out = os.environ.get("GITHUB_STEP_SUMMARY")
+          if out:
+              with open(out, "a", encoding="utf-8") as f:
+                  f.write(summary)
+          print(summary)
+          PY
 
       - name: Commit updated bird sightings if changed
         run: |

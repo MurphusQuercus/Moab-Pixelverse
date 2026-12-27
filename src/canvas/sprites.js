@@ -2560,8 +2560,126 @@ window.MoabMap = window.MoabMap || {};
     ctx.fillStyle = '#e4be84';
     ctx.fillRect(0, 38, canvas.width, canvas.height - 38);
 
+    // Prefer high-craft Pixelorama hero landmark sheets in modal portrait when ready!
+    const heroMeta = getHeroSheetMeta(spot);
+    if (heroMeta && ns.SpriteSheets && ns.SpriteSheets.isReady(heroMeta.key)) {
+      const sc = heroMeta.key === 'waterfall' ? 0.96 : 0.68;
+      ns.SpriteSheets.drawAnimated(ctx, heroMeta.key, heroMeta.row, 0, 0, canvas.width / 2, canvas.height * 0.72, {
+        scale: sc,
+      });
+      return;
+    }
+
     const sprite = getSpotSprite(spot, lightsOn);
     ctx.drawImage(sprite, -14, -14, canvas.width + 28, canvas.height + 24);
+  }
+
+  function getHeroSheetMeta(spot) {
+    if (!spot) return null;
+    const id = spot.id || '';
+    const kind = (spot.sprite && spot.sprite.kind) || '';
+    if (id === 'delicate-arch-monument' || kind === 'delicate_arch') {
+      return { key: 'archesHero', row: 0, scale: 0.94, oy: 6 };
+    }
+    if (id === 'balanced-rock-trail' || kind === 'balanced_rock') {
+      return { key: 'archesHero', row: 1, scale: 0.90, oy: 6 };
+    }
+    if (id === 'landscape-arch-trail' || kind === 'landscape_arch') {
+      return { key: 'archesHero', row: 2, scale: 0.96, oy: 6 };
+    }
+    if (id === 'mill-creek-waterfall') {
+      return { key: 'waterfall', row: 0, scale: 1.05, oy: 4 };
+    }
+    if (id === 'faux-falls-waterfall') {
+      return { key: 'waterfall', row: 1, scale: 1.02, oy: 4 };
+    }
+    return null;
+  }
+
+  function drawAnimatedHeroSpot(ctx, spot, t, lightsOn, bounceY) {
+    const meta = getHeroSheetMeta(spot);
+    if (!meta || !ns.SpriteSheets || !ns.SpriteSheets.isReady(meta.key)) return false;
+    const phase = hash2(Math.round(spot.x), Math.round(spot.y));
+    ns.SpriteSheets.drawAnimated(
+      ctx,
+      meta.key,
+      meta.row,
+      t || 0,
+      phase,
+      Math.round(spot.x),
+      Math.round(spot.y + (meta.oy || 0) + (bounceY || 0)),
+      { scale: meta.scale }
+    );
+    return true;
+  }
+
+  const NEON_SIGN_SPECS = {
+    'moab-diner':          { row: 0, ox: 0,  oy: -31, scale: 0.92 },
+    'moab-brewery':        { row: 1, ox: -2, oy: -29, scale: 0.84 },
+    'zax-restaurant':      { row: 1, ox: 0,  oy: -32, scale: 0.80 },
+    'the-blu-pig':         { row: 2, ox: 0,  oy: -29, scale: 0.84 },
+    'spitfire-smokehouse': { row: 2, ox: -2, oy: -30, scale: 0.80 },
+    'moab-grill':          { row: 3, ox: 0,  oy: -31, scale: 0.86 },
+    'pasta-jays':          { row: 3, ox: 0,  oy: -29, scale: 0.80 },
+  };
+
+  function drawNeonMarquee(ctx, spot, t, lightsOn) {
+    if (!lightsOn || !spot || !ns.SpriteSheets || !ns.SpriteSheets.isReady('neonSign')) return false;
+    const spec = NEON_SIGN_SPECS[spot.id];
+    if (!spec) return false;
+    const phase = hash2(Math.round(spot.x), Math.round(spot.y));
+    return ns.SpriteSheets.drawAnimated(
+      ctx,
+      'neonSign',
+      spec.row,
+      t || 0,
+      phase,
+      Math.round(spot.x + spec.ox),
+      Math.round(spot.y + spec.oy),
+      { scale: spec.scale }
+    );
+  }
+
+  function drawAnimatedCottonwood(ctx, x, y, scale, variant, t, windFactor, phase) {
+    if (ns.SpriteSheets && ns.SpriteSheets.isReady('cottonwood')) {
+      const fps = 1.6 + (windFactor || 1.0) * 1.1;
+      return ns.SpriteSheets.drawAnimated(
+        ctx,
+        'cottonwood',
+        (variant || 0) % 2,
+        t || 0,
+        phase || 0,
+        Math.round(x),
+        Math.round(y),
+        { scale: scale || 0.92, fps }
+      );
+    }
+    drawCottonwoodTree(ctx, x, y, scale || 0.92);
+    return false;
+  }
+
+  function drawAnimatedCampfire(ctx, x, y, t, phase, lightsOn) {
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    if (lightsOn) {
+      const flick = 0.84 + 0.16 * Math.sin((t || 0) * 9.5 + (phase || 0) * 6.28);
+      const rad = 34 * flick;
+      const g = ctx.createRadialGradient(rx, ry - 2, 2, rx, ry - 2, rad);
+      g.addColorStop(0, `rgba(255, 198, 92, ${(0.56 * flick).toFixed(2)})`);
+      g.addColorStop(0.5, `rgba(242, 108, 48, ${(0.24 * flick).toFixed(2)})`);
+      g.addColorStop(1, 'rgba(210, 60, 30, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(rx, ry - 2, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (ns.SpriteSheets && ns.SpriteSheets.isReady('campfire')) {
+      return ns.SpriteSheets.drawAnimated(ctx, 'campfire', 0, t || 0, phase || 0, rx, ry + 3, { scale: 0.92 });
+    }
+    const fh = 4 + Math.round(Math.abs(Math.sin((t || 0) * 11 + (phase || 0) * 5)) * 3);
+    rect(ctx, rx - 2, ry - fh, 4, fh, '#ff7b29');
+    rect(ctx, rx - 1, ry - Math.max(2, fh - 2), 2, Math.max(2, fh - 2), '#ffe875');
+    return false;
   }
 
   // ===== RICH 16-BIT ENVIRONMENT PROPS =====
@@ -4741,7 +4859,20 @@ window.MoabMap = window.MoabMap || {};
     }
 
     // Bold two-line "ARCHES SHUTTLE / $500K (4-3)" wooden billboard right behind pit rim!
-    drawSatireBoard(-4, -15, 'ARCHES SHUTTLE', '$500K (4-3)', '#2a8c8f', '#fffdf5', '#a82323', true);
+    drawSatireBoard(-4, -16, 'ARCHES SHUTTLE', '$500K (4-3)', '#2a8c8f', '#fffdf5', '#a82323', true);
+
+    // Prefer 6-frame Pixelorama Courthouse Money Pit sprite sheet (roaring flames + flying $ bills + sunk shuttle!)
+    if (ns.SpriteSheets && ns.SpriteSheets.isReady('moneyPit')) {
+      // Overflowing "TRT / BUDGET" wooden wheelbarrow of cash beside the left pit edge
+      outlineRect(ctx, -29, 3, 12, 7, '#8c532b', '#2b1810');
+      rect(ctx, -31, 6, 3, 2, '#5c311b');
+      rect(ctx, -19, 9, 4, 4, '#242936');
+      rect(ctx, -28, 0, 10, 4, '#48c75e');
+      rect(ctx, -26, -1, 6, 2, '#a8f7b0');
+      ns.SpriteSheets.drawAnimated(ctx, 'moneyPit', 0, t || 0, 0.15, 0, 2, { scale: 0.96 });
+      ctx.restore();
+      return;
+    }
 
     // Outer excavated red-earth dirt berm + shadowed oval money crater
     ctx.fillStyle = '#a8693c';
@@ -5785,6 +5916,10 @@ window.MoabMap = window.MoabMap || {};
     outlineRect,
     getSpotSprite,
     drawSpotPreview,
+    drawAnimatedHeroSpot,
+    drawNeonMarquee,
+    drawAnimatedCottonwood,
+    drawAnimatedCampfire,
     getLivingBirdFrames,
     computeLivingBirdPose,
     drawBirdSightingPin,

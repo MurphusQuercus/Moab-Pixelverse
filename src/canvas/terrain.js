@@ -4132,6 +4132,9 @@ window.MoabMap = window.MoabMap || {};
     ].forEach(([jx, jy]) => drawRimJuniper(ctx, jx, jy));
 
     // 4. Lush Cottonwoods along Mill Creek, Wetlands, and Downtown / Neighborhood Shade Spots
+    // Showcase hero cottonwoods (every ~3rd tree + key park/creek sentinels) are promoted to ns.LIVE_COTTONWOODS
+    // so MapEngine draws them live Y-sorted swaying in the Moab breeze with ZERO double-trunk ghosting!
+    const liveCottonwoods = [];
     const trees = [
       [1862, 2464], [1985, 2494], [2110, 2504], [2235, 2502], [2365, 2496], [1770, 2480], [1615, 2445], [1540, 2395],
       [1345, 2265], [1165, 2140], [765, 1995], [540, 1945], [275, 1915],
@@ -4162,9 +4165,24 @@ window.MoabMap = window.MoabMap || {};
       // Real southern Kane Springs Creek cottonwood gallery (strictly along creek / clear of dirt Kane Springs Rd!)
       [-524, 2948], [-422, 3032], [-418, 3112], [-438, 3188], [-398, 3268], [-380, 3348], [-404, 3432], [-396, 3522], [-348, 3605],
     ];
-    trees.forEach(([x, y]) => {
-      if (!isOnDowntownStreet(x, y, 14)) S.drawCottonwoodTree(ctx, x, y, 0.9);
+    const oxOff = ns.MOAB_OFFSET_X || 0;
+    const oyOff = ns.MOAB_OFFSET_Y || 0;
+    trees.forEach(([x, y], idx) => {
+      if (isOnDowntownStreet(x, y, 14)) return;
+      // Promote ~50% of valley/creek/canyon cottonwoods to live swaying Pixelorama sprites!
+      if (idx % 2 === 0) {
+        liveCottonwoods.push({
+          x: x + oxOff,
+          y: y + oyOff,
+          scale: 0.88 + (idx % 3) * 0.04,
+          variant: idx % 3 === 0 ? 1 : 0,
+          phase: S.hash2(x, y),
+        });
+      } else {
+        S.drawCottonwoodTree(ctx, x, y, 0.9);
+      }
     });
+    ns.LIVE_COTTONWOODS = liveCottonwoods;
 
     // 5. Crisp Street Name Labels
     ctx.save();
@@ -4329,16 +4347,22 @@ window.MoabMap = window.MoabMap || {};
       S.rect(ctx, ex + 13, ey + 4, 3, 22, '#7d2414');
     }
 
-    // 2e. Delicate Arch Slickrock Dome & Amphitheater Bowl (sweeping smooth Navajo sandstone dome!)
-    const daX = 1652;
-    const daY = 472;
-    S.rect(ctx, daX, daY + 14, 178, 92, '#cf6f40');
-    S.rect(ctx, daX + 12, daY + 4, 156, 98, '#de8250');
-    S.rect(ctx, daX + 26, daY - 4, 128, 86, '#eb9765');
-    S.rect(ctx, daX + 46, daY + 2, 92, 54, '#f2ac79');
-    // Subtle sandstone bowl rim contour lines
-    S.rect(ctx, daX + 56, daY + 62, 72, 4, '#b8542c');
-    S.rect(ctx, daX + 40, daY + 76, 98, 3, '#9e4422');
+    // 2e. Delicate Arch Organic Slickrock Amphitheater Bowl (blends seamlessly into real DEM sandstone — zero box edges!)
+    ctx.save();
+    ctx.fillStyle = 'rgba(222, 130, 80, 0.34)';
+    ctx.beginPath();
+    ctx.ellipse(1742, 524, 86, 44, -0.06, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(242, 172, 121, 0.42)';
+    ctx.beginPath();
+    ctx.ellipse(1742, 518, 62, 30, -0.05, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(158, 68, 34, 0.45)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(1742, 526, 48, 20, -0.04, 0.15, Math.PI - 0.15);
+    ctx.stroke();
+    ctx.restore();
     // Rugged Cache Valley mesas north of Delicate Arch (fallback only — real DEM renders Cache Valley natively!)
     if (!hasDem) {
       drawSculptedMesa(ctx, 1540, 295, 255, 82, 42, { shadowX: 10, shadowY: 14 });
