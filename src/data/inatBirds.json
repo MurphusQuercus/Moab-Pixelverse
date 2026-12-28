@@ -1,13 +1,13 @@
 {
   "source": "iNaturalist API v1 (taxon_id=3, Aves)",
-  "updatedAt": "2026-12-27T18:20:02Z",
+  "updatedAt": "2026-12-28T23:10:33Z",
   "windowDays": 90,
-  "totalCount": 178,
+  "totalCount": 177,
   "guildCounts": {
     "corvid": 61,
     "raptor": 6,
     "woodpecker": 9,
-    "songbird": 76,
+    "songbird": 75,
     "waterbird": 23,
     "upland": 3
   },
@@ -125,6 +125,25 @@
       "thumbUrl": "https://static.inaturalist.org/photos/775930865/square.jpg",
       "photoAttribution": "(c) Riley Lubich, all rights reserved",
       "inatUrl": "https://www.inaturalist.org/observations/420885149"
+    },
+    {
+      "id": 422212506,
+      "commonName": "Common Raven",
+      "scientificName": "Corvus corax",
+      "guild": "corvid",
+      "guildLabel": "Corvids",
+      "observedOn": "2026-12-12",
+      "qualityGrade": "research",
+      "x": 3070,
+      "y": 575,
+      "lat": 38.73395,
+      "lon": -109.50185,
+      "zone": "Arches — Delicate Arch",
+      "observer": "rodrigovdi",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/778656733/medium.jpg",
+      "thumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/778656733/square.jpg",
+      "photoAttribution": "(c) Rodrigo Vargas, some rights reserved (CC BY-NC)",
+      "inatUrl": "https://www.inaturalist.org/observations/422212506"
     },
     {
       "id": 419750469,
@@ -2528,8 +2547,8 @@
       "guildLabel": "Corvids",
       "observedOn": "2026-11-12",
       "qualityGrade": "research",
-      "x": 3060,
-      "y": 576,
+      "x": 3049,
+      "y": 586,
       "lat": 38.73383,
       "lon": -109.50301,
       "zone": "Arches — Delicate Arch",
@@ -3355,44 +3374,6 @@
       "thumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/742808444/square.jpg",
       "photoAttribution": "(c) lastoner, some rights reserved (CC BY-NC)",
       "inatUrl": "https://www.inaturalist.org/observations/404484889"
-    },
-    {
-      "id": 404622382,
-      "commonName": "Brewer's Blackbird",
-      "scientificName": "Euphagus cyanocephalus",
-      "guild": "songbird",
-      "guildLabel": "Songbirds",
-      "observedOn": "2026-09-28",
-      "qualityGrade": "needs_id",
-      "x": 2733,
-      "y": 893,
-      "lat": 38.68678,
-      "lon": -109.54018,
-      "zone": "Arches — Balanced Rock & Windows",
-      "observer": "jsaluke",
-      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/743089950/medium.jpg",
-      "thumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/743089950/square.jpg",
-      "photoAttribution": "(c) RgrJohnOnTheRove, some rights reserved (CC BY-NC)",
-      "inatUrl": "https://www.inaturalist.org/observations/404622382"
-    },
-    {
-      "id": 404622627,
-      "commonName": "Woodhouse's Scrub-Jay",
-      "scientificName": "Aphelocoma woodhouseii",
-      "guild": "corvid",
-      "guildLabel": "Corvids",
-      "observedOn": "2026-09-28",
-      "qualityGrade": "research",
-      "x": 3084,
-      "y": 574,
-      "lat": 38.73419,
-      "lon": -109.50024,
-      "zone": "Arches — Delicate Arch",
-      "observer": "jsaluke",
-      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/743090524/medium.jpg",
-      "thumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/743090524/square.jpg",
-      "photoAttribution": "(c) RgrJohnOnTheRove, some rights reserved (CC BY-NC)",
-      "inatUrl": "https://www.inaturalist.org/observations/404622627"
     }
   ]
 }
