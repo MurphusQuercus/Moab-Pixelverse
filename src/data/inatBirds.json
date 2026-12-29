@@ -1,11 +1,11 @@
 {
   "source": "iNaturalist API v1 (taxon_id=3, Aves)",
-  "updatedAt": "2026-12-28T23:10:33Z",
+  "updatedAt": "2026-12-29T20:36:34Z",
   "windowDays": 90,
-  "totalCount": 177,
+  "totalCount": 175,
   "guildCounts": {
-    "corvid": 61,
-    "raptor": 6,
+    "corvid": 60,
+    "raptor": 5,
     "woodpecker": 9,
     "songbird": 75,
     "waterbird": 23,
@@ -3336,44 +3336,6 @@
       "thumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/743484426/square.jpg",
       "photoAttribution": "(c) extrasocks, some rights reserved (CC BY-NC)",
       "inatUrl": "https://www.inaturalist.org/observations/404825357"
-    },
-    {
-      "id": 406109557,
-      "commonName": "Common Raven",
-      "scientificName": "Corvus corax",
-      "guild": "corvid",
-      "guildLabel": "Corvids",
-      "observedOn": "2026-09-29",
-      "qualityGrade": "research",
-      "x": 3811,
-      "y": 4152,
-      "lat": 38.56189,
-      "lon": -109.5171,
-      "zone": "East Moab & Mill Creek",
-      "observer": "seanpeters3",
-      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/746065595/medium.jpg",
-      "thumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/746065595/square.jpg",
-      "photoAttribution": "(c) seanpeters3, some rights reserved (CC BY-NC)",
-      "inatUrl": "https://www.inaturalist.org/observations/406109557"
-    },
-    {
-      "id": 404484889,
-      "commonName": "Turkey Vulture",
-      "scientificName": "Cathartes aura",
-      "guild": "raptor",
-      "guildLabel": "Birds of Prey",
-      "observedOn": "2026-09-29",
-      "qualityGrade": "research",
-      "x": 3218,
-      "y": 4056,
-      "lat": 38.56328,
-      "lon": -109.53669,
-      "zone": "East Moab & Mill Creek",
-      "observer": "lastoner",
-      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/742808444/medium.jpg",
-      "thumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/742808444/square.jpg",
-      "photoAttribution": "(c) lastoner, some rights reserved (CC BY-NC)",
-      "inatUrl": "https://www.inaturalist.org/observations/404484889"
     }
   ]
 }
