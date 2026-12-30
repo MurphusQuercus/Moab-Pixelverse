@@ -1,13 +1,13 @@
 {
   "source": "iNaturalist API v1 (taxon_id=3, Aves)",
-  "updatedAt": "2026-12-29T20:36:34Z",
+  "updatedAt": "2026-12-30T23:44:40Z",
   "windowDays": 90,
-  "totalCount": 175,
+  "totalCount": 173,
   "guildCounts": {
     "corvid": 60,
     "raptor": 5,
     "woodpecker": 9,
-    "songbird": 75,
+    "songbird": 73,
     "waterbird": 23,
     "upland": 3
   },
@@ -3298,44 +3298,6 @@
       "thumbUrl": "https://static.inaturalist.org/photos/746352753/square.jpg",
       "photoAttribution": "(c) Erika Carlson, all rights reserved",
       "inatUrl": "https://www.inaturalist.org/observations/406249670"
-    },
-    {
-      "id": 406246492,
-      "commonName": "Brewer's Sparrow",
-      "scientificName": "Spizella breweri",
-      "guild": "songbird",
-      "guildLabel": "Songbirds",
-      "observedOn": "2026-09-30",
-      "qualityGrade": "research",
-      "x": 539,
-      "y": 2634,
-      "lat": 38.57799,
-      "lon": -109.62411,
-      "zone": "Potash Rd & Colorado Portal",
-      "observer": "bearika",
-      "photoUrl": "https://static.inaturalist.org/photos/746345929/medium.jpg",
-      "thumbUrl": "https://static.inaturalist.org/photos/746345929/square.jpg",
-      "photoAttribution": "(c) Erika Carlson, all rights reserved",
-      "inatUrl": "https://www.inaturalist.org/observations/406246492"
-    },
-    {
-      "id": 404825357,
-      "commonName": "Sage Thrasher",
-      "scientificName": "Oreoscoptes montanus",
-      "guild": "songbird",
-      "guildLabel": "Songbirds",
-      "observedOn": "2026-09-30",
-      "qualityGrade": "research",
-      "x": 901,
-      "y": 4262,
-      "lat": 38.55782,
-      "lon": -109.58447,
-      "zone": "South Moab",
-      "observer": "extrasocks",
-      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/743484426/medium.jpg",
-      "thumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/743484426/square.jpg",
-      "photoAttribution": "(c) extrasocks, some rights reserved (CC BY-NC)",
-      "inatUrl": "https://www.inaturalist.org/observations/404825357"
     }
   ]
 }
