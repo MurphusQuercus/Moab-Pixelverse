@@ -36,11 +36,11 @@ OUT_DATA.mkdir(parents=True, exist_ok=True)
 
 OX = 1320
 OY = 1480
-WORLD_W = 4600
-WORLD_H = 6020
+WORLD_W = 5560
+WORLD_H = 7760
 SCALE = 4  # 1 DEM pixel = crisp 4x4 16-bit pixel block!
-GW = WORLD_W // SCALE  # 1150
-GH = WORLD_H // SCALE  # 1505
+GW = WORLD_W // SCALE  # 1390
+GH = WORLD_H // SCALE  # 1940
 
 
 def fetch_or_load_geotiff(name, xmin, ymin, xmax, ymax, w, h):
@@ -137,6 +137,8 @@ def build_aligned_elevation_grid():
         (2560 + OX,  160, 38.7950, -109.4420),
         (3200 + OX, 1260, 38.6400, -109.4120),
         (3200 + OX,  160, 38.7950, -109.4020),
+        (4140 + OX, 1260, 38.6420, -109.3800),
+        (4140 + OX,  160, 38.7950, -109.3760),
         (-600 + OX, 1360, 38.6150, -109.6950),
         # Far-west Arches / UT-313 / US-191 NW continuation anchors!
         (-960 + OX,  205, 38.7450, -109.7380),
@@ -178,32 +180,38 @@ def build_aligned_elevation_grid():
         (2546 + OX, 2195 + OY, 38.5785, -109.5175),
         (2485 + OX, 2448 + OY, 38.5570, -109.5155),
         (2580 + OX,  950 + OY, 38.5900, -109.5080),
-        (1125 + OX, 2655 + OY, 38.5625, -109.5468),
-        ( 915 + OX, 2975 + OY, 38.5485, -109.5355),
-        ( 725 + OX, 3155 + OY, 38.5345, -109.5315),
-        ( 420 + OX, 2810 + OY, 38.5455, -109.5480),
-        (1068 + OX, 3405 + OY, 38.5318, -109.5173),
-        (1445 + OX, 3442 + OY, 38.5325, -109.5065),
-        ( 380 + OX, 3780 + OY, 38.5130, -109.5460),
-        ( 480 + OX, 4320 + OY, 38.4850, -109.5320),
-        (1682 + OX, 3395 + OY, 38.5235, -109.4930),
-        (1930 + OX, 3350 + OY, 38.5260, -109.4680),
-        (1425 + OX, 3960 + OY, 38.4875, -109.4628),
-        (1665 + OX, 4235 + OY, 38.4750, -109.4570),
-        (1772 + OX, 4035 + OY, 38.4795, -109.4465),
-        (1315 + OX, 4395 + OY, 38.4625, -109.4457),
-        (1930 + OX, 4380 + OY, 38.4660, -109.4220),
-        # Eastern Sand Flats, Hell's Revenge, Grandstaff Canyon, Mill Creek Canyon & La Sal Foothills (shifted +640px east!)
+        # TRUE 1:1 ISOTROPIC GIS SPANISH VALLEY ANCHORS (33,000 px/deg from Kane Creek Blvd 1125,2655 -> Ken's Lake Cutoff 3758,5912!)
+        (1125 + OX, 2655 + OY, 38.5625, -109.5489),  # US-191 & Kane Creek Blvd
+        (1573 + OX, 2952 + OY, 38.5535, -109.5315),  # US-191 & S Mill Creek Dr
+        (1150 + OX, 3150 + OY, 38.5475, -109.5479),  # Hidden Valley hanging canyon
+        ( 700 + OX, 2850 + OY, 38.5566, -109.5653),  # Moab Rim west
+        (1931 + OX, 3708 + OY, 38.5306, -109.5177),  # Hidden Valley / Pipe Dream South TH (Rimrock Rd)
+        (2370 + OX, 3853 + OY, 38.5262, -109.5007),  # US-191 & Spanish Trail Rd / Arena
+        (2736 + OX, 3645 + OY, 38.5325, -109.4865),  # Moab Golf Club (East Bench Rd)
+        (2568 + OX, 3315 + OY, 38.5425, -109.4930),  # Old City Park Rd
+        (2628 + OX, 4269 + OY, 38.5136, -109.4907),  # US-191 & Sunny Acres Ln
+        (1600 + OX, 4350 + OY, 38.5110, -109.5305),  # Behind-the-Rocks West Rim mid
+        (2100 + OX, 5350 + OY, 38.4810, -109.5110),  # Behind-the-Rocks West Rim south
+        (3347 + OX, 5140 + OY, 38.4872, -109.4628),  # US-191 & Old Airport Rd
+        (3511 + OX, 5542 + OY, 38.4750, -109.4565),  # Ken's Lake Reservoir
+        (3769 + OX, 5394 + OY, 38.4795, -109.4465),  # Faux Falls
+        (3758 + OX, 5912 + OY, 38.4638, -109.4469),  # US-191 & Ken's Lake Cutoff
+        (4160 + OX, 5950 + OY, 38.4625, -109.4310),  # La Sal Loop Rd SE foothills
+        (2950 + OX, 6150 + OY, 38.4565, -109.4780),  # South US-191 west cliffs
+        # Eastern Sand Flats, Hell's Revenge, Grandstaff Canyon, Mill Creek Canyon & La Sal Foothills
         (2820 + OX,  118 + OY, 38.6110, -109.4940),
         (3260 + OX,   88 + OY, 38.6225, -109.4520),
+        (4160 + OX,   80 + OY, 38.6260, -109.4100),
         (2980 + OX,  540 + OY, 38.5905, -109.4720),
         (2835 + OX, 1020 + OY, 38.5960, -109.4900),
         (2980 + OX, 1480 + OY, 38.5835, -109.4720),
+        (4160 + OX, 1480 + OY, 38.5850, -109.4100),
         (2760 + OX, 2060 + OY, 38.5750, -109.5060),
         (3100 + OX, 1980 + OY, 38.5715, -109.4520),
         (3120 + OX, 2560 + OY, 38.5540, -109.4480),
-        (3220 + OX, 3450 + OY, 38.5240, -109.4050),
-        (3220 + OX, 4420 + OY, 38.4640, -109.3750),
+        (4160 + OX, 2650 + OY, 38.5540, -109.4050),
+        (4160 + OX, 3850 + OY, 38.5260, -109.4310),
+        (4160 + OX, 4950 + OY, 38.4930, -109.4310),
     ]
     m_xy = [(x, y) for x, y, _, _ in moab_anchors]
     m_lat = fit_tps(m_xy, [la for _, _, la, _ in moab_anchors], reg=0.012)
@@ -222,9 +230,9 @@ def compute_valley_floor_ref(WX, WY):
     ly = WY - OY
     z_arches = 1395.0 - np.clip(WY / OY, 0.0, 1.0) * 110.0
 
-    y_knots = np.array([-100.0, 200.0, 1565.0, 2655.0, 3440.0, 3960.0, 4250.0, 4600.0])
-    z_east = np.interp(ly, y_knots, np.array([1218.0, 1218.0, 1230.0, 1248.0, 1385.0, 1455.0, 1508.0, 1535.0]))
-    z_west = np.interp(ly, y_knots, np.array([1212.0, 1212.0, 1215.0, 1222.0, 1255.0, 1295.0, 1320.0, 1340.0]))
+    y_knots = np.array([-100.0, 200.0, 1565.0, 2655.0, 3850.0, 5140.0, 5542.0, 6340.0])
+    z_east = np.interp(ly, y_knots, np.array([1218.0, 1218.0, 1230.0, 1248.0, 1385.0, 1465.0, 1515.0, 1555.0]))
+    z_west = np.interp(ly, y_knots, np.array([1212.0, 1212.0, 1215.0, 1222.0, 1275.0, 1335.0, 1365.0, 1390.0]))
     wx_blend = np.clip((lx - (-220.0)) / 1080.0, 0.0, 1.0)
     wx_blend = wx_blend * wx_blend * (3.0 - 2.0 * wx_blend)
     z_moab = z_west * (1.0 - wx_blend) + z_east * wx_blend
@@ -304,14 +312,15 @@ def build_soft_protection_field(WX, WY):
         for px, py in pts:
             draw.ellipse((px - r, py - r, px + r, py + r), fill=val)
 
-    # Organic wavy North Moab -> Expanded East Moab Valley -> Spanish Valley -> SW Moab Subdivision -> Expanded West Moab & Wetlands!
+    # Organic wavy North Moab -> Expanded East Moab Valley -> TRUE-SCALE DIAGONAL SPANISH VALLEY -> Ken's Lake!
     valley_poly = [
         ( 350,  195), ( 680,  235), ( 745,  395), ( 995,  375),
         (1065,  245), (1220,  218), (1560,  208), (1860,  235),
         (1940,  580), (2060, 1060), (2180, 1480), (2290, 1860),
-        (2345, 2240), (2315, 2540), (2060, 2690), (1740, 2860),
-        (1780, 3450), (1750, 3980), (1775, 4340), (1305, 4440),
-        (1240, 3950), (1120, 3480), (1025, 3150), ( 960, 2945),
+        (2345, 2240), (2315, 2540), (2380, 2760), (2720, 3150),
+        (3080, 3550), (3180, 4150), (3620, 4700), (3920, 5200),
+        (3980, 5780), (3760, 6080), (3240, 5820), (2880, 5250),
+        (2420, 4450), (1920, 3820), (1540, 3360), (1080, 2945),
         ( 815, 2850), ( 625, 2655), ( 425, 2460), ( 260, 2275),
         (-360, 2395), (-445, 2265), (-615, 1940), (-625, 1180),
         (-615,  480), (-490,  310), (-260,  235), (  80,  215),
@@ -336,12 +345,12 @@ def build_soft_protection_field(WX, WY):
     # Real meandering southern Kane Springs Creek canyon floor & graded dirt Kane Springs Rd (-640px west!)
     poly_clear([(-1240, 2900), (-1125, 2978), (-1068, 3075), (-1088, 3205), (-1032, 3330), (-1058, 3485), (-990, 3645)], 28, val=224)
     poly_clear([(-1108, 2982), (-1132, 3095), (-1164, 3215), (-1114, 3335), (-1168, 3455), (-1212, 3640)], 24, val=218)
-    poly_clear([(2395, 2418), (2528, 2406), (2552, 2324), (2585, 2220), (2705, 2110), (2960, 2115), (3310, 2120)], 30, val=195)
-    poly_clear([(2485, 2472), (2685, 2498), (2980, 2545), (3310, 2595)], 26, val=210)  # Mill Creek Canyon floor (+640px east!)
-    poly_clear([(1445, 3442), (1175, 3448), (1068, 3405)], 36, val=240)
-    poly_clear([(1068, 3405), (975, 3195), (895, 2965), (720, 2765), (525, 2565), (340, 2345), (265, 2268)], 22, val=205)
-    poly_clear([(1665, 4235), (1665, 4236)], 125, val=250)
-    poly_clear([(1772, 4035), (1742, 4088), (1568, 4130), (1515, 4325), (1315, 4395)], 36, val=230)
+    poly_clear([(2395, 2418), (2528, 2406), (2552, 2324), (2585, 2220), (2705, 2110), (2960, 2115), (4260, 2120)], 30, val=195)
+    poly_clear([(2485, 2472), (2685, 2498), (2980, 2545), (4260, 2625)], 26, val=210)  # Mill Creek Canyon floor
+    poly_clear([(2370, 3853), (2060, 3780), (1931, 3708)], 40, val=240)
+    poly_clear([(1931, 3708), (1560, 3360), (1180, 3020), (760, 2760), (525, 2565), (340, 2345), (265, 2268)], 24, val=205)
+    poly_clear([(3511, 5542), (3511, 5543)], 135, val=250)
+    poly_clear([(3769, 5394), (3710, 5450), (3560, 5485), (3450, 5780), (3758, 5912), (4260, 5980)], 40, val=230)
 
     # PHOTO-FAITHFUL MOAB CANYON VALLEY FLOOR (US-191 N) & WIDE OPEN ARCHES VISITOR CENTER BASIN!
     poly_clear([(418, 1488), (405, 1378), (330, 1265), (210, 1135), (70, 1005)], 66, offset_y=0, val=250)

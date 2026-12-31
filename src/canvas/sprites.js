@@ -5906,6 +5906,854 @@ window.MoabMap = window.MoabMap || {};
     ctx.restore();
   }
 
+  // COSMO THE LIBRARY CAT — Large, plush, smooth-curved black-and-white tuxedo cat (~library scale!) hanging out by Grand County Public Library!
+  function drawLibraryCat(ctx, x, y, t, opts) {
+    const o = opts || {};
+    const mode = o.mode || 'sit'; // 'sit' | 'walk' | 'nap'
+    const dir = o.dir === -1 ? -1 : 1;
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    const ink = '#14111c';
+    const coat = '#1f1c29';
+    const sheen = '#3d3952';
+    const furW = '#fcfaf4';
+    const furShade = '#e2dcd0';
+    const pink = '#f293ae';
+    const noseCol = '#eb6b8c';
+    const eyeOuter = '#36c96c';
+    const eyeBright = '#88f5a6';
+
+    ctx.save();
+    ctx.translate(rx, ry);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const drawSmoothEllipse = (cx, cy, erx, ery, rot, fill, stroke, lw) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (rot) ctx.rotate(rot);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, erx, ery, 0, 0, Math.PI * 2);
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lw || 2;
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+
+    const drawPlushHead = (hx, hy, tilt, isSleeping, blink, facingSide) => {
+      ctx.save();
+      ctx.translate(hx, hy);
+      if (tilt) ctx.rotate(tilt);
+
+      // Pointed curved triangular ears (drawn smoothly behind/blending into head)
+      const ears = facingSide
+        ? [[-6, -9, -11, -21, -1, -13], [3, -10, 8, -22, 10, -10]]
+        : [[-9, -7, -14, -21, -2, -13], [9, -7, 14, -21, 2, -13]];
+      for (const [x0, y0, tx, ty, x1, y1] of ears) {
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.quadraticCurveTo((x0 + tx) * 0.5 - 1, (y0 + ty) * 0.5, tx, ty);
+        ctx.quadraticCurveTo((tx + x1) * 0.5 + 1, (ty + y1) * 0.5, x1, y1);
+        ctx.closePath();
+        ctx.fillStyle = coat;
+        ctx.fill();
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Soft curved rose-pink inner ear
+        ctx.beginPath();
+        ctx.moveTo(x0 * 0.8 + tx * 0.2, y0 * 0.85 + ty * 0.15);
+        ctx.lineTo(tx * 0.86 + ((x0 + x1) * 0.5) * 0.14, ty * 0.86 + ((y0 + y1) * 0.5) * 0.14);
+        ctx.lineTo(x1 * 0.8 + tx * 0.2, y1 * 0.85 + ty * 0.15);
+        ctx.closePath();
+        ctx.fillStyle = pink;
+        ctx.fill();
+      }
+
+      // Soft round plush cat head + chubby rounded cheeks
+      drawSmoothEllipse(0, 0, 14, 12.2, 0, coat, ink, 2.2);
+      // Subtle glossy sheen curve across top of head
+      drawSmoothEllipse(-3, -6.5, 6.2, 2.6, -0.18, sheen, null);
+
+      // Classic inverted-V white tuxedo muzzle & plush cheeks!
+      ctx.beginPath();
+      ctx.moveTo(0, -2.5);
+      ctx.quadraticCurveTo(-5, 2, -12.2, 3.5);
+      ctx.quadraticCurveTo(-11, 11.2, 0, 11.6);
+      ctx.quadraticCurveTo(11, 11.2, 12.2, 3.5);
+      ctx.quadraticCurveTo(5, 2, 0, -2.5);
+      ctx.closePath();
+      ctx.fillStyle = furW;
+      ctx.fill();
+      // Gentle warm cheek shadow along chin curve
+      ctx.beginPath();
+      ctx.arc(0, 4.5, 8.8, 0.25 * Math.PI, 0.75 * Math.PI);
+      ctx.strokeStyle = furShade;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Re-stroke crisp outer head contour cleanly over muzzle edge
+      drawSmoothEllipse(0, 0, 14, 12.2, 0, null, ink, 2.0);
+
+      // Luminous emerald eyes (or peaceful curved sleeping arcs!)
+      const eyeXs = facingSide ? [-2.5, 6.8] : [-5.5, 5.5];
+      if (isSleeping || blink) {
+        ctx.strokeStyle = isSleeping ? '#9aa4b8' : ink;
+        ctx.lineWidth = 1.8;
+        for (const ex of eyeXs) {
+          ctx.beginPath();
+          ctx.arc(ex, -0.5, 2.8, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+        }
+      } else {
+        for (const ex of eyeXs) {
+          drawSmoothEllipse(ex, -1.2, 3.2, 3.0, 0, eyeOuter, ink, 1.2);
+          drawSmoothEllipse(ex, -0.4, 2.1, 1.5, 0, eyeBright, null);
+          // Expressive sleek vertical slit pupil
+          drawSmoothEllipse(ex + (facingSide ? 0.4 : 0), -1.2, 1.0, 2.5, 0, ink, null);
+          // Bright crisp white eye catchlight sparkle!
+          drawSmoothEllipse(ex - 1.1, -2.2, 1.0, 0.9, 0, '#ffffff', null);
+        }
+      }
+
+      // Cute pink heart-triangle nose & gentle ":3" smiling cat mouth!
+      const nx = facingSide ? 2.2 : 0;
+      ctx.beginPath();
+      ctx.moveTo(nx - 2.4, 2.6);
+      ctx.lineTo(nx + 2.4, 2.6);
+      ctx.lineTo(nx, 5.0);
+      ctx.closePath();
+      ctx.fillStyle = noseCol;
+      ctx.fill();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(nx, 5.0);
+      ctx.quadraticCurveTo(nx - 1.8, 7.6, nx - 4.2, 6.2);
+      ctx.moveTo(nx, 5.0);
+      ctx.quadraticCurveTo(nx + 1.8, 7.6, nx + 4.2, 6.2);
+      ctx.stroke();
+
+      // Delicate sweeping whiskers on both cheeks!
+      ctx.strokeStyle = 'rgba(252, 250, 244, 0.92)';
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.moveTo(-10, 3.5); ctx.quadraticCurveTo(-15, 2.2, -19, 3.0);
+      ctx.moveTo(-10, 5.8); ctx.quadraticCurveTo(-15, 6.0, -18.5, 7.2);
+      ctx.moveTo(10, 3.5); ctx.quadraticCurveTo(15, 2.2, 19, 3.0);
+      ctx.moveTo(10, 5.8); ctx.quadraticCurveTo(15, 6.0, 18.5, 7.2);
+      ctx.stroke();
+
+      ctx.restore();
+    };
+
+    // Soft grounded elliptical drop shadow under big Cosmo!
+    drawSmoothEllipse(0, 14, mode === 'nap' ? 24 : 22, 8.5, 0, 'rgba(34, 18, 42, 0.30)', null);
+
+    if (mode === 'nap') {
+      // Giant cozy curled-up tuxedo cat loaf napping beside the library!
+      const breath = Math.sin(t * 2.2) * 1.1;
+      const tailWag = Math.sin(t * 2.4) * 2.5;
+      // Plush curled body oval
+      drawSmoothEllipse(-2, 3 - breath * 0.4, 22, 13.5 + breath * 0.5, -0.05, coat, ink, 2.3);
+      // Soft snowy-white cow-cat flank patch & glossy black sheen
+      drawSmoothEllipse(-5, 3 - breath * 0.4, 10, 6.5, 0.18, furW, null);
+      drawSmoothEllipse(-12, -3 - breath * 0.4, 7.5, 3.0, -0.22, sheen, null);
+      drawSmoothEllipse(8, -4 - breath * 0.4, 6.0, 2.6, 0.2, sheen, null);
+
+      // Plush curved tail tucked snugly around front with snowy-white tip
+      ctx.beginPath();
+      ctx.moveTo(-20, 6);
+      ctx.bezierCurveTo(-24, 16, -6, 17 + tailWag * 0.3, 8, 13 + tailWag * 0.4);
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 8.5;
+      ctx.stroke();
+      ctx.strokeStyle = coat;
+      ctx.lineWidth = 5.5;
+      ctx.stroke();
+      drawSmoothEllipse(8, 13 + tailWag * 0.4, 4.2, 3.2, 0.1, furW, ink, 1.5);
+
+      // Cozy tucked white mittens under Cosmo's chin
+      drawSmoothEllipse(8, 10, 5.5, 3.5, 0.1, furW, ink, 1.6);
+      drawSmoothEllipse(15, 9, 5.2, 3.4, -0.1, furW, ink, 1.6);
+      // Smooth resting head
+      drawPlushHead(11, -3 - breath * 0.6, 0.14, true, false, false);
+
+      // Soft floating "z" dream bubbles
+      const zp = (t * 0.55) % 1;
+      const za = Math.sin(zp * Math.PI) * 0.9;
+      ctx.fillStyle = `rgba(255, 248, 214, ${za.toFixed(2)})`;
+      ctx.font = 'bold 9px "Silkscreen", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('z', 24 + zp * 6, -15 - zp * 14);
+      ctx.restore();
+      return;
+    }
+
+    ctx.scale(dir, 1);
+
+    // Expressive plush curved S-tail with fluffy white tip waving gently!
+    const wag = Math.sin(t * (mode === 'walk' ? 5.8 : 2.9));
+    const tailTipX = -24 + wag * 4.5;
+    const tailTipY = -20 + Math.abs(wag) * 3.0;
+    const drawTail = () => {
+      ctx.beginPath();
+      ctx.moveTo(-12, 7);
+      ctx.bezierCurveTo(-26, 5, -28, -9, tailTipX, tailTipY);
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 8.8;
+      ctx.stroke();
+      ctx.strokeStyle = coat;
+      ctx.lineWidth = 5.4;
+      ctx.stroke();
+      // Fluffy snowy-white tail tip
+      drawSmoothEllipse(tailTipX, tailTipY, 4.2, 3.6, -0.4, furW, ink, 1.5);
+    };
+    drawTail();
+
+    const blink = (t % 4.6) > 4.42;
+
+    if (mode === 'sit') {
+      // Majestic, plush, library-sized sitting tuxedo cat!
+      const breath = Math.sin(t * 2.4) * 0.7;
+
+      // Plump smooth rounded haunches & pear-shaped seated torso
+      ctx.beginPath();
+      ctx.moveTo(-14, 12);
+      ctx.bezierCurveTo(-21, 5, -18, -11, -6, -14);
+      ctx.bezierCurveTo(6, -16, 15, -7, 14, 11);
+      ctx.quadraticCurveTo(0, 15, -14, 12);
+      ctx.closePath();
+      ctx.fillStyle = coat;
+      ctx.fill();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.3;
+      ctx.stroke();
+
+      // Glossy coat back sheen + soft white side belly patch
+      drawSmoothEllipse(-10, -4, 5.2, 8.2, 0.25, sheen, null);
+      drawSmoothEllipse(-7, 5, 6.8, 5.4, 0.15, furW, null);
+      drawSmoothEllipse(-7, 8, 5.5, 2.2, 0.1, furShade, null);
+
+      // Plush snowy-white tuxedo chest bib sweeping smoothly down front!
+      ctx.beginPath();
+      ctx.moveTo(-1, -12);
+      ctx.bezierCurveTo(10, -11, 13, 0, 11, 11);
+      ctx.quadraticCurveTo(5, 13, 0, 11);
+      ctx.bezierCurveTo(-3, 2, -3, -7, -1, -12);
+      ctx.closePath();
+      ctx.fillStyle = furW;
+      ctx.fill();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      // Subtle vertical front-leg crease shading on white chest
+      ctx.beginPath();
+      ctx.moveTo(5.5, 1);
+      ctx.lineTo(5.5, 11);
+      ctx.strokeStyle = furShade;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Cozy library crimson collar & gleaming gold bell charm!
+      ctx.beginPath();
+      ctx.arc(3, -12, 9.5, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.strokeStyle = '#c83344';
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+      drawSmoothEllipse(5, -7.2, 2.6, 2.6, 0, '#ffd166', ink, 1.2);
+
+      // Three plush rounded snowy-white paws with delicate toe ticks!
+      drawSmoothEllipse(-12, 12.2, 6.2, 4.0, -0.06, furW, ink, 1.8);
+      drawSmoothEllipse(1.5, 12.5, 5.6, 4.0, 0, furW, ink, 1.8);
+      drawSmoothEllipse(10.5, 12.2, 5.6, 4.0, 0.05, furW, ink, 1.8);
+
+      // Large, expressive, smoothly rounded Cosmo head!
+      drawPlushHead(4, -20 + breath, Math.sin(t * 1.1) * 0.04, false, blink, false);
+
+      // Occasional cozy floating pink heart when sitting happily by the library!
+      const hp = (t * 0.28) % 1;
+      if (hp < 0.34) {
+        const u = hp / 0.34;
+        const alpha = Math.sin(u * Math.PI);
+        const hx = 12 + Math.sin(u * Math.PI * 2) * 2;
+        const hy = -35 - u * 11;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = '#f25c72';
+        ctx.beginPath();
+        ctx.moveTo(hx, hy + 4);
+        ctx.bezierCurveTo(hx - 6, hy, hx - 5, hy - 5, hx, hy - 2);
+        ctx.bezierCurveTo(hx + 5, hy - 5, hx + 6, hy, hx, hy + 4);
+        ctx.fill();
+        ctx.restore();
+      }
+    } else {
+      // Smooth prowling / strolling giant tuxedo cat across the sunny library lawn!
+      const stride = Math.sin(t * 7.2) * 4.5;
+      const bob = Math.abs(Math.sin(t * 7.2)) * -1.4;
+
+      // Far legs (drawn behind body)
+      drawSmoothEllipse(-10 - stride * 0.7, 9, 4.4, 7.5, stride * 0.04, coat, ink, 1.8);
+      drawSmoothEllipse(-10 - stride * 0.7, 13.5, 4.6, 3.2, 0, furW, ink, 1.6);
+      drawSmoothEllipse(9 + stride * 0.7, 9, 4.2, 7.2, -stride * 0.04, furW, ink, 1.8);
+
+      // Smooth arched plush cat torso
+      drawSmoothEllipse(-1, -1 + bob, 18.5, 11.2, -0.04, coat, ink, 2.3);
+      drawSmoothEllipse(-6, -6 + bob, 8.2, 3.2, -0.14, sheen, null);
+      // Classic tuxedo snowy-white belly & chest sweep
+      drawSmoothEllipse(3, 3.5 + bob, 12.5, 6.2, -0.08, furW, null);
+      drawSmoothEllipse(10, -0.5 + bob, 7.2, 7.5, 0.12, furW, null);
+      drawSmoothEllipse(-1, -1 + bob, 18.5, 11.2, -0.04, null, ink, 2.2);
+
+      // Near legs (animated smooth stepping white paws!)
+      drawSmoothEllipse(-12 + stride, 10, 4.6, 7.5, -stride * 0.04, coat, ink, 1.8);
+      drawSmoothEllipse(-12 + stride, 14.2, 4.8, 3.2, 0, furW, ink, 1.6);
+      drawSmoothEllipse(11 - stride, 10, 4.4, 7.5, stride * 0.04, furW, ink, 1.8);
+      drawSmoothEllipse(11 - stride, 14.2, 4.8, 3.2, 0, furW, ink, 1.6);
+
+      // Crimson collar & gold bell
+      ctx.beginPath();
+      ctx.arc(13, -7 + bob, 8, 0.25 * Math.PI, 0.9 * Math.PI);
+      ctx.strokeStyle = '#c83344';
+      ctx.lineWidth = 3.0;
+      ctx.stroke();
+      drawSmoothEllipse(16, -2 + bob, 2.4, 2.4, 0, '#ffd166', ink, 1.2);
+
+      // Smooth proud Cosmo head
+      drawPlushHead(14, -14 + bob, 0.04, false, blink, true);
+    }
+
+    ctx.restore();
+  }
+
+  // COSMO THE GIANT KAIJU LIBRARY CAT VS. MOAB PD — Over-the-Top 16-Bit Kaiju-Cat Cartoon Chaos (0px overlap with Library!)
+  function drawCosmoPoliceBattle(ctx, x, y, t, lightsOn) {
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    const ink = '#14111c';
+    const coat = '#1f1c29';
+    const sheen = '#3d3952';
+    const furW = '#fcfaf4';
+    const furShade = '#e2dcd0';
+    const pink = '#f293ae';
+    const noseCol = '#eb6b8c';
+    const eyeOuter = '#36c96c';
+    const eyeBright = '#a8ff60';
+
+    // Fast-paced 5.4-second nonstop 3-phase kaiju-cat battle loop:
+    // [0.0..1.8] Rapid Triple-Claw Fury Slashes ("SLASH!" / flying sparks, cracked shield & spinning caps!)
+    // [1.8..3.6] Blazing Emerald Kaiju Eye-Beams -> Giant Cartoon Explosion ("BOOM!") launching officer spinning head-over-heels!
+    // [3.6..5.4] Kaiju Ground-Pound Shockwave ("SMASH!") cracking the yard & shaking the burning overturned cruiser!
+    const cycle = ((t % 5.4) + 5.4) % 5.4;
+    const isSlash = cycle < 1.8;
+    const isBeam = cycle >= 1.8 && cycle < 3.6;
+    const isSmash = cycle >= 3.6;
+
+    const pSlash = isSlash ? cycle / 1.8 : 0;
+    const pBeam = isBeam ? (cycle - 1.8) / 1.8 : 0;
+    const pSmash = isSmash ? (cycle - 3.6) / 1.8 : 0;
+
+    const beamFiring = isBeam && pBeam > 0.22 && pBeam < 0.88;
+    const smashHit = isSmash && pSmash > 0.36 && pSmash < 0.84;
+    const quake = smashHit ? Math.sin(((pSmash - 0.36) / 0.48) * Math.PI * 3) * 2.2 : 0;
+
+    ctx.save();
+    ctx.translate(rx, ry);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const ell = (cx, cy, erx, ery, rot, fill, stroke, lw) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (rot) ctx.rotate(rot);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, Math.max(0.5, erx), Math.max(0.5, ery), 0, 0, Math.PI * 2);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.8; ctx.stroke(); }
+      ctx.restore();
+    };
+
+    // 1. OVERTURNED, SMOKING & BURNING MOAB PD SQUAD CAR IN THE OPEN NORTH LOT (x:-54, y:-28 -> world 1726, 1414 — 100% clear of Library!)
+    (function drawWreckedCruiser(cx, cy) {
+      const flashRed = Math.floor(t * 9.5) % 2 === 0;
+      const bounce = smashHit ? -Math.abs(quake) * 1.4 : 0;
+      ctx.save();
+      ctx.translate(cx, cy + bounce);
+
+      // Scorch mark & shadow underneath overturned cruiser
+      ell(0, 6, 18, 6.5, 0, 'rgba(32, 18, 22, 0.44)', null);
+      // Siren glow aura
+      const glowA = lightsOn ? 0.50 : 0.26;
+      const gRad = lightsOn ? 24 : 15;
+      const gCol = flashRed ? `rgba(255, 42, 58, ${glowA})` : `rgba(48, 148, 255, ${glowA})`;
+      const gr = ctx.createRadialGradient(0, 2, 2, 0, 2, gRad);
+      gr.addColorStop(0, gCol);
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gr;
+      ctx.beginPath();
+      ctx.arc(0, 2, gRad, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Upside-down tilted black-and-white Moab PD cruiser!
+      ctx.save();
+      ctx.rotate(-0.14);
+      // Crushed roof + flashing red/blue lightbar pinned underneath!
+      outlineRect(ctx, -5, 4, 10, 3, '#2d3342', ink);
+      rect(ctx, -4, 4.5, 4, 2, flashRed ? '#ff3b4e' : '#5e1620');
+      rect(ctx, 0, 4.5, 4, 2, flashRed ? '#1b3460' : '#42a5ff');
+      // Overturned cruiser body (roof down, chassis & spinning wheels up in the air!)
+      outlineRect(ctx, -13, -5, 26, 10, '#1e2433', ink);
+      rect(ctx, -6, -4, 12, 8, '#f0f3f7'); // white patrol doors
+      rect(ctx, -11, -2, 4, 5, '#689ab8'); // cracked windshield
+      rect(ctx, 7, -2, 4, 5, '#689ab8');
+      // Diagonal scratch marks from Cosmo's claws across the white door!
+      ctx.strokeStyle = '#3a222e';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-4, -3); ctx.lineTo(3, 3);
+      ctx.moveTo(-1, -3); ctx.lineTo(5, 2);
+      ctx.stroke();
+      // Spinning wheels sticking up in the air!
+      for (const wx of [-9, 9]) {
+        ell(wx, -6.5, 3.6, 2.8, t * 8, '#1a1a22', ink, 1.3);
+        rect(ctx, wx - 1, -7.5, 2, 1.5, '#adb5c4');
+      }
+      ctx.restore();
+
+      // Flickering cartoon hood flames + rising dark billowing smoke puffs!
+      const fH = 6 + Math.sin(t * 22) * 2.5;
+      ctx.fillStyle = '#ff5722';
+      ctx.beginPath();
+      ctx.moveTo(-12, -2); ctx.quadraticCurveTo(-15, -2 - fH, -9, -3 - fH * 0.7);
+      ctx.quadraticCurveTo(-6, -2 - fH * 1.15, -5, -2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffd93d';
+      ctx.beginPath();
+      ctx.moveTo(-11, -2); ctx.quadraticCurveTo(-12, -2 - fH * 0.65, -7, -2 - fH * 0.55);
+      ctx.lineTo(-6, -2); ctx.closePath(); ctx.fill();
+
+      for (let s = 0; s < 3; s++) {
+        const sp = (t * 0.9 + s * 0.33) % 1;
+        const sx = -9 + Math.sin(sp * 5 + s) * 3.5 + sp * 4;
+        const sy = -7 - sp * 18;
+        const sr = 3 + sp * 4.5;
+        ell(sx, sy, sr, sr * 0.85, 0, `rgba(54, 46, 62, ${((1 - sp) * 0.58).toFixed(2)})`, null);
+      }
+      ctx.restore();
+    })(-54, -28);
+
+    // 2. SCORCHED BATTLEGROUND CRATER & SCATTERED CARTOON DEBRIS ON EAST PATIO (below Cosmo, clear of Library!)
+    ell(4, 44, 18, 9, 0, 'rgba(66, 42, 34, 0.24)', null);
+    // Tiny dropped frosted donut on the patio!
+    ell(-10, 56, 3.2, 2.2, 0, '#d99b52', ink, 1.0);
+    ell(-10, 55.5, 2.4, 1.4, 0, '#f48fb1', null);
+    ell(-10, 55.5, 0.9, 0.6, 0, '#d9b589', null);
+
+    // Ground-pound shockwave cracks & ring during SMASH!
+    if (smashHit) {
+      const u = (pSmash - 0.36) / 0.48;
+      ctx.strokeStyle = `rgba(255, 224, 102, ${(1 - u * 0.7).toFixed(2)})`;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.ellipse(2, 36, 12 + u * 22, 6 + u * 11, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = '#3b241c';
+      ctx.lineWidth = 1.5;
+      for (let a = 0; a < 6; a++) {
+        const ang = (a / 6) * Math.PI * 2 + 0.3;
+        ctx.beginPath();
+        ctx.moveTo(2 + Math.cos(ang) * 6, 36 + Math.sin(ang) * 3);
+        ctx.lineTo(2 + Math.cos(ang) * (16 + u * 10), 36 + Math.sin(ang) * (8 + u * 5));
+        ctx.stroke();
+      }
+    }
+
+    // 3. GIANT FERAL KAIJU COSMO — Positioned cleanly at (0, 0) -> world (1780, 1442), ZERO overlap with Library!
+    const jumpY = isSmash
+      ? (pSmash < 0.36 ? -Math.sin((pSmash / 0.36) * Math.PI) * 14 : 0)
+      : isSlash
+        ? Math.sin(t * 20) * 1.6
+        : 0;
+    const lungeY = isSlash ? Math.sin(pSlash * Math.PI * 3) * 3.5 : isSmash && smashHit ? 4.5 : 0;
+
+    ctx.save();
+    ctx.translate(quake * 0.6, jumpY + lungeY);
+
+    // Grounded elliptical shadow (shrinks while leaping for SMASH!)
+    const shScale = Math.max(0.65, 1 + jumpY * 0.02);
+    ell(0, 14 - jumpY, 21 * shScale, 7.5 * shScale, 0, 'rgba(28, 14, 38, 0.34)', null);
+
+    // Whipping puffed-up spiked battle tail curling RIGHT & UP (stays strictly inside open east grass, never touches Library!)
+    const wag = Math.sin(t * 12);
+    const tailTipX = 21 + wag * 4.5;
+    const tailTipY = -17 + Math.abs(wag) * 3.0;
+    ctx.beginPath();
+    ctx.moveTo(11, 6);
+    ctx.bezierCurveTo(25, 3, 27, -8, tailTipX, tailTipY);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 9.8;
+    ctx.stroke();
+    ctx.strokeStyle = coat;
+    ctx.lineWidth = 6.4;
+    ctx.stroke();
+    ell(tailTipX, tailTipY, 4.4, 3.6, 0.4, furW, ink, 1.5);
+
+    // Smooth plush muscular kaiju-cat body
+    const breath = Math.sin(t * 6.0) * 0.9;
+    ctx.beginPath();
+    ctx.moveTo(-14, 11);
+    ctx.bezierCurveTo(-20, 3, -17, -12, -5, -15);
+    ctx.bezierCurveTo(7, -16, 16, -6, 14, 11);
+    ctx.quadraticCurveTo(0, 15, -14, 11);
+    ctx.closePath();
+    ctx.fillStyle = coat;
+    ctx.fill();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2.3;
+    ctx.stroke();
+
+    // Glossy coat sheen + snowy-white tuxedo chest bib
+    ell(-9, -4, 4.8, 7.6, 0.2, sheen, null);
+    ctx.beginPath();
+    ctx.moveTo(-7, -11);
+    ctx.bezierCurveTo(0, -13, 8, -11, 9, 10);
+    ctx.quadraticCurveTo(0, 13, -7, 10);
+    ctx.bezierCurveTo(-9, 1, -9, -6, -7, -11);
+    ctx.closePath();
+    ctx.fillStyle = furW;
+    ctx.fill();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Crimson battle collar & gleaming gold bell
+    ctx.beginPath();
+    ctx.arc(0, -12, 9.5, 0.14 * Math.PI, 0.86 * Math.PI);
+    ctx.strokeStyle = '#d62839';
+    ctx.lineWidth = 3.2;
+    ctx.stroke();
+    ell(0, -7.2, 2.7, 2.7, 0, '#ffd166', ink, 1.2);
+
+    // Giant slashing/pounding white paws with extended razor-sharp cartoon claws!
+    const drawBattlePaw = (px, py, rot, showClaws) => {
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(rot);
+      ell(0, 0, 6.4, 4.8, 0, furW, ink, 1.8);
+      ell(0, 0.6, 2.2, 1.6, 0, pink, null);
+      if (showClaws) {
+        // 3 gleaming curved cartoon claws!
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.1;
+        for (const cx of [-3.2, 0, 3.2]) {
+          ctx.beginPath();
+          ctx.moveTo(cx - 1.1, 3.5);
+          ctx.lineTo(cx, 8.8);
+          ctx.lineTo(cx + 1.1, 3.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    };
+
+    if (isSlash) {
+      // Rapid alternating left-right claw fury!
+      const swL = Math.sin(t * 22);
+      const swR = -swL;
+      drawBattlePaw(-10 + swL * 4, 11 + Math.max(0, swL) * 7, swL * 0.45, true);
+      drawBattlePaw(10 + swR * 4, 11 + Math.max(0, swR) * 7, swR * 0.45, true);
+    } else if (isSmash && pSmash < 0.36) {
+      // Both giant paws raised high overhead for the body slam!
+      drawBattlePaw(-12, -10, -0.5, true);
+      drawBattlePaw(12, -10, 0.5, true);
+    } else {
+      drawBattlePaw(-8, 12.2, -0.1, isSmash);
+      drawBattlePaw(8, 12.2, 0.1, isSmash);
+    }
+
+    // Smooth fierce kaiju-cat head!
+    ctx.save();
+    ctx.translate(0, -20 + breath);
+    ctx.rotate(isSlash ? Math.sin(t * 16) * 0.08 : 0);
+
+    // Flattened spicy battle airplane ears!
+    for (const [x0, y0, tx, ty, x1, y1] of [[-9, -6, -18, -16, -3, -12], [9, -6, 18, -16, 3, -12]]) {
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.quadraticCurveTo((x0 + tx) * 0.5, (y0 + ty) * 0.5, tx, ty);
+      ctx.quadraticCurveTo((tx + x1) * 0.5, (ty + y1) * 0.5, x1, y1);
+      ctx.closePath();
+      ctx.fillStyle = coat; ctx.fill();
+      ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x0 * 0.8 + tx * 0.2, y0 * 0.85 + ty * 0.15);
+      ctx.lineTo(tx * 0.84 + ((x0 + x1) * 0.5) * 0.16, ty * 0.84 + ((y0 + y1) * 0.5) * 0.16);
+      ctx.lineTo(x1 * 0.8 + tx * 0.2, y1 * 0.85 + ty * 0.15);
+      ctx.closePath();
+      ctx.fillStyle = pink; ctx.fill();
+    }
+
+    // Round plush head + glossy sheen + inverted-V white tuxedo blaze
+    ell(0, 0, 14, 12.2, 0, coat, ink, 2.2);
+    ell(-3, -6.5, 6.2, 2.6, -0.18, sheen, null);
+    ctx.beginPath();
+    ctx.moveTo(0, -2.5);
+    ctx.quadraticCurveTo(-5, 2, -12.2, 3.5);
+    ctx.quadraticCurveTo(-11, 11.2, 0, 11.6);
+    ctx.quadraticCurveTo(11, 11.2, 12.2, 3.5);
+    ctx.quadraticCurveTo(5, 2, 0, -2.5);
+    ctx.closePath();
+    ctx.fillStyle = furW; ctx.fill();
+    ell(0, 0, 14, 12.2, 0, null, ink, 2.0);
+
+    // Glowing fierce emerald-neon eyes (blazing bright yellow-green during Kaiju Eye-Beam!)
+    for (const ex of [-5.5, 5.5]) {
+      if (beamFiring) {
+        ell(ex, -1.0, 5.2, 4.6, 0, 'rgba(170, 255, 80, 0.55)', null);
+        ell(ex, -1.0, 3.4, 3.2, 0, '#fff799', '#36c96c', 1.4);
+      } else {
+        ell(ex, -1.2, 3.3, 3.1, 0, eyeOuter, ink, 1.2);
+        ell(ex, -0.4, 2.2, 1.5, 0, eyeBright, null);
+        ell(ex, -1.2, 1.0, 2.5, 0, ink, null);
+        ell(ex - 1.0, -2.1, 1.0, 0.9, 0, '#ffffff', null);
+      }
+    }
+    // Fierce angry cartoon V-eyebrows + pulsing anime rage vein symbol!
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-9.5, -5.0); ctx.lineTo(-2.2, -2.2);
+    ctx.moveTo(9.5, -5.0);  ctx.lineTo(2.2, -2.2);
+    ctx.stroke();
+    // Cute pulsing red comic anger-vein mark on temple!
+    const angerPulse = 0.85 + Math.sin(t * 16) * 0.25;
+    ctx.strokeStyle = '#ff3b4e';
+    ctx.lineWidth = 1.4 * angerPulse;
+    ctx.beginPath();
+    ctx.moveTo(8, -9); ctx.lineTo(10, -7); ctx.lineTo(12, -9);
+    ctx.moveTo(8, -5); ctx.lineTo(10, -7); ctx.lineTo(12, -5);
+    ctx.stroke();
+
+    // Snarling open fanged kaiju mouth!
+    ctx.beginPath();
+    ctx.moveTo(-2.4, 2.2); ctx.lineTo(2.4, 2.2); ctx.lineTo(0, 4.6); ctx.closePath();
+    ctx.fillStyle = noseCol; ctx.fill();
+    ell(0, 7.6, 4.4, 3.0, 0, '#9e1c36', ink, 1.4);
+    ell(0, 9.0, 2.5, 1.2, 0, pink, null);
+    // Sharp upper & lower cartoon fangs!
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(-3.2, 5.2); ctx.lineTo(-2.2, 8.0); ctx.lineTo(-1.2, 5.2);
+    ctx.moveTo(1.2, 5.2);  ctx.lineTo(2.2, 8.0);  ctx.lineTo(3.2, 5.2);
+    ctx.fill();
+
+    // Sweeping whiskers
+    ctx.strokeStyle = 'rgba(252, 250, 244, 0.92)';
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    ctx.moveTo(-10, 3.5); ctx.quadraticCurveTo(-15, 2.2, -18, 3.0);
+    ctx.moveTo(-10, 5.8); ctx.quadraticCurveTo(-15, 6.0, -17.5, 7.2);
+    ctx.moveTo(10, 3.5);  ctx.quadraticCurveTo(15, 2.2, 18, 3.0);
+    ctx.moveTo(10, 5.8);  ctx.quadraticCurveTo(15, 6.0, 17.5, 7.2);
+    ctx.stroke();
+    ctx.restore(); // end head
+    ctx.restore(); // end Cosmo body
+
+    // 4. TWO CHAOTIC MOAB PD OFFICERS ON THE WIDE OPEN EAST PATIO BELOW COSMO (100% clear of Library & 500 E!)
+    const drawChaosOfficer = (ox, oy, cfg) => {
+      const fly = cfg.fly || 0; // 0..1 spinning ragdoll launch into the air!
+      const shake = cfg.shake || 0;
+      const capFly = Math.max(fly * 12, shake * 8);
+      ctx.save();
+      ctx.translate(ox + fly * cfg.flyDx + Math.sin(t * 26) * shake * 2.5, oy - fly * 16 + Math.abs(Math.sin(t * 10 + cfg.phase)) * -1.2);
+      if (fly > 0.05) ctx.rotate(fly * cfg.spinDir * Math.PI * 2.2);
+
+      // Ground shadow (only when near ground)
+      if (fly < 0.2) ell(0, 7, 5.5, 2.2, 0, 'rgba(28, 16, 36, 0.30)', null);
+
+      // Navy uniform + boots
+      rect(ctx, -3, 2, 2.5, 5, '#192942');
+      rect(ctx, 0.5, 2, 2.5, 5, '#192942');
+      rect(ctx, -3.5, 6, 3, 2, ink);
+      rect(ctx, 0.5, 6, 3, 2, ink);
+      outlineRect(ctx, -4.5, -5, 9, 8, '#233b63', ink);
+      rect(ctx, -3.5, 0, 7, 1.5, '#12151f');
+      rect(ctx, 1, -3.5, 2, 2, '#ffd166');
+
+      // Panicked cartoon face (swirling X/O eyes when launched!)
+      ell(0, -8.5, 3.8, 3.6, 0, '#f4c7a1', ink, 1.3);
+      if (fly > 0.1 || shake > 0.3) {
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(-2.4, -9.8); ctx.lineTo(-0.6, -8.0); ctx.moveTo(-0.6, -9.8); ctx.lineTo(-2.4, -8.0);
+        ctx.moveTo(0.6, -9.8);  ctx.lineTo(2.4, -8.0);  ctx.moveTo(2.4, -9.8);  ctx.lineTo(0.6, -8.0);
+        ctx.stroke();
+        ell(0, -6.4, 1.3, 1.4, 0, '#7a1926', null); // screaming cartoon O-mouth!
+      } else {
+        rect(ctx, -2.0, -9.4, 1.3, 1.4, ink);
+        rect(ctx, 0.8, -9.4, 1.3, 1.4, ink);
+      }
+
+      // Flying peaked cap!
+      ctx.save();
+      ctx.translate(cfg.spinDir * capFly * 0.3, -capFly);
+      ctx.rotate(capFly * 0.12);
+      outlineRect(ctx, -4.5, -13, 9, 3, '#1a2f52', ink);
+      rect(ctx, -5.5, -10.5, 11, 1.5, ink);
+      rect(ctx, -1, -12.5, 2, 1.5, '#ffd166');
+      ctx.restore();
+
+      // Cracked riot shield + sparking baton / zappy taser!
+      if (cfg.role === 'shield') {
+        ctx.save();
+        ctx.translate(-5.5, -2);
+        ctx.rotate(-0.2 - shake * 0.4);
+        outlineRect(ctx, -2.8, -6.5, 5, 12, '#5ca8d6', '#1b2c47');
+        rect(ctx, -1.6, -4.5, 2.2, 8, '#a8e0ff');
+        // Jagged crack down the riot shield!
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-2, -3); ctx.lineTo(0.5, 0); ctx.lineTo(-1, 3.5);
+        ctx.stroke();
+        ctx.restore();
+        // Baton raised!
+        ctx.strokeStyle = '#1d2230';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(4, -2); ctx.lineTo(8, -9);
+        ctx.stroke();
+      } else {
+        // Officer firing crackling blue cartoon taser arcs upward (bouncing harmlessly off giant Cosmo!)
+        ctx.strokeStyle = '#233b63';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(-2, -3); ctx.lineTo(-6, -8);
+        ctx.stroke();
+        rect(ctx, -8, -10, 3, 2.5, '#f0b429'); // yellow taser
+        if (fly < 0.08 && isSlash) {
+          ctx.strokeStyle = '#70e4ff';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(-7, -9);
+          ctx.lineTo(-10 + Math.sin(t * 35) * 3, -18);
+          ctx.lineTo(-13 + Math.cos(t * 35) * 3, -27);
+          ctx.stroke();
+        }
+      }
+
+      // Orbiting cartoon stars!
+      if (fly > 0.15 || shake > 0.3) {
+        for (let s = 0; s < 3; s++) {
+          const a = t * 11 + s * 2.1;
+          ctx.fillStyle = s % 2 === 0 ? '#ffe052' : '#ff6b6b';
+          ctx.fillRect(Math.round(Math.cos(a) * 7 - 1), Math.round(-15 + Math.sin(a) * 2.5 - 1), 2.5, 2.5);
+        }
+      }
+      ctx.restore();
+    };
+
+    const officer1Fly = beamFiring ? Math.sin(((pBeam - 0.22) / 0.66) * Math.PI) : smashHit ? Math.sin(((pSmash - 0.36) / 0.48) * Math.PI) * 0.75 : 0;
+    const officer2Fly = smashHit ? Math.sin(((pSmash - 0.36) / 0.48) * Math.PI) : beamFiring ? Math.sin(((pBeam - 0.22) / 0.66) * Math.PI) * 0.55 : 0;
+    const slashShake = isSlash ? Math.abs(Math.sin(pSlash * Math.PI * 3)) : 0;
+
+    // Officer #1 (South-West of east patio: x=-2, y=50 -> world 1778, 1492) & Officer #2 (East patio: x=15, y=38 -> world 1795, 1480)
+    drawChaosOfficer(-2, 50, { role: 'shield', phase: 0.4, spinDir: -1, fly: officer1Fly, flyDx: -4, shake: slashShake });
+    drawChaosOfficer(15, 38, { role: 'taser', phase: 2.1, spinDir: 1, fly: officer2Fly, flyDx: 6, shake: slashShake * 0.8 });
+
+    // 5. OVER-THE-TOP COMIC ACTION VFX: TRIPLE CLAW SLASHES, KAIJU LASER BEAMS & EXPLOSION FIREBALL!
+    if (isSlash) {
+      // Glowing crimson-and-gold triple claw-gash arcs slicing downward across the officers!
+      const swPhase = (pSlash * 3) % 1;
+      if (swPhase > 0.15 && swPhase < 0.85) {
+        const alpha = Math.sin(((swPhase - 0.15) / 0.70) * Math.PI);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        for (const off of [-5, 0, 5]) {
+          ctx.strokeStyle = '#ff3b4e';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.moveTo(-10 + off, 18);
+          ctx.quadraticCurveTo(6 + off, 34, 16 + off, 48);
+          ctx.stroke();
+          ctx.strokeStyle = '#fff5b8';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(-10 + off, 18);
+          ctx.quadraticCurveTo(6 + off, 34, 16 + off, 48);
+          ctx.stroke();
+        }
+        // Bright impact sparks flying off the cracked shield!
+        for (let sp = 0; sp < 5; sp++) {
+          const ang = -0.8 + sp * 0.6 + t * 5;
+          const dist = 5 + swPhase * 12;
+          ctx.fillStyle = sp % 2 === 0 ? '#ffe052' : '#ff6b35';
+          ctx.fillRect(Math.round(4 + Math.cos(ang) * dist), Math.round(36 + Math.sin(ang) * dist), 2.5, 2.5);
+        }
+        ctx.restore();
+        // Bold comic "SLASH!" starburst!
+        outlineRect(ctx, -18, 22, 34, 11, '#ff3b4e', '#ffe45e');
+        ctx.fillStyle = '#fffef0';
+        ctx.font = 'bold 7px "Silkscreen", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('SLASH!', -1, 28);
+      }
+    } else if (beamFiring) {
+      // Twin blazing emerald-yellow Kaiju Eye-Beams blasting straight from Cosmo's eyes into a giant cartoon BOOM! fireball!
+      const bU = (pBeam - 0.22) / 0.66;
+      const blastX = 4;
+      const blastY = 44;
+      for (const ex of [-5.5, 5.5]) {
+        ctx.strokeStyle = 'rgba(136, 245, 100, 0.55)';
+        ctx.lineWidth = 6.5;
+        ctx.beginPath();
+        ctx.moveTo(ex, -21);
+        ctx.lineTo(blastX, blastY);
+        ctx.stroke();
+        ctx.strokeStyle = '#fff9a6';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(ex, -21);
+        ctx.lineTo(blastX, blastY);
+        ctx.stroke();
+      }
+      // Giant pulsing cartoon fireball explosion on the patio!
+      const rBoom = 9 + Math.sin(bU * Math.PI) * 11;
+      ell(blastX, blastY, rBoom + 4, (rBoom + 4) * 0.72, 0, 'rgba(255, 82, 36, 0.82)', '#421614', 1.6);
+      ell(blastX, blastY - 1, rBoom * 0.72, rBoom * 0.52, 0, '#ffae2b', null);
+      ell(blastX, blastY - 1, rBoom * 0.42, rBoom * 0.30, 0, '#fff9c4', null);
+      // Bold comic "BOOM!" pop!
+      outlineRect(ctx, -14, 34, 34, 12, '#ffe45e', '#b81d2a');
+      ctx.fillStyle = '#c81d25';
+      ctx.font = 'bold 7.5px "Silkscreen", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('BOOM!', 3, 40);
+    } else if (smashHit) {
+      // Giant comic "SMASH!" pop right on ground-pound impact!
+      outlineRect(ctx, -16, 20, 36, 12, '#ff6b35', ink);
+      ctx.fillStyle = '#fffef0';
+      ctx.font = 'bold 7.5px "Silkscreen", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('SMASH!', 2, 26);
+    }
+
+    ctx.restore();
+  }
+
   ns.BIRD_GUILDS = BIRD_GUILDS;
   ns.BIRD_GUILD_ORDER = BIRD_GUILD_ORDER;
 
@@ -5956,5 +6804,7 @@ window.MoabMap = window.MoabMap || {};
     drawSitlaAquiferScene,
     drawLoudUtvSprite,
     drawNoiseResident,
+    drawLibraryCat,
+    drawCosmoPoliceBattle,
   };
 })(window.MoabMap);

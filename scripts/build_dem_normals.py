@@ -222,17 +222,30 @@ def build_water_reflection_mask():
         (-1250, 2895), (-1355, 2965),
     ]
     creek_pts = [
-        (3310, 2610), (2980, 2548), (2685, 2498), (2485, 2472), (2220, 2486),
+        (4270, 2635), (3310, 2610), (2980, 2548), (2685, 2498), (2485, 2472), (2220, 2486),
         (1940, 2468), (1680, 2425), (1565, 2382), (1436, 2336), (1362, 2264),
         (1285, 2208), (1145, 2108), (1055, 2050), (960, 2010), (790, 2012),
         (605, 2014), (425, 2002), (200, 1988), (0, 1982), (-176, 1978),
         (-380, 1952), (-612, 1900),
     ]
+    # Load REAL USGS NHD Pack Creek south leg dynamically from spanishValleyRoads.js!
+    sv_pack_south = [
+        (3919, 5938), (3605, 5541), (3406, 5184), (3013, 4474), (2894, 3995),
+        (2587, 3650), (2399, 3463), (2139, 3193), (1749, 2888), (1125, 2655),
+    ]
+    sv_js_path = OUT_DATA / "spanishValleyRoads.js"
+    sv_data = None
+    if sv_js_path.exists():
+        import json as _json, re as _re
+        _m = _re.search(r"ns\.SPANISH_VALLEY_ROADS = (\{.*\});", sv_js_path.read_text(encoding="utf-8"))
+        if _m:
+            sv_data = _json.loads(_m.group(1))
+            if sv_data.get("packCreekSouth"):
+                sv_pack_south = [tuple(p) for p in sv_data["packCreekSouth"]]
     pack_pts = [
-        (1855, 3895), (1795, 3785), (1745, 3685), (1655, 3560), (1585, 3340),
-        (1515, 3130), (1445, 2960), (1410, 2855), (1350, 2745), (1235, 2690),
-        (1125, 2655), (920, 2635), (790, 2492), (690, 2350), (572, 2208),
-        (492, 2095), (425, 2002),
+        *sv_pack_south,
+        (920, 2635), (790, 2492), (690, 2350),
+        (572, 2208), (492, 2095), (425, 2002),
     ]
     kane_creek_pts = [
         (-990, 3645), (-1058, 3485), (-1032, 3330), (-1084, 3205),
@@ -281,9 +294,9 @@ def build_water_reflection_mask():
     paint_stream(kane_creek_pts, 5.5, 130)
     paint_stream(grandstaff_pts, 5.5, 100)
 
-    # Ken's Lake Reservoir (local cx=1665, cy=4235, rx=96, ry=60)
-    kl_cx = (1665 + OX) / float(SCALE)
-    kl_cy = (4235 + OY) / float(SCALE)
+    # Ken's Lake Reservoir (true-GIS local cx=3825, cy=5525, cleanly EAST of US-191!)
+    kl_cx = (3825 + OX) / float(SCALE)
+    kl_cy = (5525 + OY) / float(SCALE)
     kl_rx = 94.0 / float(SCALE)
     kl_ry = 58.0 / float(SCALE)
     yy, xx = np.mgrid[int(kl_cy - kl_ry - 2):int(kl_cy + kl_ry + 3), int(kl_cx - kl_rx - 2):int(kl_cx + kl_rx + 3)]
@@ -318,12 +331,19 @@ def build_water_reflection_mask():
         # All 7 Mill Creek bridges
         (-176, 1978, 28, 36), (960, 2010, 48, 34), (1285, 2208, 32, 16),
         (1436, 2336, 36, 28), (1680, 2425, 30, 36), (1839, 2471, 30, 34), (2476, 2472, 30, 38),
-        # All 7 Pack Creek bridges
+        # Pack Creek bridges (South Moab + auto-loaded Spanish Valley UGRC bridges!)
         (572, 2208, 34, 26), (790, 2492, 36, 28), (1132, 2658, 52, 42),
-        (1384, 2792, 34, 28), (1486, 3060, 34, 28), (1600, 3395, 32, 26), (1712, 3638, 30, 34),
+        (1384, 2792, 34, 28),
         # Kane Springs Creek King's Bottom crossing (-640px west!)
         (-1108, 2982, 28, 24),
     ]
+    sv_js_path = OUT_DATA / "spanishValleyRoads.js"
+    if sv_js_path.exists():
+        import json as _json, re as _re
+        _m = _re.search(r"ns\.SPANISH_VALLEY_ROADS = (\{.*\});", sv_js_path.read_text(encoding="utf-8"))
+        if _m:
+            for _b in _json.loads(_m.group(1)).get("packBridges", []):
+                bridges_local.append((_b["x"], _b["y"], max(28, _b["w"]), max(24, _b["h"])))
     for bx, by, hw, hh in bridges_local:
         gx0 = max(0, int((bx + OX - hw * 0.65) / SCALE))
         gx1 = min(GW, int((bx + OX + hw * 0.65) / SCALE))

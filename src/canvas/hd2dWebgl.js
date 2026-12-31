@@ -288,8 +288,8 @@ window.MoabMap = window.MoabMap || {};
       // Pure untainted JS Uint8Array fallback synthesized from ns.DemElevation (works even on file://!)
       const dem = ns.DemElevation;
       if (!dem || !dem.sampleFeet) return false;
-      const gw = 230;
-      const gh = 301;
+      const gw = 278;
+      const gh = 388;
       const cell = 20;
       const data = new Uint8Array(gw * gh * 4);
       for (let y = 0; y < gh; y++) {
@@ -375,7 +375,7 @@ window.MoabMap = window.MoabMap || {};
           // On restricted file:// origins, seamlessly keep untainted DemElevation normal map!
         }
       };
-      nImg.src = 'src/data/hd2d_normals.png?v=100';
+      nImg.src = 'src/data/hd2d_normals.png?v=105';
 
       const wImg = new Image();
       wImg.onload = () => {
@@ -387,7 +387,7 @@ window.MoabMap = window.MoabMap || {};
           this.waterReady = false;
         }
       };
-      wImg.src = 'src/data/hd2d_water_mask.png?v=101';
+      wImg.src = 'src/data/hd2d_water_mask.png?v=113';
 
       this.ready = true;
     }

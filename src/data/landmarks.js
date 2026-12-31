@@ -7,12 +7,12 @@ window.MoabMap = window.MoabMap || {};
   ns.MOAB_OFFSET_Y = OY;
 
   ns.WORLD = {
-    width: 3280 + OX,
-    height: 4540 + OY,
+    width: 4240 + OX,
+    height: 6280 + OY,
   };
 
   ns.QUICK_JUMPS = {
-    overview: { x: 1080 + OX, y: 1780 + OY, zoom: 0.21, label: 'Full Valley' },
+    overview: { x: 1560 + OX, y: 2480 + OY, zoom: 0.16, label: 'Full Valley' },
     arches: { x: 820 + OX, y: 740, zoom: 0.48, label: 'Arches Nat\'l Park' },
     'west-moab': { x: -120 + OX, y: 1220 + OY, zoom: 0.56, label: 'West Moab & Wetlands' },
     'food-truck-park': { x: 660 + OX, y: 1365 + OY, zoom: 1.02, label: 'Moab Food Truck Park' },
@@ -20,8 +20,8 @@ window.MoabMap = window.MoabMap || {};
     north: { x: 760 + OX, y: 340 + OY, zoom: 0.72, label: 'North Moab & Cliffs' },
     'hells-revenge': { x: 2820 + OX, y: 1860 + OY, zoom: 0.74, label: 'Hell’s Revenge & Sand Flats' },
     south: { x: 1180 + OX, y: 2480 + OY, zoom: 0.72, label: 'Mill Creek & South Main' },
-    'spanish-valley': { x: 1460 + OX, y: 3340 + OY, zoom: 0.68, label: 'Spanish Valley' },
-    'kens-lake': { x: 1565 + OX, y: 4285 + OY, zoom: 0.72, label: 'Ken’s Lake & Faux Falls' },
+    'spanish-valley': { x: 2420 + OX, y: 3820 + OY, zoom: 0.56, label: 'Spanish Valley' },
+    'kens-lake': { x: 3560 + OX, y: 5440 + OY, zoom: 0.72, label: 'Ken’s Lake & Faux Falls' },
   };
 
   ns.CATEGORIES = [
@@ -70,9 +70,9 @@ window.MoabMap = window.MoabMap || {};
     },
     lionsPark: {
       x: 566,
-      y: 156,
+      y: 152,
       w: 162,
-      h: 64,
+      h: 50,
       name: 'LIONS PARK',
     },
     roads: {
@@ -197,18 +197,10 @@ window.MoabMap = window.MoabMap || {};
       { text: 'POTASH RD SCENIC BYWAY', x: -1095, y: 1645, angle: -1.12 },
       { text: 'KANE CREEK BLVD', x: -945, y: 2642, angle: -1.14 },
       { text: 'KANE SPRINGS RD (DIRT)', x: -1141, y: 3395, angle: -1.16 },
-      { text: 'US-191 (SPANISH VALLEY)', x: 1365, y: 3175, angle: 1.24 },
-      { text: 'US-191 SOUTH', x: 1380, y: 4125, angle: -1.30 },
-      { text: 'SPANISH VALLEY DR', x: 1695, y: 3530, angle: 1.38 },
-      { text: 'OLD AIRPORT RD', x: 1500, y: 3960, angle: 0 },
-      { text: 'KEN’S LAKE RD', x: 1538, y: 4215, angle: -1.28 },
-      { text: 'KEN’S LAKE CUTOFF', x: 1414, y: 4364, angle: -0.34 },
-      { text: 'LA SAL LOOP RD', x: 1682, y: 4418, angle: 0.22 },
-      { text: 'MURPHY LN', x: 1785, y: 3060, angle: 1.46 },
-      { text: 'SPANISH TRAIL RD', x: 1595, y: 3395, angle: 0.02 },
-      { text: 'ANGEL ROCK RD', x: 1265, y: 3446, angle: 0.02 },
-      { text: 'PIPE DREAM TRAIL (4.7 MI)', x: 695, y: 2785, angle: 0.82 },
-      { text: 'HIDDEN VALLEY TRAIL', x: 565, y: 3015, angle: 0.78 },
+      { text: 'US-191 (SPANISH VALLEY)', x: 2050, y: 3530, angle: 0.85 },
+      { text: 'US-191 SOUTH', x: 3520, y: 5450, angle: 0.88 },
+      { text: 'PIPE DREAM TRAIL (4.7 MI)', x: 1220, y: 3120, angle: 0.74 },
+      { text: 'HIDDEN VALLEY TRAIL', x: 1180, y: 3460, angle: 0.62 },
     ],
     signposts: [
       { text: '↑ ARCHES NAT\'L PARK (5 MI)', x: 156, y: 100 },
@@ -216,19 +208,18 @@ window.MoabMap = window.MoabMap || {};
       { text: 'THE MOAB PORTAL', x: -722, y: 1995 },
       { text: 'WALL STREET CLIMBING', x: -1036, y: 1030 },
       { text: 'AMASA BACK PENINSULA', x: -1216, y: 3088 },
-      { text: 'BEHIND THE ROCKS', x: 355, y: 3745 },
-      { text: 'HIDDEN VALLEY', x: 525, y: 2875 },
+      { text: 'BEHIND THE ROCKS', x: 1120, y: 4480 },
+      { text: 'HIDDEN VALLEY', x: 1320, y: 3440 },
       { text: 'MATHESON WETLANDS', x: -592, y: 512 },
       { text: 'KANE CREEK CANYON ←', x: -420, y: 2292 },
       { text: 'SLICKROCK BIKE TRAIL', x: 2792, y: 1922 },
       { text: 'SAND FLATS REC AREA', x: 2922, y: 2218 },
       { text: 'MORNING GLORY BRIDGE', x: 3008, y: 604 },
-      { text: 'LA SAL FOOTHILLS →', x: 3065, y: 3480 },
+      { text: 'LA SAL FOOTHILLS →', x: 3960, y: 4320 },
       { text: 'MILL CREEK', x: 1510, y: 2395 },
-      { text: 'MOAB GOLF CLUB', x: 1716, y: 3092 },
-      { text: 'SPANISH VALLEY', x: 1165, y: 3290 },
-      { text: 'KEN’S LAKE RESERVOIR', x: 1665, y: 4332 },
-      { text: '↓ MONTICELLO / NEEDLES', x: 1168, y: 4495 },
+      { text: 'SPANISH VALLEY', x: 2220, y: 4160 },
+      { text: 'KEN’S LAKE RESERVOIR', x: 3825, y: 5630 },
+      { text: '↓ MONTICELLO / NEEDLES', x: 3680, y: 6160 },
     ],
   };
 })(window.MoabMap);

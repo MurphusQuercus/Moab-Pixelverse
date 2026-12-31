@@ -8,8 +8,8 @@ window.MoabMap = window.MoabMap || {};
   const DEM_ASSETS = { base: null, cliffs: null, tileset: null, loaded: 0, ready: false, listeners: [] };
   (function preloadDemLayers() {
     const specs = [
-      ['base', 'src/data/dem_relief_base.png?v=100'],
-      ['cliffs', 'src/data/dem_cliffs_depth.png?v=100'],
+      ['base', 'src/data/dem_relief_base.png?v=105'],
+      ['cliffs', 'src/data/dem_cliffs_depth.png?v=105'],
       ['tileset', 'src/data/moab_downtown_tileset.png?v=100'],
     ];
     specs.forEach(([key, src]) => {
@@ -51,11 +51,13 @@ window.MoabMap = window.MoabMap || {};
     // Generate the 2x-scaled 16-bit dithered desert floor once (1320x3010) and stamp cleanly onto both tiles!
     const floorOff = buildDesertFloorBuffer(W, H, OX, OY);
 
-    const tileH = Math.ceil(H / 2);
-    const tiles = [
-      { y: 0, h: tileH },
-      { y: tileH, h: H - tileH },
-    ].map((t) => {
+    // Split cleanly into 3 mobile-safe offscreen canvas tiles (~14.3M px each, under iOS Safari's 16.77M px ceiling!)
+    const tileCount = 3;
+    const tileH = Math.ceil(H / tileCount);
+    const tiles = Array.from({ length: tileCount }, (_, i) => ({
+      y: i * tileH,
+      h: i === tileCount - 1 ? H - i * tileH : tileH,
+    })).map((t) => {
       const c = document.createElement('canvas');
       c.width = W;
       c.height = t.h;
@@ -566,28 +568,17 @@ window.MoabMap = window.MoabMap || {};
     const westEdge = -ox - 24;
 
     // When real UGRC / 3DEP DEM 16-bit cliffs are active, let the real bare-earth topography shine unobstructed
-    // and accent it with crisp rim junipers, Hidden Valley sagebrush, Fremont petroglyphs & foothill washes!
+    // and accent it with crisp rim junipers, Hidden Valley sagebrush, Fremont petroglyphs & deep carved foothill washes!
     if (hasDem) {
-      // Subtle winding dry arroyo washes draining east from the Moab Rim foothills across the western US-191 bench
-      ctx.save();
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
+      // Sculpted 2.5D meandering arroyo washes carving east from the Moab Rim canyons across the western valley bench
       [
-        [{ x: 865, y: 2865 }, { x: 965, y: 2905 }, { x: 1065, y: 2925 }, { x: 1155, y: 2955 }],
-        [{ x: 975, y: 3155 }, { x: 1085, y: 3185 }, { x: 1175, y: 3198 }, { x: 1265, y: 3222 }],
-        [{ x: 1095, y: 3565 }, { x: 1205, y: 3592 }, { x: 1305, y: 3605 }, { x: 1395, y: 3622 }],
-        [{ x: 1155, y: 3845 }, { x: 1255, y: 3875 }, { x: 1345, y: 3888 }],
+        [{ x: 855, y: 2855 }, { x: 935, y: 2888 }, { x: 1015, y: 2875 }, { x: 1095, y: 2918 }, { x: 1175, y: 2955 }],
+        [{ x: 965, y: 3145 }, { x: 1045, y: 3178 }, { x: 1125, y: 3162 }, { x: 1205, y: 3202 }, { x: 1290, y: 3228 }],
+        [{ x: 1085, y: 3555 }, { x: 1165, y: 3585 }, { x: 1245, y: 3568 }, { x: 1330, y: 3605 }, { x: 1418, y: 3628 }],
+        [{ x: 1145, y: 3835 }, { x: 1225, y: 3868 }, { x: 1300, y: 3856 }, { x: 1378, y: 3894 }],
       ].forEach((wPts) => {
-        traceRoadPath(ctx, wPts, true);
-        ctx.strokeStyle = 'rgba(222, 186, 134, 0.56)';
-        ctx.lineWidth = 11;
-        ctx.stroke();
-        traceRoadPath(ctx, wPts, true);
-        ctx.strokeStyle = 'rgba(179, 126, 78, 0.34)';
-        ctx.lineWidth = 4;
-        ctx.stroke();
+        drawSculptedDesertWash(ctx, wPts, { widthStart: 13, widthEnd: 5.5, depth: 1.15, fadeEnd: true });
       });
-      ctx.restore();
 
       // Hidden Valley lush sagebrush, rim junipers & ancient Fremont Petroglyph Alcove perched on the real DEM basin!
       [[415, 2825], [495, 2915], [575, 2995], [665, 3095], [755, 3185], [615, 3085], [485, 2965], [535, 2935], [705, 3165]].forEach(([sx, sy]) => {
@@ -689,27 +680,15 @@ window.MoabMap = window.MoabMap || {};
       }
     }
 
-    // Subtle winding dry arroyo washes draining east from the Moab Rim foothills across the western US-191 bench!
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    const westWashes = [
-      [{ x: 865, y: 2865 }, { x: 965, y: 2905 }, { x: 1065, y: 2925 }, { x: 1155, y: 2955 }],
-      [{ x: 975, y: 3155 }, { x: 1085, y: 3185 }, { x: 1175, y: 3198 }, { x: 1265, y: 3222 }],
-      [{ x: 1095, y: 3565 }, { x: 1205, y: 3592 }, { x: 1305, y: 3605 }, { x: 1395, y: 3622 }],
-      [{ x: 1155, y: 3845 }, { x: 1255, y: 3875 }, { x: 1345, y: 3888 }],
-    ];
-    westWashes.forEach((wPts) => {
-      traceRoadPath(ctx, wPts, true);
-      ctx.strokeStyle = 'rgba(222, 186, 134, 0.58)';
-      ctx.lineWidth = 12;
-      ctx.stroke();
-      traceRoadPath(ctx, wPts, true);
-      ctx.strokeStyle = 'rgba(179, 126, 78, 0.36)';
-      ctx.lineWidth = 4;
-      ctx.stroke();
+    // Sculpted 2.5D dry arroyo washes draining east from the Moab Rim foothills across the western US-191 bench!
+    [
+      [{ x: 855, y: 2860 }, { x: 965, y: 2905 }, { x: 1065, y: 2925 }, { x: 1165, y: 2955 }],
+      [{ x: 965, y: 3150 }, { x: 1085, y: 3185 }, { x: 1175, y: 3198 }, { x: 1280, y: 3224 }],
+      [{ x: 1085, y: 3560 }, { x: 1205, y: 3592 }, { x: 1305, y: 3605 }, { x: 1410, y: 3624 }],
+      [{ x: 1145, y: 3840 }, { x: 1255, y: 3875 }, { x: 1365, y: 3892 }],
+    ].forEach((wPts) => {
+      drawSculptedDesertWash(ctx, wPts, { widthStart: 12, widthEnd: 5, depth: 1.0, fadeEnd: true });
     });
-    ctx.restore();
 
     // Layer 1 (Lower Wingate Escarpment — towering sheer front red-rock wall directly west of Pipe Dream Trail!)
     const tier1Cliffs = [
@@ -1173,11 +1152,17 @@ window.MoabMap = window.MoabMap || {};
     S.rect(ctx, 2366, 1302, 2, 34, '#3a2234');  // left tire stripe
     S.rect(ctx, 2371, 1302, 2, 34, '#3a2234');  // right tire stripe
 
-    // 4. Sculpted DEVIL'S HOT TUB & MICKEY'S HOT TUB Concave Slickrock Bowls!
+    // 4. Sculpted DEVIL'S HOT TUB & MICKEY'S HOT TUB Smooth Concave Slickrock Bowls!
     [[2314, 1516, 15], [2286, 1546, 10]].forEach(([hx, hy, hr]) => {
-      stampPixelDisc(ctx, hx, hy, hr + 4, '#f7cf8d'); // glowing golden bowl lip
-      stampPixelDisc(ctx, hx, hy, hr, '#a84438');     // steep curved slickrock wall
-      stampPixelDisc(ctx, hx + 2, hy + 2, Math.max(4, hr - 5), '#542138'); // deep cool plum basin!
+      const bowl = (cx, cy, r, col) => {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      bowl(hx, hy, hr + 4, '#f7cf8d'); // glowing golden bowl lip
+      bowl(hx, hy, hr, '#a84438');     // steep curved slickrock wall
+      bowl(hx + 2, hy + 2, Math.max(4, hr - 5), '#542138'); // deep cool plum basin!
       S.rect(ctx, hx - 3, hy - 2, 6, 2, 'rgba(42, 18, 54, 0.65)');
     });
 
@@ -1497,26 +1482,67 @@ window.MoabMap = window.MoabMap || {};
     ctx.fillRect(rx - Math.round(ri * 0.8), ry - Math.round(ri * 0.8), Math.round(ri * 1.6), Math.round(ri * 1.6));
   }
 
-  // Sample a waterway spline into uniform steps with optional natural delta flaring at confluence mouths!
+  // Sample a waterway spline at dense arc-length resolution so rivers & creeks render silky-smooth (ZERO polka-dot spots!)
   function sampleWaterway(pts, cfg) {
-    const steps = cfg.steps || 360;
+    let approxLen = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      approxLen += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+    }
+    const steps = Math.max(cfg.steps || 180, Math.ceil(approxLen / 5));
     const samples = [];
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    const grow0 = cfg.growStart != null ? cfg.growStart : 1.0;
+    const grow1 = cfg.growEnd != null ? cfg.growEnd : 1.0;
+    const taperStartFrac = cfg.taperStart ? (typeof cfg.taperStart === 'number' ? cfg.taperStart : 0.14) : 0;
+    const taperEndFrac = cfg.taperEnd ? (typeof cfg.taperEnd === 'number' ? cfg.taperEnd : 0.14) : 0;
+
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
       const p = sampleSpline(pts, t);
-      const swell = 1 + Math.sin(t * Math.PI * (cfg.meanderFreq || 9) + (cfg.phase || 0)) * (cfg.widthVar || 0.14);
-      let r = cfg.baseRadius * swell;
-      // Gently flare tributary mouth on final 6% so forks merge organically like real rivers!
-      if (cfg.flareMouth && t > 0.94) {
-        const u = (t - 0.94) / 0.06;
-        r *= 1 + u * u * 0.48;
+      const swell = 1 + Math.sin(t * Math.PI * (cfg.meanderFreq || 9) + (cfg.phase || 0)) * (cfg.widthVar || 0.12);
+      let r = cfg.baseRadius * (grow0 + (grow1 - grow0) * t) * swell;
+      // Smooth headwater emergence from a canyon wash (tapers cleanly from narrow trickle -> full creek!)
+      if (taperStartFrac > 0 && t < taperStartFrac) {
+        const u = t / taperStartFrac;
+        const ss = u * u * (3 - 2 * u);
+        r *= 0.12 + 0.88 * ss;
+      }
+      // Smooth tapering terminus where a seasonal creek seeps gently back into desert sand!
+      if (taperEndFrac > 0 && t > 1 - taperEndFrac) {
+        const u = (1 - t) / taperEndFrac;
+        const ss = u * u * (3 - 2 * u);
+        r *= 0.08 + 0.92 * ss;
+      }
+      // Gently flare tributary mouth on final 7% so forks transition smoothly into receiving water!
+      if (cfg.flareMouth && t > 0.93) {
+        const u = (t - 0.93) / 0.07;
+        r *= 1 + u * u * 0.56;
       }
       if (p.x < minX) minX = p.x;
       if (p.x > maxX) maxX = p.x;
       if (p.y < minY) minY = p.y;
       if (p.y > maxY) maxY = p.y;
       samples.push({ ...p, r, t });
+    }
+    // Gently smooth tangents & normals across a 5-sample window so tight creek bends never spike or pinch!
+    if (samples.length >= 5) {
+      const rawTx = samples.map((s) => s.tx);
+      const rawTy = samples.map((s) => s.ty);
+      for (let i = 0; i < samples.length; i++) {
+        let sx = 0, sy = 0;
+        const weights = [1, 2, 3, 2, 1];
+        for (let k = -2; k <= 2; k++) {
+          const j = Math.max(0, Math.min(samples.length - 1, i + k));
+          const w = weights[k + 2];
+          sx += rawTx[j] * w;
+          sy += rawTy[j] * w;
+        }
+        const len = Math.hypot(sx, sy) || 1;
+        samples[i].tx = sx / len;
+        samples[i].ty = sy / len;
+        samples[i].nx = -samples[i].ty;
+        samples[i].ny = samples[i].tx;
+      }
     }
     const pad = (cfg.grassRadius || cfg.baseRadius) + 28;
     return {
@@ -1526,10 +1552,156 @@ window.MoabMap = window.MoabMap || {};
     };
   }
 
-  // UNIFIED MULTI-PASS WATERWAY COMPOSITOR — Blends ALL Connected Rivers & Creeks Seamlessly at EVERY Fork!
-  // Executes Pass 0 (Riparian Meadow) -> Pass 1 (Cream Sand & Bank) -> Pass 2 (Wet Waterline Rim) ->
-  // Pass 3 (Shallow Aqua Shelf) -> Pass 4 (Turquoise) -> Pass 5 (Mid Cerulean) -> Pass 6 (Deep Thalweg) ->
-  // Pass 7 (Confluence-Aware Foam & Bank Cobbles) across every waterway together so ZERO seams ever appear!
+  // Smooth continuous variable-width filled polygon ribbon (eliminates ALL bead/dot artifacts on creeks & washes!)
+  function fillVariableRibbon(ctx, samples, getHalfWidth, fillStyle, opts) {
+    if (!samples || samples.length < 2) return;
+    const o = opts || {};
+    const tMin = o.tMin || 0;
+    const tMax = o.tMax != null ? o.tMax : 1;
+    const shiftX = o.shiftX || 0;
+    const shiftY = o.shiftY || 0;
+    const offsetFn = o.offsetFn || null;
+
+    const left = [];
+    const right = [];
+    for (let i = 0; i < samples.length; i++) {
+      const s = samples[i];
+      if (s.t < tMin || s.t > tMax) continue;
+      const hw = getHalfWidth(s);
+      if (hw <= 0.15) continue;
+      const off = offsetFn ? offsetFn(s) : 0;
+      const cx = s.x + s.nx * off + shiftX;
+      const cy = s.y + s.ny * off + shiftY;
+      left.push([cx - s.nx * hw, cy - s.ny * hw]);
+      right.push([cx + s.nx * hw, cy + s.ny * hw]);
+    }
+    if (left.length < 2) return;
+
+    ctx.fillStyle = fillStyle;
+    ctx.beginPath();
+    ctx.moveTo(left[0][0], left[0][1]);
+    for (let i = 1; i < left.length; i++) {
+      ctx.lineTo(left[i][0], left[i][1]);
+    }
+    // Optional rounded end-cap for smooth submerged mouths entering another body of water
+    if (o.roundEnd) {
+      const last = samples[samples.length - 1];
+      const hwEnd = getHalfWidth(last);
+      const offEnd = offsetFn ? offsetFn(last) : 0;
+      const ex = last.x + last.nx * offEnd + shiftX;
+      const ey = last.y + last.ny * offEnd + shiftY;
+      ctx.lineTo(ex + last.tx * hwEnd * 0.55, ey + last.ty * hwEnd * 0.55);
+    }
+    for (let i = right.length - 1; i >= 0; i--) {
+      ctx.lineTo(right[i][0], right[i][1]);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // SCULPTED 2.5D DESERT WASH / ARROYO RENDERER — Recessed NW Cutbank Shadow, Sunlit SE Rim, Braided Sand Floor &
+  // Optional Seamless Wash-to-Water Transition where desert canyon washes create & feed flowing Moab creeks!
+  function drawSculptedDesertWash(ctx, pts, cfg) {
+    if (!pts || pts.length < 2) return;
+    const o = cfg || {};
+    const wStart = o.widthStart || 10;
+    const wEnd = o.widthEnd || 14;
+    const depth = o.depth != null ? o.depth : 1.0;
+    const feedsWater = Boolean(o.feedsWater);
+    const fadeStart = Boolean(o.fadeStart);
+    const fadeEnd = Boolean(o.fadeEnd);
+
+    let approxLen = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      approxLen += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+    }
+    const steps = Math.max(56, Math.ceil(approxLen / 5));
+    const samples = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const p = sampleSpline(pts, t);
+      const meander = 1 + Math.sin(t * Math.PI * 6.5 + pts[0].x * 0.013) * 0.22 + Math.cos(t * Math.PI * 11) * 0.08;
+      let r = (wStart + (wEnd - wStart) * t) * 0.5 * meander;
+      if (fadeStart && t < 0.16) {
+        const u = t / 0.16;
+        r *= 0.18 + 0.82 * (u * u * (3 - 2 * u));
+      }
+      if (fadeEnd && t > 0.80) {
+        const u = (1 - t) / 0.20;
+        r *= 0.12 + 0.88 * (u * u * (3 - 2 * u));
+      }
+      // Natural widening alluvial delta right where a wash opens into a flowing creek!
+      if (feedsWater && t > 0.82) {
+        const u = (t - 0.82) / 0.18;
+        r *= 1 + u * u * 0.38;
+      }
+      samples.push({ ...p, r, t });
+    }
+
+    // NW Sun lighting vector (azimuth 312 deg): NW cutbank casts deep incised shadow SE; SE cutbank catches warm sun!
+    const shOff = 3.4 * depth;
+
+    ctx.save();
+    // 1. Wide eroded terracotta alluvial canyon rim blending into surrounding desert sandstone
+    fillVariableRibbon(ctx, samples, (s) => s.r + 6.5 * depth, 'rgba(156, 76, 44, 0.24)');
+
+    // 2. Sunlit SE lower cutbank sandstone lip (catches golden NW sunlight along the opposite sculpted wall!)
+    fillVariableRibbon(ctx, samples, (s) => s.r + 3.0 * depth, 'rgba(250, 212, 158, 0.62)', {
+      shiftX: shOff * 0.88,
+      shiftY: shOff * 0.88,
+    });
+
+    // 3. Deep recessed canyon-carved NW cutbank wall & crisp plum-terracotta drop shadow!
+    fillVariableRibbon(ctx, samples, (s) => s.r + 2.8 * depth, 'rgba(72, 24, 34, 0.52)', {
+      shiftX: -shOff * 0.68,
+      shiftY: -shOff * 0.68,
+    });
+    fillVariableRibbon(ctx, samples, (s) => s.r + 1.3 * depth, '#9c4b30');
+
+    // 4. Stepped recessed sandy arroyo floor (upper bench terrace + deep shaded inner cut + sunlit pale sandbar!)
+    fillVariableRibbon(ctx, samples, (s) => Math.max(1.4, s.r - 0.2), '#cfa16c');
+    // Cast inner NW canyon cutbank shadow spilling deeply across the upper-left side of the wash bed!
+    fillVariableRibbon(ctx, samples, (s) => Math.max(1.1, s.r * 0.82), 'rgba(62, 20, 36, 0.30)', {
+      shiftX: -shOff * 0.52,
+      shiftY: -shOff * 0.52,
+    });
+    // Sunlit pale-ochre braided sand floor shifted slightly toward sunlit SE side
+    fillVariableRibbon(ctx, samples, (s) => Math.max(0.9, s.r * 0.64), '#edd4a6', {
+      shiftX: shOff * 0.36,
+      shiftY: shOff * 0.36,
+    });
+
+    // 5. Sinuous braided dry gravel scour channels & scattered wash cobbles along the arroyo bed!
+    fillVariableRibbon(ctx, samples, (s) => Math.max(0.7, s.r * 0.24), 'rgba(138, 80, 44, 0.48)', {
+      offsetFn: (s) => Math.sin(s.t * Math.PI * 10) * s.r * 0.24,
+    });
+    fillVariableRibbon(ctx, samples, (s) => Math.max(0.5, s.r * 0.14), 'rgba(255, 242, 210, 0.52)', {
+      offsetFn: (s) => -Math.sin(s.t * Math.PI * 8 + 1.2) * s.r * 0.22,
+    });
+
+    // 6. Seamless Wash-to-Water Transition! Where a desert canyon wash creates or feeds a creek:
+    // Dry carved sand -> damp dark wet-sand gravel -> translucent aqua seep -> turquoise trickle pouring INTO the creek!
+    if (feedsWater) {
+      fillVariableRibbon(ctx, samples, (s) => {
+        const u = Math.max(0, Math.min(1, (s.t - 0.62) / 0.38));
+        return s.r * (0.28 + 0.72 * u * u);
+      }, 'rgba(118, 76, 56, 0.58)', { tMin: 0.62, roundEnd: true });
+
+      fillVariableRibbon(ctx, samples, (s) => {
+        const u = Math.max(0, Math.min(1, (s.t - 0.72) / 0.28));
+        return s.r * (0.14 + 0.68 * u * u);
+      }, 'rgba(108, 222, 216, 0.78)', { tMin: 0.72, roundEnd: true });
+
+      fillVariableRibbon(ctx, samples, (s) => {
+        const u = Math.max(0, Math.min(1, (s.t - 0.82) / 0.18));
+        return s.r * (0.10 + 0.56 * u * u);
+      }, P.waterLight, { tMin: 0.82, roundEnd: true });
+    }
+    ctx.restore();
+  }
+
+  // UNIFIED MULTI-PASS SILKY-SMOOTH WATERWAY COMPOSITOR — Continuous Variable-Width Ribbons Across ALL Connected Rivers & Creeks!
+  // Zero spotty beads, tapered headwater wash transitions, flared seamless confluences, and crisp *Sea of Stars* highlights!
   function drawUnifiedWaterways(ctx, waterwayDefs) {
     const list = waterwayDefs.map((w) => sampleWaterway(w.pts, w.cfg));
 
@@ -1541,7 +1713,7 @@ window.MoabMap = window.MoabMap || {};
         const b = other.bbox;
         if (px < b.minX || px > b.maxX || py < b.minY || py > b.maxY) continue;
         const os = other.samples;
-        const stride = os.length > 260 ? 2 : 1;
+        const stride = os.length > 320 ? 3 : 1;
         for (let k = 0; k < os.length; k += stride) {
           const s = os[k];
           const lim = s.r + extraPad;
@@ -1553,127 +1725,141 @@ window.MoabMap = window.MoabMap || {};
       return false;
     }
 
-    // PASS 0: Lush riparian meadow band (hue-shifted pine-teal -> emerald -> chartreuse) across all waterways!
+    // Helper: smooth riparian grass scale that tapers cleanly with creek width at headwaters!
+    const grassScale = (w, s, frac) => {
+      const ratio = Math.min(1.15, s.r / Math.max(1, w.cfg.baseRadius));
+      return w.cfg.grassRadius * frac * (0.45 + 0.55 * ratio) * (0.95 + Math.sin(s.t * 19) * 0.07);
+    };
+
+    // PASS 0: Smooth continuous riparian meadow corridor (hue-shifted pine-teal -> emerald -> sunlit chartreuse)!
     for (const w of list) {
       if (!w.cfg.grassRadius) continue;
-      const tMin = w.cfg.riparianFromT || 0;
-      for (const s of w.samples) {
-        if (s.t < tMin) continue;
-        stampPixelDisc(ctx, s.x, s.y, w.cfg.grassRadius * (0.94 + Math.sin(s.t * 23) * 0.1), P.grassMid);
-      }
-    }
-    for (const w of list) {
-      if (!w.cfg.grassRadius) continue;
-      const tMin = w.cfg.riparianFromT || 0;
-      for (const s of w.samples) {
-        if (s.t < tMin) continue;
-        stampPixelDisc(ctx, s.x, s.y, w.cfg.grassRadius * 0.78, P.grassBase);
-      }
+      fillVariableRibbon(ctx, w.samples, (s) => grassScale(w, s, 1.0), P.grassMid, {
+        tMin: w.cfg.riparianFromT || 0, roundEnd: Boolean(w.cfg.flareMouth),
+      });
     }
     for (const w of list) {
       if (!w.cfg.grassRadius) continue;
-      const tMin = w.cfg.riparianFromT || 0;
-      for (const s of w.samples) {
-        if (s.t < tMin) continue;
-        stampPixelDisc(ctx, s.x, s.y, w.cfg.grassRadius * 0.58, P.grassLight);
-      }
-    }
-
-    // PASS 1: Sunlit warm cream sandy shore + wet sandstone bank across ALL waterways together!
-    for (const w of list) {
-      const extra = w.cfg.bankExtra || 7;
-      for (const s of w.samples) {
-        stampPixelDisc(ctx, s.x, s.y, s.r + extra, '#f2d9aa');
-      }
+      fillVariableRibbon(ctx, w.samples, (s) => grassScale(w, s, 0.78), P.grassBase, {
+        tMin: w.cfg.riparianFromT || 0, roundEnd: Boolean(w.cfg.flareMouth),
+      });
     }
     for (const w of list) {
-      const extra = w.cfg.bankExtra || 7;
-      const inner = Math.max(2.5, extra - 1.8);
-      for (const s of w.samples) {
-        stampPixelDisc(ctx, s.x, s.y, s.r + inner, P.waterBank);
-      }
+      if (!w.cfg.grassRadius) continue;
+      fillVariableRibbon(ctx, w.samples, (s) => grassScale(w, s, 0.56), P.grassLight, {
+        tMin: w.cfg.riparianFromT || 0, roundEnd: Boolean(w.cfg.flareMouth),
+      });
     }
 
-    // PASS 2: Crisp dark wet plum-umber waterline rim across ALL waterways together!
+    // PASS 1: Continuous sunlit warm cream sandy shore + recessed wet sandstone bank across ALL waterways!
     for (const w of list) {
-      for (const s of w.samples) {
-        const rimOff = s.r < 9 ? 1.5 : 2.5;
-        stampPixelDisc(ctx, s.x, s.y, s.r + rimOff, '#593242');
-      }
+      const extra = w.cfg.bankExtra || 6;
+      fillVariableRibbon(ctx, w.samples, (s) => s.r + extra, '#f2d9aa', { roundEnd: Boolean(w.cfg.flareMouth) });
     }
-
-    // PASS 3: Luminous translucent shallow aqua-mint shelf (wipes out every wet-rim seam at forks!)
     for (const w of list) {
-      for (const s of w.samples) {
-        stampPixelDisc(ctx, s.x, s.y, s.r + 0.5, '#6cded8');
-      }
+      const extra = w.cfg.bankExtra || 6;
+      const inner = Math.max(2.2, extra - 1.8);
+      fillVariableRibbon(ctx, w.samples, (s) => s.r + inner, P.waterBank, { roundEnd: Boolean(w.cfg.flareMouth) });
     }
 
-    // PASS 4: Vibrant jewel turquoise inner shelf across ALL waterways together!
+    // PASS 2: Smooth dark wet plum-umber waterline rim across ALL waterways together (skipping ultra-thin wash seeps!)
     for (const w of list) {
-      for (const s of w.samples) {
-        stampPixelDisc(ctx, s.x, s.y, s.r * 0.86, P.waterLight);
-      }
+      fillVariableRibbon(ctx, w.samples, (s) => (s.r < 1.8 ? 0 : s.r + (s.r < 9 ? 1.4 : 2.2)), '#593242', {
+        roundEnd: Boolean(w.cfg.flareMouth),
+      });
     }
 
-    // PASS 5: Rich cerulean-turquoise mid-depth channel across ALL waterways together!
+    // PASS 3: Continuous luminous translucent shallow aqua-mint shelf (wipes out every wet-rim seam at forks!)
     for (const w of list) {
-      for (const s of w.samples) {
-        stampPixelDisc(ctx, s.x, s.y, s.r * 0.72, P.waterMid);
-      }
+      fillVariableRibbon(ctx, w.samples, (s) => s.r + 0.5, '#6cded8', { roundEnd: Boolean(w.cfg.flareMouth) });
     }
 
-    // PASS 6: Deep royal cerulean-indigo thalweg current across ALL waterways together!
+    // PASS 4: Continuous vibrant jewel turquoise inner shelf across ALL waterways together!
     for (const w of list) {
-      for (const s of w.samples) {
-        const shift = Math.sin(s.t * 14) * s.r * 0.16;
-        stampPixelDisc(ctx, s.x + s.nx * shift, s.y + s.ny * shift, s.r * 0.44, P.waterDeep);
-      }
+      fillVariableRibbon(ctx, w.samples, (s) => s.r * 0.85, P.waterLight, { roundEnd: Boolean(w.cfg.flareMouth) });
     }
 
-    // PASS 7: Confluence-aware *Sea of Stars* water caustics, shoreline foam & river bank cobbles!
+    // PASS 5: Continuous rich cerulean-turquoise mid-depth channel across ALL waterways together!
+    for (const w of list) {
+      fillVariableRibbon(ctx, w.samples, (s) => (s.r < 2.2 ? 0 : s.r * 0.68), P.waterMid, {
+        roundEnd: Boolean(w.cfg.flareMouth),
+      });
+    }
+
+    // PASS 6: Continuous deep royal cerulean-indigo thalweg current meandering smoothly down the channel center!
+    for (const w of list) {
+      fillVariableRibbon(ctx, w.samples, (s) => (s.r < 4.0 ? 0 : s.r * 0.40), P.waterDeep, {
+        offsetFn: (s) => Math.sin(s.t * 14) * s.r * 0.14,
+        roundEnd: Boolean(w.cfg.flareMouth),
+      });
+    }
+
+    // PASS 7: Subtle, arc-length-spaced *Sea of Stars* shoreline glints & river bank cobbles (ZERO spotty clutter!)
     for (let idx = 0; idx < list.length; idx++) {
       const w = list[idx];
       const samples = w.samples;
-      const step = Math.max(6, Math.round((w.cfg.stoneStep || 16) * 0.55));
-      for (let i = 3; i < samples.length - 3; i += step) {
+      let acc = 0;
+      let nextMark = 38;
+      let markIdx = 0;
+      for (let i = 4; i < samples.length - 4; i++) {
+        const prev = samples[i - 1];
         const s = samples[i];
-        const side = (i % 2 === 0 ? 1 : -1);
+        acc += Math.hypot(s.x - prev.x, s.y - prev.y);
+        if (acc < nextMark) continue;
+        nextMark = acc + (s.r >= 16 ? 44 : 62);
+        markIdx++;
+        if (s.r < 3.5) continue;
+        const side = (markIdx % 2 === 0 ? 1 : -1);
 
-        // Submerged shallow cobble (skipped inside another waterway's channel!)
-        const cx = Math.round((s.x + s.nx * side * (s.r * 0.88)) / 2) * 2;
-        const cy = Math.round((s.y + s.ny * side * (s.r * 0.88)) / 2) * 2;
-        if (!isInsideOtherWater(cx, cy, idx, 1)) {
-          S.rect(ctx, cx - 2, cy - 1, 4, 2, '#3ba6a8');
+        // Delicate shoreline foam highlight on wider reaches (skipped inside open forks!)
+        if (s.r >= 7.5) {
+          const fx = Math.round((s.x - s.nx * side * (s.r - 1.4)) / 2) * 2;
+          const fy = Math.round((s.y - s.ny * side * (s.r - 1.4)) / 2) * 2;
+          if (!isInsideOtherWater(fx, fy, idx, 3.0)) {
+            S.rect(ctx, fx - 3, fy - 1, 6, 2, 'rgba(235, 252, 255, 0.72)');
+          }
         }
 
-        // Crisp cream-white shoreline foam scallop (skipped across open confluence water!)
-        const fx = Math.round((s.x - s.nx * side * (s.r - 1.5)) / 2) * 2;
-        const fy = Math.round((s.y - s.ny * side * (s.r - 1.5)) / 2) * 2;
-        if (!isInsideOtherWater(fx, fy, idx, 2.5)) {
-          S.rect(ctx, fx - 3, fy - 1, 6, 2, P.waterFoam);
-          if (i % 3 === 0) S.rect(ctx, fx - 1, fy - 1, 2, 2, P.waterSparkle);
+        // Subtle mid-channel wave ripple on Colorado River & wide Mill Creek reaches!
+        if (s.r >= 12 && markIdx % 2 === 0) {
+          const wx = Math.round((s.x + s.nx * Math.sin(markIdx * 1.7) * s.r * 0.30) / 2) * 2;
+          const wy = Math.round((s.y + s.ny * Math.sin(markIdx * 1.7) * s.r * 0.30) / 2) * 2;
+          S.rect(ctx, wx - 4, wy, 8, 2, 'rgba(130, 232, 240, 0.65)');
         }
 
-        // Stepped pixel wave-crest ripple highlight inside wide channels!
-        if (s.r >= 11 && i % 2 === 0) {
-          const wx = Math.round((s.x + s.nx * Math.sin(i * 1.7) * s.r * 0.35) / 2) * 2;
-          const wy = Math.round((s.y + s.ny * Math.sin(i * 1.7) * s.r * 0.35) / 2) * 2;
-          S.rect(ctx, wx - 4, wy, 8, 2, '#7ce6eb');
-          S.rect(ctx, wx - 2, wy - 2, 4, 2, '#153e66');
-        }
-
-        // Smooth river bank cobble on shore (NEVER placed inside a forking stream!)
-        if (i % 2 === 1) {
-          const bx = Math.round((s.x + s.nx * side * (s.r + 4)) / 2) * 2;
-          const by = Math.round((s.y + s.ny * side * (s.r + 4)) / 2) * 2;
-          if (!isInsideOtherWater(bx, by, idx, 5)) {
+        // Smooth river bank cobble on shore (NEVER inside a confluence fork!)
+        if (markIdx % 3 === 1) {
+          const bx = Math.round((s.x + s.nx * side * (s.r + 3.8)) / 2) * 2;
+          const by = Math.round((s.y + s.ny * side * (s.r + 3.8)) / 2) * 2;
+          if (!isInsideOtherWater(bx, by, idx, 5.5)) {
             S.rect(ctx, bx - 3, by - 2, 6, 4, P.stoneMid);
             S.rect(ctx, bx - 2, by - 2, 4, 2, P.stoneLight);
           }
         }
       }
     }
+  }
+
+  // Smooth multi-layered organic desert pond (replaces boxy rectangles in Matheson Wetlands, Golf Club & Old City Park!)
+  function drawOrganicWaterPond(ctx, cx, cy, rx, ry, rot) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot || 0);
+    const ell = (ex, ey, erx, ery, col) => {
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.ellipse(ex, ey, Math.max(1.5, erx), Math.max(1.5, ery), 0, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    ell(0, 0, rx + 3.5, ry + 3.5, P.grassDark);
+    ell(0, 0, rx + 1.8, ry + 1.8, '#593242'); // dark wet shoreline rim
+    ell(0, 0, rx + 0.4, ry + 0.4, '#6cded8'); // shallow translucent aqua shelf
+    ell(0, 0, rx * 0.86, ry * 0.84, P.waterLight);
+    ell(0, 0.5, rx * 0.64, ry * 0.62, P.waterMid);
+    if (rx >= 15) ell(0, 1, rx * 0.36, ry * 0.34, P.waterDeep);
+    // Crisp *Sea of Stars* surface shimmer highlight!
+    S.rect(ctx, Math.round(-rx * 0.35), Math.round(-ry * 0.25), Math.max(6, Math.round(rx * 0.55)), 2, 'rgba(235, 252, 255, 0.78)');
+    ctx.restore();
   }
 
   // Paint a single standalone sinuous 16-bit waterway (convenience wrapper over unified renderer)
@@ -1855,8 +2041,10 @@ window.MoabMap = window.MoabMap || {};
     ];
     ns.RIVER_POINTS = riverPts.map((p) => ({ x: p.x + ox, y: p.y + oy }));
 
-    // 2. Mill Creek (flows out of eastern Mill Creek Canyon past Powerhouse Dam & expanded East/West Moab into Colorado River!)
+    // 2. Mill Creek (flows cleanly from eastern Mill Creek Canyon off-edge past Powerhouse Dam & Moab into Colorado River!)
     const creekPts = [
+      { x: 4275, y: 2635 },
+      { x: 3780, y: 2624 },
       { x: 3310, y: 2610 },
       { x: 2980, y: 2548 },
       { x: 2685, y: 2498 },
@@ -1882,19 +2070,14 @@ window.MoabMap = window.MoabMap || {};
     ];
     ns.CREEK_POINTS = creekPts.map((p) => ({ x: p.x + ox, y: p.y + oy }));
 
-    // 3. Pack Creek (joins Mill Creek seamlessly at (425, 2002)!)
+    // 3. Pack Creek (flows NW through true-GIS Spanish Valley & joins Mill Creek seamlessly at (425, 2002)!)
+    const svPack = (ns.SPANISH_VALLEY_ROADS && ns.SPANISH_VALLEY_ROADS.packCreekSouth) || [
+      [3720, 5050], [3505, 4760], [3240, 4445], [2970, 4135], [2695, 3830],
+      [2420, 3545], [2135, 3275], [1865, 3045], [1595, 2875], [1350, 2745],
+      [1235, 2690], [1125, 2655],
+    ];
     const packPts = [
-      { x: 1855, y: 3895 },
-      { x: 1795, y: 3785 },
-      { x: 1745, y: 3685 },
-      { x: 1655, y: 3560 },
-      { x: 1585, y: 3340 },
-      { x: 1515, y: 3130 },
-      { x: 1445, y: 2960 },
-      { x: 1410, y: 2855 },
-      { x: 1350, y: 2745 },
-      { x: 1235, y: 2690 },
-      { x: 1125, y: 2655 },
+      ...svPack.map(([x, y]) => ({ x, y })),
       { x: 920, y: 2635 },
       { x: 790, y: 2492 },  // Clean perpendicular bridge crossing under Kane Creek Blvd!
       { x: 690, y: 2350 },
@@ -1941,16 +2124,28 @@ window.MoabMap = window.MoabMap || {};
       if (hashInt(4, y) > 0.48) S.rect(ctx, startX + 12, y + 3, Math.max(8, w - 24), 6, P.grassLight);
     }
 
-    // Shallow 16-bit marsh slough ponds & wooden wildlife boardwalk inside Matheson Wetlands (west of Stewart Ln + South Old Tram slough)!
-    const sloughPonds = [
-      [-604, 520, 38, 22], [-604, 668, 38, 26], [-610, 920, 30, 48],
-      [-610, 1310, 30, 52], [-586, 1690, 58, 30], [-512, 1758, 62, 26],
+    // Smooth organic marsh slough ponds & connecting shallow marsh trickles inside Matheson Wetlands!
+    const sloughTrickles = [
+      [{ x: -585, y: 531 }, { x: -592, y: 602 }, { x: -586, y: 681 }],
+      [{ x: -595, y: 944 }, { x: -618, y: 958 }, { x: -644, y: 966 }],
+      [{ x: -595, y: 1336 }, { x: -618, y: 1348 }, { x: -642, y: 1356 }],
+      [{ x: -480, y: 1771 }, { x: -535, y: 1732 }, { x: -574, y: 1712 }, { x: -628, y: 1705 }],
     ];
-    sloughPonds.forEach(([px, py, pw, ph]) => {
-      S.outlineRect(ctx, px, py, pw, ph, P.waterMid, P.grassDark);
-      S.rect(ctx, px + 4, py + 4, pw - 8, ph - 8, P.waterLight);
-      S.rect(ctx, px + 8, py + 6, Math.max(6, pw * 0.35), 2, P.waterFoam);
+    sloughTrickles.forEach((tPts) => {
+      const sw = sampleWaterway(tPts, { steps: 40, baseRadius: 3.0, widthVar: 0.14, taperStart: 0.18, flareMouth: true });
+      fillVariableRibbon(ctx, sw.samples, (s) => s.r + 1.4, '#593242', { roundEnd: true });
+      fillVariableRibbon(ctx, sw.samples, (s) => s.r + 0.4, '#6cded8', { roundEnd: true });
+      fillVariableRibbon(ctx, sw.samples, (s) => s.r * 0.72, P.waterLight, { roundEnd: true });
     });
+    const sloughPonds = [
+      [-585, 531, 21, 12, -0.14],
+      [-585, 681, 22, 14, 0.10],
+      [-595, 944, 16, 25, -0.06],
+      [-595, 1336, 16, 27, 0.08],
+      [-557, 1705, 30, 16, -0.12],
+      [-481, 1771, 32, 14, 0.10],
+    ];
+    sloughPonds.forEach(([cx, cy, rx, ry, rot]) => drawOrganicWaterPond(ctx, cx, cy, rx, ry, rot));
     // North Matheson Wetlands Wooden Boardwalk (branching cleanly west from Stewart Ln & W 400 N!)
     S.outlineRect(ctx, -592, 578, 52, 10, '#96592d', P.outline);
     for (let bx = -588; bx < -542; bx += 6) S.rect(ctx, bx, 580, 2, 6, '#5c3218');
@@ -1960,17 +2155,128 @@ window.MoabMap = window.MoabMap || {};
     S.outlineRect(ctx, -554, 1638, 46, 10, '#96592d', P.outline);
     for (let bx = -550; bx < -510; bx += 6) S.rect(ctx, bx, 1640, 2, 6, '#5c3218');
 
-    // RENDER ALL 5 CONNECTED WATERWAYS IN UNIFIED LOCKSTEP PASSES (ZERO FORK SEAMS MAP-WIDE!)
+    // SCULPTED 2.5D MEANDERING CANYON FEEDER WASHES CREATING & FEEDING WATERWAYS ACROSS THE ENTIRE MOAB VALLEY!
+    // Drawn right beneath the unified water layers so each deeply carved desert arroyo winds naturally and transitions smoothly into flowing water!
+    const canyonFeederWashes = [
+      // Courthouse Wash seamless lower reach continuing from Arches NP (505, -5) straight into the Colorado River!
+      {
+        pts: [
+          { x: 505, y: -12 }, { x: 525, y: 42 }, { x: 558, y: 88 }, { x: 584, y: 138 },
+        ],
+        widthStart: 16, widthEnd: 18, depth: 1.2, feedsWater: true, fadeStart: false,
+      },
+      // Poison Spider / Wall Street western canyon washes draining SE off cliffs toward Colorado River!
+      {
+        pts: [
+          { x: -1210, y: 695 }, { x: -1045, y: 745 }, { x: -925, y: 735 }, { x: -815, y: 778 }, { x: -676, y: 825 },
+        ],
+        widthStart: 14, widthEnd: 10, depth: 1.15, feedsWater: true, fadeStart: true,
+      },
+      {
+        pts: [
+          { x: -1240, y: 1410 }, { x: -1095, y: 1455 }, { x: -975, y: 1435 }, { x: -835, y: 1495 }, { x: -668, y: 1542 },
+        ],
+        widthStart: 14, widthEnd: 10, depth: 1.15, feedsWater: true, fadeStart: true,
+      },
+      // Amasa Back & Behind-the-Rocks twin canyon washes carving into Kane Springs Creek!
+      {
+        pts: [
+          { x: -1295, y: 3320 }, { x: -1210, y: 3345 }, { x: -1145, y: 3318 }, { x: -1056, y: 3342 },
+        ],
+        widthStart: 13, widthEnd: 8.5, depth: 1.15, feedsWater: true, fadeStart: true,
+      },
+      {
+        pts: [
+          { x: -785, y: 3255 }, { x: -875, y: 3295 }, { x: -955, y: 3272 }, { x: -1032, y: 3315 },
+        ],
+        widthStart: 13, widthEnd: 8.5, depth: 1.15, feedsWater: true, fadeStart: true,
+      },
+      // Sand Flats & NE Big Bend slickrock canyon washes feeding Mill Creek, Grandstaff Creek & Colorado River!
+      {
+        pts: [
+          { x: 2980, y: 2295 }, { x: 2905, y: 2375 }, { x: 2925, y: 2455 }, { x: 2845, y: 2525 },
+        ],
+        widthStart: 13, widthEnd: 9.5, depth: 1.1, feedsWater: true, fadeStart: true,
+      },
+      {
+        pts: [
+          { x: 3240, y: 425 }, { x: 3135, y: 445 }, { x: 3045, y: 418 }, { x: 2955, y: 448 },
+        ],
+        widthStart: 12, widthEnd: 8.5, depth: 1.1, feedsWater: true, fadeStart: true,
+      },
+      {
+        pts: [
+          { x: 3680, y: 295 }, { x: 3565, y: 215 }, { x: 3485, y: 165 }, { x: 3395, y: 65 },
+        ],
+        widthStart: 14, widthEnd: 10, depth: 1.15, feedsWater: true, fadeStart: true,
+      },
+      // La Sal Foothills eastern canyon washes carving organically SW into Pack Creek along Spanish Valley (0 park overlaps!)
+      {
+        pts: [
+          { x: 4065, y: 4935 }, { x: 3860, y: 4860 }, { x: 3650, y: 4885 },
+          { x: 3445, y: 4795 }, { x: 3290, y: 4810 }, { x: 3172, y: 4748 },
+        ],
+        widthStart: 16, widthEnd: 11, depth: 1.2, feedsWater: true, fadeStart: true,
+      },
+      {
+        pts: [
+          { x: 3765, y: 4185 }, { x: 3560, y: 4110 }, { x: 3365, y: 4165 },
+          { x: 3170, y: 4085 }, { x: 3025, y: 4118 }, { x: 2925, y: 4086 },
+        ],
+        widthStart: 15, widthEnd: 10.5, depth: 1.15, feedsWater: true, fadeStart: true,
+      },
+      {
+        // Winds cleanly NORTH of Moab Golf Club (2951, 3670) -> curves smoothly SW into Pack Creek!
+        pts: [
+          { x: 3520, y: 3425 }, { x: 3330, y: 3495 }, { x: 3145, y: 3455 },
+          { x: 2955, y: 3520 }, { x: 2785, y: 3565 }, { x: 2618, y: 3632 },
+        ],
+        widthStart: 15, widthEnd: 10.5, depth: 1.15, feedsWater: true, fadeStart: true,
+      },
+      {
+        pts: [
+          { x: 3060, y: 2905 }, { x: 2885, y: 2995 }, { x: 2735, y: 2990 },
+          { x: 2565, y: 3125 }, { x: 2425, y: 3210 }, { x: 2292, y: 3315 },
+        ],
+        widthStart: 14, widthEnd: 10, depth: 1.1, feedsWater: true, fadeStart: true,
+      },
+      // Upper Mill Creek North Fork canyon wash meandering smoothly into Mill Creek east of Powerhouse Dam!
+      {
+        pts: [
+          { x: 3940, y: 2355 }, { x: 3745, y: 2445 }, { x: 3585, y: 2435 },
+          { x: 3415, y: 2538 }, { x: 3225, y: 2596 },
+        ],
+        widthStart: 16, widthEnd: 11.5, depth: 1.2, feedsWater: true, fadeStart: true,
+      },
+      // Kane Springs Canyon southern headwater wash winding & transitioning smoothly INTO Kane Springs Creek!
+      {
+        pts: [
+          { x: -912, y: 3985 }, { x: -956, y: 3885 }, { x: -938, y: 3785 },
+          { x: -978, y: 3705 }, { x: -996, y: 3630 },
+        ],
+        widthStart: 15, widthEnd: 9.5, depth: 1.2, feedsWater: true, fadeStart: true,
+      },
+      // Grandstaff Canyon upper SE headwater wash winding & transitioning smoothly INTO Grandstaff Creek!
+      {
+        pts: [
+          { x: 3395, y: 870 }, { x: 3285, y: 805 }, { x: 3235, y: 725 },
+          { x: 3140, y: 678 }, { x: 3062, y: 602 },
+        ],
+        widthStart: 15, widthEnd: 10, depth: 1.2, feedsWater: true, fadeStart: true,
+      },
+    ];
+    canyonFeederWashes.forEach((w) => drawSculptedDesertWash(ctx, w.pts, w));
+
+    // RENDER ALL 5 CONNECTED WATERWAYS IN UNIFIED LOCKSTEP PASSES (SILKY-SMOOTH RIBBONS, ZERO SPOTS OR FORK SEAMS!)
     drawUnifiedWaterways(ctx, [
       {
         pts: riverPts,
         cfg: {
-          steps: 560,
+          steps: 640,
           baseRadius: 31,
-          widthVar: 0.16,
+          widthVar: 0.14,
           meanderFreq: 8,
           bankExtra: 8,
-          stoneStep: 18,
           grassRadius: 43,
           riparianFromT: 0.68, // Lush riparian willow/cottonwood shore through Moab Portal -> Moonflower -> King's Bottom!
         },
@@ -1978,52 +2284,54 @@ window.MoabMap = window.MoabMap || {};
       {
         pts: creekPts,
         cfg: {
-          steps: 420,
+          steps: 560,
           baseRadius: 14,
-          widthVar: 0.18,
+          widthVar: 0.14,
           meanderFreq: 10,
+          growStart: 0.78,
+          growEnd: 1.06,
           grassRadius: 34,
           bankExtra: 5,
-          stoneStep: 18,
           flareMouth: true,
         },
       },
       {
         pts: packPts,
         cfg: {
-          steps: 300,
-          baseRadius: 9,
-          widthVar: 0.16,
-          meanderFreq: 7,
-          grassRadius: 24,
+          steps: 760,
+          baseRadius: 9.2,
+          widthVar: 0.12,
+          meanderFreq: 9,
+          growStart: 0.72,
+          growEnd: 1.12,
+          grassRadius: 23,
           bankExtra: 4,
-          stoneStep: 20,
           flareMouth: true,
         },
       },
       {
         pts: kaneCreekPts,
         cfg: {
-          steps: 220,
-          baseRadius: 4.8,
-          widthVar: 0.14,
+          steps: 260,
+          baseRadius: 5.0,
+          widthVar: 0.12,
           meanderFreq: 7,
-          grassRadius: 17,
+          taperStart: 0.18,
+          grassRadius: 16,
           bankExtra: 3,
-          stoneStep: 20,
           flareMouth: true,
         },
       },
       {
         pts: grandstaffPts,
         cfg: {
-          steps: 150,
-          baseRadius: 7,
-          widthVar: 0.16,
+          steps: 220,
+          baseRadius: 7.2,
+          widthVar: 0.12,
           meanderFreq: 6,
-          grassRadius: 20,
+          taperStart: 0.20,
+          grassRadius: 19,
           bankExtra: 3,
-          stoneStep: 20,
           flareMouth: true,
         },
       },
@@ -2113,10 +2421,15 @@ window.MoabMap = window.MoabMap || {};
   function drawKensLakeAndFauxFalls(ctx, OX, OY) {
     const ox = OX || 0;
     const oy = OY || 0;
+    // Shifted cleanly to true-GIS Spanish Valley coordinates EAST of US-191: Ken's Lake (3825, 5525), Faux Falls (3975, 5360)!
+    const dxK = 3825 - 1665;
+    const dyK = 5525 - 4235;
+    ctx.save();
+    ctx.translate(dxK, dyK);
     const cx = 1665;
     const cy = 4235;
-    const fx = 1772;
-    const fy = 4035;
+    const fx = 1772 + (3975 - (1772 + dxK));
+    const fy = 4035 + (5360 - (4035 + dyK));
 
     const meadowDiscs = [
       [1600, 4210, 62], [1665, 4195, 70], [1728, 4212, 64],
@@ -2126,56 +2439,63 @@ window.MoabMap = window.MoabMap || {};
       [1606, 4215, 48], [1665, 4204, 56], [1724, 4218, 50],
       [1614, 4260, 48], [1670, 4266, 56], [1726, 4256, 46],
     ];
-    // Faux Falls stream enters cleanly into the NE water cove of Ken's Lake (unified multi-pass = ZERO inlet seam!)
+    // Faux Falls stream enters cleanly into the NE water cove of Ken's Lake (smooth continuous ribbons = ZERO spots or inlet seam!)
     const fauxStream = sampleWaterway([
-      { x: fx, y: fy + 28 },
+      { x: fx, y: fy + 26 },
       { x: fx - 12, y: fy + 76 },
       { x: fx - 26, y: fy + 114 },
       { x: 1732, y: 4180 },
-      { x: 1718, y: 4208 },
+      { x: 1714, y: 4214 },
     ], {
-      steps: 90,
-      baseRadius: 7,
-      widthVar: 0.14,
+      steps: 110,
+      baseRadius: 7.2,
+      widthVar: 0.12,
       meanderFreq: 5,
       grassRadius: 18,
-      bankExtra: 3,
+      bankExtra: 3.5,
       flareMouth: true,
     });
 
-    // PASS 0: Unified riparian grass meadow for Ken's Lake + Faux Falls plunge pool + stream!
-    meadowDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r + 14, P.grassMid));
-    for (const s of fauxStream.samples) stampPixelDisc(ctx, s.x, s.y, 18 * (0.94 + Math.sin(s.t * 23) * 0.1), P.grassMid);
-    stampPixelDisc(ctx, fx, fy + 26, 22, P.grassMid);
-    meadowDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r + 6, P.grassBase));
-    for (const s of fauxStream.samples) stampPixelDisc(ctx, s.x, s.y, 14, P.grassBase);
-    stampPixelDisc(ctx, fx, fy + 26, 19, P.grassBase);
-    for (const s of fauxStream.samples) stampPixelDisc(ctx, s.x, s.y, 10, P.grassLight);
+    const fillSmoothDisc = (x, y, r, color) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    };
 
-    // PASS 1: Unified sandy shore & bank for Ken's Lake + Faux Falls stream!
-    meadowDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r, P.waterBank));
-    for (const s of fauxStream.samples) stampPixelDisc(ctx, s.x, s.y, s.r + 3.5, '#f2d9aa');
-    for (const s of fauxStream.samples) stampPixelDisc(ctx, s.x, s.y, s.r + 2.2, P.waterBank);
+    // PASS 0: Unified smooth riparian grass meadow for Ken's Lake + Faux Falls plunge pool + stream!
+    meadowDiscs.forEach(([x, y, r]) => fillSmoothDisc(x, y, r + 14, P.grassMid));
+    fillVariableRibbon(ctx, fauxStream.samples, (s) => 18 * (0.94 + Math.sin(s.t * 17) * 0.08), P.grassMid, { roundEnd: true });
+    fillSmoothDisc(fx, fy + 26, 22, P.grassMid);
+    meadowDiscs.forEach(([x, y, r]) => fillSmoothDisc(x, y, r + 6, P.grassBase));
+    fillVariableRibbon(ctx, fauxStream.samples, () => 14, P.grassBase, { roundEnd: true });
+    fillSmoothDisc(fx, fy + 26, 19, P.grassBase);
+    fillVariableRibbon(ctx, fauxStream.samples, () => 10, P.grassLight, { roundEnd: true });
 
-    // PASS 2: Unified dark wet waterline rim for Ken's Lake + Faux Falls plunge pool + stream!
-    waterDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r + 3, '#593242'));
-    for (const s of fauxStream.samples) stampPixelDisc(ctx, s.x, s.y, s.r + 1.5, '#593242');
-    stampPixelDisc(ctx, fx, fy + 26, 16, '#593242');
+    // PASS 1: Unified smooth sandy shore & bank for Ken's Lake + Faux Falls stream!
+    meadowDiscs.forEach(([x, y, r]) => fillSmoothDisc(x, y, r, P.waterBank));
+    fillVariableRibbon(ctx, fauxStream.samples, (s) => s.r + 3.6, '#f2d9aa', { roundEnd: true });
+    fillVariableRibbon(ctx, fauxStream.samples, (s) => s.r + 2.2, P.waterBank, { roundEnd: true });
 
-    // PASS 3-6: Unified water passes (aqua shelf -> turquoise -> cerulean -> deep core) — 100% seamless inlet!
-    waterDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r + 0.5, '#6cded8'));
-    for (const s of fauxStream.samples) stampPixelDisc(ctx, s.x, s.y, s.r + 0.5, '#6cded8');
-    waterDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r, P.waterLight));
-    for (const s of fauxStream.samples) stampPixelDisc(ctx, s.x, s.y, s.r * 0.86, P.waterLight);
-    stampPixelDisc(ctx, fx, fy + 26, 14, P.waterLight);
-    waterDiscs.forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r * 0.84, P.waterMid));
-    for (const s of fauxStream.samples) stampPixelDisc(ctx, s.x, s.y, s.r * 0.72, P.waterMid);
-    stampPixelDisc(ctx, fx, fy + 26, 9, P.waterMid);
+    // PASS 2: Unified smooth dark wet waterline rim for Ken's Lake + Faux Falls plunge pool + stream!
+    waterDiscs.forEach(([x, y, r]) => fillSmoothDisc(x, y, r + 3, '#593242'));
+    fillVariableRibbon(ctx, fauxStream.samples, (s) => s.r + 1.5, '#593242', { roundEnd: true });
+    fillSmoothDisc(fx, fy + 26, 16, '#593242');
+
+    // PASS 3-6: Unified smooth water passes (aqua shelf -> turquoise -> cerulean -> deep core) — 100% seamless inlet!
+    waterDiscs.forEach(([x, y, r]) => fillSmoothDisc(x, y, r + 0.5, '#6cded8'));
+    fillVariableRibbon(ctx, fauxStream.samples, (s) => s.r + 0.5, '#6cded8', { roundEnd: true });
+    waterDiscs.forEach(([x, y, r]) => fillSmoothDisc(x, y, r, P.waterLight));
+    fillVariableRibbon(ctx, fauxStream.samples, (s) => s.r * 0.86, P.waterLight, { roundEnd: true });
+    fillSmoothDisc(fx, fy + 26, 14, P.waterLight);
+    waterDiscs.forEach(([x, y, r]) => fillSmoothDisc(x, y, r * 0.84, P.waterMid));
+    fillVariableRibbon(ctx, fauxStream.samples, (s) => s.r * 0.70, P.waterMid, { roundEnd: true });
+    fillSmoothDisc(fx, fy + 26, 9, P.waterMid);
     // Smooth unified deep cerulean-indigo reservoir core + stream thalweg!
     [
       [1632, 4236, 42], [1666, 4236, 48], [1702, 4236, 42],
-    ].forEach(([x, y, r]) => stampPixelDisc(ctx, x, y, r, P.waterDeep));
-    for (const s of fauxStream.samples) stampPixelDisc(ctx, s.x, s.y, s.r * 0.44, P.waterDeep);
+    ].forEach(([x, y, r]) => fillSmoothDisc(x, y, r, P.waterDeep));
+    fillVariableRibbon(ctx, fauxStream.samples, (s) => s.r * 0.42, P.waterDeep, { roundEnd: true });
     // Crisp *Sea of Stars* dappled surface ripples across the reservoir!
     [[1618, 4202, 16], [1686, 4196, 18], [1642, 4232, 22], [1694, 4254, 16], [1614, 4268, 14]].forEach(([rx, ry, rw]) => {
       S.rect(ctx, rx, ry, rw, 2, P.waterLight);
@@ -2220,8 +2540,9 @@ window.MoabMap = window.MoabMap || {};
       S.rect(ctx, tx + 4, ty + 3, 4, 6, '#3b1f12');
     });
 
-    ns.KENS_LAKE = { cx: cx + ox, cy: cy + oy, rx: 100, ry: 64 };
-    ns.FAUX_FALLS = { x: fx + ox, y: fy + oy };
+    ctx.restore();
+    ns.KENS_LAKE = { cx: cx + dxK + ox, cy: cy + dyK + oy, rx: 100, ry: 64 };
+    ns.FAUX_FALLS = { x: fx + dxK + ox, y: fy + dyK + oy };
   }
 
   // Fine 16-bit pixel grass texture filler (delicate grass blades, clover & tiny flowers — no giant blocky squares!)
@@ -2390,43 +2711,55 @@ window.MoabMap = window.MoabMap || {};
     S.rect(ctx, cx - 9, cy - 9, 18, 3, '#b8573d');
     S.rect(ctx, cx - 5, cy + 2, 10, 6, '#fff4d6');
 
-    // 3. Moab Golf Club, Spanish Valley Pastures, Old Spanish Trail Rodeo Ring & Hospital Helipad!
-    // Moab Golf Club fairways & pond on the east side of Spanish Valley Dr
-    S.outlineRect(ctx, 1656, 3075, 118, 195, P.grassBase, P.grassDark);
-    for (let gy = 3082; gy < 3262; gy += 12) {
-      S.rect(ctx, 1660, gy, 110, 6, P.grassLight);
+    // 3. Moab Golf Club, Spanish Valley Pastures, Old Spanish Trail Rodeo Ring, USU Moab, Old City Park & Hospital Helipad!
+    const svAnc = (ns.SPANISH_VALLEY_ROADS && ns.SPANISH_VALLEY_ROADS.anchors) || {};
+    // Moab Golf Club fairways & pond anchored cleanly on East Bench Rd
+    const [golfCx, golfCy] = svAnc.golfClub || [1686, 3431];
+    const gx0 = golfCx - 44;
+    const gy0 = golfCy - 56;
+    S.outlineRect(ctx, gx0, gy0, 88, 114, P.grassBase, P.grassDark);
+    for (let gy = gy0 + 6; gy < gy0 + 108; gy += 10) {
+      S.rect(ctx, gx0 + 4, gy, 80, 5, P.grassLight);
     }
-    S.outlineRect(ctx, 1676, 3102, 74, 42, P.grassBright, P.grassMid);
-    S.rect(ctx, 1732, 3120, 2, 14, '#ffffff');
-    S.rect(ctx, 1734, 3120, 7, 5, '#e63946');
-    S.outlineRect(ctx, 1672, 3158, 28, 18, '#f0d8a8', '#c49f68');
-    S.outlineRect(ctx, 1708, 3172, 44, 28, P.waterMid, P.grassDark);
-    S.rect(ctx, 1714, 3178, 32, 16, P.waterLight);
-    S.drawCottonwoodTree(ctx, 1674, 3228, 0.85);
-    S.drawCottonwoodTree(ctx, 1752, 3222, 0.85);
+    S.outlineRect(ctx, gx0 + 14, gy0 + 12, 58, 32, P.grassBright, P.grassMid);
+    S.rect(ctx, gx0 + 58, gy0 + 22, 2, 12, '#ffffff');
+    S.rect(ctx, gx0 + 60, gy0 + 22, 6, 4, '#e63946');
+    S.outlineRect(ctx, gx0 + 12, gy0 + 52, 22, 14, '#f0d8a8', '#c49f68');
+    drawOrganicWaterPond(ctx, gx0 + 58, gy0 + 71, 18, 11, -0.10);
+    S.drawCottonwoodTree(ctx, gx0 + 16, gy0 + 92, 0.78);
+    S.drawCottonwoodTree(ctx, gx0 + 72, gy0 + 90, 0.78);
 
-    // Outdoor Rodeo Arena Corral cleanly south of Old Spanish Trail Arena (clear of Pack Creek!)
-    S.outlineRect(ctx, 1498, 3538, 86, 52, '#d9a46c', '#7a4a24');
-    S.rect(ctx, 1504, 3544, 74, 40, '#e3b682');
-    for (let fx = 1502; fx <= 1580; fx += 12) {
-      S.rect(ctx, fx, 3538, 2, 4, '#fff4d6');
-      S.rect(ctx, fx, 3586, 2, 4, '#fff4d6');
+    // Outdoor Rodeo Arena Corral cleanly south of Old Spanish Trail Arena (clear of Pack Creek & roads!)
+    const [corCx, corCy] = svAnc.rodeoCorral || [1569, 3476];
+    const crX = corCx - 36;
+    const crY = corCy - 22;
+    S.outlineRect(ctx, crX, crY, 72, 44, '#d9a46c', '#7a4a24');
+    S.rect(ctx, crX + 5, crY + 5, 62, 34, '#e3b682');
+    for (let fx = crX + 4; fx <= crX + 68; fx += 12) {
+      S.rect(ctx, fx, crY, 2, 4, '#fff4d6');
+      S.rect(ctx, fx, crY + 40, 2, 4, '#fff4d6');
     }
 
-    // Green Spanish Valley Ranch Pastures (west of US-191 South) with crisp cedar split-rail fences!
-    drawDetailedLawn(ctx, 1135, 3315, 138, 102);
+    // Green Spanish Valley Ranch Pastures (west of US-191 South, framing the Roberts/Angel Rock grid!)
+    const [rnX, rnY] = svAnc.ranchNorth || [1146, 3166];
+    const [rsX, rsY] = svAnc.ranchSouth || [1243, 3743];
+    drawDetailedLawn(ctx, rnX - 58, rnY - 42, 116, 84);
     ctx.strokeStyle = '#8f5932';
     ctx.lineWidth = 3;
-    ctx.strokeRect(1135, 3315, 138, 102);
-    drawDetailedLawn(ctx, 1185, 3475, 155, 105);
-    ctx.strokeRect(1185, 3475, 155, 105);
+    ctx.strokeRect(rnX - 58, rnY - 42, 116, 84);
+    drawDetailedLawn(ctx, rsX - 64, rsY - 44, 128, 88);
+    ctx.strokeRect(rsX - 64, rsY - 44, 128, 88);
     // Cute red Spanish Valley ranch barn!
-    S.outlineRect(ctx, 1152, 3330, 32, 22, '#b83b2c', P.outline);
-    S.outlineRect(ctx, 1149, 3322, 38, 10, '#5c261c', P.outline);
-    S.rect(ctx, 1163, 3338, 10, 12, '#f5e8cc');
+    S.outlineRect(ctx, rnX - 44, rnY - 28, 30, 20, '#b83b2c', P.outline);
+    S.outlineRect(ctx, rnX - 47, rnY - 36, 36, 10, '#5c261c', P.outline);
+    S.rect(ctx, rnX - 34, rnY - 20, 10, 11, '#f5e8cc');
 
     // Tiny grazing brown & white horses inside the Arena Corral AND Spanish Valley green pastures!
-    [[1522, 3560, '#6e3d20'], [1554, 3566, '#f2e8d5'], [1208, 3366, '#8c4c27'], [1238, 3384, '#f2e8d5'], [1252, 3525, '#6e3d20']].forEach(([hx, hy, col]) => {
+    [
+      [corCx - 16, corCy - 4, '#6e3d20'], [corCx + 12, corCy + 2, '#f2e8d5'],
+      [rnX + 6, rnY - 4, '#8c4c27'], [rnX + 28, rnY + 12, '#f2e8d5'],
+      [rsX - 18, rsY - 6, '#6e3d20'], [rsX + 20, rsY + 10, '#f2e8d5'],
+    ].forEach(([hx, hy, col]) => {
       S.rect(ctx, hx, hy, 8, 5, col);
       S.rect(ctx, hx + 7, hy - 3, 3, 4, col);
       S.rect(ctx, hx + 1, hy + 5, 2, 3, '#3b1f12');
@@ -2504,10 +2837,10 @@ window.MoabMap = window.MoabMap || {};
     S.drawCottonwoodTree(ctx, hsX + 34, hsY + 102, 0.78);
     drawWoodenSign(ctx, hsX + hsW / 2, hsY + hsH - 4, 'GRAND COUNTY HIGH SCHOOL');
 
-    // 4b. Rotary Park (680 S Mill Creek Dr — shaded cottonwood park, music chimes & playground!)
-    const rpX = 1692;
+    // 4b. Rotary Park (680 S Mill Creek Dr — shaded cottonwood park, music chimes & playground, 100% clear of 400 E & Mill Creek Dr!)
+    const rpX = 1702;
     const rpY = 2536;
-    const rpW = 86;
+    const rpW = 82;
     const rpH = 88;
     drawDetailedLawn(ctx, rpX, rpY, rpW, rpH);
     // Shaded picnic pavilion + playground sandbox + xylophone chimes
@@ -2542,23 +2875,60 @@ window.MoabMap = window.MoabMap || {};
     drawWoodenSign(ctx, hmX + hmW / 2, hmY + hmH - 3, 'H.M.K. ELEMENTARY');
 
     // 4d. Grand Valley Cemetery (2651 Spanish Valley Dr — peaceful green lawn, stone gate & cypress rows!)
-    const cmX = 1656;
-    const cmY = 2925;
-    const cmW = 104;
-    const cmH = 112;
+    const [cmCx, cmCy] = svAnc.cemetery || [1571, 3098];
+    const cmW = 74;
+    const cmH = 76;
+    const cmX = cmCx - cmW / 2;
+    const cmY = cmCy - cmH / 2;
     drawDetailedLawn(ctx, cmX, cmY, cmW, cmH);
     // Neat sandstone walking path & tidy rows of little pixel headstones
-    S.rect(ctx, cmX + cmW / 2 - 4, cmY + 4, 8, cmH - 8, P.sidewalk);
-    for (let gy = cmY + 14; gy < cmY + cmH - 18; gy += 16) {
-      for (let gx = cmX + 12; gx < cmX + cmW - 14; gx += 16) {
-        if (Math.abs(gx - (cmX + cmW / 2)) < 10) continue;
-        S.rect(ctx, gx, gy, 5, 6, '#d9d4c7');
-        S.rect(ctx, gx, gy + 5, 5, 2, '#8c8678');
+    S.rect(ctx, cmX + cmW / 2 - 3, cmY + 4, 6, cmH - 8, P.sidewalk);
+    for (let gy = cmY + 12; gy < cmY + cmH - 16; gy += 14) {
+      for (let gx = cmX + 10; gx < cmX + cmW - 12; gx += 14) {
+        if (Math.abs(gx - (cmX + cmW / 2)) < 9) continue;
+        S.rect(ctx, gx, gy, 4, 5, '#d9d4c7');
+        S.rect(ctx, gx, gy + 4, 4, 2, '#8c8678');
       }
     }
-    S.drawCottonwoodTree(ctx, cmX + 18, cmY + 22, 0.72);
-    S.drawCottonwoodTree(ctx, cmX + cmW - 18, cmY + 24, 0.72);
-    drawWoodenSign(ctx, cmX + cmW / 2, cmY + cmH - 4, 'VALLEY CEMETERY');
+    S.drawCottonwoodTree(ctx, cmX + 14, cmY + 18, 0.64);
+    S.drawCottonwoodTree(ctx, cmX + cmW - 14, cmY + 20, 0.64);
+
+    // 4e. Utah State University — Moab Campus (1850 S Aggie Blvd — desert-modern net-zero campus & solar pavilion!)
+    const [usuCx, usuCy] = svAnc.usuMoab || [1419, 3058];
+    const usuW = 78;
+    const usuH = 56;
+    const usuX = usuCx - usuW / 2;
+    const usuY = usuCy - usuH / 2;
+    S.outlineRect(ctx, usuX, usuY, usuW, usuH, '#d8be90', '#8f6741');
+    drawDetailedLawn(ctx, usuX + 4, usuY + 4, usuW - 8, usuH - 8);
+    // Sleek rammed-earth terracotta academic building + Aggie navy solar array roof
+    S.outlineRect(ctx, usuX + 10, usuY + 10, 58, 28, '#c9784c', P.outline);
+    S.rect(ctx, usuX + 12, usuY + 12, 54, 11, '#1d3557'); // USU Aggie Navy solar roof!
+    for (let sx = usuX + 15; sx < usuX + 62; sx += 11) {
+      S.rect(ctx, sx, usuY + 14, 8, 7, '#2d5a88');
+      S.rect(ctx, sx + 1, usuY + 15, 6, 2, '#69a8d6');
+    }
+    for (let wx = usuX + 16; wx < usuX + 62; wx += 12) {
+      S.rect(ctx, wx, usuY + 27, 7, 6, '#b8e0f5');
+    }
+    S.rect(ctx, usuX + usuW / 2 - 5, usuY + 38, 10, 12, P.sidewalk); // campus quad entry path
+
+    // 4f. Old City Park (Old City Park Rd — historic cottonwood oasis, duck pond & cedar picnic pavilion!)
+    const [ocpCx, ocpCy] = svAnc.oldCityPark || [1730, 3125];
+    const ocpW = 82;
+    const ocpH = 66;
+    const ocpX = ocpCx - ocpW / 2;
+    const ocpY = ocpCy - ocpH / 2;
+    drawDetailedLawn(ctx, ocpX, ocpY, ocpW, ocpH);
+    // Sparkling spring-fed Old City Park duck pond (smooth organic shoreline!)
+    drawOrganicWaterPond(ctx, ocpX + 25, ocpY + 26, 15, 10, -0.08);
+    // Historic cedar picnic pavilion on east lawn
+    S.outlineRect(ctx, ocpX + 48, ocpY + 16, 24, 16, '#b56e3d', P.outline);
+    S.rect(ctx, ocpX + 50, ocpY + 18, 20, 6, '#7a3b20');
+    S.rect(ctx, ocpX + 52, ocpY + 26, 16, 4, '#d9b478');
+    S.drawCottonwoodTree(ctx, ocpX + 18, ocpY + 46, 0.72);
+    S.drawCottonwoodTree(ctx, ocpX + 64, ocpY + 44, 0.74);
+    S.drawCottonwoodTree(ctx, ocpX + 42, ocpY + 14, 0.68);
 
     drawWoodenSign(ctx, cx, bp.y + bp.h + 4, 'CENTER ST BALLPARKS');
   }
@@ -3085,17 +3455,9 @@ window.MoabMap = window.MoabMap || {};
       { x: 960, y: 2295 },
       { x: 965, y: 2365 },
       { x: 1020, y: 2475 },
-      { x: 1125, y: 2655 },
-      { x: 1205, y: 2815 },
-      { x: 1285, y: 2990 },
-      { x: 1350, y: 3145 },
-      { x: 1418, y: 3365 },
-      { x: 1492, y: 3585 },
-      { x: 1475, y: 3785 },
-      { x: 1425, y: 3960 }, // Old Airport Rd junction (NORTH of Ken's Lake!)
-      { x: 1365, y: 4185 },
-      { x: 1315, y: 4395 }, // Ken's Lake Cutoff Rd junction (SOUTH of Ken's Lake!)
-      { x: 1295, y: H + 30 },
+      ...(((ns.SPANISH_VALLEY_ROADS && ns.SPANISH_VALLEY_ROADS.us191South) || [
+        [1125, 2655], [1573, 2952], [2370, 3853], [3347, 5140], [3758, 5912], [3890, H + 30],
+      ]).map(([x, y]) => ({ x, y }))),
     ];
 
     const hasDowntownTiles = !!(ns.DOWNTOWN_TILEMAP && DEM_ASSETS.tileset);
@@ -3139,7 +3501,7 @@ window.MoabMap = window.MoabMap || {};
           { x: 2265, y: 2536 },
           { x: 2350, y: 2568 },
         ],
-        w: 14, walk: 2, smooth: true, dash: false,
+        w: 9.2, walk: 1.0, smooth: true, dash: false, noDemWalls: true, isLocal: true,
       },
 
       // Smooth curved Valley Arteries & State Highways (UGRC CARTOCODE 5 & 10)
@@ -3163,46 +3525,46 @@ window.MoabMap = window.MoabMap || {};
         ],
         w: 22, walk: 4, smooth: true, dash: true,
       },
-      // REAL UGRC NW MOAB BENCH ROAD NETWORK (North of y=424, connecting seamlessly to Tiled col exits & US-191!)
-      { pts: [{ x: r.west500X, y: 432 }, { x: r.west500X, y: 296 }], w: 16, walk: 3, smooth: false, dash: true }, // N 500 W north spine
-      { pts: [{ x: r.west500X, y: 296 }, { x: -300, y: 296 }, { x: -392, y: 304 }, { x: -432, y: 344 }, { x: -432, y: 432 }], w: 14, walk: 2, smooth: true }, // Westwood Ave -> Rainbow / Palisade -> River Sands Rd!
-      { pts: [{ x: r.west500X, y: 386 }, { x: -310, y: 386 }, { x: -432, y: 386 }], w: 14, walk: 2, smooth: false }, // Byrd Ave!
-      { pts: [{ x: r.west500X, y: 362 }, { x: 16, y: 362 }, { x: 272, y: 362 }, { x: 485, y: 362 }, { x: 694, y: 362 }], w: 16, walk: 3, smooth: true, dash: true }, // McGill Ave -> US-191!
-      { pts: [{ x: 16, y: 362 }, { x: 16, y: 312 }, { x: 192, y: 312 }, { x: 192, y: 362 }], w: 13, walk: 2, smooth: false }, // Hobbs St & North Mi Vida Dr loop!
-      { pts: [{ x: -80, y: 408 }, { x: 112, y: 408 }], w: 13, walk: 2, smooth: false }, // Chinle / Moenkopi Ave!
-      { pts: [{ x: -80, y: 432 }, { x: -80, y: 362 }], w: 13, walk: 2, smooth: false }, // Taylor Ave north
-      { pts: [{ x: 16, y: 432 }, { x: 16, y: 362 }], w: 13, walk: 2, smooth: false },   // McCormick Blvd north
-      { pts: [{ x: 112, y: 432 }, { x: 112, y: 362 }], w: 13, walk: 2, smooth: false }, // Cliffview Dr north
-      { pts: [{ x: 192, y: 432 }, { x: 192, y: 362 }], w: 13, walk: 2, smooth: false }, // Mi Vida Dr north
-      { pts: [{ x: 272, y: 432 }, { x: 272, y: 362 }], w: 13, walk: 2, smooth: false }, // Emma Blvd north
+      // REAL UGRC NW MOAB BENCH ROAD NETWORK (Crisp Google-Maps 4-Tier Hierarchy connecting Tiled exits & US-191!)
+      { pts: [{ x: r.west500X, y: 432 }, { x: r.west500X, y: 296 }], w: 14, walk: 2.0, smooth: false, dash: true, softDash: true, isCollector: true }, // N 500 W north spine
+      { pts: [{ x: r.west500X, y: 296 }, { x: -300, y: 296 }, { x: -392, y: 304 }, { x: -432, y: 344 }, { x: -432, y: 432 }], w: 9.2, walk: 1.0, smooth: true, noDemWalls: true, isLocal: true }, // Westwood Ave -> River Sands Rd!
+      { pts: [{ x: r.west500X, y: 386 }, { x: -310, y: 386 }, { x: -432, y: 386 }], w: 8.8, walk: 1.0, smooth: false, noDemWalls: true, isLocal: true }, // Byrd Ave!
+      { pts: [{ x: r.west500X, y: 362 }, { x: 16, y: 362 }, { x: 272, y: 362 }, { x: 485, y: 362 }, { x: 694, y: 362 }], w: 14, walk: 2.0, smooth: true, dash: true, softDash: true, isCollector: true }, // McGill Ave -> US-191!
+      { pts: [{ x: 16, y: 362 }, { x: 16, y: 312 }, { x: 192, y: 312 }, { x: 192, y: 362 }], w: 8.6, walk: 1.0, smooth: false, noDemWalls: true, isLocal: true }, // Hobbs St & North Mi Vida Dr loop!
+      { pts: [{ x: -80, y: 408 }, { x: 112, y: 408 }], w: 8.6, walk: 1.0, smooth: false, noDemWalls: true, isLocal: true }, // Chinle / Moenkopi Ave!
+      { pts: [{ x: -80, y: 432 }, { x: -80, y: 362 }], w: 8.6, walk: 1.0, smooth: false, noDemWalls: true, isLocal: true }, // Taylor Ave north
+      { pts: [{ x: 16, y: 432 }, { x: 16, y: 362 }], w: 8.6, walk: 1.0, smooth: false, noDemWalls: true, isLocal: true },   // McCormick Blvd north
+      { pts: [{ x: 112, y: 432 }, { x: 112, y: 362 }], w: 8.6, walk: 1.0, smooth: false, noDemWalls: true, isLocal: true }, // Cliffview Dr north
+      { pts: [{ x: 192, y: 432 }, { x: 192, y: 362 }], w: 8.6, walk: 1.0, smooth: false, noDemWalls: true, isLocal: true }, // Mi Vida Dr north
+      { pts: [{ x: 272, y: 432 }, { x: 272, y: 362 }], w: 8.6, walk: 1.0, smooth: false, noDemWalls: true, isLocal: true }, // Emma Blvd north
       // Matheson Wetlands boardwalk entrance stub, Old Tram parking spur & S 500 W -> Kane Creek Blvd connector!
-      { pts: [{ x: -552, y: r.north400Y }, { x: -528, y: r.north400Y }], w: 14, walk: 2, smooth: false },
-      { pts: [{ x: -528, y: 1608 }, { x: -492, y: 1608 }], w: 14, walk: 2, smooth: false },
-      { pts: [{ x: r.west500X, y: 2208 }, { x: r.west500X, y: 2240 }], w: 16, walk: 3, smooth: false },
-      { pts: [{ x: -328, y: 2246 }, { x: -328, y: 2318 }], w: 13, walk: 2, smooth: false }, // Tina Ln!
+      { pts: [{ x: -552, y: r.north400Y }, { x: -528, y: r.north400Y }], w: 9.2, walk: 1.0, smooth: false, noDemWalls: true, isLocal: true },
+      { pts: [{ x: -528, y: 1608 }, { x: -492, y: 1608 }], w: 9.2, walk: 1.0, smooth: false, noDemWalls: true, isLocal: true },
+      { pts: [{ x: r.west500X, y: 2208 }, { x: r.west500X, y: 2240 }], w: 14, walk: 2.0, smooth: false, isCollector: true },
+      { pts: [{ x: -328, y: 2246 }, { x: -328, y: 2318 }], w: 8.6, walk: 1.0, smooth: false, noDemWalls: true, isLocal: true }, // Tina Ln!
 
-      // REAL UGRC SOUTHWEST MOAB RESIDENTIAL SUBDIVISION (Huntridge, Aspen, Mountain View, Doc Allen, Birch, Dogwood & David Ct!)
-      { pts: [{ x: 355, y: 2282 }, { x: 430, y: 2395 }, { x: 525, y: 2505 }, { x: 640, y: 2615 }, { x: 760, y: 2720 }, { x: 865, y: 2825 }, { x: 955, y: 2915 }], w: 15, walk: 2.5, smooth: true }, // Mountain View Dr!
-      { pts: [{ x: 475, y: 2322 }, { x: 565, y: 2430 }, { x: 670, y: 2525 }, { x: 775, y: 2625 }, { x: 875, y: 2715 }], w: 15, walk: 2.5, smooth: true }, // Huntridge Dr!
-      { pts: [{ x: 430, y: 2345 }, { x: 492, y: 2338 }], w: 12, walk: 2, smooth: false }, // McKay Pl!
-      { pts: [{ x: 492, y: 2402 }, { x: 552, y: 2424 }], w: 12, walk: 2, smooth: false }, // Huntridge Cir!
-      { pts: [{ x: 648, y: 2414 }, { x: 590, y: 2475 }, { x: 525, y: 2505 }], w: 14, walk: 2, smooth: true }, // Aspen Ave!
-      { pts: [{ x: 592, y: 2432 }, { x: 632, y: 2456 }], w: 12, walk: 2, smooth: false }, // Ute Cir!
-      { pts: [{ x: 625, y: 2528 }, { x: 670, y: 2562 }], w: 12, walk: 2, smooth: false }, // Navajo Cir!
-      { pts: [{ x: 732, y: 2460 }, { x: 705, y: 2545 }, { x: 775, y: 2625 }, { x: 850, y: 2690 }, { x: 910, y: 2770 }, { x: 865, y: 2825 }], w: 14, walk: 2, smooth: true }, // Doc Allen Dr!
-      { pts: [{ x: 705, y: 2665 }, { x: 815, y: 2655 }, { x: 882, y: 2722 }], w: 14, walk: 2, smooth: true }, // Birch Ave!
-      { pts: [{ x: 792, y: 2688 }, { x: 830, y: 2724 }], w: 12, walk: 2, smooth: false }, // Apache Cir!
-      { pts: [{ x: 865, y: 2825 }, { x: 945, y: 2810 }, { x: 1015, y: 2835 }], w: 14, walk: 2, smooth: true }, // Dogwood Ave!
-      { pts: [{ x: 955, y: 2915 }, { x: 1022, y: 2905 }], w: 12, walk: 2, smooth: false }, // David Ct!
+      // REAL UGRC SOUTHWEST MOAB RESIDENTIAL SUBDIVISION (Crisp Google-Maps Hierarchy + Cul-de-Sac Bulbs!)
+      { pts: [{ x: 355, y: 2282 }, { x: 430, y: 2395 }, { x: 525, y: 2505 }, { x: 640, y: 2615 }, { x: 760, y: 2720 }, { x: 865, y: 2825 }, { x: 955, y: 2915 }], w: 13.5, walk: 1.8, smooth: true, dash: true, softDash: true, isCollector: true }, // Mountain View Dr!
+      { pts: [{ x: 475, y: 2322 }, { x: 565, y: 2430 }, { x: 670, y: 2525 }, { x: 775, y: 2625 }, { x: 875, y: 2715 }], w: 13.5, walk: 1.8, smooth: true, dash: true, softDash: true, isCollector: true }, // Huntridge Dr!
+      { pts: [{ x: 430, y: 2345 }, { x: 492, y: 2338 }], w: 8.2, walk: 0.9, smooth: false, noDemWalls: true, isLocal: true }, // McKay Pl!
+      { pts: [{ x: 492, y: 2402 }, { x: 552, y: 2424 }], w: 8.2, walk: 0.9, smooth: false, noDemWalls: true, isLocal: true }, // Huntridge Cir!
+      { pts: [{ x: 648, y: 2414 }, { x: 590, y: 2475 }, { x: 525, y: 2505 }], w: 9.0, walk: 1.0, smooth: true, noDemWalls: true, isLocal: true }, // Aspen Ave!
+      { pts: [{ x: 592, y: 2432 }, { x: 632, y: 2456 }], w: 8.2, walk: 0.9, smooth: false, noDemWalls: true, isLocal: true }, // Ute Cir!
+      { pts: [{ x: 625, y: 2528 }, { x: 670, y: 2562 }], w: 8.2, walk: 0.9, smooth: false, noDemWalls: true, isLocal: true }, // Navajo Cir!
+      { pts: [{ x: 732, y: 2460 }, { x: 705, y: 2545 }, { x: 775, y: 2625 }, { x: 850, y: 2690 }, { x: 910, y: 2770 }, { x: 865, y: 2825 }], w: 9.0, walk: 1.0, smooth: true, noDemWalls: true, isLocal: true }, // Doc Allen Dr!
+      { pts: [{ x: 705, y: 2665 }, { x: 815, y: 2655 }, { x: 882, y: 2722 }], w: 9.0, walk: 1.0, smooth: true, noDemWalls: true, isLocal: true }, // Birch Ave!
+      { pts: [{ x: 792, y: 2688 }, { x: 830, y: 2724 }], w: 8.2, walk: 0.9, smooth: false, noDemWalls: true, isLocal: true }, // Apache Cir!
+      { pts: [{ x: 865, y: 2825 }, { x: 945, y: 2810 }, { x: 1015, y: 2835 }], w: 9.0, walk: 1.0, smooth: true, noDemWalls: true, isLocal: true }, // Dogwood Ave!
+      { pts: [{ x: 955, y: 2915 }, { x: 1022, y: 2905 }], w: 8.2, walk: 0.9, smooth: false, noDemWalls: true, isLocal: true }, // David Ct!
 
       {
-        // S 400 E curved south extension (connecting Tiled S 400 E across Mill Creek & Pack Creek to US-191 South!)
+        // S 400 E curved south extension (connecting Tiled S 400 E seamlessly to true-GIS US-191, Jackson St & Bittle Ln!)
         pts: [
           { x: r.east400X, y: 2392 },
           { x: r.east400X, y: 2610 },
-          { x: 1645, y: 2715 },
-          { x: 1515, y: 2775 },
-          { x: 1205, y: 2812 },
+          { x: 1638, y: 2705 },
+          { x: 1495, y: 2772 },
+          { x: 1306, y: 2812 },
         ],
         w: 20, walk: 4, smooth: true, dash: true,
       },
@@ -3239,96 +3601,34 @@ window.MoabMap = window.MoabMap || {};
         ],
         w: 22, walk: 4, smooth: true, dash: true, demMode: 'valley',
       },
+      // Short connector from 400 E -> S Mill Creek Dr East (South Moab bridge over Mill Creek!)
       {
         pts: [
           { x: r.east400X, y: r.millcreekY },
           { x: 1755, y: 2418 },
           { x: 1845, y: 2448 },
-          { x: 1815, y: 2595 },
-          { x: 1742, y: 2785 },
-          { x: 1620, y: 2965 },
-          { x: 1485, y: 3065 },
-          { x: 1350, y: 3145 },
         ],
         w: 20, walk: 4, smooth: true, dash: true,
       },
-      {
-        // Spanish Valley Dr -> La Sal Loop Rd (sweeps past Old Airport Rd, west & south of Ken's Lake toward the La Sal Mountains!)
-        pts: [
-          { x: 1618, y: 2968 },
-          { x: 1638, y: 3165 },
-          { x: 1682, y: 3395 },
-          { x: 1712, y: 3615 },
-          { x: 1668, y: 3795 },
-          { x: 1575, y: 3960 }, // Old Airport Rd junction -> becomes La Sal Loop Rd!
-          { x: 1478, y: 4165 }, // West of Ken's Lake
-          { x: 1515, y: 4325 }, // 4-way junction with Ken's Lake Cutoff (SW) & Ken's Lake Rd (NE)!
-          { x: 1665, y: 4412 }, // Sweeping SE along the SOUTHERN side of Ken's Lake!
-          { x: 1845, y: 4438 }, // Climbing east toward the La Sal Mountains!
-          { x: 2180, y: 4455 },
-          { x: W + 25, y: 4415 },
-        ],
-        w: 20, walk: 4, smooth: true, dash: true,
-      },
-      {
-        // Old Airport Rd (UGRC GIS-verified E-W connector NORTH of Ken's Lake: US-191 -> Spanish Valley Dr / La Sal Loop Rd)
-        pts: [
-          { x: 1425, y: 3960 },
-          { x: 1500, y: 3960 },
-          { x: 1575, y: 3960 },
-        ],
-        w: 18, walk: 3, smooth: false, dash: true,
-      },
-      {
-        // Ken's Lake Cutoff Rd (UGRC GIS-verified SOUTHERN connector: US-191 South -> NE to La Sal Loop Rd / Ken's Lake Rd!)
-        pts: [
-          { x: 1315, y: 4395 },
-          { x: 1418, y: 4362 },
-          { x: 1515, y: 4325 },
-        ],
-        w: 18, walk: 3, smooth: true, dash: true,
-      },
-      {
-        // Ken's Lake Rd (branches NE from Ken's Lake Cutoff / La Sal Loop Rd junction up along north shore to Campground & Faux Falls!)
-        pts: [
-          { x: 1515, y: 4325 },
-          { x: 1534, y: 4225 },
-          { x: 1568, y: 4130 },
-          { x: 1655, y: 4108 },
-          { x: 1718, y: 4094 }, // Stops cleanly west of Faux Falls stream trailhead!
-        ],
-        w: 16, walk: 3, smooth: true, dash: true,
-      },
-      {
-        // Murphy Ln (UGRC CARTOCODE=10): upper Spanish Valley bench road east of Moab Golf Club!
-        pts: [
-          { x: 1742, y: 2785 },
-          { x: 1786, y: 2980 },
-          { x: 1796, y: 3195 },
-          { x: 1806, y: 3425 },
-        ],
-        w: 16, walk: 3, smooth: true,
-      },
-      {
-        // Spanish Trail Rd (UGRC CARTOCODE=10): connects US-191 (Old Spanish Trail Arena) -> Spanish Valley Dr -> Murphy Ln!
-        pts: [
-          { x: 1426, y: 3395 },
-          { x: 1682, y: 3395 },
-          { x: 1806, y: 3425 },
-        ],
-        w: 18, walk: 3, smooth: false, dash: true,
-      },
-      {
-        // Angel Rock Rd -> Rimrock Rd (west off US-191 South to Hidden Valley & Pipe Dream South Trailhead!)
-        pts: [
-          { x: 1445, y: 3442 },
-          { x: 1345, y: 3445 },
-          { x: 1175, y: 3448 },
-          { x: 1105, y: 3432 },
-          { x: 1068, y: 3405 },
-        ],
-        w: 15, walk: 3, smooth: true,
-      },
+      // REAL UGRC OPEN SGID SPANISH VALLEY STREET NETWORK (Crisp Google-Maps 4-Tier Visual Hierarchy!)
+      ...((ns.SPANISH_VALLEY_ROADS && ns.SPANISH_VALLEY_ROADS.residential) || []).flatMap((e) =>
+        e.lines.map((l) => ({
+          pts: l.map(([x, y]) => ({ x, y })),
+          w: 7.8, walk: 0.9, smooth: false, dash: false, noDemWalls: true, isLocal: true,
+        }))
+      ),
+      ...((ns.SPANISH_VALLEY_ROADS && ns.SPANISH_VALLEY_ROADS.collectors) || []).flatMap((e) =>
+        e.lines.map((l) => ({
+          pts: l.map(([x, y]) => ({ x, y })),
+          w: 13.5, walk: 1.8, smooth: false, dash: true, softDash: true, isCollector: true,
+        }))
+      ),
+      ...((ns.SPANISH_VALLEY_ROADS && ns.SPANISH_VALLEY_ROADS.arterials) || []).flatMap((e) =>
+        e.lines.map((l) => ({
+          pts: l.map(([x, y]) => ({ x, y })),
+          w: 18.5, walk: 2.6, smooth: false, dash: true,
+        }))
+      ),
 
       // Primary Spine: US-191 / Main Street
       { pts: us191Smooth, w: 42, walk: 7, smooth: true, doubleYellow: true },
@@ -3338,93 +3638,173 @@ window.MoabMap = window.MoabMap || {};
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    // Graded Red-Dirt Kane Springs Rd (shifted -640px west: King's Bottom Timber Bridge -> Amasa Back -> Birthing Rock -> Pritchett Canyon!)
-    const kaneSpringsDirtPts = [
-      { x: -1108, y: 2982 },
-      { x: -1132, y: 3095 },
-      { x: -1164, y: 3215 },
-      { x: -1114, y: 3335 },
-      { x: -1168, y: 3455 },
-      { x: -1212, y: 3640 },
+    // Graded Red-Dirt Roads: Kane Springs Rd + Spanish Valley Foothill Spurs (Steel Bender Trl & Old Mail Trl!)
+    const dirtRoadList = [
+      {
+        pts: [
+          { x: -1108, y: 2982 },
+          { x: -1132, y: 3095 },
+          { x: -1164, y: 3215 },
+          { x: -1114, y: 3335 },
+          { x: -1168, y: 3455 },
+          { x: -1212, y: 3640 },
+        ],
+        w: 13, smooth: true,
+      },
+      ...((ns.SPANISH_VALLEY_ROADS && ns.SPANISH_VALLEY_ROADS.dirt) || []).flatMap((e) =>
+        e.lines.map((l) => ({ pts: l.map(([x, y]) => ({ x, y })), w: 10, smooth: l.length >= 3 }))
+      ),
     ];
-    traceRoadPath(ctx, kaneSpringsDirtPts, true);
-    ctx.strokeStyle = 'rgba(138, 72, 46, 0.36)';
-    ctx.lineWidth = 22;
-    ctx.stroke();
-    traceRoadPath(ctx, kaneSpringsDirtPts, true);
-    ctx.strokeStyle = '#754128';
-    ctx.lineWidth = 17;
-    ctx.stroke();
-    traceRoadPath(ctx, kaneSpringsDirtPts, true);
-    ctx.strokeStyle = '#c88d60';
-    ctx.lineWidth = 13;
-    ctx.stroke();
-    traceRoadPath(ctx, kaneSpringsDirtPts, true);
-    ctx.strokeStyle = '#e6c396';
-    ctx.lineWidth = 6;
-    ctx.stroke();
+    for (const dr of dirtRoadList) {
+      traceRoadPath(ctx, dr.pts, dr.smooth);
+      ctx.strokeStyle = 'rgba(138, 72, 46, 0.34)';
+      ctx.lineWidth = dr.w + 9;
+      ctx.stroke();
+      traceRoadPath(ctx, dr.pts, dr.smooth);
+      ctx.strokeStyle = '#754128';
+      ctx.lineWidth = dr.w + 4;
+      ctx.stroke();
+      traceRoadPath(ctx, dr.pts, dr.smooth);
+      ctx.strokeStyle = '#c88d60';
+      ctx.lineWidth = dr.w;
+      ctx.stroke();
+      traceRoadPath(ctx, dr.pts, dr.smooth);
+      ctx.strokeStyle = '#e6c396';
+      ctx.lineWidth = Math.max(3, dr.w - 6);
+      ctx.stroke();
+    }
+
+    // Historic Moab Old Runway weathered airstrip (drawn BEFORE paved streets so Old Airport Rd & Allen St cross over it cleanly!)
+    const oldRunways = (ns.SPANISH_VALLEY_ROADS && ns.SPANISH_VALLEY_ROADS.runway) || [];
+    for (const rw of oldRunways) {
+      for (const l of rw.lines) {
+        if (l.length < 2) continue;
+        const pts = l.map(([x, y]) => ({ x, y }));
+        ctx.save();
+        ctx.lineCap = 'butt';
+        traceRoadPath(ctx, pts, false);
+        ctx.strokeStyle = 'rgba(155, 118, 86, 0.45)';
+        ctx.lineWidth = 24;
+        ctx.stroke();
+        traceRoadPath(ctx, pts, false);
+        ctx.strokeStyle = '#383440';
+        ctx.lineWidth = 18;
+        ctx.stroke();
+        traceRoadPath(ctx, pts, false);
+        ctx.strokeStyle = '#524d5c';
+        ctx.lineWidth = 14;
+        ctx.stroke();
+        traceRoadPath(ctx, pts, false);
+        ctx.strokeStyle = 'rgba(242, 236, 220, 0.54)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 9]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        for (const [endIdx, nextIdx] of [[0, 1], [pts.length - 1, pts.length - 2]]) {
+          const p0 = pts[endIdx];
+          const p1 = pts[nextIdx];
+          const ang = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+          ctx.save();
+          ctx.translate(p0.x, p0.y);
+          ctx.rotate(ang);
+          ctx.fillStyle = 'rgba(242, 236, 220, 0.62)';
+          for (const oyBar of [-4.5, -1.5, 1.5, 4.5]) {
+            ctx.fillRect(3, oyBar - 1, 8, 2);
+          }
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+    }
 
     // PASS 0 (USGS 3DEP DEM Foundations): 2.5D Downhill Sandstone Retaining Walls & Uphill Rock-Cut Slopes!
-    drawDemRoadFoundations(ctx, roadSpecs, ox, oy);
+    const demWallSpecs = roadSpecs.filter((rd) => !rd.noDemWalls);
+    drawDemRoadFoundations(ctx, demWallSpecs, ox, oy);
 
-    // PASS 1: Soft dusty terracotta shoulder blending roadbed organically into the Moab desert sand!
+    const culDeSacs = [
+      ...((ns.SPANISH_VALLEY_ROADS && ns.SPANISH_VALLEY_ROADS.culDeSacs) || []),
+      // Crisp Google-Maps cul-de-sac turnaround bulbs across SW Moab, West Moab & East Mill Creek dead ends!
+      [492, 2338], [552, 2424], [632, 2456], [670, 2562], [830, 2724],
+      [1022, 2905], [1015, 2835], [-328, 2318], [2350, 2568],
+    ];
+    const stampCulBulbs = (rad, fill) => {
+      if (!culDeSacs.length) return;
+      ctx.fillStyle = fill;
+      for (let i = 0; i < culDeSacs.length; i++) {
+        ctx.beginPath();
+        ctx.arc(culDeSacs[i][0], culDeSacs[i][1], rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+
+    // PASS 1: Soft dusty terracotta shoulder on major highways & collectors (skip bulky halo on crisp Google-Maps local streets!)
     for (const rd of roadSpecs) {
+      if (rd.isLocal) continue;
       traceRoadPath(ctx, rd.pts, rd.smooth);
-      ctx.strokeStyle = 'rgba(176, 120, 74, 0.34)';
-      ctx.lineWidth = rd.w + rd.walk * 2 + 10;
+      ctx.strokeStyle = rd.isCollector ? 'rgba(176, 120, 74, 0.22)' : 'rgba(176, 120, 74, 0.34)';
+      ctx.lineWidth = rd.w + rd.walk * 2 + (rd.isCollector ? 5 : 10);
       ctx.stroke();
     }
 
     // PASS 2: Unified crisp stone curb outer rim (zero intersection cuts!)
     for (const rd of roadSpecs) {
       traceRoadPath(ctx, rd.pts, rd.smooth);
-      ctx.strokeStyle = P.sidewalkBorder;
-      ctx.lineWidth = rd.w + rd.walk * 2 + 3;
+      ctx.strokeStyle = rd.isLocal ? 'rgba(156, 120, 86, 0.72)' : P.sidewalkBorder;
+      ctx.lineWidth = rd.w + rd.walk * 2 + (rd.isLocal ? 1.6 : 2.8);
       ctx.stroke();
     }
+    stampCulBulbs(8.2, 'rgba(156, 120, 86, 0.72)');
 
-    // PASS 3: Unified warm sandstone sidewalk apron
+    // PASS 3: Unified warm sandstone sidewalk apron (only on arterials, collectors & main town roads)
     for (const rd of roadSpecs) {
+      if (rd.isLocal) continue;
       traceRoadPath(ctx, rd.pts, rd.smooth);
       ctx.strokeStyle = P.sidewalk;
       ctx.lineWidth = rd.w + rd.walk * 2;
       ctx.stroke();
     }
 
-    // PASS 4: Unified dark asphalt gutter edge
+    // PASS 4: Unified crisp dark pavement gutter edge
     for (const rd of roadSpecs) {
       traceRoadPath(ctx, rd.pts, rd.smooth);
-      ctx.strokeStyle = P.roadEdge;
-      ctx.lineWidth = rd.w + 3;
+      ctx.strokeStyle = rd.isLocal ? '#3a3342' : P.roadEdge;
+      ctx.lineWidth = rd.w + (rd.isLocal ? 1.8 : 2.8);
       ctx.stroke();
     }
+    stampCulBulbs(7.4, '#3a3342');
 
-    // PASS 5: Unified weathered desert-gray asphalt roadbed (100% seamless at every intersection!)
+    // PASS 5: Unified weathered asphalt roadbed (sleek Google-Maps 4-tier contrast: bright-slate residential -> medium collectors -> bold arterials!)
     for (const rd of roadSpecs) {
       traceRoadPath(ctx, rd.pts, rd.smooth);
-      ctx.strokeStyle = P.roadBase;
+      ctx.strokeStyle = rd.isLocal ? '#686073' : rd.isCollector ? '#524b5c' : P.roadBase;
       ctx.lineWidth = rd.w;
       ctx.stroke();
     }
+    stampCulBulbs(6.3, '#686073');
 
-    // Subtle sunlit asphalt highlight along inner roadbed for clean 16-bit depth
+    // Subtle crisp pavement crown highlight for clean street-view readability
     for (const rd of roadSpecs) {
       traceRoadPath(ctx, rd.pts, rd.smooth);
-      ctx.strokeStyle = 'rgba(130, 118, 108, 0.28)';
-      ctx.lineWidth = Math.max(4, rd.w - 8);
+      ctx.strokeStyle = rd.isLocal
+        ? 'rgba(208, 198, 214, 0.24)'
+        : rd.isCollector
+          ? 'rgba(176, 166, 180, 0.22)'
+          : 'rgba(130, 118, 108, 0.28)';
+      ctx.lineWidth = Math.max(2.6, rd.w - (rd.isLocal ? 3.2 : rd.isCollector ? 5 : 8));
       ctx.stroke();
     }
+    stampCulBulbs(4.0, 'rgba(208, 198, 214, 0.24)');
 
     // PASS 5b (USGS 3DEP DEM Roadbed Slope Shading): Sunlit NW Climbs vs Cool-Plum SE Slopes + 100-ft Contours!
-    drawDemRoadSurfaceShading(ctx, roadSpecs, ox, oy);
+    drawDemRoadSurfaceShading(ctx, demWallSpecs, ox, oy);
 
-    // PASS 6: Crisp subtle lane dashes on arteries + double-yellow centerline on US-191
+    // PASS 6: Crisp subtle lane dashes on arteries + softer collector dashes + double-yellow centerline on US-191
     for (const rd of roadSpecs) {
       if (rd.dash) {
         traceRoadPath(ctx, rd.pts, rd.smooth);
-        ctx.strokeStyle = 'rgba(235, 208, 120, 0.78)';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([10, 14]);
+        ctx.strokeStyle = rd.softDash ? 'rgba(235, 208, 120, 0.56)' : 'rgba(235, 208, 120, 0.78)';
+        ctx.lineWidth = rd.softDash ? 1.5 : 2;
+        ctx.setLineDash(rd.softDash ? [8, 13] : [10, 14]);
         ctx.stroke();
         ctx.setLineDash([]);
       } else if (rd.doubleYellow) {
@@ -3448,7 +3828,7 @@ window.MoabMap = window.MoabMap || {};
     ctx.restore();
 
     // PASS 7 (USGS 3DEP DEM Guardrails, Climbing Chevrons & Landmark Elevation Shoulder Plaques — steep grade signs removed!)
-    drawDemRoadGuardrailsAndChevrons(ctx, roadSpecs, ox, oy);
+    drawDemRoadGuardrailsAndChevrons(ctx, demWallSpecs, ox, oy);
     drawDemGradeSign(ctx, 2968, 2080, 'ELEV 4,860 FT', 'elev');     // Sand Flats Slickrock plateau (+640px east!)
     drawDemGradeSign(ctx, 3170, 4374, 'ELEV 5,850 FT', 'elev');     // La Sal Foothills elevation!
     drawDemGradeSign(ctx, -968, 1045, 'ELEV 4,160 FT', 'elev');     // UT-279 Wall St cliff shelf (-640px west!)
@@ -3506,14 +3886,12 @@ window.MoabMap = window.MoabMap || {};
       { x: 1680, y: 2425, w: 34, h: 44, vertical: true },  // S 400 E over Mill Creek
       { x: 1839, y: 2471, w: 32, h: 40, vertical: true },  // S Mill Creek Dr south leg over Mill Creek
       { x: 2476, y: 2472, w: 32, h: 40, vertical: true },  // Powerhouse Dam Rd over Mill Creek (+640px east!)
-      // Pack Creek bridges (West -> South-East)
+      // Pack Creek bridges (South Moab + auto-solved UGRC Spanish Valley crossings!)
       { x: 572, y: 2208, w: 36, h: 26, vertical: false },  // W 200 S over Pack Creek
       { x: 790, y: 2492, w: 38, h: 30, vertical: false },  // Kane Creek Blvd over Pack Creek
       { x: 1132, y: 2658, w: 54, h: 44, vertical: true },  // US-191 South over Pack Creek
       { x: 1384, y: 2792, w: 36, h: 28, vertical: false }, // 400 E over Pack Creek
-      { x: 1486, y: 3060, w: 36, h: 28, vertical: false }, // S Mill Creek Dr over Pack Creek
-      { x: 1600, y: 3395, w: 34, h: 26, vertical: false }, // Spanish Trail Rd over Pack Creek
-      { x: 1712, y: 3638, w: 34, h: 40, vertical: true },  // Spanish Valley Dr over Pack Creek
+      ...((ns.SPANISH_VALLEY_ROADS && ns.SPANISH_VALLEY_ROADS.packBridges) || []),
       // Single rustic timber bridge crossing real southern Kane Springs Creek at King's Bottom (-640px west!)
       { x: -1108, y: 2982, w: 30, h: 24, vertical: true },
     ].forEach((b) => drawWoodenBridge(ctx, b));
@@ -3801,13 +4179,16 @@ window.MoabMap = window.MoabMap || {};
     S.rect(ctx, 250, 91, 92, 1, '#cfd8e3');
     S.rect(ctx, 250, 94, 92, 1, '#cfd8e3');
 
-    // SITLA Spanish Valley Auction Parcel (cleanly centered between US-191 South & Spanish Valley Dr, well clear of neighboring ranch!)
-    S.outlineRect(ctx, 1540, 3768, 82, 60, '#d4a674', '#7a4b2a');
-    S.rect(ctx, 1544, 3772, 74, 52, '#e6be8c');
+    // SITLA Spanish Valley Auction Parcel (cleanly centered between US-191 South & Spanish Valley Dr, clear of all streets!)
+    const [sitlaCx, sitlaCy] = ((ns.SPANISH_VALLEY_ROADS && ns.SPANISH_VALLEY_ROADS.anchors && ns.SPANISH_VALLEY_ROADS.anchors.sitla) || [1560, 3720]);
+    const stX = sitlaCx - 41;
+    const stY = sitlaCy - 30;
+    S.outlineRect(ctx, stX, stY, 82, 60, '#d4a674', '#7a4b2a');
+    S.rect(ctx, stX + 4, stY + 4, 74, 52, '#e6be8c');
     ctx.strokeStyle = '#ffd166';
     ctx.lineWidth = 1.5;
     ctx.setLineDash([4, 4]);
-    ctx.strokeRect(1542, 3770, 78, 56);
+    ctx.strokeRect(stX + 2, stY + 2, 78, 56);
     ctx.setLineDash([]);
 
     const westAndLakeTrails = [
@@ -3817,41 +4198,39 @@ window.MoabMap = window.MoabMap || {};
       { pts: [{ x: -734, y: 2354 }, { x: -704, y: 2398 }, { x: -672, y: 2445 }], col: '#fff0c7' },
       // Amasa Back / Captain Ahab singletrack climbing west above King's Bottom (-640px west!)
       { pts: [{ x: -1196, y: 3000 }, { x: -1248, y: 2992 }, { x: -1282, y: 3022 }], col: '#fff0c7' },
-      { pts: [{ x: 1720, y: 4094 }, { x: 1752, y: 4068 }, { x: 1768, y: 4046 }], col: '#fff0c7' },
-      // PIPE DREAM TRAIL (4.7-mi technical MTB singletrack hugging western Moab Rim directly behind Mountain View Dr / SW Moab!)
+      { pts: [{ x: 3910, y: 5392 }, { x: 3948, y: 5376 }, { x: 3972, y: 5362 }], col: '#fff0c7' },
+      // PIPE DREAM TRAIL (4.7-mi technical MTB singletrack hugging western Moab Rim from Rimrock Rd TH to Kane Creek!)
       {
         pts: [
-          { x: 1068, y: 3405 }, // Hidden Valley / Pipe Dream South TH (Rimrock Rd)
-          { x: 1025, y: 3305 },
-          { x: 975, y: 3195 },
-          { x: 930, y: 3085 },
-          { x: 895, y: 2965 },  // Mid Pipe Dream bench cut!
-          { x: 815, y: 2865 },
-          { x: 720, y: 2765 },
-          { x: 625, y: 2665 },
+          { x: 1931, y: 3708 }, // Hidden Valley / Pipe Dream South TH (Rimrock Rd)
+          { x: 1750, y: 3560 },
+          { x: 1560, y: 3410 },
+          { x: 1380, y: 3260 }, // Mid Pipe Dream bench cut!
+          { x: 1180, y: 3100 },
+          { x: 960, y: 2920 },
+          { x: 740, y: 2740 },
           { x: 525, y: 2565 },
-          { x: 425, y: 2465 },
-          { x: 340, y: 2345 },
+          { x: 360, y: 2375 },
           { x: 265, y: 2268 },  // North End at Kane Creek Blvd west of Mountain View Dr!
         ],
         col: '#9be884',
       },
-      // HIDDEN VALLEY TRAIL (Steep 600-ft cliff switchbacks climbing UP into the perched Hidden Valley hanging canyon -> Petroglyphs -> Moab Rim Pass!)
+      // HIDDEN VALLEY TRAIL (Steep 600-ft cliff switchbacks climbing UP into the perched Hidden Valley hanging canyon!)
       {
         pts: [
-          { x: 1068, y: 3405 }, // Hidden Valley Trailhead (Rimrock Rd)
-          { x: 1018, y: 3384 }, // Steep cliff switchback 1
-          { x: 1028, y: 3352 }, // Hairpin 1 east
-          { x: 966, y: 3356 },  // Hairpin 2 west climbing Wingate wall!
-          { x: 974, y: 3312 },  // Hairpin 3 east
-          { x: 912, y: 3294 },  // Final rim push
-          { x: 855, y: 3252 },  // Topping the carved sandstone rim notch!
-          { x: 805, y: 3212 },  // Entering Hidden Valley hanging canyon!
-          { x: 725, y: 3155 },  // Winding NW through Hidden Valley floor
-          { x: 605, y: 3045 },
-          { x: 485, y: 2915 },
-          { x: 395, y: 2795 },  // Ancient Hidden Valley Petroglyphs!
-          { x: 305, y: 2705 },  // Moab Rim saddle pass!
+          { x: 1931, y: 3708 }, // Hidden Valley Trailhead (Rimrock Rd)
+          { x: 1865, y: 3690 },
+          { x: 1872, y: 3655 },
+          { x: 1795, y: 3658 },
+          { x: 1802, y: 3612 },
+          { x: 1715, y: 3592 },
+          { x: 1615, y: 3555 },
+          { x: 1480, y: 3525 },
+          { x: 1280, y: 3490 }, // Winding NW through Hidden Valley floor
+          { x: 1080, y: 3340 },
+          { x: 880, y: 3160 },
+          { x: 680, y: 2980 },  // Ancient Hidden Valley Petroglyphs!
+          { x: 480, y: 2810 },  // Moab Rim saddle pass!
         ],
         col: '#fff3cf',
       },
@@ -3895,11 +4274,11 @@ window.MoabMap = window.MoabMap || {};
     ctx.restore();
 
     // Hidden Valley / Pipe Dream South Trailhead gravel parking lot & parked Moab trail rigs (Rimrock Rd)!
-    S.outlineRect(ctx, 1046, 3392, 44, 24, '#c7a474', '#6e4e2d');
-    S.drawPixelVehicle(ctx, 1064, 3403, '#2a9d8f', false, -1);
-    S.drawPixelVehicle(ctx, 1080, 3408, '#e06a41', false, -1);
+    S.outlineRect(ctx, 1909, 3695, 44, 24, '#c7a474', '#6e4e2d');
+    S.drawPixelVehicle(ctx, 1927, 3706, '#2a9d8f', false, -1);
+    S.drawPixelVehicle(ctx, 1943, 3711, '#e06a41', false, -1);
     // Stacked stone cairns along Hidden Valley & Pipe Dream!
-    [[922, 3330], [848, 3242], [658, 3095], [452, 2872], [932, 3065], [768, 2705]].forEach(([cx, cy]) => {
+    [[1790, 3645], [1605, 3545], [1340, 3500], [920, 3190], [1420, 3290], [990, 2945]].forEach(([cx, cy]) => {
       S.rect(ctx, cx - 3, cy, 6, 3, '#7a301a');
       S.rect(ctx, cx - 2, cy - 3, 4, 3, '#c7572e');
       S.rect(ctx, cx - 1, cy - 5, 2, 2, '#f0a672');
@@ -3916,39 +4295,21 @@ window.MoabMap = window.MoabMap || {};
       { x: -98, y: 2552 },
       { x: -58, y: 2586 },  // Shaded box-end amphitheater!
     ];
-    // 1. Cool royal-plum canyon shadow rim + recessed sandy floor + winding canyon footpath
-    traceRoadPath(ctx, moonFloorPts, true);
-    ctx.strokeStyle = 'rgba(54, 20, 48, 0.52)';
-    ctx.lineWidth = 28;
-    ctx.stroke();
-    traceRoadPath(ctx, moonFloorPts, true);
-    ctx.strokeStyle = '#c89b6e';
-    ctx.lineWidth = 21;
-    ctx.stroke();
-    traceRoadPath(ctx, moonFloorPts, true);
-    ctx.strokeStyle = '#e6c696';
-    ctx.lineWidth = 11;
-    ctx.stroke();
+    // 1. Sculpted 2.5D Moonflower Box Canyon arroyo wash floor (deep NW canyon shadow + sunlit SE sandstone lip!)
+    drawSculptedDesertWash(ctx, moonFloorPts, { widthStart: 20, widthEnd: 17, depth: 1.2, fadeStart: true });
 
-    // 2. Delicate USGS NHD Intermittent Spring Stream (FCode 46003) flowing NW down canyon floor (+23.6px CLEAR of road!)
-    const moonSpringPts = [
+    // 2. Delicate USGS NHD Intermittent Spring Stream (FCode 46003) tapering smoothly into moist canyon sand (+23.6px CLEAR of road!)
+    const moonSpring = sampleWaterway([
       { x: -60, y: 2584 },
       { x: -102, y: 2554 },
       { x: -146, y: 2522 },
-      { x: -182, y: 2496 },
-    ];
-    traceRoadPath(ctx, moonSpringPts, true);
-    ctx.strokeStyle = '#593242';
-    ctx.lineWidth = 6.2;
-    ctx.stroke();
-    traceRoadPath(ctx, moonSpringPts, true);
-    ctx.strokeStyle = '#6cded8';
-    ctx.lineWidth = 4.2;
-    ctx.stroke();
-    traceRoadPath(ctx, moonSpringPts, true);
-    ctx.strokeStyle = '#28a4c9';
-    ctx.lineWidth = 2.4;
-    ctx.stroke();
+      { x: -184, y: 2495 },
+    ], { steps: 64, baseRadius: 2.8, widthVar: 0.08, taperEnd: 0.52 });
+    // Damp sand seep extending cleanly past the fading spring tip
+    fillVariableRibbon(ctx, moonSpring.samples, (s) => s.r + 1.8, 'rgba(130, 86, 62, 0.52)');
+    fillVariableRibbon(ctx, moonSpring.samples, (s) => (s.t > 0.82 ? 0 : s.r + 0.8), '#593242');
+    fillVariableRibbon(ctx, moonSpring.samples, (s) => s.r * 0.95, '#6cded8');
+    fillVariableRibbon(ctx, moonSpring.samples, (s) => (s.t > 0.86 ? 0 : s.r * 0.62), '#28a4c9');
 
     // 3. Shaded back-canyon emerald seasonal waterfall pool at box-end amphitheater!
     ctx.fillStyle = '#3b1c36';
@@ -4088,19 +4449,8 @@ window.MoabMap = window.MoabMap || {};
       [1385, 2692, 'adobe'], [1485, 2692, 'cottage'], [1595, 2692, 'garden'], [1612, 2648, 'ranch'],
       [888, 2498, 'cottage'], [1485, 2845, 'ranch'], [1575, 2845, 'cottage'], [1365, 2905, 'adobe'],
 
-      // Spanish Valley ranches, desert homesteads & quiet neighborhoods (Grand Valley Cemetery sits at x:1656..1760, y:2925..3037!)
-      [1135, 2975, 'ranch'], [1205, 3045, 'adobe'], [1045, 3055, 'cottage'], [1285, 3115, 'gas'],
-      [1018, 2945, 'adobe'], [1085, 3145, 'cottage'], [1145, 3395, 'ranch'], [1285, 3685, 'adobe'],
-      [1525, 2935, 'ranch'], [1695, 2715, 'cottage'], [1635, 2825, 'adobe'],
-      [1185, 3185, 'ranch'], [1275, 3245, 'cottage'], [1115, 3255, 'garden'], [1625, 3245, 'church'],
-      [1745, 3325, 'ranch'], [1802, 2865, 'cottage'],
-      [1355, 3478, 'cottage'], [1395, 3605, 'ranch'], [1265, 3395, 'adobe'],
-      [1765, 3505, 'ranch'], [1765, 3585, 'cottage'], [1765, 3665, 'garden'],
-      [1235, 3625, 'garden'], [1415, 3665, 'cottage'], [1565, 3655, 'adobe'], [1610, 3720, 'ranch'],
-      // South Spanish Valley ranches & homesteads leading down to Old Airport Rd & Ken's Lake!
-      [1335, 3810, 'ranch'], [1526, 3895, 'adobe'], [1745, 3845, 'cottage'],
-      [1315, 3965, 'garden'], [1695, 3935, 'ranch'], [1785, 3955, 'adobe'],
-      [1295, 4095, 'cottage'], [1432, 4065, 'ranch'],
+      // Spanish Valley ranches, desert homesteads & quiet neighborhoods (82 collision-checked UGRC lots >= 19px clear of all streets!)
+      ...((ns.SPANISH_VALLEY_ROADS && ns.SPANISH_VALLEY_ROADS.props) || []),
     ];
     townProps.forEach(([x, y, style], idx) => S.drawTownPropHouse(ctx, x, y, style, idx));
 
@@ -4259,12 +4609,16 @@ window.MoabMap = window.MoabMap || {};
     });
     ns.LIVE_COTTONWOODS = liveCottonwoods;
 
-    // 5. Crisp Street Name Labels
+    // 5. Crisp Street Name Labels (Moab + Major Spanish Valley UGRC Arteries & Collectors)
     ctx.save();
     ctx.font = 'bold 10px "Silkscreen", monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ns.LANDMARKS.streetLabels.forEach((lbl) => {
+    const allBakedLabels = [
+      ...ns.LANDMARKS.streetLabels,
+      ...((ns.SPANISH_VALLEY_ROADS && ns.SPANISH_VALLEY_ROADS.majorLabels) || []),
+    ];
+    allBakedLabels.forEach((lbl) => {
       ctx.save();
       ctx.translate(lbl.x, lbl.y);
       if (lbl.angle) ctx.rotate(lbl.angle);
@@ -4280,8 +4634,12 @@ window.MoabMap = window.MoabMap || {};
     });
     ctx.restore();
 
-    // 6. Wooden Valley Signposts
+    // 6. Wooden Valley Signposts + Post-Road Spanish Valley Landmark Signs (always crisp & unclipped above roads!)
     ns.LANDMARKS.signposts.forEach((sp) => drawWoodenSign(ctx, sp.x, sp.y, sp.text));
+    const svSignAnc = (ns.SPANISH_VALLEY_ROADS && ns.SPANISH_VALLEY_ROADS.anchors) || {};
+    if (svSignAnc.cemetery) drawWoodenSign(ctx, svSignAnc.cemetery[0], svSignAnc.cemetery[1] + 38, 'VALLEY CEMETERY');
+    if (svSignAnc.usuMoab) drawWoodenSign(ctx, svSignAnc.usuMoab[0], svSignAnc.usuMoab[1] + 29, 'USU MOAB');
+    if (svSignAnc.oldCityPark) drawWoodenSign(ctx, svSignAnc.oldCityPark[0], svSignAnc.oldCityPark[1] + 34, 'OLD CITY PARK');
   }
 
   // ===================================================================================================
@@ -4482,31 +4840,38 @@ window.MoabMap = window.MoabMap || {};
       S.rect(ctx, mx + 2, my + 2, 3, 20, '#eb9765');
     }
 
-    // 2i. Salt Valley & Courthouse Dry Sandy Washes (soft ochre meandering desert washes!)
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
+    // 2i. Salt Valley & Courthouse Sculpted 2.5D Canyon Washes (deep incised arroyos with NW shadow rim & sunlit SE lip!)
     const dryWashes = [
-      // Courthouse Wash winding from Park Ave down toward Colorado River
-      [{ x: 878, y: 1225 }, { x: 815, y: 1295 }, { x: 745, y: 1320 }, { x: 655, y: 1340 }, { x: 565, y: 1395 }],
-      // Salt Wash running east past Wolfe Ranch
-      [{ x: 1418, y: 552 }, { x: 1525, y: 562 }, { x: 1625, y: 595 }, { x: 1735, y: 632 }, { x: 1795, y: 646 }],
-      // Salt Valley Wash meandering NW -> SE across the central basin!
-      [{ x: 545, y: 265 }, { x: 635, y: 395 }, { x: 735, y: 555 }, { x: 855, y: 695 }, { x: 965, y: 815 }],
+      // Courthouse Wash carving from Park Ave continuously across the Arches/Moab border -> Colorado River!
+      {
+        pts: [{ x: 878, y: 1225 }, { x: 815, y: 1295 }, { x: 745, y: 1320 }, { x: 655, y: 1340 }, { x: 565, y: 1395 }, { x: 505, y: 1488 }],
+        widthStart: 13, widthEnd: 16, depth: 1.2, feedsWater: false, fadeStart: true,
+      },
+      // Salt Wash carving east past Wolfe Ranch
+      {
+        pts: [{ x: 1418, y: 552 }, { x: 1525, y: 562 }, { x: 1625, y: 595 }, { x: 1735, y: 632 }, { x: 1835, y: 656 }],
+        widthStart: 12, widthEnd: 16, depth: 1.15, fadeStart: true, fadeEnd: true,
+      },
+      // Salt Valley Wash meandering NW -> SE across the central basin + Devils Garden & Fiery Furnace feeder arroyos!
+      {
+        pts: [{ x: 545, y: 265 }, { x: 635, y: 395 }, { x: 735, y: 555 }, { x: 855, y: 695 }, { x: 965, y: 815 }],
+        widthStart: 11, widthEnd: 15, depth: 1.1, fadeStart: true, fadeEnd: true,
+      },
+      {
+        pts: [{ x: 745, y: 225 }, { x: 710, y: 315 }, { x: 692, y: 382 }, { x: 642, y: 410 }],
+        widthStart: 10, widthEnd: 8, depth: 1.0, fadeStart: true, fadeEnd: true,
+      },
+      {
+        pts: [{ x: 1110, y: 555 }, { x: 1020, y: 605 }, { x: 945, y: 642 }, { x: 862, y: 702 }],
+        widthStart: 10, widthEnd: 8, depth: 1.0, fadeStart: true, fadeEnd: true,
+      },
       // Winter Camp / Willow Springs Wash curving southwest toward US-191!
-      [{ x: 465, y: 745 }, { x: 325, y: 825 }, { x: 185, y: 925 }, { x: 45, y: 1045 }],
+      {
+        pts: [{ x: 465, y: 745 }, { x: 325, y: 825 }, { x: 185, y: 925 }, { x: 45, y: 1045 }],
+        widthStart: 11, widthEnd: 14, depth: 1.05, fadeStart: true, fadeEnd: true,
+      },
     ];
-    dryWashes.forEach((wPts) => {
-      traceRoadPath(ctx, wPts, true);
-      ctx.strokeStyle = 'rgba(235, 206, 152, 0.72)';
-      ctx.lineWidth = 14;
-      ctx.stroke();
-      traceRoadPath(ctx, wPts, true);
-      ctx.strokeStyle = 'rgba(189, 142, 86, 0.45)';
-      ctx.lineWidth = 6;
-      ctx.stroke();
-    });
-    ctx.restore();
+    dryWashes.forEach((w) => drawSculptedDesertWash(ctx, w.pts, w));
 
     // 3. REAL UGRC GIS ROAD NETWORK INSIDE ARCHES NATIONAL PARK + WEST US-191 NW & UT-313!
     // Smooth continuous curve straight off the Colorado River Bridge into the wide carved Moab Canyon Valley Floor (Photos 1, 2 & 3!)
@@ -4557,9 +4922,9 @@ window.MoabMap = window.MoabMap || {};
       { pts: archesUs191, w: 42, walk: 7, smooth: true, doubleYellow: true, demMode: 'valley' },
       { pts: [{ x: -535, y: 530 }, { x: -620, y: 552 }, { x: -780, y: 572 }, { x: -1060, y: 594 }, { x: -1350, y: 615 }], w: 22, walk: 4, smooth: true, dash: true },
       { pts: archesScenicDrive, w: 22, walk: 4, smooth: true, dash: true, archesScenic: true },
-      { pts: [{ x: 1210, y: 778 }, { x: 1352, y: 844 }, { x: 1388, y: 816 }, { x: 1478, y: 904 }], w: 18, walk: 3, smooth: true, dash: true },
-      { pts: [{ x: 1416, y: 614 }, { x: 1582, y: 564 }, { x: 1748, y: 578 }], w: 18, walk: 3, smooth: true, dash: true },
-      { pts: [{ x: 965, y: 274 }, { x: 1038, y: 274 }], w: 15, walk: 3, smooth: false },
+      { pts: [{ x: 1210, y: 778 }, { x: 1352, y: 844 }, { x: 1388, y: 816 }, { x: 1478, y: 904 }], w: 16, walk: 2.2, smooth: true, dash: true, softDash: true, isCollector: true },
+      { pts: [{ x: 1416, y: 614 }, { x: 1582, y: 564 }, { x: 1748, y: 578 }], w: 16, walk: 2.2, smooth: true, dash: true, softDash: true, isCollector: true },
+      { pts: [{ x: 965, y: 274 }, { x: 1038, y: 274 }], w: 12, walk: 1.6, smooth: false, isCollector: true },
     ];
 
     const dirtParkRoads = [
@@ -4615,12 +4980,21 @@ window.MoabMap = window.MoabMap || {};
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Unified Multi-Pass Paved National Park Roads with REAL USGS 3DEP DEM Sloping, Retaining Walls & Guardrails!
+    // Unified Multi-Pass Paved National Park Roads (Crisp Google-Maps 4-tier contrast + Trailhead Turnaround Loops!)
     drawDemRoadFoundations(ctx, pavedParkRoads, ox, 0);
+    const archesTurnarounds = [[946, 258, 13], [1748, 578, 11], [1478, 904, 11]];
+    const stampArchesLoops = (extra, fill) => {
+      ctx.fillStyle = fill;
+      for (const [tx, ty, tr] of archesTurnarounds) {
+        ctx.beginPath();
+        ctx.arc(tx, ty, tr + extra, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
     for (const rd of pavedParkRoads) {
       traceRoadPath(ctx, rd.pts, rd.smooth);
-      ctx.strokeStyle = 'rgba(176, 120, 74, 0.36)';
-      ctx.lineWidth = rd.w + rd.walk * 2 + 8;
+      ctx.strokeStyle = rd.isCollector ? 'rgba(176, 120, 74, 0.22)' : 'rgba(176, 120, 74, 0.34)';
+      ctx.lineWidth = rd.w + rd.walk * 2 + (rd.isCollector ? 4 : 8);
       ctx.stroke();
     }
     for (const rd of pavedParkRoads) {
@@ -4629,29 +5003,44 @@ window.MoabMap = window.MoabMap || {};
       ctx.lineWidth = rd.w + rd.walk * 2 + 2;
       ctx.stroke();
     }
+    stampArchesLoops(3.2, P.sidewalkBorder);
     for (const rd of pavedParkRoads) {
       traceRoadPath(ctx, rd.pts, rd.smooth);
       ctx.strokeStyle = P.sidewalk;
       ctx.lineWidth = rd.w + rd.walk * 2;
       ctx.stroke();
     }
+    stampArchesLoops(2.2, P.sidewalk);
     for (const rd of pavedParkRoads) {
       traceRoadPath(ctx, rd.pts, rd.smooth);
       ctx.strokeStyle = P.roadEdge;
-      ctx.lineWidth = rd.w + 3;
+      ctx.lineWidth = rd.w + 2.8;
       ctx.stroke();
     }
+    stampArchesLoops(1.4, P.roadEdge);
     for (const rd of pavedParkRoads) {
       traceRoadPath(ctx, rd.pts, rd.smooth);
-      ctx.strokeStyle = P.roadBase;
+      ctx.strokeStyle = rd.isCollector ? '#524b5c' : P.roadBase;
       ctx.lineWidth = rd.w;
       ctx.stroke();
     }
+    stampArchesLoops(0, '#524b5c');
     for (const rd of pavedParkRoads) {
       traceRoadPath(ctx, rd.pts, rd.smooth);
-      ctx.strokeStyle = 'rgba(130, 118, 108, 0.28)';
-      ctx.lineWidth = Math.max(4, rd.w - 8);
+      ctx.strokeStyle = rd.isCollector ? 'rgba(176, 166, 180, 0.22)' : 'rgba(130, 118, 108, 0.28)';
+      ctx.lineWidth = Math.max(4, rd.w - (rd.isCollector ? 5 : 8));
       ctx.stroke();
+    }
+    // Small landscaped desert island inside the Devils Garden & Windows paved turnaround loops!
+    for (const [tx, ty, tr] of archesTurnarounds) {
+      ctx.fillStyle = '#c89b6e';
+      ctx.beginPath();
+      ctx.arc(tx, ty, Math.max(3.5, tr * 0.36), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#5e9c54';
+      ctx.beginPath();
+      ctx.arc(tx, ty, Math.max(2, tr * 0.22), 0, Math.PI * 2);
+      ctx.fill();
     }
     // USGS 3DEP DEM Directional Slope Shading across Arches Scenic Drive, US-191 N & UT-313!
     drawDemRoadSurfaceShading(ctx, pavedParkRoads, ox, 0);

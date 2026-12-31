@@ -938,8 +938,8 @@ window.MoabMap = window.MoabMap || {};
       summary:
         'A beloved Spanish Valley landmark on the east side of US-191 South just north of the Old Spanish Trail Arena, Susie’s Branding Iron serves hearty Western comfort classics—slow-roasted prime rib, hand-cut ribeye steaks, smoky BBQ ribs, chicken-fried steak, and homemade pies in warm ranch-style hospitality.',
       highlights: ['Spanish Valley (US-191 South)', 'Famous Prime Rib & Hand-Cut Steaks', 'Classic Western Ranch Cookhouse', 'Homemade Country Pies'],
-      x: 1472,
-      y: 3245,
+      x: 2199,
+      y: 3499,
       sprite: { kind: 'lodge', wall: '#c78c5a', roof: '#5e2c1d', accent: '#d99a38', trim: '#3d1c12', icon: 'steak' },
       menuNote: 'Cowboy Dinners include choice of potato, vegetable, salad & famous fresh Navajo Fry Bread! Prime Rib Wed/Fri/Sat 5 PM+; BBQ Ribs Tue/Thu 5 PM+.',
       menu: [
