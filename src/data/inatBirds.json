@@ -1,13 +1,13 @@
 {
   "source": "iNaturalist API v1 (taxon_id=3, Aves)",
-  "updatedAt": "2026-12-31T20:23:43Z",
+  "updatedAt": "2027-01-01T20:39:10Z",
   "windowDays": 90,
-  "totalCount": 173,
+  "totalCount": 172,
   "guildCounts": {
     "corvid": 63,
     "raptor": 5,
     "woodpecker": 9,
-    "songbird": 70,
+    "songbird": 69,
     "waterbird": 23,
     "upland": 3
   },
@@ -38,7 +38,7 @@
       "guild": "corvid",
       "guildLabel": "Corvids",
       "observedOn": "2026-12-27",
-      "qualityGrade": "needs_id",
+      "qualityGrade": "research",
       "x": 2396,
       "y": 610,
       "lat": 38.72873,
@@ -3279,25 +3279,6 @@
       "thumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/745406112/square.jpg",
       "photoAttribution": "(c) Cyril Beguet, some rights reserved (CC BY)",
       "inatUrl": "https://www.inaturalist.org/observations/405785394"
-    },
-    {
-      "id": 419508072,
-      "commonName": "Dark-eyed Junco",
-      "scientificName": "Junco hyemalis",
-      "guild": "songbird",
-      "guildLabel": "Songbirds",
-      "observedOn": "2026-10-02",
-      "qualityGrade": "research",
-      "x": 1792,
-      "y": 1632,
-      "lat": 38.60308,
-      "lon": -109.57594,
-      "zone": "Colorado River & Lions Park",
-      "observer": "floydehayes",
-      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/773133359/medium.jpg",
-      "thumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/773133359/square.jpg",
-      "photoAttribution": "(c) Floyd E. Hayes, some rights reserved (CC BY-NC)",
-      "inatUrl": "https://www.inaturalist.org/observations/419508072"
     }
   ]
 }
