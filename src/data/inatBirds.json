@@ -1,10 +1,10 @@
 {
   "source": "iNaturalist API v1 (taxon_id=3, Aves)",
-  "updatedAt": "2027-01-01T20:39:10Z",
+  "updatedAt": "2027-01-02T18:50:07Z",
   "windowDays": 90,
-  "totalCount": 172,
+  "totalCount": 173,
   "guildCounts": {
-    "corvid": 63,
+    "corvid": 64,
     "raptor": 5,
     "woodpecker": 9,
     "songbird": 69,
@@ -3184,6 +3184,25 @@
       "thumbUrl": "https://static.inaturalist.org/photos/746713387/square.jpg",
       "photoAttribution": "(c) Jane Dixon, all rights reserved",
       "inatUrl": "https://www.inaturalist.org/observations/406431552"
+    },
+    {
+      "id": 423204499,
+      "commonName": "Common Raven",
+      "scientificName": "Corvus corax",
+      "guild": "corvid",
+      "guildLabel": "Corvids",
+      "observedOn": "2026-10-04",
+      "qualityGrade": "research",
+      "x": 2502,
+      "y": 776,
+      "lat": 38.70166,
+      "lon": -109.56651,
+      "zone": "Arches — Balanced Rock & Windows",
+      "observer": "floydehayes",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/780636637/medium.jpg",
+      "thumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/780636637/square.jpg",
+      "photoAttribution": "(c) Floyd E. Hayes, some rights reserved (CC BY-NC)",
+      "inatUrl": "https://www.inaturalist.org/observations/423204499"
     },
     {
       "id": 422829295,
